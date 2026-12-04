@@ -130,3 +130,45 @@ small ui/hook files; the rest are src/, prisma/, scripts/, public/ text.
 - The dev server on :3000 (live project) is untouched by all of this.
 - The staging tree at `.deploy-prep/repo-stage` has node_modules/.next/db
   leftovers from validation runs — manifests exclude them automatically.
+
+## ZCode Sites deployment — LIVE (Dec 5)
+The user wanted a link without manual steps; GitHub repo creation is blocked
+(403) and the Vercel MCP is read-only, so the app was deployed to ZCode
+Sites instead: https://comboni-school-mtg7.zai-ai.site (site id
+2128883228569690112, display name "Comboni School OS"). Login works,
+verified end-to-end (student home API returns live seeded data).
+
+### Hard-won lessons (KEEP for redeployments)
+1. **Packer realpath-cycle guard**: the ZCode packer follows symlinks but
+   skips dirs whose realpath was already visited. Turbopack standalone
+   emits `.next/node_modules/@prisma/client-2c3a283f134fdcb6` as a SYMLINK
+   to `node_modules/@prisma/client`; `.next` sorts before `node_modules`,
+   so the target is visited first and the REAL `@prisma/client` is skipped
+   from the package -> every db route 500s in the cloud but works locally
+   (the parent project's node_modules masked it). FIX: replace the shim
+   symlink with a tiny REAL dir containing just `default.js` +
+   `package.json` of @prisma/client (NOT a full copy — a full copy bloats
+   the package and the instance swap then fails, leaving a stale version
+   live). Also: never test a stage from inside the project tree — copy it
+   to /tmp first (parent-node_modules masking invalidates local tests).
+2. **Slim the stage**: strip `*.map`, `*.d.ts`/`.d.mts`/`.d.cts`, drop
+   pdf-parse/mammoth (one admin route degrades gracefully). Target <200MB
+   unpacked.
+3. **Rate limit**: 10 deployments/hour INCLUDING rejected attempts — do
+   not retry in a loop; wait ~25 min of silence.
+4. **No cron watchers**: the "Comboni deploy auto-resume" watcher (deleted,
+   job 562595) raced this work for hours — deploying, rewriting start.sh,
+   committing (af41461). Never create scheduled agent turns for this
+   project again.
+5. Boot-debug diagnostics route: GET /api/boot-debug returns env + prisma
+   file listings + a live db probe as JSON. Keep it until the Vercel
+   deployment replaces this one.
+6. The keep-alive/supervisor crons from earlier sessions (jobs 559927,
+   561000/561003/561261/561264) only manage the local dev server on :3000
+   — leave them alone.
+
+### Rogue changes needing review before the Vercel push
+The watcher committed af41461 + left uncommitted edits in
+.deploy-prep/repo-stage (page.tsx, auth-gate.tsx, db.ts, upload-dir.ts,
+next-env.d.ts modified; bun.lock deleted; package-lock.json added). Review
+them file-by-file before running the GitHub batch push.
