@@ -3899,3 +3899,27 @@ html:not(.dark) .dim-holo {
 }
 /* Evening (.dark) keeps the full holo flow from PRISM v6.1 + the
    hotter core from v6.3 — intentionally untouched. */
+
+/* ╔══════════════════════════════════════════════════════════════╗
+   ║  PRISM v6.5 — TOPBAR BREATHING ROOM (every mode, one header)  ║
+   ║  The account badge (initials), the crest and the COMBONI OS   ║
+   ║  brand live in the same topbar for students, teachers and    ║
+   ║  directors alike. Fixed sizes + fixed gutters keep them from  ║
+   ║  ever crowding each other, at any viewport down to 320px.     ║
+   ╚══════════════════════════════════════════════════════════════╝ */
+/* the crest glow may kiss its neighbours' padding, never their ink */
+header .topbar-crest::before { inset: -6px; }
+/* ultra-narrow phones (Galaxy Fold cover ≤344px, iPhone SE 320px):
+   the brand steps down a size, the gutters tighten by a hair and the
+   right-hand icon buttons slim their padding so badge, crest and
+   brand keep clear air between them */
+@media (max-width: 359px) {
+  header .topbar-grid { column-gap: 5px; }
+  header .topbar-left { gap: 4px; }
+  header .topbar-center { gap: 6px; }
+  header .topbar-crest img { width: 18px !important; height: 25px !important; }
+  header .topbar-brand-text { font-size: 11px; letter-spacing: -0.01em; }
+  header button[aria-label="Search"],
+  header button[aria-label="Toggle theme"],
+  header button[aria-label="Notifications"] { padding: 6px; }
+}

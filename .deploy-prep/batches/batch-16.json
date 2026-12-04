@@ -1,57 +1,57 @@
 [
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/app/hubs.tsx",
-  "repo": "src/components/app/hubs.tsx",
-  "bytes": 32396
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/app/login.tsx",
-  "repo": "src/components/app/login.tsx",
-  "bytes": 18801
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/app/password-gate.tsx",
-  "repo": "src/components/app/password-gate.tsx",
-  "bytes": 11457
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/app/pwa-register.tsx",
-  "repo": "src/components/app/pwa-register.tsx",
-  "bytes": 643
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/app/shell.tsx",
-  "repo": "src/components/app/shell.tsx",
-  "bytes": 41604
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/school/atoms.tsx",
-  "repo": "src/components/school/atoms.tsx",
-  "bytes": 10558
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/school/cell-dossier.tsx",
-  "repo": "src/components/school/cell-dossier.tsx",
-  "bytes": 14565
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/school/create-content.tsx",
-  "repo": "src/components/school/create-content.tsx",
-  "bytes": 12326
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/school/outreach.tsx",
-  "repo": "src/components/school/outreach.tsx",
-  "bytes": 8831
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/school/timetable-browser.tsx",
-  "repo": "src/components/school/timetable-browser.tsx",
-  "bytes": 13197
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-analytics.tsx",
-  "repo": "src/components/screens/admin-analytics.tsx",
-  "bytes": 34587
- }
+  {
+    "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/app/hubs.tsx",
+    "repo": "src/components/app/hubs.tsx",
+    "bytes": 32396
+  },
+  {
+    "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/app/login.tsx",
+    "repo": "src/components/app/login.tsx",
+    "bytes": 18801
+  },
+  {
+    "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/app/password-gate.tsx",
+    "repo": "src/components/app/password-gate.tsx",
+    "bytes": 11457
+  },
+  {
+    "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/app/pwa-register.tsx",
+    "repo": "src/components/app/pwa-register.tsx",
+    "bytes": 643
+  },
+  {
+    "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/app/shell.tsx",
+    "repo": "src/components/app/shell.tsx",
+    "bytes": 41847
+  },
+  {
+    "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/school/atoms.tsx",
+    "repo": "src/components/school/atoms.tsx",
+    "bytes": 10558
+  },
+  {
+    "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/school/cell-dossier.tsx",
+    "repo": "src/components/school/cell-dossier.tsx",
+    "bytes": 14565
+  },
+  {
+    "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/school/create-content.tsx",
+    "repo": "src/components/school/create-content.tsx",
+    "bytes": 12326
+  },
+  {
+    "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/school/outreach.tsx",
+    "repo": "src/components/school/outreach.tsx",
+    "bytes": 8831
+  },
+  {
+    "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/school/timetable-browser.tsx",
+    "repo": "src/components/school/timetable-browser.tsx",
+    "bytes": 13197
+  },
+  {
+    "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-analytics.tsx",
+    "repo": "src/components/screens/admin-analytics.tsx",
+    "bytes": 34587
+  }
 ]

@@ -308,23 +308,23 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
 
         {/* ---------- main ---------- */}
         <div className="flex-1 min-w-0 flex flex-col">
-          {/* topbar */}
-          <header className="sticky top-0 z-30 spatial-topbar" style={{ borderBottom: "1px solid var(--border)" }}>
-            <div className="grid grid-cols-[1fr_auto_1fr] items-center h-14 px-3 sm:px-4">
-              <div className="flex items-center gap-2 min-w-0">
+            {/* topbar — compact, breathing brand: badge and crest never touch at any width */}
+            <header className="sticky top-0 z-30 spatial-topbar" style={{ borderBottom: "1px solid var(--border)" }}>
+              <div className="topbar-grid grid grid-cols-[1fr_auto_1fr] items-center h-14 gap-x-2 px-3 sm:px-4">
+                <div className="topbar-left flex items-center gap-2 min-w-0">
                 {showConsole && (
                   <button
                     onClick={() => setDrawerOpen(true)}
                     aria-label="Open console menu"
                     aria-haspopup="dialog"
-                    className="lg:hidden grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-card animate-micro active:scale-90"
+                    className="lg:hidden grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-card animate-micro active:scale-90"
                     style={{ border: "1px solid var(--op-edge)", boxShadow: "var(--op-e1)" }}
                   >
-                    <Menu className="h-5 w-5" strokeWidth={2.1} style={{ color: "var(--acc-deep)" }} />
+                    <Menu className="h-[18px] w-[18px]" strokeWidth={2.1} style={{ color: "var(--acc-deep)" }} />
                   </button>
                 )}
-                <button onClick={() => nav.navigate("me-hub")} className="lg:hidden p-1 rounded-full animate-micro active:scale-90" aria-label="Account">
-                  <InitialsAvatar name={user.displayName} color={user.avatarColor} size={showConsole ? 30 : 34} rounded="full" className="ring-2 ring-gold-300" />
+                <button onClick={() => nav.navigate("me-hub")} className="lg:hidden p-0.5 rounded-full animate-micro active:scale-90" aria-label="Account">
+                  <InitialsAvatar name={user.displayName} color={user.avatarColor} size={showConsole ? 26 : 32} rounded="full" className="ring-2 ring-gold-300" />
                 </button>
                 <div className="hidden lg:flex flex-col">
                   <p className="type-overline">{SCHOOL.short}</p>
@@ -332,11 +332,11 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5">
-                <span className="prism-crest-glow relative grid place-items-center">
-                  <CrestMark size={26} />
+              <div className="topbar-center flex min-w-0 items-center gap-2">
+                <span className="prism-crest-glow topbar-crest relative grid shrink-0 place-items-center">
+                  <CrestMark size={22} />
                 </span>
-                <p className="font-bricolage font-extrabold dim-holo" style={{ "--acc": "#d97706", "--acc-2": "#fcd34d" } as React.CSSProperties}>
+                <p className="topbar-brand-text font-bricolage font-extrabold dim-holo whitespace-nowrap text-[12.5px] sm:text-[13.5px] lg:text-[15px]" style={{ "--acc": "#d97706", "--acc-2": "#fcd34d" } as React.CSSProperties}>
                   COMBONI&nbsp;OS
                 </p>
               </div>
@@ -346,7 +346,7 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
                 <ThemeToggle />
                 <button
                   onClick={() => nav.navigate("inbox", { focus: "notifications" })}
-                  className="lg:hidden relative p-2.5 rounded-xl bg-card animate-micro active:scale-90"
+                  className="lg:hidden relative p-2 rounded-xl bg-card animate-micro active:scale-90"
                   aria-label="Notifications"
                   style={{ border: "1px solid var(--op-edge)", boxShadow: "var(--op-e1)" }}
                 >
@@ -810,7 +810,7 @@ function ThemeToggle() {
   return (
     <button
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-      className="p-2.5 rounded-xl bg-card animate-micro hover:brightness-95 active:scale-90"
+      className="p-2 rounded-xl bg-card animate-micro hover:brightness-95 active:scale-90"
       style={{ border: "1px solid var(--op-edge)", boxShadow: "var(--op-e1)" }}
       aria-label="Toggle theme"
     >
