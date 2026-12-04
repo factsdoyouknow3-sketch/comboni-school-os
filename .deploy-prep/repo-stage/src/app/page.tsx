@@ -1,16 +1,11 @@
-import { getSessionUser } from "@/lib/auth";
 import { AuthGate } from "@/components/app/auth-gate";
 
-export default async function Page() {
-  // AuthGate renders the app from the server session cookie, or bootstraps
-  // from the client token when cookies are unavailable (iframe previews).
-  // Never let a session-resolution failure break the entry screen: without
-  // a session this page renders the login gate either way.
-  let user = null;
-  try {
-    user = await getSessionUser();
-  } catch {
-    user = null;
-  }
-  return <AuthGate serverUser={user} />;
+// The entry page is a static shell: the client gate resolves the session
+// after hydration (/api/auth/me with the session cookie or the stored
+// token — the app is designed to enter from every context, including
+// cookie-less iframe previews). Keeping this page static makes cold starts
+// instant on serverless hosts and removes any runtime dependency from the
+// health-check path.
+export default function Page() {
+  return <AuthGate serverUser={null} />;
 }

@@ -18,6 +18,12 @@ import path from 'path'
 function resolveRuntimeDatasourceUrl(): string | undefined {
   if (!process.env.VERCEL) return undefined
   if (process.env.NEXT_PHASE === 'phase-production-build') return undefined
+  // Preferred path: start.sh already picked a writable directory (with
+  // bounded probes — some container mounts stall rather than fail) and
+  // pre-copied the bundled db there. No filesystem work happens per request.
+  if (process.env.COMBONI_DB_DIR) {
+    return `file:${path.join(process.env.COMBONI_DB_DIR, 'custom.db')}`
+  }
   const bundled = ['db/custom.db', '../db/custom.db']
     .map((rel) => path.join(process.cwd(), rel))
     .find((p) => existsSync(p))
@@ -29,7 +35,9 @@ function resolveRuntimeDatasourceUrl(): string | undefined {
   const dirs = [
     ...(process.env.DATA_DIR ? [path.join(process.env.DATA_DIR, 'comboni')] : []),
     '/data/comboni',
+    '/dev/shm/comboni',
     '/tmp/comboni',
+    '/var/tmp/comboni',
     path.join(process.cwd(), 'data', 'comboni'),
   ]
   for (const dir of dirs) {

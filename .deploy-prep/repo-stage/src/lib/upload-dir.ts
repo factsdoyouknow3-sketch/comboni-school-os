@@ -13,11 +13,12 @@ export function uploadDir(): string {
   if (!process.env.VERCEL) {
     return path.join(process.cwd(), "uploads");
   }
-  // Same candidate logic as src/lib/db.ts: prefer the platform data dir,
-  // then fall back to /tmp.
-  const base = process.env.DATA_DIR
-    ? path.join(process.env.DATA_DIR, "comboni")
-    : "/tmp/comboni";
+  // Same candidate logic as src/lib/db.ts: prefer the directory start.sh
+  // selected (COMBONI_DB_DIR), then the platform data dir, then /tmp.
+  const base = process.env.COMBONI_DB_DIR
+    ?? (process.env.DATA_DIR
+      ? path.join(process.env.DATA_DIR, "comboni")
+      : "/tmp/comboni");
   return path.join(base, "uploads");
 }
 

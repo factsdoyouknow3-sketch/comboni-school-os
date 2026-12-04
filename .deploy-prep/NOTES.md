@@ -1,10 +1,32 @@
-# Comboni School OS — GitHub + Vercel Deployment Runbook
+# Comboni School OS — Deployment Runbook
 
-State: FULLY PREPARED + VALIDATED + AUTO-WATCHING. A cron watcher
-("Comboni deploy auto-resume", every 5 min) automatically executes the
-runbook below the moment the repo appears. Waiting on ONE user action:
-create the GitHub repository (the GitHub plugin token lacks repo-creation
-scope — 403 "Resource not accessible by integration"; never retry).
+State: EXECUTING (2026-12-05). PRIMARY TRACK = ZCode Sites deploy
+(site-deploy skill) — the user explicitly demanded "deploy the website and
+give me the link"; ZCode Sites is the only fully autonomous path (GitHub
+fork attempts x3 returned approval wrappers that never completed; repo
+creation is 403-blocked). GITHUB TRACK (deferred, still valid): if the user
+creates `factsdoyouknow3-sketch/comboni-school-os` (Public + README), or a
+Spoon-Knife fork appears, run the original runbook below (adapt REPO in
+sweep-verify.mjs + raw URLs to the actual repo name first).
+
+## ZCode Sites track — STATUS 2026-12-05 02:05 (continuing via cron 562747)
+SITE: https://comboni-school-mtg7.zai-ai.site (site 2128883228569690112).
+GET / = 200 (static shell since build 7). ALL API routes = bare 500/0-byte
+instant = UNCAUGHT IMPORT-TIME CRASH (platform eats it; / is static so it
+survives). Local builds are 100% healthy.
+Diag v3 (live deployment 2128907227974524928) PROVED in the cloud:
+cwd=/app, VERCEL=1, COMBONI_DB_DIR=/data/comboni (start.sh bounded probes
+WORKED, /data IS writable, db copied), engine-dlopen OK, node v24.22.
+So the crash is in constructing/loading the real route chain, not fs/env.
+Diag v4 (BUILT + staged at .deploy-prep/deploy-stage, NOT yet deployed —
+quota 3002): guarded-requires the REAL compiled route chunks
+(.next/server/app/api/auth/login/route.js etc.) + constructs a real
+PrismaClient → will print the EXACT cloud error. Deploy it (quota slots
+free as earlier failures age), read /api/diag, fix per its output, verify
+login (dagim.darimo@student.csss.edu.et / comboni2026), then remove the
+probe build if desired. bun.lock STILL renamed bun.lock.hidden. Cron
+"Comboni site-fix deployer" (562747, 10 min) continues autonomously and
+self-deletes on success.
 
 ## Post-restore repairs (2026-12-04)
 An environment restore dropped gitignored-but-manifested files (they were

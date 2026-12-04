@@ -31,15 +31,14 @@ export function AuthGate({ serverUser }: { serverUser: SessionUser | null }) {
 function GateInner({ serverUser }: { serverUser: SessionUser | null }) {
   const [user, setUser] = useState<SessionUser | null>(serverUser);
 
-  // Session bootstrap for cookie-less contexts: if a client token exists,
-  // ask /api/auth/me for the full profile (the header carries the token).
-  // Runs only on the client (enabled guard) — server render stays "pending",
-  // which renders the splash, so there is no hydration mismatch.
+  // Session bootstrap: ask /api/auth/me for the profile. It resolves from
+  // the session cookie OR the stored client token (sent as the
+  // x-session-token header), so cookie and cookie-less contexts both work.
+  // Runs only on the client (enabled guard) — the server render stays on
+  // the splash, so there is no hydration mismatch.
   const { data: me, isSuccess } = useQuery<{ user: SessionUser | null }>({
     queryKey: ["session-bootstrap"],
     queryFn: async () => {
-      const token = getClientSessionToken();
-      if (!token) return { user: null };
       try {
         const d = await api<{ user: SessionUser | null }>("/api/auth/me");
         if (!d.user) clearClientSessionToken();

@@ -1,0 +1,11 @@
+var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/api/teacher-ai/chat/route.js")
+R.c("server/chunks/[root-of-the-server]__0a9otxvao14nf._.js")
+R.c("server/chunks/_06c-6aqnfgx6s._.js")
+R.c("server/chunks/[root-of-the-server]__0r_9hpw28f0yb._.js")
+R.c("server/chunks/[root-of-the-server]__189cpoqm8jved._.js")
+R.c("server/chunks/[root-of-the-server]__18oans42x4mcz._.js")
+R.c("server/chunks/_0r72e0eypgbfv._.js")
+R.c("server/chunks/src_lib_compute_ts_1f-wlt49f7-lu._.js")
+R.c("server/chunks/_next-internal_server_app_api_teacher-ai_chat_route_actions_mjs_1h7t_wir6uwqs._.js")
+R.m(45465)
+module.exports=R.m(45465).exports
