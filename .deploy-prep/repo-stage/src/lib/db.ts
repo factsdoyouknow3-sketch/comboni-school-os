@@ -18,21 +18,34 @@ import path from 'path'
 function resolveRuntimeDatasourceUrl(): string | undefined {
   if (!process.env.VERCEL) return undefined
   if (process.env.NEXT_PHASE === 'phase-production-build') return undefined
-  const writable = '/tmp/comboni/custom.db'
-  try {
-    if (!existsSync(writable)) {
-      const bundled = ['db/custom.db', '../db/custom.db']
-        .map((rel) => path.join(process.cwd(), rel))
-        .find((p) => existsSync(p))
-      if (!bundled) return undefined // fall back to the schema default
-      mkdirSync('/tmp/comboni', { recursive: true })
-      copyFileSync(bundled, writable)
+  const bundled = ['db/custom.db', '../db/custom.db']
+    .map((rel) => path.join(process.cwd(), rel))
+    .find((p) => existsSync(p))
+  if (!bundled) return undefined // fall back to the schema default
+  // Writable candidates, first success wins: the platform data dir
+  // ($DATA_DIR, normally /data), then /data, then /tmp, then an
+  // app-local data/ directory. Different hosts expose different
+  // writable locations, so try each one.
+  const dirs = [
+    ...(process.env.DATA_DIR ? [path.join(process.env.DATA_DIR, 'comboni')] : []),
+    '/data/comboni',
+    '/tmp/comboni',
+    path.join(process.cwd(), 'data', 'comboni'),
+  ]
+  for (const dir of dirs) {
+    const writable = path.join(dir, 'custom.db')
+    try {
+      if (!existsSync(writable)) {
+        mkdirSync(dir, { recursive: true })
+        copyFileSync(bundled, writable)
+      }
+      return `file:${writable}`
+    } catch {
+      // Directory not writable — try the next candidate.
     }
-    return `file:${writable}`
-  } catch {
-    // If /tmp is unavailable, fall back to the bundled (read-only) db.
-    return undefined
   }
+  // Nothing writable: fall back to the bundled (read-only) db.
+  return undefined
 }
 
 const globalForPrisma = globalThis as unknown as {

@@ -10,9 +10,15 @@ import path from "path";
  * demo that is the expected, documented behaviour.
  */
 export function uploadDir(): string {
-  return process.env.VERCEL
-    ? "/tmp/comboni/uploads"
-    : path.join(process.cwd(), "uploads");
+  if (!process.env.VERCEL) {
+    return path.join(process.cwd(), "uploads");
+  }
+  // Same candidate logic as src/lib/db.ts: prefer the platform data dir,
+  // then fall back to /tmp.
+  const base = process.env.DATA_DIR
+    ? path.join(process.env.DATA_DIR, "comboni")
+    : "/tmp/comboni";
+  return path.join(base, "uploads");
 }
 
 /** Absolute path for a stored FileAsset row (`path` is like uploads/<id>.<ext>). */
