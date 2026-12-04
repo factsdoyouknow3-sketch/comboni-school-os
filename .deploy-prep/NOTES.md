@@ -9,7 +9,30 @@ creates `factsdoyouknow3-sketch/comboni-school-os` (Public + README), or a
 Spoon-Knife fork appears, run the original runbook below (adapt REPO in
 sweep-verify.mjs + raw URLs to the actual repo name first).
 
-## ZCode Sites track — DEPLOYED + VERIFIED 2026-12-05 06:51 (v6.5 header fix)
+## ZCode Sites track — DEPLOYED + VERIFIED 2026-12-05 07:21 (v6.6 one-pill header)
+SITE: https://comboni-school-mtg7.zai-ai.site (site 2128883228569690112)
+DEPLOYMENT 2128993083897237504 (51.6MB packed / 139.3MB unpacked / 2224 files):
+redesigned global header — ONE left-aligned brand pill enclosing crest +
+COMBONI OS wordmark + account avatar (hairline divider between brand and
+account), 40px height rail shared with the adjacent search bar (moved to
+sit right of the pill on desktop, rounded-full + Ctrl K chip), all action
+keys (console ☰, search, theme, bell) on the same 40px pill rail; ≤359px
+pass shrinks pill + keys to a matched 36px rail (PRISM v6.6 in
+globals.css, replaces the v6.5 grid block). Same header for every role —
+student/teacher/director/guardian. Changes: shell.tsx (topbar block +
+ThemeToggle), global-search.tsx (variant prop: desktop|mobile|all, triggers
+restyled), globals.css (v6.6 block). Rebuild: minimal-diff from v23 stage —
+sync 3 files → build in repo-stage → swap .next/server + .next/static +
+manifests + server.js (shim hash client-cdaf3085a11616f2 UNCHANGED) →
+strip map/d.ts → /tmp test (PORT=3123, VERCEL=1, COMBONI_DB_DIR pre-seeded
+with db copy — the /tmp/comboni dir MUST exist + contain custom.db before
+boot or every db query 500s) → deploy. Verified live: / 200 + new CSS
+chunk 1u2acztw21wzu.css; v6.6 rules in served CSS; login + student home
+200; agent-browser live geometry = local (desktop pill 181×40 y=8, search
+256×40 y=8 adjacent 6px gap; mobile 390px all keys 40px single rail).
+NOTE: auth header for API curl tests is x-session-token, NOT Bearer.
+
+## ZCode Sites track — superseded (v6.5, 2026-12-05 06:51, deployment 2128985575614926848)
 SITE: https://comboni-school-mtg7.zai-ai.site (site 2128883228569690112)
 DEPLOYMENT 2128985575614926848 (function version 23, 51.6MB packed / 139MB
 unpacked / 2224 files): adds PRISM v6.5 topbar breathing room — MY badge

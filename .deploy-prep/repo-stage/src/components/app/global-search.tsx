@@ -94,8 +94,11 @@ function dotColorFor(label: string): string {
 // ============================================================
 // GLOBAL COMMAND PALETTE — ⌘K / Ctrl+K from anywhere
 // White glass results · colorful icon chips.
+// variant="desktop" renders the inline search bar only (lives right
+// next to the brand pill); "mobile" renders the icon key only;
+// "all" renders both. Height and material always match the brand pill.
 // ============================================================
-export function GlobalSearch({ user }: { user: SessionUser }) {
+export function GlobalSearch({ user, variant = "all" }: { user: SessionUser; variant?: "desktop" | "mobile" | "all" }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const nav = useNav();
@@ -155,31 +158,37 @@ export function GlobalSearch({ user }: { user: SessionUser }) {
 
   return (
     <>
-      {/* trigger button (desktop) — white glass */}
-      <button
-        onClick={() => setOpen(true)}
-        aria-label="Search (Ctrl+K)"
-        className="hidden lg:flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 type-body-sm animate-micro"
-        style={{ color: "var(--muted-foreground)" }}
-      >
-        <Search className="h-4 w-4" strokeWidth={2} />
-        <span>Search…</span>
-        <kbd
-          className="ml-2 inline-flex h-5 items-center rounded-md border border-border bg-surface-flat px-1.5 font-data text-[10px] font-semibold"
-          style={{ color: "var(--muted-foreground)" }}
+      {/* trigger bar (desktop) — the adjacent search bar: same 40px rail,
+          same card material and full pill radius as the brand pill */}
+      {(variant === "all" || variant === "desktop") && (
+        <button
+          onClick={() => setOpen(true)}
+          aria-label="Search (Ctrl+K)"
+          className="topbar-act hidden h-10 w-52 shrink-0 items-center gap-2.5 rounded-full bg-card pl-4 pr-2 animate-micro lg:flex xl:w-64"
+          style={{ border: "1px solid var(--op-edge)", boxShadow: "var(--op-e1)", color: "var(--muted-foreground)" }}
         >
-          Ctrl K
-        </kbd>
-      </button>
+          <Search className="h-4 w-4 shrink-0" strokeWidth={2} />
+          <span className="type-body-sm truncate">Search…</span>
+          <kbd
+            className="ml-auto inline-flex h-6 shrink-0 items-center rounded-full bg-surface-flat px-2 font-data text-[10px] font-semibold"
+            style={{ border: "1px solid var(--border)", color: "var(--muted-foreground)" }}
+          >
+            Ctrl K
+          </kbd>
+        </button>
+      )}
 
-      {/* trigger button (mobile) */}
-      <button
-        onClick={() => setOpen(true)}
-        aria-label="Search"
-        className="lg:hidden relative p-2 rounded-xl bg-card border border-border  animate-micro"
-      >
-        <Search className="h-[18px] w-[18px]" strokeWidth={1.75} />
-      </button>
+      {/* trigger key (mobile) — same 40px pill as every topbar action */}
+      {(variant === "all" || variant === "mobile") && (
+        <button
+          onClick={() => setOpen(true)}
+          aria-label="Search"
+          className="topbar-act lg:hidden relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-card animate-micro active:scale-90"
+          style={{ border: "1px solid var(--op-edge)", boxShadow: "var(--op-e1)" }}
+        >
+          <Search className="h-[18px] w-[18px]" strokeWidth={1.75} style={{ color: "var(--muted-foreground)" }} />
+        </button>
+      )}
 
       <CommandDialog
         open={open}

@@ -308,58 +308,68 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
 
         {/* ---------- main ---------- */}
         <div className="flex-1 min-w-0 flex flex-col">
-            {/* topbar — compact, breathing brand: badge and crest never touch at any width */}
+            {/* topbar — ONE brand pill: crest, wordmark and account share a
+                left-aligned container, height-matched (40px rail) with the
+                adjacent search bar for optical alignment at every width */}
             <header className="sticky top-0 z-30 spatial-topbar" style={{ borderBottom: "1px solid var(--border)" }}>
-              <div className="topbar-grid grid grid-cols-[1fr_auto_1fr] items-center h-14 gap-x-2 px-3 sm:px-4">
-                <div className="topbar-left flex items-center gap-2 min-w-0">
-                {showConsole && (
-                  <button
-                    onClick={() => setDrawerOpen(true)}
-                    aria-label="Open console menu"
-                    aria-haspopup="dialog"
-                    className="lg:hidden grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-card animate-micro active:scale-90"
-                    style={{ border: "1px solid var(--op-edge)", boxShadow: "var(--op-e1)" }}
-                  >
-                    <Menu className="h-[18px] w-[18px]" strokeWidth={2.1} style={{ color: "var(--acc-deep)" }} />
-                  </button>
-                )}
-                <button onClick={() => nav.navigate("me-hub")} className="lg:hidden p-0.5 rounded-full animate-micro active:scale-90" aria-label="Account">
-                  <InitialsAvatar name={user.displayName} color={user.avatarColor} size={showConsole ? 26 : 32} rounded="full" className="ring-2 ring-gold-300" />
-                </button>
-                <div className="hidden lg:flex flex-col">
-                  <p className="type-overline">{SCHOOL.short}</p>
-                  <p className="type-caption">{SCHOOL.motto}</p>
-                </div>
-              </div>
-
-              <div className="topbar-center flex min-w-0 items-center gap-2">
-                <span className="prism-crest-glow topbar-crest relative grid shrink-0 place-items-center">
-                  <CrestMark size={22} />
-                </span>
-                <p className="topbar-brand-text font-bricolage font-extrabold dim-holo whitespace-nowrap text-[12.5px] sm:text-[13.5px] lg:text-[15px]" style={{ "--acc": "#d97706", "--acc-2": "#fcd34d" } as React.CSSProperties}>
-                  COMBONI&nbsp;OS
-                </p>
-              </div>
-
-              <div className="flex items-center justify-end gap-1.5">
-                <GlobalSearch user={user} />
-                <ThemeToggle />
-                <button
-                  onClick={() => nav.navigate("inbox", { focus: "notifications" })}
-                  className="lg:hidden relative p-2 rounded-xl bg-card animate-micro active:scale-90"
-                  aria-label="Notifications"
+              <div className="topbar-row flex h-14 items-center gap-1.5 px-3 sm:px-4">
+                {/* the brand pill — logo + profile, one container, every role */}
+                <div
+                  className="topbar-brand flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-card sm:gap-2 pl-2.5 pr-1.5"
                   style={{ border: "1px solid var(--op-edge)", boxShadow: "var(--op-e1)" }}
                 >
-                  <Bell className="h-[17px] w-[17px]" strokeWidth={1.75} style={{ color: "#e11d48" }} />
-                  {((boot?.unreadChat ?? 0) + (boot?.unreadNotifications ?? 0)) > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 flex items-center justify-center rounded-full text-[9px] font-bold text-white" style={{ background: "#d23849" }}>
-                      {((boot?.unreadChat ?? 0) + (boot?.unreadNotifications ?? 0)) > 9 ? "9+" : (boot?.unreadChat ?? 0) + (boot?.unreadNotifications ?? 0)}
-                    </span>
+                  <span className="prism-crest-glow topbar-crest relative grid shrink-0 place-items-center">
+                    <CrestMark size={19} />
+                  </span>
+                  <p className="topbar-brand-text font-bricolage font-extrabold dim-holo whitespace-nowrap text-[12.5px] sm:text-[13px] lg:text-[14.5px]" style={{ "--acc": "#d97706", "--acc-2": "#fcd34d" } as React.CSSProperties}>
+                    COMBONI&nbsp;OS
+                  </p>
+                  <span className="topbar-divider h-5 w-px shrink-0" style={{ background: "var(--op-edge)" }} aria-hidden />
+                  <button
+                    onClick={() => nav.navigate("me-hub")}
+                    className="grid shrink-0 place-items-center rounded-full animate-micro active:scale-90"
+                    aria-label="Account"
+                  >
+                    <InitialsAvatar name={user.displayName} color={user.avatarColor} size={26} rounded="full" className="ring-2 ring-gold-300" />
+                  </button>
+                </div>
+
+                {/* adjacent search bar — same height, same material as the pill (desktop) */}
+                <GlobalSearch user={user} variant="desktop" />
+
+                <div className="min-w-0 flex-1" />
+
+                {/* action cluster — every key on the same 40px pill rail */}
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  {showConsole && (
+                    <button
+                      onClick={() => setDrawerOpen(true)}
+                      aria-label="Open console menu"
+                      aria-haspopup="dialog"
+                      className="topbar-act lg:hidden grid h-10 w-10 shrink-0 place-items-center rounded-full bg-card animate-micro active:scale-90"
+                      style={{ border: "1px solid var(--op-edge)", boxShadow: "var(--op-e1)" }}
+                    >
+                      <Menu className="h-[18px] w-[18px]" strokeWidth={2.1} style={{ color: "var(--acc-deep)" }} />
+                    </button>
                   )}
-                </button>
+                  <GlobalSearch user={user} variant="mobile" />
+                  <ThemeToggle />
+                  <button
+                    onClick={() => nav.navigate("inbox", { focus: "notifications" })}
+                    className="topbar-act lg:hidden relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-card animate-micro active:scale-90"
+                    aria-label="Notifications"
+                    style={{ border: "1px solid var(--op-edge)", boxShadow: "var(--op-e1)" }}
+                  >
+                    <Bell className="h-[17px] w-[17px]" strokeWidth={1.75} style={{ color: "#e11d48" }} />
+                    {((boot?.unreadChat ?? 0) + (boot?.unreadNotifications ?? 0)) > 0 && (
+                      <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 flex items-center justify-center rounded-full text-[9px] font-bold text-white" style={{ background: "#d23849" }}>
+                        {((boot?.unreadChat ?? 0) + (boot?.unreadNotifications ?? 0)) > 9 ? "9+" : (boot?.unreadChat ?? 0) + (boot?.unreadNotifications ?? 0)}
+                      </span>
+                    )}
+                  </button>
+                </div>
               </div>
-            </div>
-          </header>
+            </header>
 
           <main
             key={screenKey}
@@ -810,7 +820,7 @@ function ThemeToggle() {
   return (
     <button
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-      className="p-2 rounded-xl bg-card animate-micro hover:brightness-95 active:scale-90"
+      className="topbar-act grid h-10 w-10 shrink-0 place-items-center rounded-full bg-card animate-micro hover:brightness-95 active:scale-90"
       style={{ border: "1px solid var(--op-edge)", boxShadow: "var(--op-e1)" }}
       aria-label="Toggle theme"
     >

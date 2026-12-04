@@ -3901,25 +3901,23 @@ html:not(.dark) .dim-holo {
    hotter core from v6.3 — intentionally untouched. */
 
 /* ╔══════════════════════════════════════════════════════════════╗
-   ║  PRISM v6.5 — TOPBAR BREATHING ROOM (every mode, one header)  ║
-   ║  The account badge (initials), the crest and the COMBONI OS   ║
-   ║  brand live in the same topbar for students, teachers and    ║
-   ║  directors alike. Fixed sizes + fixed gutters keep them from  ║
-   ║  ever crowding each other, at any viewport down to 320px.     ║
+   ║  PRISM v6.6 — ONE PILL HEADER (every mode, every role).       ║
+   ║  The crest, the COMBONI OS wordmark and the account badge     ║
+   ║  share a single left-aligned pill, height-matched to the      ║
+   ║  adjacent search bar: one 40px rail for students, teachers    ║
+   ║  and directors alike, optically aligned at every viewport.     ║
    ╚══════════════════════════════════════════════════════════════╝ */
 /* the crest glow may kiss its neighbours' padding, never their ink */
 header .topbar-crest::before { inset: -6px; }
 /* ultra-narrow phones (Galaxy Fold cover ≤344px, iPhone SE 320px):
-   the brand steps down a size, the gutters tighten by a hair and the
-   right-hand icon buttons slim their padding so badge, crest and
-   brand keep clear air between them */
+   the pill tightens its gutters, the brand steps down a size, the
+   divider yields and the action keys slim to 36px so pill + cluster
+   keep clear air between them down to 320px */
 @media (max-width: 359px) {
-  header .topbar-grid { column-gap: 5px; }
-  header .topbar-left { gap: 4px; }
-  header .topbar-center { gap: 6px; }
-  header .topbar-crest img { width: 18px !important; height: 25px !important; }
-  header .topbar-brand-text { font-size: 11px; letter-spacing: -0.01em; }
-  header button[aria-label="Search"],
-  header button[aria-label="Toggle theme"],
-  header button[aria-label="Notifications"] { padding: 6px; }
+  header .topbar-row { column-gap: 4px; padding-left: 8px; padding-right: 8px; }
+  header .topbar-brand { gap: 5px; padding-left: 8px; padding-right: 6px; height: 36px; }
+  header .topbar-crest img { width: 16px !important; height: 22px !important; }
+  header .topbar-brand-text { font-size: 10.5px; letter-spacing: -0.01em; }
+  header .topbar-divider { display: none; }
+  header .topbar-act { width: 36px; height: 36px; }
 }
