@@ -9,7 +9,26 @@ creates `factsdoyouknow3-sketch/comboni-school-os` (Public + README), or a
 Spoon-Knife fork appears, run the original runbook below (adapt REPO in
 sweep-verify.mjs + raw URLs to the actual repo name first).
 
-## ZCode Sites track — DEPLOYED + VERIFIED 2026-12-05 05:36 (all crons for it deleted)
+## ZCode Sites track — DEPLOYED + VERIFIED 2026-12-05 06:51 (v6.5 header fix)
+SITE: https://comboni-school-mtg7.zai-ai.site (site 2128883228569690112)
+DEPLOYMENT 2128985575614926848 (function version 23, 51.6MB packed / 139MB
+unpacked / 2224 files): adds PRISM v6.5 topbar breathing room — MY badge
+shrunk (34/30→32/26px), crest 26→22px shrink-0, brand text responsive
+12.5/13.5/15px nowrap, fixed grid gutters, ≤359px ultra-narrow safeguard
+(Fold/iPhone SE). Applied uniformly to student/teacher/director modes.
+Rebuild procedure used (minimal-diff from known-good stage): sync 3 changed
+src files → next build in repo-stage → replace ONLY stage .next/server +
+.next/static + manifests + server.js (keep stage .next/node_modules with
+tiny real shim client-cdaf3085a11616f2 — hash unchanged — and keep root
+node_modules) → strip *.map/*.d.ts → test from /tmp (PORT=3123) → deploy.
+Verified live: / 200 + HTML references new CSS chunk 1fzdaj7az6am4.css
+(old 00j8tst26qxsj.css retired); v6.5 topbar rules in served CSS; login
+(student+teacher) 200; student/teacher home APIs live data; PWA
+manifest+sw+icons 200; agent-browser live geometry = local (badge→crest
+50px, brand→search 10px @390px); Daylight ink still static (anim none,
+bg none); Evening untouched. SW is network-first — no stale-cache risk.
+
+## Previous deployment 2026-12-05 05:36 (superseded by v23, kept for history)
 SITE: https://comboni-school-mtg7.zai-ai.site (site 2128883228569690112)
 DEPLOYMENT 2128966467749601280 (function version 22, 51.6MB packed / 139MB
 unpacked / 2224 files): Daylight-Ink styling pass + full PWA support.

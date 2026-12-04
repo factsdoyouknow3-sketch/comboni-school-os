@@ -176,7 +176,7 @@ export function GlobalSearch({ user }: { user: SessionUser }) {
       <button
         onClick={() => setOpen(true)}
         aria-label="Search"
-        className="lg:hidden relative p-2.5 rounded-xl bg-card border border-border  animate-micro"
+        className="lg:hidden relative p-2 rounded-xl bg-card border border-border  animate-micro"
       >
         <Search className="h-[18px] w-[18px]" strokeWidth={1.75} />
       </button>
