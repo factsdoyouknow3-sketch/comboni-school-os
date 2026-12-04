@@ -1,0 +1,42 @@
+[
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/assets-b64/school/gallery-27.jpg.b64",
+  "repo": "assets-b64/school/gallery-27.jpg.b64",
+  "bytes": 17711
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/assets-b64/school/gallery-28.jpg.b64",
+  "repo": "assets-b64/school/gallery-28.jpg.b64",
+  "bytes": 25415
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/assets-b64/school/gallery-29.jpg.b64",
+  "repo": "assets-b64/school/gallery-29.jpg.b64",
+  "bytes": 22485
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/assets-b64/school/gallery-3.jpg.b64",
+  "repo": "assets-b64/school/gallery-3.jpg.b64",
+  "bytes": 41864
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/assets-b64/school/gallery-30.jpg.b64",
+  "repo": "assets-b64/school/gallery-30.jpg.b64",
+  "bytes": 31368
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/assets-b64/school/gallery-31.jpg.b64",
+  "repo": "assets-b64/school/gallery-31.jpg.b64",
+  "bytes": 26367
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/assets-b64/school/gallery-32.jpg.b64",
+  "repo": "assets-b64/school/gallery-32.jpg.b64",
+  "bytes": 11940
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/assets-b64/school/gallery-33.jpg.b64",
+  "repo": "assets-b64/school/gallery-33.jpg.b64",
+  "bytes": 17147
+ }
+]

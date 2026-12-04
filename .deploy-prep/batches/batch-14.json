@@ -1,0 +1,37 @@
+[
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-attendance.tsx",
+  "repo": "src/components/screens/admin-attendance.tsx",
+  "bytes": 12432
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-audit.tsx",
+  "repo": "src/components/screens/admin-audit.tsx",
+  "bytes": 15560
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-command-center.tsx",
+  "repo": "src/components/screens/admin-command-center.tsx",
+  "bytes": 22647
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-dashboard.tsx",
+  "repo": "src/components/screens/admin-dashboard.tsx",
+  "bytes": 33997
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-intake.tsx",
+  "repo": "src/components/screens/admin-intake.tsx",
+  "bytes": 51368
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-promotion.tsx",
+  "repo": "src/components/screens/admin-promotion.tsx",
+  "bytes": 31113
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-results.tsx",
+  "repo": "src/components/screens/admin-results.tsx",
+  "bytes": 11981
+ }
+]

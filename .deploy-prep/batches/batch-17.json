@@ -1,0 +1,42 @@
+[
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/feed.tsx",
+  "repo": "src/components/screens/feed.tsx",
+  "bytes": 37713
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/gallery.tsx",
+  "repo": "src/components/screens/gallery.tsx",
+  "bytes": 38125
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/guardian-child.tsx",
+  "repo": "src/components/screens/guardian-child.tsx",
+  "bytes": 29008
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/guardian-home.tsx",
+  "repo": "src/components/screens/guardian-home.tsx",
+  "bytes": 24936
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/news-compose.tsx",
+  "repo": "src/components/screens/news-compose.tsx",
+  "bytes": 20658
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/news-coverflow.tsx",
+  "repo": "src/components/screens/news-coverflow.tsx",
+  "bytes": 31400
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/notifications.tsx",
+  "repo": "src/components/screens/notifications.tsx",
+  "bytes": 11093
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/placeholder.tsx",
+  "repo": "src/components/screens/placeholder.tsx",
+  "bytes": 1258
+ }
+]
