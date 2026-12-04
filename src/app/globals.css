@@ -3877,3 +3877,25 @@ tbody tr td { border-top: 1px solid var(--border); }
   .deck-key:hover, .deck-key:active { transform: none; }
   .deck-key:hover .deck-key-chevron { transform: none; }
 }
+
+/* ╔══════════════════════════════════════════════════════════════╗
+   ║  PRISM v6.4 — DAYLIGHT INK. Daylight reads, it doesn't        ║
+   ║  shimmer: every holo text (the COMBONI OS brand, student      ║
+   ║  names, Attendance / Progress / Requests headings, and any    ║
+   ║  other holo ink in teacher, admin or guardian modes) settles   ║
+   ║  into ONE static, accent-true solid color in light mode.       ║
+   ║  The living iridescence remains an Evening-only pleasure.      ║
+   ╚══════════════════════════════════════════════════════════════╝ */
+html:not(.dark) .dim-holo {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  /* static daylight ink — the element's own accent, deepened to sit
+     legibly on the paper-warm canvas; no flow, no glow, no gradient */
+  color: color-mix(in srgb, var(--acc, #a16207) 64%, #211a10);
+  filter: none;
+  animation: none;
+  -webkit-text-stroke: 0;
+}
+/* Evening (.dark) keeps the full holo flow from PRISM v6.1 + the
+   hotter core from v6.3 — intentionally untouched. */
