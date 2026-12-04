@@ -11,6 +11,17 @@ sweep-verify.mjs + raw URLs to the actual repo name first).
 
 ## ZCode Sites track — DEPLOYED + VERIFIED 2026-12-05 07:21 (v6.6 one-pill header)
 SITE: https://comboni-school-mtg7.zai-ai.site (site 2128883228569690112)
+
+RE-VERIFIED 07:33 (user asked "update the z.ai web" — no redeploy needed):
+local trees (main src + repo-stage + deploy-stage) all carry the same v6.6
+state, live site byte-identical (CSS chunk 1u2acztw21wzu.css cmp-match, all
+10 live-referenced JS chunks cmp-match stage), login + student home API +
+PWA assets 200, agent-browser geometry re-confirmed on BOTH interfaces:
+student pill 181×40 y=8 + search 256×40 y=8 (6px gap, one 40px rail, DD
+badge inside pill), teacher identical (MY badge), mobile 390px pill 162×40,
+VLM screenshot check: single left pill (crest + COMBONI OS wordmark +
+account badge) + same-height search bar w/ Ctrl K chip on both roles.
+Conclusion: deployed site == latest local state; nothing to push.
 DEPLOYMENT 2128993083897237504 (51.6MB packed / 139.3MB unpacked / 2224 files):
 redesigned global header — ONE left-aligned brand pill enclosing crest +
 COMBONI OS wordmark + account avatar (hairline divider between brand and
