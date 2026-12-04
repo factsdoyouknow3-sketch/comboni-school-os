@@ -1,8 +1,25 @@
 # Comboni School OS — GitHub + Vercel Deployment Runbook
 
-State: FULLY PREPARED + VALIDATED. Waiting on ONE user action: create the
-GitHub repository (the GitHub plugin token lacks repo-creation scope — 403
-"Resource not accessible by integration").
+State: FULLY PREPARED + VALIDATED + AUTO-WATCHING. A cron watcher
+("Comboni deploy auto-resume", every 5 min) automatically executes the
+runbook below the moment the repo appears. Waiting on ONE user action:
+create the GitHub repository (the GitHub plugin token lacks repo-creation
+scope — 403 "Resource not accessible by integration"; never retry).
+
+## Post-restore repairs (2026-12-04)
+An environment restore dropped gitignored-but-manifested files (they were
+never git-tracked): `repo-stage/src/app/api/uploads/route.ts` (recreated
+from the main project version + upload-dir serverless adaptation,
+typechecked clean), `repo-stage/next-env.d.ts` (canonical), and
+`repo-stage/.env.example` (new). All three are now force-added to git so
+future restores keep them. batch-11.json byte count updated (2070→2043).
+Re-verified: root 16/16, batches 275/275, 291 unique repo paths.
+
+## Concurrency lock
+Before executing, check /home/z/my-project/.deploy-prep/DEPLOY_LOCK: if it
+exists and was modified <45 min ago, another run is in progress — stop.
+Otherwise write the current timestamp into it. Delete it when done
+(success OR failure).
 
 ## Target
 - GitHub repo: `factsdoyouknow3-sketch/comboni-school-os` (PUBLIC — raw URL
