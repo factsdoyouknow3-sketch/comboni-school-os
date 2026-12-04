@@ -5,6 +5,23 @@ const nextConfig: NextConfig = {
   /* LUMEN director AI parses PDF/DOCX on the server — keep these as
      external runtime requires instead of bundling them. */
   serverExternalPackages: ["pdf-parse", "mammoth"],
+  /* Turbopack's output tracing misses files that are only required
+     dynamically at runtime. Without these includes a standalone bundle
+     ships an incomplete @prisma/client/runtime and no pdf-parse/mammoth:
+     every database-touching route then crashes on clean deploys (works
+     locally only because the parent project's node_modules masks it). */
+  outputFileTracingIncludes: {
+    "/api/**": [
+      "./node_modules/@prisma/client/runtime/**",
+      "./node_modules/pdf-parse/**",
+      "./node_modules/mammoth/**",
+    ],
+    "/**": [
+      "./node_modules/@prisma/client/runtime/**",
+      "./node_modules/pdf-parse/**",
+      "./node_modules/mammoth/**",
+    ],
+  },
   /* config options here */
   typescript: {
     ignoreBuildErrors: true,
