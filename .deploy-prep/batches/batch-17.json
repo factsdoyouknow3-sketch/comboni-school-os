@@ -1,42 +1,37 @@
 [
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/feed.tsx",
-  "repo": "src/components/screens/feed.tsx",
-  "bytes": 37713
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-attendance.tsx",
+  "repo": "src/components/screens/admin-attendance.tsx",
+  "bytes": 12432
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/gallery.tsx",
-  "repo": "src/components/screens/gallery.tsx",
-  "bytes": 38125
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-audit.tsx",
+  "repo": "src/components/screens/admin-audit.tsx",
+  "bytes": 15560
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/guardian-child.tsx",
-  "repo": "src/components/screens/guardian-child.tsx",
-  "bytes": 29008
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-command-center.tsx",
+  "repo": "src/components/screens/admin-command-center.tsx",
+  "bytes": 22647
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/guardian-home.tsx",
-  "repo": "src/components/screens/guardian-home.tsx",
-  "bytes": 24936
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-dashboard.tsx",
+  "repo": "src/components/screens/admin-dashboard.tsx",
+  "bytes": 33997
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/news-compose.tsx",
-  "repo": "src/components/screens/news-compose.tsx",
-  "bytes": 20658
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-intake.tsx",
+  "repo": "src/components/screens/admin-intake.tsx",
+  "bytes": 51368
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/news-coverflow.tsx",
-  "repo": "src/components/screens/news-coverflow.tsx",
-  "bytes": 31400
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-promotion.tsx",
+  "repo": "src/components/screens/admin-promotion.tsx",
+  "bytes": 31113
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/notifications.tsx",
-  "repo": "src/components/screens/notifications.tsx",
-  "bytes": 11093
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/placeholder.tsx",
-  "repo": "src/components/screens/placeholder.tsx",
-  "bytes": 1258
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-results.tsx",
+  "repo": "src/components/screens/admin-results.tsx",
+  "bytes": 11981
  }
 ]

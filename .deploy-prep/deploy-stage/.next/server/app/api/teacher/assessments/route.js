@@ -1,9 +1,9 @@
 var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/api/teacher/assessments/route.js")
-R.c("server/chunks/[root-of-the-server]__0r_9hpw28f0yb._.js")
-R.c("server/chunks/src_lib_compute_ts_1f-wlt49f7-lu._.js")
-R.c("server/chunks/[root-of-the-server]__189cpoqm8jved._.js")
-R.c("server/chunks/_06c-6aqnfgx6s._.js")
-R.c("server/chunks/_1f6_astmx9xhv._.js")
-R.c("server/chunks/1oeh_server_app_api_teacher_assessments_route_actions_mjs_1cig9dob_x9it._.js")
-R.m(67019)
-module.exports=R.m(67019).exports
+R.c("server/chunks/[root-of-the-server]__1e0d2s91lxo_o._.js")
+R.c("server/chunks/_deploy-prep_repo-stage_src_lib_compute_ts_02kgg3_6kaqpl._.js")
+R.c("server/chunks/[root-of-the-server]__0xord9jhlgz7t._.js")
+R.c("server/chunks/_deploy-prep_repo-stage_1ubusrc82kmq-._.js")
+R.c("server/chunks/_deploy-prep_repo-stage_10qq23xullezi._.js")
+R.c("server/chunks/130m_server_app_api_teacher_assessments_route_actions_mjs_0aivxsrw7lj32._.js")
+R.m(33923)
+module.exports=R.m(33923).exports

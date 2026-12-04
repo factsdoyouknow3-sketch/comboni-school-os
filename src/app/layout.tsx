@@ -3,6 +3,7 @@ import { Fraunces, Outfit, Bricolage_Grotesque, Sora, Caveat } from "next/font/g
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "next-themes";
+import { PWARegister } from "@/components/app/pwa-register";
 
 const outfit = Outfit({
   variable: "--font-outfit",
@@ -30,7 +31,20 @@ export const metadata: Metadata = {
   },
   description:
     "The digital operating system of Saint Daniel Comboni Catholic Secondary & Preparatory School, Hawassa — students, academics, attendance, results, timetables and school life, always more, always better.",
-  icons: { icon: "/logo.svg", apple: "/logo.svg" },
+  icons: {
+    icon: [
+      { url: "/logo.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Comboni OS",
+  },
 };
 
 export const viewport: Viewport = {
@@ -53,6 +67,7 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           {children}
           <Toaster />
+          <PWARegister />
         </ThemeProvider>
       </body>
     </html>

@@ -1,3 +1,0 @@
-module.exports=[96888,a=>{"use strict";var b=a.i(14747);function c(){if(!process.env.VERCEL)return b.default.join(process.cwd(),"uploads");let a=process.env.COMBONI_DB_DIR??(process.env.DATA_DIR?b.default.join(process.env.DATA_DIR,"comboni"):"/tmp/comboni");return b.default.join(a,"uploads")}a.s(["C",0,function(a){return b.default.join(c(),b.default.basename(a))},"e",0,c])},24868,(a,b,c)=>{b.exports=a.x("fs/promises",()=>require("fs/promises"))}];
-
-//# sourceMappingURL=%5Broot-of-the-server%5D__00s1kbc7encj1._.js.map

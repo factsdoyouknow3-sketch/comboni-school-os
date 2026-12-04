@@ -1,132 +1,42 @@
 [
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/teacher-results.tsx",
-  "repo": "src/components/screens/teacher-results.tsx",
-  "bytes": 83474
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/feed.tsx",
+  "repo": "src/components/screens/feed.tsx",
+  "bytes": 37713
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/teacher-section-results.tsx",
-  "repo": "src/components/screens/teacher-section-results.tsx",
-  "bytes": 17497
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/gallery.tsx",
+  "repo": "src/components/screens/gallery.tsx",
+  "bytes": 38125
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/teacher-subjects.tsx",
-  "repo": "src/components/screens/teacher-subjects.tsx",
-  "bytes": 14574
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/guardian-child.tsx",
+  "repo": "src/components/screens/guardian-child.tsx",
+  "bytes": 29008
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/timetables.tsx",
-  "repo": "src/components/screens/timetables.tsx",
-  "bytes": 1035
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/guardian-home.tsx",
+  "repo": "src/components/screens/guardian-home.tsx",
+  "bytes": 24936
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/spatial/dimension.tsx",
-  "repo": "src/components/spatial/dimension.tsx",
-  "bytes": 5273
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/news-compose.tsx",
+  "repo": "src/components/screens/news-compose.tsx",
+  "bytes": 20658
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/spatial/system.tsx",
-  "repo": "src/components/spatial/system.tsx",
-  "bytes": 6675
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/news-coverflow.tsx",
+  "repo": "src/components/screens/news-coverflow.tsx",
+  "bytes": 31400
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/accordion.tsx",
-  "repo": "src/components/ui/accordion.tsx",
-  "bytes": 2053
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/notifications.tsx",
+  "repo": "src/components/screens/notifications.tsx",
+  "bytes": 11093
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/alert-dialog.tsx",
-  "repo": "src/components/ui/alert-dialog.tsx",
-  "bytes": 3864
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/alert.tsx",
-  "repo": "src/components/ui/alert.tsx",
-  "bytes": 1614
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/aspect-ratio.tsx",
-  "repo": "src/components/ui/aspect-ratio.tsx",
-  "bytes": 280
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/avatar.tsx",
-  "repo": "src/components/ui/avatar.tsx",
-  "bytes": 1097
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/badge.tsx",
-  "repo": "src/components/ui/badge.tsx",
-  "bytes": 1631
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/breadcrumb.tsx",
-  "repo": "src/components/ui/breadcrumb.tsx",
-  "bytes": 2357
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/button.tsx",
-  "repo": "src/components/ui/button.tsx",
-  "bytes": 2123
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/calendar.tsx",
-  "repo": "src/components/ui/calendar.tsx",
-  "bytes": 7660
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/card.tsx",
-  "repo": "src/components/ui/card.tsx",
-  "bytes": 1989
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/carousel.tsx",
-  "repo": "src/components/ui/carousel.tsx",
-  "bytes": 5556
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/chart.tsx",
-  "repo": "src/components/ui/chart.tsx",
-  "bytes": 9781
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/checkbox.tsx",
-  "repo": "src/components/ui/checkbox.tsx",
-  "bytes": 1226
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/collapsible.tsx",
-  "repo": "src/components/ui/collapsible.tsx",
-  "bytes": 800
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/command.tsx",
-  "repo": "src/components/ui/command.tsx",
-  "bytes": 4826
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/context-menu.tsx",
-  "repo": "src/components/ui/context-menu.tsx",
-  "bytes": 8222
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/dialog.tsx",
-  "repo": "src/components/ui/dialog.tsx",
-  "bytes": 3982
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/drawer.tsx",
-  "repo": "src/components/ui/drawer.tsx",
-  "bytes": 4255
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/dropdown-menu.tsx",
-  "repo": "src/components/ui/dropdown-menu.tsx",
-  "bytes": 8284
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/form.tsx",
-  "repo": "src/components/ui/form.tsx",
-  "bytes": 3759
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/placeholder.tsx",
+  "repo": "src/components/screens/placeholder.tsx",
+  "bytes": 1258
  }
 ]

@@ -107,7 +107,7 @@
         "transform": "lodash/{{member}}"
       }
     },
-    "outputFileTracingRoot": "/home/z/my-project/.deploy-prep/repo-stage",
+    "outputFileTracingRoot": "/home/z/my-project",
     "enablePrerenderSourceMaps": true,
     "cacheComponents": false,
     "cacheLife": {
@@ -361,14 +361,14 @@
         "./node_modules/mammoth/**"
       ]
     },
-    "repoRoot": "/home/z/my-project/.deploy-prep/repo-stage",
+    "repoRoot": "/home/z/my-project",
     "turbopack": {
-      "root": "/home/z/my-project/.deploy-prep/repo-stage"
+      "root": "/home/z/my-project"
     },
     "distDirRoot": ".next"
   },
   "appDir": "/home/z/my-project/.deploy-prep/repo-stage",
-  "relativeAppDir": "",
+  "relativeAppDir": ".deploy-prep/repo-stage",
   "files": [
     ".next/package.json",
     ".next/routes-manifest.json",

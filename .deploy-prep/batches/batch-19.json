@@ -1,37 +1,37 @@
 [
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/teacher-attendance.tsx",
-  "repo": "src/components/screens/teacher-attendance.tsx",
-  "bytes": 25745
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-teacher.tsx",
+  "repo": "src/components/screens/admin-teacher.tsx",
+  "bytes": 42358
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/teacher-cockpit.tsx",
-  "repo": "src/components/screens/teacher-cockpit.tsx",
-  "bytes": 12364
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-teachers.tsx",
+  "repo": "src/components/screens/admin-teachers.tsx",
+  "bytes": 21469
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/teacher-contact.tsx",
-  "repo": "src/components/screens/teacher-contact.tsx",
-  "bytes": 12997
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-term-progress.tsx",
+  "repo": "src/components/screens/admin-term-progress.tsx",
+  "bytes": 12807
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/teacher-family.tsx",
-  "repo": "src/components/screens/teacher-family.tsx",
-  "bytes": 12964
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-timetable.tsx",
+  "repo": "src/components/screens/admin-timetable.tsx",
+  "bytes": 36458
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/teacher-finish.tsx",
-  "repo": "src/components/screens/teacher-finish.tsx",
-  "bytes": 24709
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/announcements.tsx",
+  "repo": "src/components/screens/announcements.tsx",
+  "bytes": 9709
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/teacher-home.tsx",
-  "repo": "src/components/screens/teacher-home.tsx",
-  "bytes": 39036
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/chat.tsx",
+  "repo": "src/components/screens/chat.tsx",
+  "bytes": 76728
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/teacher-requests.tsx",
-  "repo": "src/components/screens/teacher-requests.tsx",
-  "bytes": 15842
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/director-ai.tsx",
+  "repo": "src/components/screens/director-ai.tsx",
+  "bytes": 950
  }
 ]

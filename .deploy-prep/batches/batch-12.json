@@ -1,32 +1,17 @@
 [
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/globals.css",
-  "repo": "src/app/globals.css",
-  "bytes": 152479
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/assets-b64/school/logo.png.b64",
+  "repo": "assets-b64/school/logo.png.b64",
+  "bytes": 138029
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/layout.tsx",
-  "repo": "src/app/layout.tsx",
-  "bytes": 1967
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/prisma/grade11-roster.txt",
+  "repo": "prisma/grade11-roster.txt",
+  "bytes": 9295
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/page.tsx",
-  "repo": "src/app/page.tsx",
-  "bytes": 373
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ai/ai-chat.tsx",
-  "repo": "src/components/ai/ai-chat.tsx",
-  "bytes": 18808
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/app/auth-gate.tsx",
-  "repo": "src/components/app/auth-gate.tsx",
-  "bytes": 3343
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/app/global-search.tsx",
-  "repo": "src/components/app/global-search.tsx",
-  "bytes": 12629
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/prisma/schema.prisma",
+  "repo": "prisma/schema.prisma",
+  "bytes": 21928
  }
 ]

@@ -9,7 +9,23 @@ creates `factsdoyouknow3-sketch/comboni-school-os` (Public + README), or a
 Spoon-Knife fork appears, run the original runbook below (adapt REPO in
 sweep-verify.mjs + raw URLs to the actual repo name first).
 
-## ZCode Sites track — STATUS 2026-12-05 02:05 (continuing via cron 562747)
+## ZCode Sites track — DEPLOYED + VERIFIED 2026-12-05 05:36 (all crons for it deleted)
+SITE: https://comboni-school-mtg7.zai-ai.site (site 2128883228569690112)
+DEPLOYMENT 2128966467749601280 (function version 22, 51.6MB packed / 139MB
+unpacked / 2224 files): Daylight-Ink styling pass + full PWA support.
+Verified live: GET / 200; login returns token; /api/student/home live data;
+manifest.webmanifest + sw.js + 4 icon files 200 (correct MIME types);
+service worker REGISTERED + ACTIVE on the live domain; offline reload serves
+the app shell; Daylight = static ink (anim none, bg none), Evening = holo
+shimmer (pr-holo 4.6s). Stage lives at .deploy-prep/deploy-stage (rebuilt
+from repo-stage with: npm ci → decode-assets → prisma generate → next
+build (NO VERCEL env) → copy mirror tree .next/standalone/.deploy-prep/
+repo-stage → + .next/static + start.sh + db/custom.db → prisma shim symlink
+→ tiny real dir → strip *.map/*.d.ts → drop pdf-parse+mammoth). PWA install:
+Chrome/Android "Install app", iOS Share→Add to Home Screen, desktop install
+icon. Login: dagim.darimo@student.csss.edu.et / comboni2026.
+
+## OLD STATUS 2026-12-05 02:05 (RESOLVED — kept for context)
 SITE: https://comboni-school-mtg7.zai-ai.site (site 2128883228569690112).
 GET / = 200 (static shell since build 7). ALL API routes = bare 500/0-byte
 instant = UNCAUGHT IMPORT-TIME CRASH (platform eats it; / is static so it
@@ -73,8 +89,8 @@ The GitHub MCP can only transfer UTF-8 text. Therefore:
 2. Push the 16 root files from `root-files.json` to `main` with ONE
    `push_files` call (read each local file; message "Deploy Comboni School
    OS — root configuration"). Root files are all small (max 3.7KB).
-3. Create branches `batch-01` … `batch-22` from `main` (`create_branch`).
-4. Launch 22 subagents (general-purpose, parallel waves of ~8) — see the
+3. Create branches `batch-01` … `batch-25` from `main` (`create_branch`).
+4. Launch 25 subagents (general-purpose, parallel waves of ~8) — see the
    subagent prompt template below. Each: push its manifest files to its
    branch, then byte-verify each file via raw.githubusercontent curl+cmp,
    retry failures (re-read + re-push that file, max 3 attempts).
@@ -82,8 +98,9 @@ The GitHub MCP can only transfer UTF-8 text. Therefore:
    each branch (authoritative check). Fix any persistent failures with
    targeted re-pushes.
 6. Merge sequentially: `create_pull_request(head=batch-NN, base=main)` +
-   `merge_pull_request(pullNumber, squash)` for NN = 01…22.
-7. `bun .deploy-prep/sweep-verify.mjs main` → must print ALL EXACT.
+   `merge_pull_request(pullNumber, squash)` for NN = 01…25.
+7. `bun .deploy-prep/sweep-verify.mjs main` → must print ALL EXACT
+   (300 files: 16 root + 284 batch, 25 batches).
 8. Tell user to import on Vercel: https://vercel.com/new → select
    comboni-school-os → Deploy (no env vars, no settings). After deploy,
    verify via VERCEL_MCP_LIST_DEPLOYMENTS / GET_RUNTIME_LOGS.
@@ -118,10 +135,11 @@ Steps:
 ```
 
 ## Batches
-22 batches (batch-01 … batch-22), 275 files, 3.9MB text total + 16 root
-files pushed separately. Batch manifests: `.deploy-prep/batches/*.json`.
-Batch 11 is the 58 assets-b64 photo files; batches 10/20/21/27 are the
-small ui/hook files; the rest are src/, prisma/, scripts/, public/ text.
+25 batches (batch-01 … batch-25), 284 files, 4.4MB text total + 16 root
+files pushed separately. Batch manifests: `.deploy-prep/batches/*.json`
+(regenerated 2026-12-05 after the PWA additions — they exactly mirror the
+repo-stage tree minus exclusions). The 63 b64 assets (58 school photos +
+5 PWA icons) decode to public/school + public/icons at build time.
 
 ## Key facts
 - Demo login (seeded): dagim.darimo@student.csss.edu.et / comboni2026

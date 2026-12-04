@@ -1,172 +1,52 @@
 [
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/hover-card.tsx",
-  "repo": "src/components/ui/hover-card.tsx",
-  "bytes": 1532
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/settings.tsx",
+  "repo": "src/components/screens/settings.tsx",
+  "bytes": 15087
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/input-otp.tsx",
-  "repo": "src/components/ui/input-otp.tsx",
-  "bytes": 2254
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/student-attendance.tsx",
+  "repo": "src/components/screens/student-attendance.tsx",
+  "bytes": 22194
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/input.tsx",
-  "repo": "src/components/ui/input.tsx",
-  "bytes": 967
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/student-home.tsx",
+  "repo": "src/components/screens/student-home.tsx",
+  "bytes": 34789
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/label.tsx",
-  "repo": "src/components/ui/label.tsx",
-  "bytes": 611
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/student-progress.tsx",
+  "repo": "src/components/screens/student-progress.tsx",
+  "bytes": 20648
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/menubar.tsx",
-  "repo": "src/components/ui/menubar.tsx",
-  "bytes": 8394
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/student-report-card.tsx",
+  "repo": "src/components/screens/student-report-card.tsx",
+  "bytes": 24315
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/navigation-menu.tsx",
-  "repo": "src/components/ui/navigation-menu.tsx",
-  "bytes": 6664
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/student-requests.tsx",
+  "repo": "src/components/screens/student-requests.tsx",
+  "bytes": 18872
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/pagination.tsx",
-  "repo": "src/components/ui/pagination.tsx",
-  "bytes": 2712
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/student-subjects.tsx",
+  "repo": "src/components/screens/student-subjects.tsx",
+  "bytes": 41854
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/popover.tsx",
-  "repo": "src/components/ui/popover.tsx",
-  "bytes": 1635
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/student-timetable.tsx",
+  "repo": "src/components/screens/student-timetable.tsx",
+  "bytes": 15875
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/progress.tsx",
-  "repo": "src/components/ui/progress.tsx",
-  "bytes": 740
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/student-top50.tsx",
+  "repo": "src/components/screens/student-top50.tsx",
+  "bytes": 5325
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/radio-group.tsx",
-  "repo": "src/components/ui/radio-group.tsx",
-  "bytes": 1466
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/resizable.tsx",
-  "repo": "src/components/ui/resizable.tsx",
-  "bytes": 2028
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/scroll-area.tsx",
-  "repo": "src/components/ui/scroll-area.tsx",
-  "bytes": 1645
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/select.tsx",
-  "repo": "src/components/ui/select.tsx",
-  "bytes": 6253
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/separator.tsx",
-  "repo": "src/components/ui/separator.tsx",
-  "bytes": 699
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/sheet.tsx",
-  "repo": "src/components/ui/sheet.tsx",
-  "bytes": 4090
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/sidebar.tsx",
-  "repo": "src/components/ui/sidebar.tsx",
-  "bytes": 21633
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/skeleton.tsx",
-  "repo": "src/components/ui/skeleton.tsx",
-  "bytes": 276
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/slider.tsx",
-  "repo": "src/components/ui/slider.tsx",
-  "bytes": 2001
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/sonner.tsx",
-  "repo": "src/components/ui/sonner.tsx",
-  "bytes": 564
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/switch.tsx",
-  "repo": "src/components/ui/switch.tsx",
-  "bytes": 1177
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/table.tsx",
-  "repo": "src/components/ui/table.tsx",
-  "bytes": 2448
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/tabs.tsx",
-  "repo": "src/components/ui/tabs.tsx",
-  "bytes": 1969
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/textarea.tsx",
-  "repo": "src/components/ui/textarea.tsx",
-  "bytes": 759
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/toast.tsx",
-  "repo": "src/components/ui/toast.tsx",
-  "bytes": 4829
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/toaster.tsx",
-  "repo": "src/components/ui/toaster.tsx",
-  "bytes": 785
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/toggle-group.tsx",
-  "repo": "src/components/ui/toggle-group.tsx",
-  "bytes": 1925
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/toggle.tsx",
-  "repo": "src/components/ui/toggle.tsx",
-  "bytes": 1570
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/ui/tooltip.tsx",
-  "repo": "src/components/ui/tooltip.tsx",
-  "bytes": 1891
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/hooks/use-mobile.ts",
-  "repo": "src/hooks/use-mobile.ts",
-  "bytes": 565
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/hooks/use-toast.ts",
-  "repo": "src/hooks/use-toast.ts",
-  "bytes": 3917
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/lib/ai/agent.ts",
-  "repo": "src/lib/ai/agent.ts",
-  "bytes": 14030
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/lib/ai/file-parse.ts",
-  "repo": "src/lib/ai/file-parse.ts",
-  "bytes": 5417
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/lib/ai/teacher-agent.ts",
-  "repo": "src/lib/ai/teacher-agent.ts",
-  "bytes": 11013
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/lib/ai/teacher-tools.ts",
-  "repo": "src/lib/ai/teacher-tools.ts",
-  "bytes": 51867
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/teacher-ai.tsx",
+  "repo": "src/components/screens/teacher-ai.tsx",
+  "bytes": 1105
  }
 ]

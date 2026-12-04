@@ -14,6 +14,7 @@ function walk(dir, base = '') {
     if (statSync(abs).isDirectory()) {
       if (['node_modules','.next','.vercel','db'].includes(e)) continue;
       if (rel === 'public/school') continue; // decoded artifacts, rebuilt at build time
+      if (rel === 'public/icons') continue;  // PWA icons, decoded from assets-b64/icons
       out.push(...walk(abs, rel));
     } else {
       if (EXCLUDE_FILES.has(rel)) continue;

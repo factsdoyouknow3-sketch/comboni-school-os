@@ -1,9 +1,9 @@
 var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/api/admin/news/route.js")
-R.c("server/chunks/[root-of-the-server]__0r_9hpw28f0yb._.js")
-R.c("server/chunks/src_lib_compute_ts_1f-wlt49f7-lu._.js")
-R.c("server/chunks/[root-of-the-server]__189cpoqm8jved._.js")
-R.c("server/chunks/_06c-6aqnfgx6s._.js")
-R.c("server/chunks/_0_w0hqbdp0r9-._.js")
-R.c("server/chunks/_next-internal_server_app_api_admin_news_route_actions_mjs_16xcbpoz7_ggh._.js")
-R.m(34725)
-module.exports=R.m(34725).exports
+R.c("server/chunks/[root-of-the-server]__1e0d2s91lxo_o._.js")
+R.c("server/chunks/_deploy-prep_repo-stage_src_lib_compute_ts_02kgg3_6kaqpl._.js")
+R.c("server/chunks/[root-of-the-server]__0xord9jhlgz7t._.js")
+R.c("server/chunks/_deploy-prep_repo-stage_1ubusrc82kmq-._.js")
+R.c("server/chunks/_deploy-prep_repo-stage_1057vf07-fso9._.js")
+R.c("server/chunks/10h0__next-internal_server_app_api_admin_news_route_actions_mjs_207n34bzpl96x._.js")
+R.m(64475)
+module.exports=R.m(64475).exports

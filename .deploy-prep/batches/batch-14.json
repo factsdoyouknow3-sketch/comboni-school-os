@@ -1,37 +1,302 @@
 [
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-attendance.tsx",
-  "repo": "src/components/screens/admin-attendance.tsx",
-  "bytes": 12432
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/students/[id]/guardian-links/route.ts",
+  "repo": "src/app/api/admin/students/[id]/guardian-links/route.ts",
+  "bytes": 3798
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-audit.tsx",
-  "repo": "src/components/screens/admin-audit.tsx",
-  "bytes": 15560
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/students/[id]/outreach/route.ts",
+  "repo": "src/app/api/admin/students/[id]/outreach/route.ts",
+  "bytes": 2949
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-command-center.tsx",
-  "repo": "src/components/screens/admin-command-center.tsx",
-  "bytes": 22647
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/students/[id]/roll/route.ts",
+  "repo": "src/app/api/admin/students/[id]/roll/route.ts",
+  "bytes": 3190
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-dashboard.tsx",
-  "repo": "src/components/screens/admin-dashboard.tsx",
-  "bytes": 33997
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/students/[id]/route.ts",
+  "repo": "src/app/api/admin/students/[id]/route.ts",
+  "bytes": 6352
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-intake.tsx",
-  "repo": "src/components/screens/admin-intake.tsx",
-  "bytes": 51368
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/students/route.ts",
+  "repo": "src/app/api/admin/students/route.ts",
+  "bytes": 1833
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-promotion.tsx",
-  "repo": "src/components/screens/admin-promotion.tsx",
-  "bytes": 31113
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/teacher-permissions/route.ts",
+  "repo": "src/app/api/admin/teacher-permissions/route.ts",
+  "bytes": 2015
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-results.tsx",
-  "repo": "src/components/screens/admin-results.tsx",
-  "bytes": 11981
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/teachers/[id]/route.ts",
+  "repo": "src/app/api/admin/teachers/[id]/route.ts",
+  "bytes": 9785
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/teachers/route.ts",
+  "repo": "src/app/api/admin/teachers/route.ts",
+  "bytes": 1744
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/term-completion/route.ts",
+  "repo": "src/app/api/admin/term-completion/route.ts",
+  "bytes": 2174
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/timetable/route.ts",
+  "repo": "src/app/api/admin/timetable/route.ts",
+  "bytes": 5382
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/announcements/route.ts",
+  "repo": "src/app/api/announcements/route.ts",
+  "bytes": 648
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/auth/demo-accounts/route.ts",
+  "repo": "src/app/api/auth/demo-accounts/route.ts",
+  "bytes": 3177
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/auth/login/route.ts",
+  "repo": "src/app/api/auth/login/route.ts",
+  "bytes": 2058
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/auth/logout/route.ts",
+  "repo": "src/app/api/auth/logout/route.ts",
+  "bytes": 187
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/auth/me/route.ts",
+  "repo": "src/app/api/auth/me/route.ts",
+  "bytes": 190
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/auth/reset-password/route.ts",
+  "repo": "src/app/api/auth/reset-password/route.ts",
+  "bytes": 2707
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/bootstrap/route.ts",
+  "repo": "src/app/api/bootstrap/route.ts",
+  "bytes": 1452
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/chat/contacts/route.ts",
+  "repo": "src/app/api/chat/contacts/route.ts",
+  "bytes": 7525
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/chat/conversations/[id]/messages/route.ts",
+  "repo": "src/app/api/chat/conversations/[id]/messages/route.ts",
+  "bytes": 6772
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/chat/conversations/route.ts",
+  "repo": "src/app/api/chat/conversations/route.ts",
+  "bytes": 1485
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/chat/messages/[id]/route.ts",
+  "repo": "src/app/api/chat/messages/[id]/route.ts",
+  "bytes": 992
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/chat/route.ts",
+  "repo": "src/app/api/chat/route.ts",
+  "bytes": 2562
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/diag/route.ts",
+  "repo": "src/app/api/diag/route.ts",
+  "bytes": 4161
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/director-ai/chat/route.ts",
+  "repo": "src/app/api/director-ai/chat/route.ts",
+  "bytes": 4738
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/events/route.ts",
+  "repo": "src/app/api/events/route.ts",
+  "bytes": 582
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/files/[id]/route.ts",
+  "repo": "src/app/api/files/[id]/route.ts",
+  "bytes": 1823
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/gallery/route.ts",
+  "repo": "src/app/api/gallery/route.ts",
+  "bytes": 677
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/guardian/child/route.ts",
+  "repo": "src/app/api/guardian/child/route.ts",
+  "bytes": 5957
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/guardian/message/route.ts",
+  "repo": "src/app/api/guardian/message/route.ts",
+  "bytes": 2569
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/guardian/overview/route.ts",
+  "repo": "src/app/api/guardian/overview/route.ts",
+  "bytes": 6500
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/news/route.ts",
+  "repo": "src/app/api/news/route.ts",
+  "bytes": 638
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/notifications/route.ts",
+  "repo": "src/app/api/notifications/route.ts",
+  "bytes": 1046
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/rankings/top50/route.ts",
+  "repo": "src/app/api/rankings/top50/route.ts",
+  "bytes": 2269
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/route.ts",
+  "repo": "src/app/api/route.ts",
+  "bytes": 134
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/search/route.ts",
+  "repo": "src/app/api/search/route.ts",
+  "bytes": 7422
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/source-info/route.ts",
+  "repo": "src/app/api/source-info/route.ts",
+  "bytes": 998
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/student/activity/route.ts",
+  "repo": "src/app/api/student/activity/route.ts",
+  "bytes": 2985
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/student/ask-result/route.ts",
+  "repo": "src/app/api/student/ask-result/route.ts",
+  "bytes": 2900
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/student/attendance/route.ts",
+  "repo": "src/app/api/student/attendance/route.ts",
+  "bytes": 1868
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/student/home/route.ts",
+  "repo": "src/app/api/student/home/route.ts",
+  "bytes": 4166
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/student/profile/route.ts",
+  "repo": "src/app/api/student/profile/route.ts",
+  "bytes": 4035
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/student/progress/route.ts",
+  "repo": "src/app/api/student/progress/route.ts",
+  "bytes": 7432
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/student/report-card/route.ts",
+  "repo": "src/app/api/student/report-card/route.ts",
+  "bytes": 11247
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/student/requests/route.ts",
+  "repo": "src/app/api/student/requests/route.ts",
+  "bytes": 1167
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/student/subjects/route.ts",
+  "repo": "src/app/api/student/subjects/route.ts",
+  "bytes": 662
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/student/timetable/route.ts",
+  "repo": "src/app/api/student/timetable/route.ts",
+  "bytes": 504
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/teacher-ai/chat/route.ts",
+  "repo": "src/app/api/teacher-ai/chat/route.ts",
+  "bytes": 5261
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/teacher/assessments/[id]/publish/route.ts",
+  "repo": "src/app/api/teacher/assessments/[id]/publish/route.ts",
+  "bytes": 4072
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/teacher/assessments/[id]/route.ts",
+  "repo": "src/app/api/teacher/assessments/[id]/route.ts",
+  "bytes": 4800
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/teacher/assessments/route.ts",
+  "repo": "src/app/api/teacher/assessments/route.ts",
+  "bytes": 3674
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/teacher/attendance/route.ts",
+  "repo": "src/app/api/teacher/attendance/route.ts",
+  "bytes": 2836
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/teacher/home/route.ts",
+  "repo": "src/app/api/teacher/home/route.ts",
+  "bytes": 3951
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/teacher/outreach/route.ts",
+  "repo": "src/app/api/teacher/outreach/route.ts",
+  "bytes": 5785
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/teacher/requests/route.ts",
+  "repo": "src/app/api/teacher/requests/route.ts",
+  "bytes": 1635
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/teacher/section-results/route.ts",
+  "repo": "src/app/api/teacher/section-results/route.ts",
+  "bytes": 4886
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/teacher/semester-finish/route.ts",
+  "repo": "src/app/api/teacher/semester-finish/route.ts",
+  "bytes": 9313
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/teacher/term-completion/route.ts",
+  "repo": "src/app/api/teacher/term-completion/route.ts",
+  "bytes": 3214
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/teacher/timetable/route.ts",
+  "repo": "src/app/api/teacher/timetable/route.ts",
+  "bytes": 497
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/timetable/route.ts",
+  "repo": "src/app/api/timetable/route.ts",
+  "bytes": 2870
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/uploads/route.ts",
+  "repo": "src/app/api/uploads/route.ts",
+  "bytes": 2043
  }
 ]

@@ -1,52 +1,37 @@
 [
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/lib/ai/tools.ts",
-  "repo": "src/lib/ai/tools.ts",
-  "bytes": 64175
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/teacher-attendance.tsx",
+  "repo": "src/components/screens/teacher-attendance.tsx",
+  "bytes": 25745
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/lib/api.ts",
-  "repo": "src/lib/api.ts",
-  "bytes": 1993
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/teacher-cockpit.tsx",
+  "repo": "src/components/screens/teacher-cockpit.tsx",
+  "bytes": 12364
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/lib/auth.ts",
-  "repo": "src/lib/auth.ts",
-  "bytes": 5566
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/teacher-contact.tsx",
+  "repo": "src/components/screens/teacher-contact.tsx",
+  "bytes": 12997
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/lib/compute.ts",
-  "repo": "src/lib/compute.ts",
-  "bytes": 9596
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/teacher-family.tsx",
+  "repo": "src/components/screens/teacher-family.tsx",
+  "bytes": 12964
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/lib/daily-attendance.ts",
-  "repo": "src/lib/daily-attendance.ts",
-  "bytes": 5146
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/teacher-finish.tsx",
+  "repo": "src/components/screens/teacher-finish.tsx",
+  "bytes": 24709
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/lib/lumina.ts",
-  "repo": "src/lib/lumina.ts",
-  "bytes": 2442
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/teacher-home.tsx",
+  "repo": "src/components/screens/teacher-home.tsx",
+  "bytes": 39036
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/lib/school.ts",
-  "repo": "src/lib/school.ts",
-  "bytes": 1259
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/lib/store.ts",
-  "repo": "src/lib/store.ts",
-  "bytes": 3044
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/lib/use-school-year.ts",
-  "repo": "src/lib/use-school-year.ts",
-  "bytes": 761
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/lib/utils.ts",
-  "repo": "src/lib/utils.ts",
-  "bytes": 166
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/teacher-requests.tsx",
+  "repo": "src/components/screens/teacher-requests.tsx",
+  "bytes": 15842
  }
 ]

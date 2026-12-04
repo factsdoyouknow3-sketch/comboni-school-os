@@ -1,147 +1,37 @@
 [
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/prisma/seed.ts",
-  "repo": "prisma/seed.ts",
-  "bytes": 59209
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/assets-b64/school/gallery-47.jpg.b64",
+  "repo": "assets-b64/school/gallery-47.jpg.b64",
+  "bytes": 32519
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/public/logo.svg",
-  "repo": "public/logo.svg",
-  "bytes": 3864
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/assets-b64/school/gallery-48.jpg.b64",
+  "repo": "assets-b64/school/gallery-48.jpg.b64",
+  "bytes": 25143
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/public/robots.txt",
-  "repo": "public/robots.txt",
-  "bytes": 160
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/assets-b64/school/gallery-49.jpg.b64",
+  "repo": "assets-b64/school/gallery-49.jpg.b64",
+  "bytes": 34213
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/scripts/backfill-daily-attendance.ts",
-  "repo": "scripts/backfill-daily-attendance.ts",
-  "bytes": 4438
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/assets-b64/school/gallery-5.jpg.b64",
+  "repo": "assets-b64/school/gallery-5.jpg.b64",
+  "bytes": 42476
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/scripts/package-source.mjs",
-  "repo": "scripts/package-source.mjs",
-  "bytes": 7075
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/assets-b64/school/gallery-50.jpg.b64",
+  "repo": "assets-b64/school/gallery-50.jpg.b64",
+  "bytes": 15494
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/scripts/seed-guardian.mjs",
-  "repo": "scripts/seed-guardian.mjs",
-  "bytes": 8811
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/assets-b64/school/gallery-51.jpg.b64",
+  "repo": "assets-b64/school/gallery-51.jpg.b64",
+  "bytes": 22266
  },
  {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/scripts/seed-guardians2.mjs",
-  "repo": "scripts/seed-guardians2.mjs",
-  "bytes": 2540
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/scripts/shorten-news.mjs",
-  "repo": "scripts/shorten-news.mjs",
-  "bytes": 4684
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/access-codes/route.ts",
-  "repo": "src/app/api/admin/access-codes/route.ts",
-  "bytes": 2717
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/ai/route.ts",
-  "repo": "src/app/api/admin/ai/route.ts",
-  "bytes": 23556
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/analytics/cell/route.ts",
-  "repo": "src/app/api/admin/analytics/cell/route.ts",
-  "bytes": 5561
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/analytics/route.ts",
-  "repo": "src/app/api/admin/analytics/route.ts",
-  "bytes": 8427
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/announcements/route.ts",
-  "repo": "src/app/api/admin/announcements/route.ts",
-  "bytes": 2373
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/assignments/route.ts",
-  "repo": "src/app/api/admin/assignments/route.ts",
-  "bytes": 5884
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/attendance/route.ts",
-  "repo": "src/app/api/admin/attendance/route.ts",
-  "bytes": 4386
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/audit/route.ts",
-  "repo": "src/app/api/admin/audit/route.ts",
-  "bytes": 709
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/control-center/route.ts",
-  "repo": "src/app/api/admin/control-center/route.ts",
-  "bytes": 2456
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/dashboard/route.ts",
-  "repo": "src/app/api/admin/dashboard/route.ts",
-  "bytes": 3199
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/events/route.ts",
-  "repo": "src/app/api/admin/events/route.ts",
-  "bytes": 1404
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/gallery/route.ts",
-  "repo": "src/app/api/admin/gallery/route.ts",
-  "bytes": 1717
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/guardians/route.ts",
-  "repo": "src/app/api/admin/guardians/route.ts",
-  "bytes": 1540
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/intake/route.ts",
-  "repo": "src/app/api/admin/intake/route.ts",
-  "bytes": 14630
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/news/route.ts",
-  "repo": "src/app/api/admin/news/route.ts",
-  "bytes": 2050
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/promotion/execute/route.ts",
-  "repo": "src/app/api/admin/promotion/execute/route.ts",
-  "bytes": 14024
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/promotion/preview/route.ts",
-  "repo": "src/app/api/admin/promotion/preview/route.ts",
-  "bytes": 7659
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/reset-password/route.ts",
-  "repo": "src/app/api/admin/reset-password/route.ts",
-  "bytes": 2255
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/results/route.ts",
-  "repo": "src/app/api/admin/results/route.ts",
-  "bytes": 1622
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/sections/route.ts",
-  "repo": "src/app/api/admin/sections/route.ts",
-  "bytes": 2732
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/students/[id]/guardian-links/route.ts",
-  "repo": "src/app/api/admin/students/[id]/guardian-links/route.ts",
-  "bytes": 3798
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/assets-b64/school/gallery-52.jpg.b64",
+  "repo": "assets-b64/school/gallery-52.jpg.b64",
+  "bytes": 24195
  }
 ]
