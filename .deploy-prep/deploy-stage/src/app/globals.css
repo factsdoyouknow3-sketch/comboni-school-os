@@ -4483,3 +4483,171 @@ header .topbar-crest::before { inset: -6px; }
   border: 1px solid rgba(217, 119, 6, .38);
   box-shadow: 0 10px 22px -10px rgba(217, 119, 6, .38);
 }
+
+/* ================================================================
+   PRISM v6.9 "SOLAR VIVID" — the Student Home in DAYLIGHT: the
+   muted creams and washed pastels retire, replaced by rich,
+   high-contrast color with bold rims and saturated dynamic fills
+   that carry the energy of the Evening theme into the sun. Every
+   rule is scoped :root:not(.dark) so dark mode keeps its exact
+   v6.7/v6.8 appearance. Text, data and icons untouched.
+   ================================================================ */
+
+/* —— 9.1 the hero — brighter ivory, bold gold rim, richer waves —— */
+:root:not(.dark) .pr-hero-v7 {
+  --acc-deep: #92400e; /* the GRADE • № ink, deepened for daylight */
+  --wv-a1: rgba(245, 158, 11, .55);
+  --wv-a2: rgba(252, 211, 77, .38);
+  --wv-a3: rgba(255, 251, 240, 0);
+  --wv-b1: rgba(255, 255, 255, .66);
+  --wv-b2: rgba(253, 230, 138, .42);
+  --wv-b3: rgba(255, 255, 255, 0);
+  background:
+    radial-gradient(120% 90% at 88% -6%, rgba(250, 204, 21, .5) 0%, rgba(250, 204, 21, 0) 46%),
+    radial-gradient(135% 92% at 16% 0%, #fffef9 0%, rgba(255, 254, 249, 0) 58%),
+    linear-gradient(177deg, #fefbf1 0%, #faf1d9 56%, #f4e6c1 100%);
+  border: 1.5px solid #d99006;
+  border-top: 1.5px solid #edb80a;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, .9),
+    0 12px 28px rgba(180, 130, 40, .18),
+    0 22px 48px -18px rgba(217, 119, 6, .22),
+    0 3px 8px -2px rgba(180, 130, 40, .12),
+    0 0 44px -8px rgba(245, 158, 11, .28);
+}
+/* the greeting word — warm sepia ink, no more gray */
+:root:not(.dark) .pr-hero-v7 .text-foreground\/80 { color: #713f12; }
+
+/* —— 9.2 the attendance gauge — bolder gold bezel, saturated arc —— */
+:root:not(.dark) .pr-ring-v7 {
+  --rg-bez1: #fef6d8;
+  --rg-bez2: #f0c64e;
+  --rg-bez3: #b0760e;
+  --rg-arc1: #fcd34d;
+  --rg-arc2: #f59e0b;
+  --rg-arc3: #c2610a;
+  --rg-well1: #fffef8;
+  --rg-well2: #f3e5b8;
+  --rg-track: rgba(180, 83, 9, .3);
+  --rg-halo1: rgba(217, 119, 6, .62);
+  --rg-halo2: rgba(255, 255, 255, .72);
+  --rg-edge: rgba(180, 83, 9, .5);
+  background: radial-gradient(circle at 34% 28%, #fffef8 0%, #f9efd0 58%, #f1dfa8 100%);
+  border: 1.5px solid rgba(180, 83, 9, .5);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, .95),
+    inset 0 -2px 4px rgba(146, 64, 14, .2),
+    0 9px 22px -6px rgba(217, 119, 6, .5),
+    0 2px 6px rgba(217, 119, 6, .22),
+    0 0 30px -6px rgba(245, 158, 11, .38);
+}
+/* the % sign and ATTEND wordmark — deep amber ink */
+:root:not(.dark) .pr-ring-v7 .text-muted-foreground { color: #92400e; }
+:root:not(.dark) .pr-ring-svg-v7 { filter: drop-shadow(0 3px 6px rgba(180, 83, 9, .38)); }
+
+/* —— 9.3 the what's-next capsule — warm cream under a bold amber rim —— */
+:root:not(.dark) .pr-capsule-v7 {
+  --cw1: rgba(245, 158, 11, .5);
+  --cw2: rgba(252, 211, 77, .34);
+  background:
+    radial-gradient(120% 130% at 100% 100%, rgba(245, 158, 11, .3) 0%, rgba(245, 158, 11, 0) 55%),
+    linear-gradient(178deg, #fffdf5 0%, #fbf1d5 58%, #f5e3ad 100%);
+  border: 1.5px solid #e5a30a;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, .92),
+    0 8px 20px -8px rgba(217, 119, 6, .28),
+    0 2px 6px -2px rgba(217, 119, 6, .16),
+    0 0 30px -10px rgba(245, 158, 11, .35);
+}
+/* clock, room and whisper lines — rich walnut ink */
+:root:not(.dark) .pr-capsule-v7 .text-muted-foreground { color: #7c4a08; }
+/* the FREE DAY / NEXT / AFTER SCHOOL chips — bolder amber keys */
+:root:not(.dark) .pr-capsule-v7 .op-chip {
+  background: rgba(245, 158, 11, .2);
+  color: #92400e;
+  border: 1px solid rgba(217, 119, 6, .48);
+  font-weight: 800;
+}
+
+/* —— 9.4 the AVERAGE slab — rich violet dynamic fill, bold rim —— */
+:root:not(.dark) .pr-avg-v7 {
+  background:
+    radial-gradient(120% 108% at 0% 0%, #f7efff 0%, rgba(247, 239, 255, 0) 55%),
+    radial-gradient(130% 118% at 100% 100%, rgba(139, 92, 246, .34) 0%, rgba(139, 92, 246, 0) 58%),
+    radial-gradient(90% 120% at 100% 0%, rgba(217, 70, 239, .16) 0%, rgba(217, 70, 239, 0) 50%),
+    linear-gradient(178deg, #fdfcff 0%, #f8f2fe 60%, #f0e5fd 100%);
+  border: 2px solid rgba(124, 58, 237, .52);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .95),
+    0 9px 22px -10px rgba(124, 58, 237, .42),
+    0 2px 6px -2px rgba(124, 58, 237, .2),
+    0 0 40px -12px rgba(139, 92, 246, .38);
+}
+/* the rim glow — thickened to ride the bold border, hot magenta→violet */
+:root:not(.dark) .pr-avg-v7::before {
+  inset: -2px;
+  padding: 2px;
+  background: linear-gradient(205deg,
+    rgba(236, 72, 153, .95) 0%,
+    rgba(192, 132, 252, .82) 22%,
+    rgba(139, 92, 246, .48) 46%,
+    rgba(139, 92, 246, 0) 68%,
+    rgba(139, 92, 246, 0) 100%);
+  filter: drop-shadow(0 0 8px rgba(192, 132, 252, .8));
+}
+/* the % sign and RECENT 5 rail — violet ink */
+:root:not(.dark) .pr-avg-v7 .text-muted-foreground { color: #6d28d9; }
+/* the AVERAGE side-label — violet ink too */
+:root:not(.dark) .pr-avg-v7 .op-rail-sub { color: #6d28d9; }
+/* the big average numeral — deep violet daylight ink */
+:root:not(.dark) .pr-avg-v7 .dim-holo { color: #5b21b6; }
+/* the five bars — glossier, glowing on the violet stage */
+:root:not(.dark) .pr-bar-v7 {
+  box-shadow:
+    inset 2px 0 3px rgba(255, 255, 255, .7),
+    inset -2px -2px 4px rgba(0, 0, 0, .16),
+    0 4px 9px -2px rgba(76, 29, 149, .42),
+    0 0 14px -4px rgba(139, 92, 246, .55);
+}
+
+/* —— 9.5 the step tiles — rich lavender & peach under bold rims —— */
+:root:not(.dark) .pr-card-lavender-v7 {
+  background:
+    radial-gradient(120% 100% at 0% 0%, #f6effe 0%, rgba(246, 239, 254, 0) 55%),
+    radial-gradient(110% 120% at 100% 100%, rgba(168, 85, 247, .18) 0%, rgba(168, 85, 247, 0) 55%),
+    linear-gradient(178deg, #fdfcff 0%, #f6effd 58%, #eee1fb 100%);
+  border: 2px solid rgba(139, 92, 246, .5);
+  border-top: 2px solid rgba(167, 139, 250, .8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .95),
+    0 8px 20px -9px rgba(139, 92, 246, .44),
+    0 2px 5px -2px rgba(139, 92, 246, .2);
+}
+:root:not(.dark) .pr-card-lavender-v7 .text-muted-foreground { color: #6d28d9; }
+:root:not(.dark) .pr-card-peach-v7 {
+  background:
+    radial-gradient(120% 100% at 100% 0%, #fff1e2 0%, rgba(255, 241, 226, 0) 52%),
+    radial-gradient(110% 120% at 0% 100%, rgba(244, 63, 94, .14) 0%, rgba(244, 63, 94, 0) 55%),
+    linear-gradient(178deg, #fffdf8 0%, #fdf0df 58%, #f9e0c4 100%);
+  border: 2px solid rgba(234, 88, 12, .48);
+  border-top: 2px solid rgba(251, 146, 60, .75);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .95),
+    0 8px 20px -9px rgba(234, 88, 12, .36),
+    0 2px 5px -2px rgba(234, 88, 12, .18);
+}
+:root:not(.dark) .pr-card-peach-v7 .text-muted-foreground { color: #9a3412; }
+
+/* —— 9.6 the Top 50 tag — a hotter, more saturated gold —— */
+:root:not(.dark) .top50-fab {
+  background: linear-gradient(180deg, #fde9a9 0%, #f7c24a 30%, #f0a11a 58%, #c07d0a 100%);
+  box-shadow:
+    inset 0 2.5px 0 rgba(255, 255, 255, .88),
+    inset 0 8px 12px -6px rgba(255, 255, 255, .5),
+    inset 0 -3px 0 rgba(0, 0, 0, .18),
+    0 6px 0 -1px #92400e,
+    0 18px 36px -10px rgba(217, 119, 6, .8);
+}
+
+/* —— 9.7 the archipelago labels — warm ink instead of gray —— */
+:root:not(.dark) nav[aria-label="Quick links"] .text-muted-foreground { color: #6b430a; }

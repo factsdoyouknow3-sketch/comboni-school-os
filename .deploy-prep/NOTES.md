@@ -1,5 +1,45 @@
 # Comboni School OS — Deployment Runbook
 
+## ZCode Sites track — DEPLOYED + VERIFIED 2026-12-05 17:24 +08 (v6.9 solar vivid)
+SITE: https://comboni-school-mtg7.zai-ai.site (site 2128883228569690112)
+DEPLOYMENT 2129144602999214080 (function version 27, 105.7MB packed / 198.5MB
+unpacked / 2227 files): PRISM v6.9 "Solar Vivid" — Student Home DAYLIGHT
+pass, per user request "Redesign the student mode home area for daylight
+use ... Replace muted tones with rich, high contrast colors ... bold
+borders and dynamic fills to match the energy of the dark theme". All
+rules scoped :root:not(.dark) in a new v6.9 block at globals.css EOF
+(comments get MINIFIED OUT — verify via rule values like #d99006, not
+"SOLAR VIVID"). LIGHT changes: hero brighter ivory + golden radial wash
++ 1.5px #d99006 rim + amber bloom; greeting word → sepia #713f12; grade
+ink #92400e (via --acc-deep on hero); ring bolder bezel (#b0760e track
+rgba(180,83,9,.3)) + 1.5px rim + glow, ATTEND/% → #92400e; capsule warm
+cream + 1.5px #e5a30a rim, clock/room/whisper → walnut #7c4a08, status
+chips → bold amber keys (weight 800); AVERAGE rich violet dynamic fill
+(3 radial washes) + 2px violet rim #7c3aed52 + hotter magenta→violet
+rim-glow (::before inset -2px/padding 2px rides the border) + Average
+label + %/RECENT 5 → #6d28d9 (NOTE: op-rail-sub carries its own gray —
+needs explicit .pr-avg-v7 .op-rail-sub override) + numeral #5b21b6 +
+bars stronger gloss/glow; LAST tile rich lavender + 2px violet rim;
+DAYS/DUE tile warm peach + 2px orange-rose rim, ink #9a3412; Top 50
+hotter gold; archipelago labels → #6b430a. NO text/data/icon changes
+(CSS-only). DARK: byte-exact v6.7 preserved (verified computed: 1px
+borders, dark grads, default gray ink). Pre-update v6.8 source preserved
+at .deploy-prep/src-snapshots/comboni-school-os-src-v6.8-pre-solar.zip;
+canonical public/downloads/comboni-school-os-src.zip regenerated = v6.9
+(17,798,001B). REBUILD (env restore had wiped node_modules in BOTH
+stages — full v6.7 recipe): sync globals.css → repo-stage npm ci →
+decode-assets (58+5) → cp db → prisma generate → next build → fresh
+assemble (mirror → deploy-stage + .next/static + start.sh + prisma shim
+client-cdaf3085a11616f2 real dir + strip map/d.ts + drop pdf-parse/
+mammoth, 198M) → /tmp test PORT=3123 VERCEL=1 COMBONI_DB_DIR=/tmp/comboni
+preseeded (login+home+zip 206/200/200) → deploy. Verified live: / 200 +
+NEW CSS chunk 30h4u2mqe0dup.css (both chunks cmp-match stage byte-exact),
+login 200, student home 200 (5062B), zip 206, agent-browser live light:
+hero rim #edb80a/#d99006 + avg 2px rgba(124,58,237,.52) + ink #6d28d9
+confirmed; dark live = v6.7 values exact; VLM live: "rich saturated
+colors / crisp readable typography / bold borders making cards pop ✓"
+(noted overlaps = intended offset-ring + detached-capsule design).
+
 ## DEV SERVER RECOVERY LESSON (2026-12-05 17:10 +08)
 Environment restore killed the :3000 dev server (no process, no dev.log).
 Plain `nohup bun run dev &` from a tool shell DIES silently when the shell
