@@ -9,6 +9,48 @@ creates `factsdoyouknow3-sketch/comboni-school-os` (Public + README), or a
 Spoon-Knife fork appears, run the original runbook below (adapt REPO in
 sweep-verify.mjs + raw URLs to the actual repo name first).
 
+## ZCode Sites track — DEPLOYED + VERIFIED 2026-12-05 09:38 +08 (v6.7 ivory relief)
+SITE: https://comboni-school-mtg7.zai-ai.site (site 2128883228569690112)
+DEPLOYMENT 2129027467110703104 (function version 25, 105.7MB packed /
+198.4MB unpacked / 2227 files): PRISM v6.7 "Ivory Relief" Student Home
+redesign — hero reshaped to one 28px ivory super-ellipse with two
+translucent SVG ribbon waves (bottom-left thick-at-corner + broader right
+diagonal arcing behind the gauge), gold top rim + 0 12px 28px
+rgba(180,130,40,.14) shadow, crest + sparkles + rays/floor removed; date
+pill → embossed metallic-gold 999px capsule w/ chevron; name → bronze-gold
+gradient text (drop-shadow relief); attendance → sculpted 3D bezel SVG
+(halo arcs, recessed well, glossy amber arc, top specular); what's-next
+strip → DETACHED 14px-below stadium capsule (32px) w/ amber squircle +
+chevron action key; AVERAGE → 26px lilac slab w/ violet-pink rim glow
+(::before mask-composite), purple bottom-right wave, violet jelly gem,
+5 glossy capsule bars (plum/amber/steel/sage/orchid), RECENT 5 chevron;
+LAST → 24px lavender + magenta gem + Chemistry chevron; DAYS → 24px peach
++ ruby gem; top50-fab → 999px metallic-gold pill. Full dark-mode parity.
+Files changed (2): student-home.tsx + globals.css (v6.7 block at EOF).
+GOTCHA fixed: .dark override of a background-clip:text class must
+re-declare -webkit-background-clip/background-clip AFTER its background
+shorthand (the shorthand resets clip to border-box → dark name rendered
+as a solid gold bar). NEW: public/downloads/ now ships 3 zips (canonical
+= after, plus -before-/-after-student-home-redesign named copies, each
+17MB, valid full-source snapshots; before-zip student-home md5
+a6faeab58994fbcd5adccd73adf0e243 verified byte-exact post-download).
+Rebuild (FULL — stage node_modules had been wiped by an env restore):
+sync 2 files → repo-stage npm ci → decode-assets → cp db → prisma
+generate → next build → fresh assemble: rm -rf deploy-stage; cp -a
+repo-stage/.next/standalone/.deploy-prep/repo-stage/. deploy-stage/ (the
+tracing-root mirror IS the stage: server.js + .next/{server,node_modules}
++ traced node_modules + src/public/db all inside it) + cp .next/static →
+deploy-stage/.next/static + restore start.sh → prisma shim
+(.next/node_modules/@prisma/client-cdaf3085a11616f2 symlink → tiny real
+dir: default.js + package.json only) → strip *.map/*.d.ts → drop
+pdf-parse+mammoth → add zips → /tmp test (PORT=3123 via start.sh, VERCEL=1
+auto) → deploy. Verified live: / 200 + NEW CSS chunk 2zqhl21rl2eud.css
+(old 1u2acztw21wzu retired) with v6.7 rules; login + student home + teacher
+home 200; all 3 /downloads/*.zip 206-range + full GET valid; live agent-
+browser geometry = local (hero 358x214, capsule 14px below, 5 bars, top50
+pill) in light AND dark; VLM confirms all v6.7 surfaces + name gradient
+text readable. Bottom-dock overlap = pre-existing design (unchanged).
+
 ## ZCode Sites track — DEPLOYED + VERIFIED 2026-12-05 07:21 (v6.6 one-pill header)
 SITE: https://comboni-school-mtg7.zai-ai.site (site 2128883228569690112)
 

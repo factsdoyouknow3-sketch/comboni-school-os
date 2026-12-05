@@ -5,16 +5,15 @@ import {
   animate, motion, useMotionValue, useReducedMotion, useTransform,
 } from "framer-motion";
 import {
-  Award, BookOpen, CalendarClock, CalendarHeart, Images,
+  Award, BookOpen, CalendarClock, CalendarHeart, ChevronRight, Images,
   MessageCircle, Newspaper, Radio, School, Sun, Sunrise, Sunset, TrendingUp,
   UserCheck, type LucideIcon,
 } from "lucide-react";
 import { api, useNav } from "@/lib/store";
 import {
-  CrestMark, ErrorState, SkeletonBlock, SubjectIcon, fmtClock, titleCaseName,
+  ErrorState, SkeletonBlock, SubjectIcon, fmtClock, titleCaseName,
 } from "@/components/school/atoms";
 import { cn } from "@/lib/utils";
-import { DimMotes, Pedestal, SparkleStar } from "@/components/spatial/dimension";
 import type { LessonSlot } from "@/lib/compute";
 
 type HomeData = {
@@ -53,15 +52,14 @@ function daysUntil(dateISO: string): number {
   return Math.ceil((new Date(dateISO).getTime() - Date.now()) / 86400000);
 }
 
-/** subject / personal accent colors drive the gem + slab accent tokens inline */
-function gemVars(color: string): React.CSSProperties {
-  return {
-    "--acc": color,
-    "--acc-2": color,
-    "--acc-deep": color,
-    "--acc-soft": `color-mix(in srgb, ${color} 12%, transparent)`,
-  } as React.CSSProperties;
-}
+/** PRISM v6.7 — the five glossy capsule-bar gradients, plum → amber → steel → sage → orchid */
+const PR_BAR_GRADIENTS = [
+  "linear-gradient(180deg, #c084fc 0%, #7e22ce 55%, #4c1d95 100%)",
+  "linear-gradient(180deg, #fcd34d 0%, #f59e0b 45%, #c2410c 100%)",
+  "linear-gradient(180deg, #cbd5e1 0%, #64748b 50%, #334155 100%)",
+  "linear-gradient(180deg, #a7f3d0 0%, #34d399 45%, #047857 100%)",
+  "linear-gradient(180deg, #f5d0fe 0%, #d946ef 50%, #a21caf 100%",
+];
 
 const CAT_ACC: Record<string, string> = {
   ACADEMIC: "op-acc-violet", FAITH: "op-acc-gold", COMMUNITY: "op-acc-teal",
@@ -121,7 +119,6 @@ export function StudentHome() {
         firstName={firstName}
         sectionLabel={data.student.sectionLabel}
         rollNumber={data.student.rollNumber}
-        avatarColor={data.student.avatarColor}
         rate={data.attendance.rate}
         present={data.attendance.present}
         total={data.attendance.total}
@@ -159,12 +156,14 @@ export function StudentHome() {
 }
 
 /* ================================================================
-   THE HERO — the Sky Deck stage: a bevel-cut slab with a
-   sculpted corner in the student's own accent, floating over a
-   gold perspective floor with god rays, drifting dust and twin
-   sparkle stars. The crest rides the top edge; the attendance
-   ring hangs off the right edge above its pedestal. The bottom
-   strip says what matters right now.
+   THE HERO — PRISM v6.7 "Ivory Relief": one wide, continuous
+   super-ellipse (28px) of pearlescent ivory carrying two
+   translucent 3D ribbon waves — one hugging the bottom-left edge,
+   thick at the corner; a broader one sweeping diagonally down the
+   right side, arcing behind and around the sculpted attendance
+   bezel. The date rides an embossed metallic-gold capsule, the
+   name is inked in bronze-gold relief, and the what's-next strip
+   floats free below as a detached stadium capsule.
    ================================================================ */
 type HeroStrip =
   | { kind: "lesson"; lesson: LessonSlot; live: boolean; countdown: number }
@@ -173,17 +172,16 @@ type HeroStrip =
   | { kind: "rest" };
 
 function PersonalHero({
-  greetingWord, GIcon, dateStr, firstName, sectionLabel, rollNumber, avatarColor,
+  greetingWord, GIcon, dateStr, firstName, sectionLabel, rollNumber,
   rate, present, total, isSchoolDay, strip,
   onOpenAttendance, onOpenTimetable, onOpenStripTarget,
 }: {
   greetingWord: string; GIcon: LucideIcon; dateStr: string; firstName: string;
-  sectionLabel: string; rollNumber: number; avatarColor: string | null;
+  sectionLabel: string; rollNumber: number;
   rate: number; present: number; total: number; isSchoolDay: boolean; strip: HeroStrip;
   onOpenAttendance: () => void; onOpenTimetable: () => void; onOpenStripTarget: (target: "feed" | "subjects") => void;
 }) {
   const reduce = useReducedMotion();
-  const personal = avatarColor ?? "#f59e0b";
 
   return (
     <motion.section
@@ -193,64 +191,61 @@ function PersonalHero({
       aria-label="Your day"
       className="op-rise op-rise-1 relative mt-1.5"
     >
-      {/* the sky-deck scene — clipped so floor, rays and dust stay contained */}
-      <div className="relative z-10 overflow-hidden pb-9">
-        <div className="relative">
-          {strip.kind === "lesson" && strip.live && (
-            <>
-              <span aria-hidden className="op-glow absolute inset-0 z-0 rounded-[1.75rem]" />
-              <span aria-hidden className="op-pulse absolute inset-0 z-0 rounded-[1.75rem]" />
-            </>
-          )}
-          <div className="op-bevel op-hero-cut relative z-10 overflow-hidden">
-            <div aria-hidden className="op-mesh absolute inset-0" />
+      {/* —— the ivory super-ellipse — one continuous hero surface —— */}
+      <div className="relative">
+        {strip.kind === "lesson" && strip.live && (
+          <>
+            <span aria-hidden className="op-glow absolute inset-0 z-0 rounded-[28px]" />
+            <span aria-hidden className="op-pulse absolute inset-0 z-0 rounded-[28px]" />
+          </>
+        )}
+        <div className="pr-hero-v7 relative z-10 overflow-hidden">
+          {/* the two translucent 3D ribbon waves */}
+          <svg aria-hidden className="pr-hero-waves" viewBox="0 0 400 250" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="prWvA" x1="0" y1="1" x2="0.85" y2="0.05">
+                <stop offset="0" style={{ stopColor: "var(--wv-a1)" }} />
+                <stop offset="0.6" style={{ stopColor: "var(--wv-a2)" }} />
+                <stop offset="1" style={{ stopColor: "var(--wv-a3)" }} />
+              </linearGradient>
+              <linearGradient id="prWvB" x1="1" y1="0" x2="0.15" y2="1">
+                <stop offset="0" style={{ stopColor: "var(--wv-b1)" }} />
+                <stop offset="0.55" style={{ stopColor: "var(--wv-b2)" }} />
+                <stop offset="1" style={{ stopColor: "var(--wv-b3)" }} />
+              </linearGradient>
+            </defs>
+            {/* ribbon II — the broader diagonal sweep down the right side, arcing behind the gauge */}
+            <path className="pr-wv" fill="url(#prWvB)" d="M400,18 C346,28 300,66 306,112 C310,150 326,186 348,214 C364,232 382,242 400,248 Z" />
+            <path fill="none" stroke="var(--wv-edge)" strokeWidth="1.4" opacity=".55" d="M400,18 C346,28 300,66 306,112 C310,150 326,186 348,214 C364,232 382,242 400,248" />
+            {/* ribbon I — hugs the bottom-left edge, thickening at the corner, tapering toward the centre */}
+            <path className="pr-wv" fill="url(#prWvA)" d="M0,146 C30,152 22,196 74,214 C124,231 168,238 212,242 L212,250 L0,250 Z" />
+            <path fill="none" stroke="var(--wv-edge)" strokeWidth="1.6" opacity=".65" d="M0,146 C30,152 22,196 74,214 C124,231 168,238 212,242" />
+          </svg>
+          {/* the amber aura where the right wave passes behind the gauge */}
+          <span aria-hidden className="pr-ring-blend-v7" />
+          <div className="relative p-5 pb-6">
+            {/* the date rides an embossed metallic-gold capsule */}
+            <span className="pr-date-pill-v7 text-[9.5px]">
+              <GIcon className="h-3 w-3" strokeWidth={2.2} />
+              {dateStr}
+              <ChevronRight className="h-2.5 w-2.5" strokeWidth={3.2} aria-hidden />
+            </span>
 
-            <div className="relative p-5 pb-8">
-              {/* date chip */}
-              <span className="op-chip py-1 px-2.5 text-[9.5px]">
-                <GIcon className="h-3 w-3" strokeWidth={2.2} />
-                {dateStr}
-              </span>
-
-              {/* greeting + name (ring hangs off to the right) */}
-              <div className="mt-3 min-h-[8.25rem] pr-24">
-                <p className="text-[15px] font-extrabold text-foreground/80">{greetingWord},</p>
-                <h1
-                  className="font-bricolage dim-holo text-[clamp(2.1rem,8.5vw,2.6rem)] font-extrabold leading-[1.05]"
-                  style={{ "--acc": personal, "--acc-2": "#fcd34d" } as React.CSSProperties}
-                >
-                  {firstName}
-                </h1>
-                <p className="op-num mt-2 text-[9.5px] font-bold tracking-[0.16em]" style={{ color: "var(--acc-deep)" }}>
-                  {sectionLabel.toUpperCase()} · №{String(rollNumber).padStart(2, "0")}
-                </p>
-              </div>
-
-              {/* the strip: what matters right now */}
-              <HeroStripRow
-                strip={strip}
-                isSchoolDay={isSchoolDay}
-                onOpenTimetable={onOpenTimetable}
-                onOpenTarget={onOpenStripTarget}
-              />
+            {/* greeting + name (the sculpted bezel hangs off to the right) */}
+            <div className="mt-3 min-h-[8.25rem] pr-24">
+              <p className="text-[15px] font-extrabold text-foreground/80">{greetingWord},</p>
+              <h1 className="pr-name-gold-v7 font-bricolage text-[clamp(2.1rem,8.5vw,2.6rem)] font-extrabold leading-[1.05]">
+                {firstName}
+              </h1>
+              <p className="op-num mt-2 text-[9.5px] font-bold tracking-[0.16em]" style={{ color: "var(--acc-deep)" }}>
+                {sectionLabel.toUpperCase()} · №{String(rollNumber).padStart(2, "0")}
+              </p>
             </div>
           </div>
         </div>
-
-        {/* ——— sky-deck atmosphere: god rays, gold dust, twin stars, grid floor ——— */}
-        <span aria-hidden className="dim-rays absolute inset-0 z-20" style={{ "--acc": "#f59e0b" } as React.CSSProperties} />
-        <DimMotes count={10} color="rgba(245,158,11,.85)" className="z-20" />
-        <SparkleStar size={15} color="#fcd34d" delay={0.7} className="top-[0.85rem] right-[6.75rem] z-30" />
-        <SparkleStar size={10} color="#fde68a" delay={1.9} className="top-[2.35rem] left-[57%] z-30" />
-        <span aria-hidden className="dim-floor" style={{ "--acc": "#f59e0b" } as React.CSSProperties} />
       </div>
 
-      {/* transparent crest floating over the top edge (outside the clip so it overhangs) */}
-      <span className="pointer-events-none absolute -top-1.5 right-4 z-30">
-        <CrestMark size={30} />
-      </span>
-
-      {/* the attendance ring badge, half off the card edge (outside the clip so it overhangs) */}
+      {/* the attendance bezel — half off the card edge, riding the right ribbon wave */}
       <AttendanceRing
         rate={rate}
         present={present}
@@ -258,11 +253,21 @@ function PersonalHero({
         onClick={onOpenAttendance}
         delay={0.3}
       />
+
+      {/* —— the what's-next strip — a detached stadium capsule floating below —— */}
+      <div className="mt-[14px]">
+        <HeroStripRow
+          strip={strip}
+          isSchoolDay={isSchoolDay}
+          onOpenTimetable={onOpenTimetable}
+          onOpenTarget={onOpenStripTarget}
+        />
+      </div>
     </motion.section>
   );
 }
 
-/* ---------- the hero's bottom row: next class / weekend teaser ---------- */
+/* ---------- the detached what's-next capsule — a stadium-ended pill ---------- */
 function HeroStripRow({
   strip, isSchoolDay, onOpenTimetable, onOpenTarget,
 }: {
@@ -270,18 +275,43 @@ function HeroStripRow({
   onOpenTimetable: () => void; onOpenTarget: (target: "feed" | "subjects") => void;
 }) {
   const reduce = useReducedMotion();
+  /* the golden-amber wave hugging the capsule's bottom-right curve */
+  const wave = (
+    <svg aria-hidden className="pr-capsule-wave" viewBox="0 0 400 120" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="prCapWave" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0" style={{ stopColor: "var(--cw1)" }} />
+          <stop offset="1" style={{ stopColor: "var(--cw2)" }} />
+        </linearGradient>
+      </defs>
+      <path fill="url(#prCapWave)" d="M400,72 C352,74 320,84 288,92 C250,101 220,106 194,110 L190,120 L400,120 Z" />
+      <path fill="none" stroke="rgba(255,255,255,.45)" strokeWidth="1.3" d="M400,72 C352,74 320,84 288,92 C250,101 220,106 194,110" />
+    </svg>
+  );
+  /* the glossy amber-gold action key with the white chevron */
+  const chev = (
+    <span aria-hidden className="pr-act-chev-v7 grid h-[34px] w-[34px] shrink-0 place-items-center">
+      <ChevronRight size={17} strokeWidth={2.8} />
+    </span>
+  );
+  const shell = "pr-capsule-v7 op-press relative flex w-full items-center gap-3 px-4 py-2.5 text-left";
+
   if (strip.kind === "rest") {
     return (
       <button
         onClick={onOpenTimetable}
         aria-label="Nothing scheduled — open timetable"
-        className="op-card op-press relative flex w-full items-center gap-3 rounded-2xl p-2.5 text-left"
+        className={shell}
       >
-        <span className="op-gem-sm op-pop" style={gemVars("#f59e0b")}><Sun className="h-4 w-4" strokeWidth={2} /></span>
-        <div className="min-w-0 flex-1">
+        {wave}
+        <span className="pr-gem-amber-v7 op-pop relative grid h-10 w-10 shrink-0 place-items-center">
+          <Sun className="h-4 w-4" strokeWidth={2} />
+        </span>
+        <div className="relative min-w-0 flex-1">
           <span className="op-chip py-0 px-2 text-[8.5px]">FREE DAY</span>
           <p className="font-bricolage mt-1 truncate text-[15px] font-extrabold leading-tight">Rest well</p>
         </div>
+        {chev}
       </button>
     );
   }
@@ -293,12 +323,13 @@ function HeroStripRow({
         whileTap={reduce ? undefined : { scale: 0.98 }}
         onClick={onOpenTimetable}
         aria-label={`${live ? "Now in session" : "Next class"}: ${lesson.subject.name} in ${lesson.room} — open timetable`}
-        className="op-card op-press relative flex w-full items-center gap-3 rounded-2xl p-2.5 text-left"
+        className={shell}
       >
-        <span className="op-gem-sm" style={gemVars(lesson.subject.color)}>
+        {wave}
+        <span className="pr-gem-amber-v7 relative grid h-10 w-10 shrink-0 place-items-center">
           <SubjectIcon icon={lesson.subject.icon} className="h-4 w-4" />
         </span>
-        <div className="min-w-0 flex-1">
+        <div className="relative min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             {live ? (
               <span className="op-acc-coral op-chip py-0 px-2 text-[8.5px] gap-1">
@@ -312,12 +343,13 @@ function HeroStripRow({
           <p className="font-bricolage mt-1 truncate text-[15px] font-extrabold leading-tight">{lesson.subject.name}</p>
           <p className="truncate text-[9.5px] font-semibold text-muted-foreground">{lesson.room}</p>
         </div>
-        <div className="shrink-0 text-right">
+        <div className="relative shrink-0 text-right">
           <p className="op-num text-[26px] font-extrabold leading-none">{countdown}</p>
           <p className="mt-0.5 text-[8px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
             {live ? "min left" : "min away"}
           </p>
         </div>
+        {chev}
       </motion.button>
     );
   }
@@ -330,33 +362,35 @@ function HeroStripRow({
       aria-label={isEvent
         ? `Next up: ${strip.title} at ${strip.whisper} in ${strip.days} days — open news`
         : `Next assessment: ${strip.title} in ${strip.days} days — open subjects`}
-      className="op-card op-press relative flex w-full items-center gap-3 rounded-2xl p-2.5 text-left"
+      className={shell}
     >
-      <span className="op-gem-sm" style={gemVars(isEvent ? "#14b8a6" : "#f43f5e")}>
+      {wave}
+      <span className="pr-gem-amber-v7 relative grid h-10 w-10 shrink-0 place-items-center">
         {isEvent ? <CalendarHeart className="h-4 w-4" strokeWidth={2} /> : <CalendarClock className="h-4 w-4" strokeWidth={2} />}
       </span>
-      <div className="min-w-0 flex-1">
+      <div className="relative min-w-0 flex-1">
         <span className="op-chip py-0 px-2 text-[8.5px]">{isSchoolDay ? "AFTER SCHOOL" : "WEEKEND"}</span>
         <p className="font-bricolage mt-1 truncate text-[15px] font-extrabold leading-tight">{strip.title}</p>
         <p className="truncate text-[9.5px] font-semibold text-muted-foreground">{strip.whisper}</p>
       </div>
-      <div className="shrink-0 text-right">
+      <div className="relative shrink-0 text-right">
         <p className="op-num text-[26px] font-extrabold leading-none">{Math.max(0, strip.days)}</p>
         <p className="mt-0.5 text-[8px] font-bold uppercase tracking-[0.14em] text-muted-foreground">days</p>
       </div>
+      {chev}
     </motion.button>
   );
 }
 
-/* ---------- the attendance ring — animates filling on load ---------- */
+/* ---------- the attendance gauge — a sculpted 3D bezel with halo arcs ---------- */
 function AttendanceRing({ rate, present, total, onClick, delay }: {
   rate: number; present: number; total: number; onClick: () => void; delay: number;
 }) {
   const reduce = useReducedMotion();
   const size = 112;
-  const stroke = 10;
-  const r = (size - stroke) / 2 - 1;
-  const c = 2 * Math.PI * r;
+  const cx = 56;
+  const trackR = 34;
+  const c = 2 * Math.PI * trackR;
   const clamped = Math.min(100, Math.max(0, rate));
 
   return (
@@ -367,21 +401,45 @@ function AttendanceRing({ rate, present, total, onClick, delay }: {
       whileTap={reduce ? undefined : { scale: 0.94 }}
       onClick={onClick}
       aria-label={`Attendance ${Math.round(clamped)} percent this term, ${present} of ${total} days present — open attendance`}
-      className="dim-glow absolute -right-2.5 top-[3.5rem] z-20 grid place-items-center rounded-full"
-      style={{ width: size, height: size, background: "var(--card)" }}
+      className="pr-ring-v7 absolute -right-2.5 top-[3.5rem] z-20 grid place-items-center rounded-full"
+      style={{ width: size, height: size }}
     >
-      <Pedestal className="top-full" color="rgba(245,158,11,.42)" />
-      <svg width={size} height={size} className="-rotate-90" aria-hidden>
-        <circle cx={size / 2} cy={size / 2} r={r + 1} style={{ fill: "var(--card)", stroke: "var(--op-edge)", strokeWidth: 1 }} />
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="color-mix(in srgb, var(--acc) 15%, transparent)" strokeWidth={stroke} />
+      <svg width={size} height={size} className="pr-ring-svg-v7 -rotate-90" aria-hidden>
+        <defs>
+          <linearGradient id="prRingBezel" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" style={{ stopColor: "var(--rg-bez1)" }} />
+            <stop offset="0.52" style={{ stopColor: "var(--rg-bez2)" }} />
+            <stop offset="1" style={{ stopColor: "var(--rg-bez3)" }} />
+          </linearGradient>
+          <linearGradient id="prRingArc" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" style={{ stopColor: "var(--rg-arc1)" }} />
+            <stop offset="0.55" style={{ stopColor: "var(--rg-arc2)" }} />
+            <stop offset="1" style={{ stopColor: "var(--rg-arc3)" }} />
+          </linearGradient>
+          <radialGradient id="prRingWell" cx="0.5" cy="0.4" r="0.66">
+            <stop offset="0" style={{ stopColor: "var(--rg-well1)" }} />
+            <stop offset="1" style={{ stopColor: "var(--rg-well2)" }} />
+          </radialGradient>
+        </defs>
+        {/* concentric, glossy gold-and-ivory halo arcs */}
+        <circle cx={cx} cy={cx} r="53" fill="none" stroke="var(--rg-halo1)" strokeWidth="2" strokeLinecap="round" strokeDasharray="268 334" opacity=".8" />
+        <circle cx={cx} cy={cx} r="55.5" fill="none" stroke="var(--rg-halo2)" strokeWidth="1.5" strokeLinecap="round" strokeDasharray="112 349" strokeDashoffset="-158" opacity=".9" />
+        {/* the volumetric bezel */}
+        <circle cx={cx} cy={cx} r="46.5" fill="none" stroke="url(#prRingBezel)" strokeWidth="12.5" />
+        {/* the recessed circular well */}
+        <circle cx={cx} cy={cx} r="40" fill="url(#prRingWell)" stroke="var(--rg-edge)" strokeWidth="1" />
+        {/* gauge track + the glossy amber-to-gold progress arc */}
+        <circle cx={cx} cy={cx} r={trackR} fill="none" stroke="var(--rg-track)" strokeWidth="9" />
         <motion.circle
-          cx={size / 2} cy={size / 2} r={r} fill="none"
-          stroke="var(--acc)" strokeWidth={stroke} strokeLinecap="round"
+          cx={cx} cy={cx} r={trackR} fill="none"
+          stroke="url(#prRingArc)" strokeWidth="9.5" strokeLinecap="round"
           strokeDasharray={c}
           initial={reduce ? false : { strokeDashoffset: c }}
           animate={{ strokeDashoffset: c - (clamped / 100) * c }}
           transition={{ duration: 1.15, delay: delay + 0.15, ease: [0.22, 1, 0.36, 1] }}
         />
+        {/* the bright top specular riding the arc */}
+        <circle cx={cx} cy={cx} r="37.5" fill="none" stroke="rgba(255,255,255,.7)" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="30 999" opacity=".8" />
       </svg>
       <span className="absolute inset-0 grid place-items-center">
         <span className="flex flex-col items-center">
@@ -441,8 +499,19 @@ function Constellation({
     >
       {/* ---- the stepped core: mega-tile + diagonal small tiles ---- */}
       <div className="grid grid-cols-5 gap-2.5">
-        {/* THE MEGA TILE — term average + recent results as gem bars */}
-        <div className="dim-tilt op-lift op-deck col-span-3 row-span-2" style={{ minHeight: "10.4rem" }}>
+        {/* THE MEGA TILE — lilac slab with violet rim glow, term average + glossy capsule bars */}
+        <div className="dim-tilt op-lift pr-avg-v7 col-span-3 row-span-2" style={{ minHeight: "10.4rem" }}>
+          <svg aria-hidden className="pr-avg-wave" viewBox="0 0 300 200" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="prAvgWave" x1="1" y1="0" x2="0" y2="1">
+                <stop offset="0" style={{ stopColor: "var(--pw1)" }} />
+                <stop offset="1" style={{ stopColor: "var(--pw2)" }} />
+              </linearGradient>
+            </defs>
+            {/* the sweeping 3D glossy purple wave across the bottom-right corner */}
+            <path fill="url(#prAvgWave)" d="M300,128 C252,132 224,152 194,166 C176,175 160,183 148,189 L148,200 L300,200 Z" />
+            <path fill="none" stroke="rgba(255,255,255,.4)" strokeWidth="1.4" d="M300,128 C252,132 224,152 194,166 C176,175 160,183 148,189" />
+          </svg>
           <motion.button
             initial={reduce ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -450,10 +519,10 @@ function Constellation({
             whileTap={reduce ? undefined : { scale: 0.98 }}
             onClick={onOpenProgress}
             aria-label={`Term average ${average !== null ? Math.round(average) : "not set"} percent — open progress`}
-            className="op-bevel op-press-flat op-acc-violet flex h-full w-full flex-col p-3.5 pb-3 text-left"
+            className="op-press-flat relative flex h-full w-full flex-col p-3.5 pb-3 text-left"
           >
           <div className="flex items-center justify-between">
-            <span className="op-gem-sm"><TrendingUp className="h-4 w-4" strokeWidth={2.1} /></span>
+            <span className="pr-gem-violet-v7 grid h-9 w-9 place-items-center"><TrendingUp className="h-4 w-4" strokeWidth={2.1} /></span>
             <span className="op-rail-sub text-[8.5px]">Average</span>
           </div>
           <p className="op-num dim-holo mt-2 text-[40px] font-extrabold leading-none" style={{ "--acc": "#8b5cf6", "--acc-2": "#c4b5fd" } as React.CSSProperties}>
@@ -468,17 +537,18 @@ function Constellation({
                   initial={reduce ? false : { scaleY: 0 }}
                   animate={{ scaleY: 1 }}
                   transition={{ delay: 0.34 + i * 0.07, type: "spring", stiffness: 320, damping: 24 }}
-                  className="w-3 origin-bottom rounded-full"
+                  className="pr-bar-v7 w-3 origin-bottom rounded-full"
                   style={{
                     height: 7 + Math.min(1, r.score / Math.max(1, r.max)) * 29,
-                    background: r.subject.color,
+                    background: PR_BAR_GRADIENTS[i % PR_BAR_GRADIENTS.length],
                   }}
                 />
               ))}
             </div>
           )}
-          <p className="mt-1 text-[8.5px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+          <p className="mt-1 flex items-center gap-0.5 text-[8.5px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
             recent {bars.length}
+            <ChevronRight className="h-2.5 w-2.5" strokeWidth={3} aria-hidden />
           </p>
           </motion.button>
         </div>
@@ -487,15 +557,16 @@ function Constellation({
         <div className="col-span-2 flex flex-col gap-2.5 pt-3">
           {lastResult ? (
             <StepTile
-              icon={Award} accent="op-acc-fuchsia" label="Last" delay={0.2}
+              icon={Award} skin="lavender" label="Last" delay={0.2}
               onClick={onOpenReportCard}
               ariaLabel={`Last result: ${lastResult.score} of ${lastResult.max} in ${lastResult.subject.name} — open report card`}
               num={<>{lastResult.score}<span className="text-[12px] font-bold text-muted-foreground">/{lastResult.max}</span></>}
               whisper={lastResult.subject.name}
+              whisperChevron
             />
           ) : (
             <StepTile
-              icon={UserCheck} accent="op-acc-fuchsia" label="Days" delay={0.2}
+              icon={UserCheck} skin="lavender" label="Days" delay={0.2}
               onClick={onOpenAttendance}
               ariaLabel={`${attendance.present} of ${attendance.total} days present — open attendance`}
               num={<>{attendance.present}<span className="text-[12px] font-bold text-muted-foreground">/{attendance.total}</span></>}
@@ -506,7 +577,7 @@ function Constellation({
           {/* STEP TWO — next due */}
           {nextAssessment ? (
             <StepTile
-              icon={CalendarClock} accent="op-acc-coral" label="Due" delay={0.24}
+              icon={CalendarClock} skin="peach" label="Due" delay={0.24}
               onClick={onOpenSubjects}
               ariaLabel={`Next assessment in ${daysToExam ?? 0} days: ${nextAssessment.name} in ${nextAssessment.subject?.name ?? ""} — open subjects`}
               num={<>{Math.max(0, daysToExam ?? 0)}<span className="text-[12px] font-bold text-muted-foreground">d</span></>}
@@ -514,7 +585,7 @@ function Constellation({
             />
           ) : (
             <StepTile
-              icon={UserCheck} accent="op-acc-coral" label="Days" delay={0.24}
+              icon={UserCheck} skin="peach" label="Days" delay={0.24}
               onClick={onOpenAttendance}
               ariaLabel={`${attendance.present} of ${attendance.total} days present — open attendance`}
               num={<>{attendance.present}<span className="text-[12px] font-bold text-muted-foreground">/{attendance.total}</span></>}
@@ -531,9 +602,9 @@ function Constellation({
 }
 
 /* ---------- a small tile in the stepped cluster ---------- */
-function StepTile({ icon: Icon, accent, label, onClick, ariaLabel, delay, num, whisper }: {
-  icon: LucideIcon; accent: string; label: string; onClick: () => void; ariaLabel: string;
-  delay: number; num: React.ReactNode; whisper: string;
+function StepTile({ icon: Icon, skin, label, onClick, ariaLabel, delay, num, whisper, whisperChevron }: {
+  icon: LucideIcon; skin: "lavender" | "peach"; label: string; onClick: () => void; ariaLabel: string;
+  delay: number; num: React.ReactNode; whisper: string; whisperChevron?: boolean;
 }) {
   const reduce = useReducedMotion();
   return (
@@ -546,13 +617,20 @@ function StepTile({ icon: Icon, accent, label, onClick, ariaLabel, delay, num, w
           whileTap={reduce ? undefined : { scale: 0.96 }}
           onClick={onClick}
           aria-label={ariaLabel}
-          className={cn("op-card op-press flex w-full items-center gap-2.5 p-3 text-left", accent)}
+          className={cn("op-press flex w-full items-center gap-2.5 p-3 text-left",
+            skin === "lavender" ? "pr-card-lavender-v7" : "pr-card-peach-v7")}
         >
-          <span className="op-gem-sm"><Icon className="h-4 w-4" strokeWidth={2.1} /></span>
-          <span className="min-w-0">
+          <span className={cn("grid h-9 w-9 shrink-0 place-items-center",
+            skin === "lavender" ? "pr-gem-magenta-v7" : "pr-gem-ruby-v7")}>
+            <Icon className="h-4 w-4" strokeWidth={2.1} />
+          </span>
+          <span className="min-w-0 flex-1">
             <span className="block text-[8.5px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{label}</span>
             <span className="op-num mt-0.5 block text-[20px] font-extrabold leading-tight">{num}</span>
-            <span className="mt-0.5 block truncate text-[9.5px] font-semibold text-muted-foreground">{whisper}</span>
+            <span className="mt-0.5 flex items-center gap-0.5 text-[9.5px] font-semibold text-muted-foreground">
+              <span className="truncate">{whisper}</span>
+              {whisperChevron && <ChevronRight className="h-2.5 w-2.5 shrink-0" strokeWidth={3} aria-hidden />}
+            </span>
           </span>
         </motion.button>
       </div>
@@ -705,14 +783,17 @@ function HomeSkeleton() {
   return (
     <div className="mx-auto w-full max-w-xl px-4 pt-4 pb-6" aria-busy>
       <div className="relative">
-        <SkeletonBlock className="h-[19rem] rounded-[1.75rem]" />
+        <SkeletonBlock className="h-[13.6rem] rounded-[28px]" />
         <SkeletonBlock className="absolute right-2 top-[3.5rem] h-28 w-28 rounded-full" />
       </div>
+      <div className="mt-[14px]">
+        <SkeletonBlock className="h-[60px] rounded-[32px]" />
+      </div>
       <div className="mt-6 grid grid-cols-5 gap-2.5">
-        <SkeletonBlock className="col-span-3 rounded-[1.75rem] min-h-[10.4rem]" />
+        <SkeletonBlock className="col-span-3 rounded-[26px] min-h-[10.4rem]" />
         <div className="col-span-2 flex flex-col gap-2.5 pt-3">
-          <SkeletonBlock className="h-[4.6rem] rounded-[1.5rem]" />
-          <SkeletonBlock className="h-[4.6rem] rounded-[1.5rem]" />
+          <SkeletonBlock className="h-[4.6rem] rounded-[24px]" />
+          <SkeletonBlock className="h-[4.6rem] rounded-[24px]" />
         </div>
       </div>
       <div className="mt-6 flex justify-between px-1">
