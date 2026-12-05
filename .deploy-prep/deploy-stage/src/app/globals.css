@@ -4365,3 +4365,121 @@ header .topbar-crest::before { inset: -6px; }
     0 6px 0 -1px #1d1408,
     0 18px 36px -10px rgba(217, 119, 6, .5);
 }
+
+/* ================================================================
+   PRISM v6.8 "GOLDLIGHT" — the Student Home DiscoverStrip (the new
+   updates section) in LIGHT MODE ONLY: bolder, brighter, more
+   attractive gold-lit surfaces. Every rule is scoped
+   :root:not(.dark) so dark mode keeps its exact v6.7 appearance.
+   ================================================================ */
+
+/* —— the section itself: a soft golden ambient bloom behind both cards —— */
+.pr-disc-v8 { position: relative; }
+:root:not(.dark) .pr-disc-v8::before {
+  content: "";
+  position: absolute;
+  inset: -16px -12px -22px -12px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(58% 88% at 15% 52%, rgba(245, 158, 11, .18), transparent 70%),
+    radial-gradient(52% 82% at 88% 58%, rgba(217, 119, 6, .14), transparent 72%);
+}
+
+/* —— THE NEWS CARD — a bold, sun-drenched golden slab —— */
+:root:not(.dark) .pr-news-card-v8 {
+  background:
+    radial-gradient(135% 105% at 100% 0%, rgba(253, 224, 130, .92) 0%, rgba(253, 224, 130, 0) 56%),
+    radial-gradient(150% 120% at 0% 100%, rgba(245, 158, 11, .5) 0%, rgba(245, 158, 11, 0) 60%),
+    linear-gradient(168deg, #fffaeb 0%, #fdf1c9 32%, #fbe19a 66%, #f9cd66 100%);
+  border: 2px solid #e79c0b;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, .95),
+    inset 0 -5px 10px rgba(180, 83, 9, .18),
+    0 3px 0 -1px #d97706,
+    0 14px 30px -10px rgba(217, 119, 6, .5),
+    0 28px 54px -20px rgba(245, 158, 11, .42);
+}
+/* brighter, wider light sweep across the golden slab */
+:root:not(.dark) .pr-news-card-v8.dim-sheen::after {
+  width: 40%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .62), transparent);
+}
+
+/* the news gem — a supersaturated glossy gold crystal */
+:root:not(.dark) .pr-news-gem-v8 {
+  background:
+    linear-gradient(148deg, #fef3c7 0%, #fbbf24 32%, #f59e0b 60%, #b45309 100%);
+  border: 1px solid #92400e;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .9),
+    inset 0 -5px 8px rgba(120, 53, 15, .38),
+    inset 2px 0 6px rgba(255, 255, 255, .3),
+    0 4px 0 -2px #92400e,
+    0 10px 22px -6px rgba(217, 119, 6, .8),
+    0 0 24px -4px rgba(245, 158, 11, .55);
+}
+
+/* the "News" wordmark — deep amber ink with a sunlit underline */
+:root:not(.dark) .pr-news-label-v8 {
+  color: #92400e;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .55);
+}
+
+/* the headline — warm dark-bronze ink on gold */
+:root:not(.dark) .pr-news-title-v8 { color: #7c2d12; }
+
+/* the category capsule — a bold solid-gold pill */
+:root:not(.dark) .pr-news-chip-v8 {
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+  border: 1px solid #b45309;
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(120, 53, 15, .45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .55),
+    inset 0 -2px 0 rgba(120, 53, 15, .22),
+    0 2px 0 -1px #b45309,
+    0 7px 16px -6px rgba(217, 119, 6, .7);
+}
+
+/* —— THE GALLERY CARD — a gold-framed sunlit plate —— */
+/* frame: 2px saturated gold ring + amber under-glow (dark keeps the old hairline) */
+.pr-gal-frame-v8 { border: 1px solid var(--op-edge); }
+:root:not(.dark) .pr-gal-frame-v8 {
+  border: 2px solid #eda80c;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, .3),
+    0 3px 0 -1px #d97706,
+    0 16px 34px -12px rgba(217, 119, 6, .55);
+}
+/* veil: warm golden dusk over the photo (dark keeps the neutral shade) */
+.pr-gal-veil-v8 { background: rgba(15, 17, 21, .45); }
+:root:not(.dark) .pr-gal-veil-v8 {
+  background: linear-gradient(180deg,
+    rgba(120, 53, 15, .05) 0%,
+    rgba(69, 26, 3, .14) 45%,
+    rgba(69, 26, 3, .62) 100%);
+}
+/* the gallery chip — a brighter, glossier gold key */
+:root:not(.dark) .pr-gal-chip-v8 {
+  background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 52%, #c2410c 100%);
+  border: 1px solid #92400e;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .6),
+    inset 0 -2px 0 rgba(120, 53, 15, .28),
+    0 3px 0 -1px #92400e,
+    0 8px 18px -6px rgba(194, 65, 12, .65);
+}
+/* the peeking photo — gold-edged in light mode */
+.pr-gal-peek-v8 { border: 1px solid var(--op-edge); box-shadow: var(--op-e1); }
+:root:not(.dark) .pr-gal-peek-v8 {
+  border: 2px solid #eda80c;
+  box-shadow: 0 8px 18px -8px rgba(217, 119, 6, .6);
+}
+/* the stacked deck plates — golden plates beneath the photo */
+:root:not(.dark) .pr-gal-deck-v8::before,
+:root:not(.dark) .pr-gal-deck-v8::after {
+  background: linear-gradient(180deg, #fdf3d3 0%, #f4dfaa 100%);
+  border: 1px solid rgba(217, 119, 6, .38);
+  box-shadow: 0 10px 22px -10px rgba(217, 119, 6, .38);
+}

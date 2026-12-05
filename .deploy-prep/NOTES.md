@@ -1,5 +1,36 @@
 # Comboni School OS — Deployment Runbook
 
+## ZCode Sites track — DEPLOYED + VERIFIED 2026-12-05 10:11 +08 (v6.8 goldlight updates strip)
+SITE: https://comboni-school-mtg7.zai-ai.site (site 2128883228569690112)
+DEPLOYMENT 2129035945368178688 (function version 26, 105.7MB packed / 198.4MB unpacked /
+2227 files): PRISM v6.8 "Goldlight" — Student Home DiscoverStrip (the new-updates
+section: gallery card + news card) restyled in LIGHT MODE ONLY, per user request
+"make that area's colorings in white mode more bold, more lights, more attractive".
+All rules scoped `:root:not(.dark) .pr-*-v8` so dark mode keeps its exact v6.7 look
+(verified live: dark card bg + veil rgba(15,17,21,.45) unchanged). Changes: news card →
+bold sun-drenched golden slab (dual radial gold washes over cream→honey gradient,
+2px #e79c0b border, amber slab shadow + colored bloom, brighter 40%-wide sheen sweep);
+news gem → supersaturated glossy gold crystal; NEWS label → deep amber #92400e;
+headline → bronze ink #7c2d12; category chip → solid gold pill (white text); gallery
+card → 2px gold frame + amber under-glow, warm golden-dusk veil gradient (replaces
+flat neutral shade), brighter gold Gallery chip, gold-edged peek photo; deck plates →
+golden; section gets ambient gold bloom. No text/label/icon/data changes. Files
+changed (2): student-home.tsx + globals.css (v6.8 block at EOF, after v6.7 block).
+Canonical zip regenerated from MAIN tree (full-res photos, 17MB — NOT from
+repo-stage, whose decoded assets are 420px downscales): public/downloads/
+comboni-school-os-src.zip = v6.8 source; before/after-redesign pair untouched
+(pre-v6.8 source preserved in both canonical-old copies + after-redesign zip).
+Rebuild: sync 2 files → repo-stage decode-assets + prisma generate + next build →
+fresh assemble (standalone mirror → deploy-stage + .next/static + start.sh +
+prisma shim + strip maps/d.ts + drop pdf-parse/mammoth + add 3 zips) → /tmp test
+on PORT=3123 (GOTCHA: a stale v6.7-era next-server was still bound to 3123 and
+answered with login:500 — kill pid, confirm `ss -tlnp` empty, THEN start) →
+deploy. Verified live: / 200, login 200, student home API 200, v6.8 rules in
+served CSS chunk 415w7hdqmzzvc.css (chunk 18unj7cmqqzh2.css = base, no v8),
+/downloads/comboni-school-os-src.zip 200 @ 17,796,656 bytes, live agent-browser:
+light golden card + gold frame geometry OK, dark parity OK; VLM confirms bold
+bright gold surfaces, no defects.
+
 State: EXECUTING (2026-12-05). PRIMARY TRACK = ZCode Sites deploy
 (site-deploy skill) — the user explicitly demanded "deploy the website and
 give me the link"; ZCode Sites is the only fully autonomous path (GitHub

@@ -712,10 +712,10 @@ function DiscoverStrip({ album, notice, onOpenGallery, onOpenNews }: {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.4, type: "spring", stiffness: 330, damping: 27 }}
       aria-label="Highlights"
-      className="mt-7 flex items-start gap-3.5 op-rise op-rise-3"
+      className="pr-disc-v8 mt-7 flex items-start gap-3.5 op-rise op-rise-3"
     >
       {/* THE WIDE ONE — gallery, with a second photo behind */}
-      <div className="dim-tilt op-lift op-deck flex-[1.6]">
+      <div className="dim-tilt op-lift op-deck pr-gal-deck-v8 flex-[1.6]">
         <motion.button
           initial={reduce ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
@@ -726,15 +726,14 @@ function DiscoverStrip({ album, notice, onOpenGallery, onOpenNews }: {
           className="op-press relative block w-full text-left"
           style={{ borderRadius: "1.4rem" }}
         >
-        <span className="relative block overflow-hidden rounded-[1.4rem]" style={{ border: "1px solid var(--op-edge)" }}>
+        <span className="pr-gal-frame-v8 relative block overflow-hidden rounded-[1.4rem]">
           <img src={cover} alt="School life" className="h-[7.25rem] w-full object-cover" draggable={false} />
           <span
             aria-hidden
-            className="absolute inset-0"
-            style={{ background: "rgba(15,17,21,.45)" }}
+            className="pr-gal-veil-v8 absolute inset-0"
           />
           <span className="absolute inset-x-3 bottom-2.5 flex items-center gap-1.5">
-            <span className="op-chip op-chip-on py-0.5 px-2 text-[8.5px] gap-1">
+            <span className="op-chip op-chip-on pr-gal-chip-v8 py-0.5 px-2 text-[8.5px] gap-1">
               <Images className="h-3 w-3" strokeWidth={2.2} /> Gallery
             </span>
             {album && <span className="min-w-0 flex-1 truncate text-[10px] font-bold text-white">{album.title}</span>}
@@ -743,8 +742,7 @@ function DiscoverStrip({ album, notice, onOpenGallery, onOpenNews }: {
         {/* a second photo peeking out from behind the deck */}
         <span
           aria-hidden
-          className="absolute -right-3 -top-2.5 z-[-1] h-[4.5rem] w-[3.25rem] overflow-hidden rounded-[0.9rem] opacity-70"
-          style={{ border: "1px solid var(--op-edge)", boxShadow: "var(--op-e1)" }}
+          className="pr-gal-peek-v8 absolute -right-3 -top-2.5 z-[-1] h-[4.5rem] w-[3.25rem] overflow-hidden rounded-[0.9rem] opacity-70"
         >
           <img src="/school/gallery-18.jpg" alt="" className="h-full w-full object-cover" draggable={false} />
         </span>
@@ -760,16 +758,16 @@ function DiscoverStrip({ album, notice, onOpenGallery, onOpenNews }: {
           whileTap={reduce ? undefined : { scale: 0.96 }}
           onClick={onOpenNews}
           aria-label={notice ? `Latest news: ${notice.title} — open news` : "Open news"}
-          className="op-card op-acc-gold op-press dim-sheen relative flex w-full flex-col p-3 text-left"
+          className="op-card op-acc-gold pr-news-card-v8 op-press dim-sheen relative flex w-full flex-col p-3 text-left"
         >
         <div className="flex items-center justify-between">
-          <span className="op-gem-sm"><Newspaper className="h-4 w-4" strokeWidth={2.1} /></span>
-          <span className="op-rail-sub text-[8.5px]">News</span>
+          <span className="op-gem-sm pr-news-gem-v8"><Newspaper className="h-4 w-4" strokeWidth={2.1} /></span>
+          <span className="op-rail-sub pr-news-label-v8 text-[8.5px]">News</span>
         </div>
-        <p className="mt-2 line-clamp-2 text-[11.5px] font-bold leading-snug">
+        <p className="pr-news-title-v8 mt-2 line-clamp-2 text-[11.5px] font-bold leading-snug">
           {notice ? notice.title : "Quiet week at Comboni"}
         </p>
-        <span className="op-chip-ghost mt-auto self-start rounded-full px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em]">
+        <span className="op-chip-ghost pr-news-chip-v8 mt-auto self-start rounded-full px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em]">
           {notice ? notice.category : "News"}
         </span>
         </motion.button>
