@@ -1,0 +1,728 @@
+     1→"use client";
+     2→import { useEffect } from "react";
+     3→import { useQuery } from "@tanstack/react-query";
+     4→import {
+     5→  animate, motion, useMotionValue, useReducedMotion, useTransform,
+     6→} from "framer-motion";
+     7→import {
+     8→  Award, BookOpen, CalendarClock, CalendarHeart, Images,
+     9→  MessageCircle, Newspaper, Radio, School, Sun, Sunrise, Sunset, TrendingUp,
+    10→  UserCheck, type LucideIcon,
+    11→} from "lucide-react";
+    12→import { api, useNav } from "@/lib/store";
+    13→import {
+    14→  CrestMark, ErrorState, SkeletonBlock, SubjectIcon, fmtClock, titleCaseName,
+    15→} from "@/components/school/atoms";
+    16→import { cn } from "@/lib/utils";
+    17→import { DimMotes, Pedestal, SparkleStar } from "@/components/spatial/dimension";
+    18→import type { LessonSlot } from "@/lib/compute";
+    19→
+    20→type HomeData = {
+    21→  student: { id: string; fullName: string; sectionLabel: string; rollNumber: number; avatarColor: string | null; photo: string | null };
+    22→  today: {
+    23→    isSchoolDay: boolean; dayName: string; lessons: LessonSlot[];
+    24→    nextLesson: LessonSlot | null; inProgress: LessonSlot | null; minutesNow: number;
+    25→    attendance: { status: string | null };
+    26→  };
+    27→  academic: {
+    28→    average: number | null;
+    29→    recentResults: { id: string; score: number; max: number; name: string; date: string; subject: { id: string; name: string; color: string; icon: string } }[];
+    30→  };
+    31→  attendance: { present: number; absent: number; late: number; excused: number; total: number; rate: number };
+    32→  announcements: { id: string; title: string; body: string; category: string; pinned: boolean; publishedAt: string }[];
+    33→  gallery: { id: string; title: string; coverPhoto: string; category: string }[];
+    34→  events: { id: string; title: string; startDate: string; location: string; category: string }[];
+    35→  upcomingAssessments: { id: string; name: string; type: string; date: string; maxScore: number; subject: { name: string; color: string; icon?: string } | null }[];
+    36→};
+    37→
+    38→export function greeting(d: Date): string {
+    39→  const h = d.getHours();
+    40→  if (h < 12) return "Good morning";
+    41→  if (h < 17) return "Good afternoon";
+    42→  return "Good evening";
+    43→}
+    44→
+    45→function greetingIcon(d: Date) {
+    46→  const h = d.getHours();
+    47→  if (h < 12) return Sunrise;
+    48→  if (h < 17) return Sun;
+    49→  return Sunset;
+    50→}
+    51→
+    52→function daysUntil(dateISO: string): number {
+    53→  return Math.ceil((new Date(dateISO).getTime() - Date.now()) / 86400000);
+    54→}
+    55→
+    56→/** subject / personal accent colors drive the gem + slab accent tokens inline */
+    57→function gemVars(color: string): React.CSSProperties {
+    58→  return {
+    59→    "--acc": color,
+    60→    "--acc-2": color,
+    61→    "--acc-deep": color,
+    62→    "--acc-soft": `color-mix(in srgb, ${color} 12%, transparent)`,
+    63→  } as React.CSSProperties;
+    64→}
+    65→
+    66→const CAT_ACC: Record<string, string> = {
+    67→  ACADEMIC: "op-acc-violet", FAITH: "op-acc-gold", COMMUNITY: "op-acc-teal",
+    68→  SPORT: "op-acc-green", SPORTS: "op-acc-green", GENERAL: "op-acc-fuchsia",
+    69→};
+    70→
+    71→// ============================================================
+    72→// STUDENT HOME — PRISM v6 "SKY DECK".
+    73→// One oversized hero — a bevel-cut dimensional stage floating in
+    74→// the aurora sky over a gold perspective floor (greeting, attendance
+    75→// ring, what's-next strip in the student's own accent) — then THE
+    76→// CONSTELLATION: a deck-plated mega-tile anchoring stepped small
+    77→// tiles, five bloom-lit shortcut gems beneath, closing on a two-card
+    78→// DISCOVER strip of unequal widths.
+    79→// No "coming up" rail — what's next lives inside the hero.
+    80→// Numbers speak; text whispers.
+    81→// ============================================================
+    82→export function StudentHome() {
+    83→  const nav = useNav();
+    84→  const { data, isLoading, error, refetch } = useQuery<HomeData>({
+    85→    queryKey: ["student-home"],
+    86→    queryFn: () => api<HomeData>("/api/student/home"),
+    87→  });
+    88→
+    89→  if (isLoading) return <HomeSkeleton />;
+    90→  if (error) return <div className="p-6"><ErrorState message={error.message} onRetry={refetch} /></div>;
+    91→  if (!data) return null;
+    92→
+    93→  const now = new Date();
+    94→  const firstName = titleCaseName(data.student.fullName).split(" ")[0];
+    95→  const GIcon = greetingIcon(now);
+    96→  const dateStr = now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+    97→  const lastResult = data.academic.recentResults[0] ?? null;
+    98→  const nextAssessment = data.upcomingAssessments[0] ?? null;
+    99→  const nextEvent = data.events[0] ?? null;
+   100→  const daysToExam = nextAssessment ? daysUntil(nextAssessment.date) : null;
+   101→  const galleryAlbum = data.gallery[0] ?? null;
+   102→  const notice = data.announcements.find((a) => a.pinned) ?? data.announcements[0] ?? null;
+   103→
+   104→  // ---- what the hero strip carries: next class, else the next real thing ----
+   105→  const lesson = data.today.inProgress ?? data.today.nextLesson;
+   106→  const strip = lesson
+   107→    ? { kind: "lesson" as const, lesson, live: !!data.today.inProgress, countdown: Math.max(0, (data.today.inProgress ? lesson.endMinutes : lesson.startMinutes) - data.today.minutesNow) }
+   108→    : nextEvent
+   109→      ? { kind: "event" as const, title: nextEvent.title, whisper: nextEvent.location, days: daysUntil(nextEvent.startDate), target: "feed" as const }
+   110→      : nextAssessment
+   111→        ? { kind: "assessment" as const, title: nextAssessment.name, whisper: nextAssessment.subject?.name ?? "Assessment", days: daysToExam ?? 0, target: "subjects" as const }
+   112→        : { kind: "rest" as const };
+   113→
+   114→  return (
+   115→    <div className="op-acc-gold relative mx-auto w-full max-w-xl px-4 pb-6 pt-4">
+   116→      {/* ============ THE HERO — the student's own sky ============ */}
+   117→      <PersonalHero
+   118→        greetingWord={greeting(now)}
+   119→        GIcon={GIcon}
+   120→        dateStr={dateStr}
+   121→        firstName={firstName}
+   122→        sectionLabel={data.student.sectionLabel}
+   123→        rollNumber={data.student.rollNumber}
+   124→        avatarColor={data.student.avatarColor}
+   125→        rate={data.attendance.rate}
+   126→        present={data.attendance.present}
+   127→        total={data.attendance.total}
+   128→        isSchoolDay={data.today.isSchoolDay}
+   129→        strip={strip}
+   130→        onOpenAttendance={() => nav.navigate("attendance")}
+   131→        onOpenTimetable={() => nav.navigate("timetable")}
+   132→        onOpenStripTarget={(target) => nav.navigate(target)}
+   133→      />
+   134→
+   135→      {/* ============ THE CONSTELLATION — stats + shortcuts, woven ============ */}
+   136→      <Constellation
+   137→        average={data.academic.average}
+   138→        results={data.academic.recentResults}
+   139→        lastResult={lastResult}
+   140→        nextAssessment={nextAssessment}
+   141→        daysToExam={daysToExam}
+   142→        attendance={data.attendance}
+   143→        onNavigate={(m) => nav.navigate(m)}
+   144→        onOpenProgress={() => nav.navigate("progress")}
+   145→        onOpenReportCard={() => nav.navigate("report-card")}
+   146→        onOpenSubjects={() => nav.navigate("subjects")}
+   147→        onOpenAttendance={() => nav.navigate("attendance")}
+   148→      />
+   149→
+   150→      {/* ============ THE DISCOVER STRIP — a photo + a headline ============ */}
+   151→      <DiscoverStrip
+   152→        album={galleryAlbum}
+   153→        notice={notice}
+   154→        onOpenGallery={() => nav.navigate("gallery")}
+   155→        onOpenNews={() => nav.navigate("news")}
+   156→      />
+   157→    </div>
+   158→  );
+   159→}
+   160→
+   161→/* ================================================================
+   162→   THE HERO — the Sky Deck stage: a bevel-cut slab with a
+   163→   sculpted corner in the student's own accent, floating over a
+   164→   gold perspective floor with god rays, drifting dust and twin
+   165→   sparkle stars. The crest rides the top edge; the attendance
+   166→   ring hangs off the right edge above its pedestal. The bottom
+   167→   strip says what matters right now.
+   168→   ================================================================ */
+   169→type HeroStrip =
+   170→  | { kind: "lesson"; lesson: LessonSlot; live: boolean; countdown: number }
+   171→  | { kind: "event"; title: string; whisper: string; days: number; target: "feed" | "subjects" }
+   172→  | { kind: "assessment"; title: string; whisper: string; days: number; target: "feed" | "subjects" }
+   173→  | { kind: "rest" };
+   174→
+   175→function PersonalHero({
+   176→  greetingWord, GIcon, dateStr, firstName, sectionLabel, rollNumber, avatarColor,
+   177→  rate, present, total, isSchoolDay, strip,
+   178→  onOpenAttendance, onOpenTimetable, onOpenStripTarget,
+   179→}: {
+   180→  greetingWord: string; GIcon: LucideIcon; dateStr: string; firstName: string;
+   181→  sectionLabel: string; rollNumber: number; avatarColor: string | null;
+   182→  rate: number; present: number; total: number; isSchoolDay: boolean; strip: HeroStrip;
+   183→  onOpenAttendance: () => void; onOpenTimetable: () => void; onOpenStripTarget: (target: "feed" | "subjects") => void;
+   184→}) {
+   185→  const reduce = useReducedMotion();
+   186→  const personal = avatarColor ?? "#f59e0b";
+   187→
+   188→  return (
+   189→    <motion.section
+   190→      initial={reduce ? false : { opacity: 0, y: 18 }}
+   191→      animate={{ opacity: 1, y: 0 }}
+   192→      transition={{ delay: 0.04, type: "spring", stiffness: 320, damping: 26 }}
+   193→      aria-label="Your day"
+   194→      className="op-rise op-rise-1 relative mt-1.5"
+   195→    >
+   196→      {/* the sky-deck scene — clipped so floor, rays and dust stay contained */}
+   197→      <div className="relative z-10 overflow-hidden pb-9">
+   198→        <div className="relative">
+   199→          {strip.kind === "lesson" && strip.live && (
+   200→            <>
+   201→              <span aria-hidden className="op-glow absolute inset-0 z-0 rounded-[1.75rem]" />
+   202→              <span aria-hidden className="op-pulse absolute inset-0 z-0 rounded-[1.75rem]" />
+   203→            </>
+   204→          )}
+   205→          <div className="op-bevel op-hero-cut relative z-10 overflow-hidden">
+   206→            <div aria-hidden className="op-mesh absolute inset-0" />
+   207→
+   208→            <div className="relative p-5 pb-8">
+   209→              {/* date chip */}
+   210→              <span className="op-chip py-1 px-2.5 text-[9.5px]">
+   211→                <GIcon className="h-3 w-3" strokeWidth={2.2} />
+   212→                {dateStr}
+   213→              </span>
+   214→
+   215→              {/* greeting + name (ring hangs off to the right) */}
+   216→              <div className="mt-3 min-h-[8.25rem] pr-24">
+   217→                <p className="text-[15px] font-extrabold text-foreground/80">{greetingWord},</p>
+   218→                <h1
+   219→                  className="font-bricolage dim-holo text-[clamp(2.1rem,8.5vw,2.6rem)] font-extrabold leading-[1.05]"
+   220→                  style={{ "--acc": personal, "--acc-2": "#fcd34d" } as React.CSSProperties}
+   221→                >
+   222→                  {firstName}
+   223→                </h1>
+   224→                <p className="op-num mt-2 text-[9.5px] font-bold tracking-[0.16em]" style={{ color: "var(--acc-deep)" }}>
+   225→                  {sectionLabel.toUpperCase()} · №{String(rollNumber).padStart(2, "0")}
+   226→                </p>
+   227→              </div>
+   228→
+   229→              {/* the strip: what matters right now */}
+   230→              <HeroStripRow
+   231→                strip={strip}
+   232→                isSchoolDay={isSchoolDay}
+   233→                onOpenTimetable={onOpenTimetable}
+   234→                onOpenTarget={onOpenStripTarget}
+   235→              />
+   236→            </div>
+   237→          </div>
+   238→        </div>
+   239→
+   240→        {/* ——— sky-deck atmosphere: god rays, gold dust, twin stars, grid floor ——— */}
+   241→        <span aria-hidden className="dim-rays absolute inset-0 z-20" style={{ "--acc": "#f59e0b" } as React.CSSProperties} />
+   242→        <DimMotes count={10} color="rgba(245,158,11,.85)" className="z-20" />
+   243→        <SparkleStar size={15} color="#fcd34d" delay={0.7} className="top-[0.85rem] right-[6.75rem] z-30" />
+   244→        <SparkleStar size={10} color="#fde68a" delay={1.9} className="top-[2.35rem] left-[57%] z-30" />
+   245→        <span aria-hidden className="dim-floor" style={{ "--acc": "#f59e0b" } as React.CSSProperties} />
+   246→      </div>
+   247→
+   248→      {/* transparent crest floating over the top edge (outside the clip so it overhangs) */}
+   249→      <span className="pointer-events-none absolute -top-1.5 right-4 z-30">
+   250→        <CrestMark size={30} />
+   251→      </span>
+   252→
+   253→      {/* the attendance ring badge, half off the card edge (outside the clip so it overhangs) */}
+   254→      <AttendanceRing
+   255→        rate={rate}
+   256→        present={present}
+   257→        total={total}
+   258→        onClick={onOpenAttendance}
+   259→        delay={0.3}
+   260→      />
+   261→    </motion.section>
+   262→  );
+   263→}
+   264→
+   265→/* ---------- the hero's bottom row: next class / weekend teaser ---------- */
+   266→function HeroStripRow({
+   267→  strip, isSchoolDay, onOpenTimetable, onOpenTarget,
+   268→}: {
+   269→  strip: HeroStrip; isSchoolDay: boolean;
+   270→  onOpenTimetable: () => void; onOpenTarget: (target: "feed" | "subjects") => void;
+   271→}) {
+   272→  const reduce = useReducedMotion();
+   273→  if (strip.kind === "rest") {
+   274→    return (
+   275→      <button
+   276→        onClick={onOpenTimetable}
+   277→        aria-label="Nothing scheduled — open timetable"
+   278→        className="op-card op-press relative flex w-full items-center gap-3 rounded-2xl p-2.5 text-left"
+   279→      >
+   280→        <span className="op-gem-sm op-pop" style={gemVars("#f59e0b")}><Sun className="h-4 w-4" strokeWidth={2} /></span>
+   281→        <div className="min-w-0 flex-1">
+   282→          <span className="op-chip py-0 px-2 text-[8.5px]">FREE DAY</span>
+   283→          <p className="font-bricolage mt-1 truncate text-[15px] font-extrabold leading-tight">Rest well</p>
+   284→        </div>
+   285→      </button>
+   286→    );
+   287→  }
+   288→
+   289→  if (strip.kind === "lesson") {
+   290→    const { lesson, live, countdown } = strip;
+   291→    return (
+   292→      <motion.button
+   293→        whileTap={reduce ? undefined : { scale: 0.98 }}
+   294→        onClick={onOpenTimetable}
+   295→        aria-label={`${live ? "Now in session" : "Next class"}: ${lesson.subject.name} in ${lesson.room} — open timetable`}
+   296→        className="op-card op-press relative flex w-full items-center gap-3 rounded-2xl p-2.5 text-left"
+   297→      >
+   298→        <span className="op-gem-sm" style={gemVars(lesson.subject.color)}>
+   299→          <SubjectIcon icon={lesson.subject.icon} className="h-4 w-4" />
+   300→        </span>
+   301→        <div className="min-w-0 flex-1">
+   302→          <div className="flex items-center gap-1.5">
+   303→            {live ? (
+   304→              <span className="op-acc-coral op-chip py-0 px-2 text-[8.5px] gap-1">
+   305→                <Radio className="h-2.5 w-2.5 animate-pulse" strokeWidth={2.4} /> NOW
+   306→              </span>
+   307→            ) : (
+   308→              <span className="op-chip py-0 px-2 text-[8.5px]">NEXT</span>
+   309→            )}
+   310→            <span className="op-num text-[9.5px] font-bold text-muted-foreground">{fmtClock(lesson.startMinutes)}</span>
+   311→          </div>
+   312→          <p className="font-bricolage mt-1 truncate text-[15px] font-extrabold leading-tight">{lesson.subject.name}</p>
+   313→          <p className="truncate text-[9.5px] font-semibold text-muted-foreground">{lesson.room}</p>
+   314→        </div>
+   315→        <div className="shrink-0 text-right">
+   316→          <p className="op-num text-[26px] font-extrabold leading-none">{countdown}</p>
+   317→          <p className="mt-0.5 text-[8px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+   318→            {live ? "min left" : "min away"}
+   319→          </p>
+   320→        </div>
+   321→      </motion.button>
+   322→    );
+   323→  }
+   324→
+   325→  const isEvent = strip.kind === "event";
+   326→  return (
+   327→    <motion.button
+   328→      whileTap={reduce ? undefined : { scale: 0.98 }}
+   329→      onClick={() => onOpenTarget(strip.target)}
+   330→      aria-label={isEvent
+   331→        ? `Next up: ${strip.title} at ${strip.whisper} in ${strip.days} days — open news`
+   332→        : `Next assessment: ${strip.title} in ${strip.days} days — open subjects`}
+   333→      className="op-card op-press relative flex w-full items-center gap-3 rounded-2xl p-2.5 text-left"
+   334→    >
+   335→      <span className="op-gem-sm" style={gemVars(isEvent ? "#14b8a6" : "#f43f5e")}>
+   336→        {isEvent ? <CalendarHeart className="h-4 w-4" strokeWidth={2} /> : <CalendarClock className="h-4 w-4" strokeWidth={2} />}
+   337→      </span>
+   338→      <div className="min-w-0 flex-1">
+   339→        <span className="op-chip py-0 px-2 text-[8.5px]">{isSchoolDay ? "AFTER SCHOOL" : "WEEKEND"}</span>
+   340→        <p className="font-bricolage mt-1 truncate text-[15px] font-extrabold leading-tight">{strip.title}</p>
+   341→        <p className="truncate text-[9.5px] font-semibold text-muted-foreground">{strip.whisper}</p>
+   342→      </div>
+   343→      <div className="shrink-0 text-right">
+   344→        <p className="op-num text-[26px] font-extrabold leading-none">{Math.max(0, strip.days)}</p>
+   345→        <p className="mt-0.5 text-[8px] font-bold uppercase tracking-[0.14em] text-muted-foreground">days</p>
+   346→      </div>
+   347→    </motion.button>
+   348→  );
+   349→}
+   350→
+   351→/* ---------- the attendance ring — animates filling on load ---------- */
+   352→function AttendanceRing({ rate, present, total, onClick, delay }: {
+   353→  rate: number; present: number; total: number; onClick: () => void; delay: number;
+   354→}) {
+   355→  const reduce = useReducedMotion();
+   356→  const size = 112;
+   357→  const stroke = 10;
+   358→  const r = (size - stroke) / 2 - 1;
+   359→  const c = 2 * Math.PI * r;
+   360→  const clamped = Math.min(100, Math.max(0, rate));
+   361→
+   362→  return (
+   363→    <motion.button
+   364→      initial={reduce ? false : { opacity: 0, scale: 0.8 }}
+   365→      animate={{ opacity: 1, scale: 1 }}
+   366→      transition={{ delay, type: "spring", stiffness: 300, damping: 22 }}
+   367→      whileTap={reduce ? undefined : { scale: 0.94 }}
+   368→      onClick={onClick}
+   369→      aria-label={`Attendance ${Math.round(clamped)} percent this term, ${present} of ${total} days present — open attendance`}
+   370→      className="dim-glow absolute -right-2.5 top-[3.5rem] z-20 grid place-items-center rounded-full"
+   371→      style={{ width: size, height: size, background: "var(--card)" }}
+   372→    >
+   373→      <Pedestal className="top-full" color="rgba(245,158,11,.42)" />
+   374→      <svg width={size} height={size} className="-rotate-90" aria-hidden>
+   375→        <circle cx={size / 2} cy={size / 2} r={r + 1} style={{ fill: "var(--card)", stroke: "var(--op-edge)", strokeWidth: 1 }} />
+   376→        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="color-mix(in srgb, var(--acc) 15%, transparent)" strokeWidth={stroke} />
+   377→        <motion.circle
+   378→          cx={size / 2} cy={size / 2} r={r} fill="none"
+   379→          stroke="var(--acc)" strokeWidth={stroke} strokeLinecap="round"
+   380→          strokeDasharray={c}
+   381→          initial={reduce ? false : { strokeDashoffset: c }}
+   382→          animate={{ strokeDashoffset: c - (clamped / 100) * c }}
+   383→          transition={{ duration: 1.15, delay: delay + 0.15, ease: [0.22, 1, 0.36, 1] }}
+   384→        />
+   385→      </svg>
+   386→      <span className="absolute inset-0 grid place-items-center">
+   387→        <span className="flex flex-col items-center">
+   388→          <span className="flex items-baseline">
+   389→            <CountUp to={clamped} delay={delay + 0.2} className="op-num text-[24px] font-extrabold leading-none" />
+   390→            <span className="ml-0.5 text-[11px] font-bold text-muted-foreground">%</span>
+   391→          </span>
+   392→          <span className="mt-1 text-[7px] font-bold uppercase tracking-[0.22em] text-muted-foreground">attend</span>
+   393→        </span>
+   394→      </span>
+   395→    </motion.button>
+   396→  );
+   397→}
+   398→
+   399→/** numeral that counts up under the ring */
+   400→function CountUp({ to, delay, className }: { to: number; delay: number; className?: string }) {
+   401→  const reduce = useReducedMotion();
+   402→  const mv = useMotionValue(0);
+   403→  const text = useTransform(mv, (v) => String(Math.round(v)));
+   404→  useEffect(() => {
+   405→    if (reduce) { mv.set(to); return; }
+   406→    const controls = animate(mv, to, { duration: 1.05, delay, ease: [0.22, 1, 0.36, 1] });
+   407→    return () => controls.stop();
+   408→  }, [to, delay, reduce, mv]);
+   409→  return <motion.span className={className}>{text}</motion.span>;
+   410→}
+   411→
+   412→/* ================================================================
+   413→   THE CONSTELLATION — one woven cluster, not two rows.
+   414→   A deck-plated bevel mega-tile (term average + gem sparkbars,
+   415→   holo number in violet) anchors the left; "Last" and "Due"
+   416→   tiles step around it; the five shortcuts scatter beneath as an
+   417→   archipelago of bloom-lit, differently-sized gems — buttons on
+   418→   a desk, not icons in a row.
+   419→   ================================================================ */
+   420→function Constellation({
+   421→  average, results, lastResult, nextAssessment, daysToExam, attendance,
+   422→  onNavigate, onOpenProgress, onOpenReportCard, onOpenSubjects, onOpenAttendance,
+   423→}: {
+   424→  average: number | null; results: HomeData["academic"]["recentResults"];
+   425→  lastResult: HomeData["academic"]["recentResults"][number] | null;
+   426→  nextAssessment: HomeData["upcomingAssessments"][number] | null; daysToExam: number | null;
+   427→  attendance: HomeData["attendance"];
+   428→  onNavigate: (m: "subjects" | "report-card" | "feed" | "chat" | "school-hub") => void;
+   429→  onOpenProgress: () => void; onOpenReportCard: () => void; onOpenSubjects: () => void; onOpenAttendance: () => void;
+   430→}) {
+   431→  const reduce = useReducedMotion();
+   432→  const bars = [...results].reverse().slice(-5);
+   433→
+   434→  return (
+   435→    <motion.section
+   436→      initial={reduce ? false : { opacity: 0, y: 16 }}
+   437→      animate={{ opacity: 1, y: 0 }}
+   438→      transition={{ delay: 0.14, type: "spring", stiffness: 330, damping: 27 }}
+   439→      aria-label="Your numbers and quick links"
+   440→      className="mt-6 op-rise op-rise-2"
+   441→    >
+   442→      {/* ---- the stepped core: mega-tile + diagonal small tiles ---- */}
+   443→      <div className="grid grid-cols-5 gap-2.5">
+   444→        {/* THE MEGA TILE — term average + recent results as gem bars */}
+   445→        <div className="dim-tilt op-lift op-deck col-span-3 row-span-2" style={{ minHeight: "10.4rem" }}>
+   446→          <motion.button
+   447→            initial={reduce ? false : { opacity: 0, y: 14 }}
+   448→            animate={{ opacity: 1, y: 0 }}
+   449→            transition={{ delay: 0.16, type: "spring", stiffness: 340, damping: 28 }}
+   450→            whileTap={reduce ? undefined : { scale: 0.98 }}
+   451→            onClick={onOpenProgress}
+   452→            aria-label={`Term average ${average !== null ? Math.round(average) : "not set"} percent — open progress`}
+   453→            className="op-bevel op-press-flat op-acc-violet flex h-full w-full flex-col p-3.5 pb-3 text-left"
+   454→          >
+   455→          <div className="flex items-center justify-between">
+   456→            <span className="op-gem-sm"><TrendingUp className="h-4 w-4" strokeWidth={2.1} /></span>
+   457→            <span className="op-rail-sub text-[8.5px]">Average</span>
+   458→          </div>
+   459→          <p className="op-num dim-holo mt-2 text-[40px] font-extrabold leading-none" style={{ "--acc": "#8b5cf6", "--acc-2": "#c4b5fd" } as React.CSSProperties}>
+   460→            {average !== null ? Math.round(average) : "—"}
+   461→            {average !== null && <span className="text-[16px] font-bold text-muted-foreground">%</span>}
+   462→          </p>
+   463→          {bars.length > 0 && (
+   464→            <div className="mt-auto flex h-9 items-end gap-2" aria-hidden>
+   465→              {bars.map((r, i) => (
+   466→                <motion.span
+   467→                  key={r.id}
+   468→                  initial={reduce ? false : { scaleY: 0 }}
+   469→                  animate={{ scaleY: 1 }}
+   470→                  transition={{ delay: 0.34 + i * 0.07, type: "spring", stiffness: 320, damping: 24 }}
+   471→                  className="w-3 origin-bottom rounded-full"
+   472→                  style={{
+   473→                    height: 7 + Math.min(1, r.score / Math.max(1, r.max)) * 29,
+   474→                    background: r.subject.color,
+   475→                  }}
+   476→                />
+   477→              ))}
+   478→            </div>
+   479→          )}
+   480→          <p className="mt-1 text-[8.5px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+   481→            recent {bars.length}
+   482→          </p>
+   483→          </motion.button>
+   484→        </div>
+   485→
+   486→        {/* STEP ONE — latest result */}
+   487→        <div className="col-span-2 flex flex-col gap-2.5 pt-3">
+   488→          {lastResult ? (
+   489→            <StepTile
+   490→              icon={Award} accent="op-acc-fuchsia" label="Last" delay={0.2}
+   491→              onClick={onOpenReportCard}
+   492→              ariaLabel={`Last result: ${lastResult.score} of ${lastResult.max} in ${lastResult.subject.name} — open report card`}
+   493→              num={<>{lastResult.score}<span className="text-[12px] font-bold text-muted-foreground">/{lastResult.max}</span></>}
+   494→              whisper={lastResult.subject.name}
+   495→            />
+   496→          ) : (
+   497→            <StepTile
+   498→              icon={UserCheck} accent="op-acc-fuchsia" label="Days" delay={0.2}
+   499→              onClick={onOpenAttendance}
+   500→              ariaLabel={`${attendance.present} of ${attendance.total} days present — open attendance`}
+   501→              num={<>{attendance.present}<span className="text-[12px] font-bold text-muted-foreground">/{attendance.total}</span></>}
+   502→              whisper="present"
+   503→            />
+   504→          )}
+   505→
+   506→          {/* STEP TWO — next due */}
+   507→          {nextAssessment ? (
+   508→            <StepTile
+   509→              icon={CalendarClock} accent="op-acc-coral" label="Due" delay={0.24}
+   510→              onClick={onOpenSubjects}
+   511→              ariaLabel={`Next assessment in ${daysToExam ?? 0} days: ${nextAssessment.name} in ${nextAssessment.subject?.name ?? ""} — open subjects`}
+   512→              num={<>{Math.max(0, daysToExam ?? 0)}<span className="text-[12px] font-bold text-muted-foreground">d</span></>}
+   513→              whisper={nextAssessment.name}
+   514→            />
+   515→          ) : (
+   516→            <StepTile
+   517→              icon={UserCheck} accent="op-acc-coral" label="Days" delay={0.24}
+   518→              onClick={onOpenAttendance}
+   519→              ariaLabel={`${attendance.present} of ${attendance.total} days present — open attendance`}
+   520→              num={<>{attendance.present}<span className="text-[12px] font-bold text-muted-foreground">/{attendance.total}</span></>}
+   521→              whisper="present"
+   522→            />
+   523→          )}
+   524→        </div>
+   525→      </div>
+   526→
+   527→      {/* ---- the archipelago — five gems scattered like desk buttons ---- */}
+   528→      <Archipelago onNavigate={onNavigate} />
+   529→    </motion.section>
+   530→  );
+   531→}
+   532→
+   533→/* ---------- a small tile in the stepped cluster ---------- */
+   534→function StepTile({ icon: Icon, accent, label, onClick, ariaLabel, delay, num, whisper }: {
+   535→  icon: LucideIcon; accent: string; label: string; onClick: () => void; ariaLabel: string;
+   536→  delay: number; num: React.ReactNode; whisper: string;
+   537→}) {
+   538→  const reduce = useReducedMotion();
+   539→  return (
+   540→    <div className={cn("op-rise", delay >= 0.24 ? "op-rise-4" : "op-rise-3")}>
+   541→      <div className="op-lift">
+   542→        <motion.button
+   543→          initial={reduce ? false : { opacity: 0, y: 14 }}
+   544→          animate={{ opacity: 1, y: 0 }}
+   545→          transition={{ delay, type: "spring", stiffness: 340, damping: 28 }}
+   546→          whileTap={reduce ? undefined : { scale: 0.96 }}
+   547→          onClick={onClick}
+   548→          aria-label={ariaLabel}
+   549→          className={cn("op-card op-press flex w-full items-center gap-2.5 p-3 text-left", accent)}
+   550→        >
+   551→          <span className="op-gem-sm"><Icon className="h-4 w-4" strokeWidth={2.1} /></span>
+   552→          <span className="min-w-0">
+   553→            <span className="block text-[8.5px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{label}</span>
+   554→            <span className="op-num mt-0.5 block text-[20px] font-extrabold leading-tight">{num}</span>
+   555→            <span className="mt-0.5 block truncate text-[9.5px] font-semibold text-muted-foreground">{whisper}</span>
+   556→          </span>
+   557→        </motion.button>
+   558→      </div>
+   559→    </div>
+   560→  );
+   561→}
+   562→
+   563→/* ---------- the shortcut archipelago — sized and offset shortcut gems ---------- */
+   564→function Archipelago({ onNavigate }: { onNavigate: (m: "subjects" | "report-card" | "feed" | "chat" | "school-hub") => void }) {
+   565→  const reduce = useReducedMotion();
+   566→  // scattered composition: sizes swell to the middle-right, offsets wave, rotations alternate
+   567→  const gems = [
+   568→    { icon: BookOpen, label: "Subjects", accent: "op-acc-teal", target: "subjects" as const, size: 46, dy: -7, mx: 0, bloom: "rgba(20,184,166,.55)" },
+   569→    { icon: Award, label: "Report", accent: "op-acc-green", target: "report-card" as const, size: 54, dy: 4, mx: 4, bloom: "rgba(16,185,129,.55)" },
+   570→    { icon: Newspaper, label: "News", accent: "op-acc-gold", target: "feed" as const, size: 62, dy: 10, mx: 0, bloom: "rgba(245,158,11,.6)" },
+   571→    { icon: MessageCircle, label: "Chat", accent: "op-acc-rose", target: "chat" as const, size: 54, dy: 4, mx: -4, bloom: "rgba(251,113,133,.55)" },
+   572→    { icon: School, label: "School", accent: "op-acc-gold", target: "school-hub" as const, size: 46, dy: -7, mx: 0, bloom: "rgba(245,158,11,.55)" },
+   573→  ];
+   574→  return (
+   575→    <motion.nav
+   576→      initial={reduce ? false : { opacity: 0 }}
+   577→      animate={{ opacity: 1 }}
+   578→      transition={{ delay: 0.3, duration: 0.4 }}
+   579→      aria-label="Quick links"
+   580→      className="mt-5 flex items-start justify-between px-0.5"
+   581→    >
+   582→      {gems.map((g, i) => (
+   583→        <motion.button
+   584→          key={g.label}
+   585→          initial={reduce ? false : { opacity: 0, scale: 0.3, y: g.dy - 16 }}
+   586→          animate={{ opacity: 1, scale: 1, y: g.dy }}
+   587→          transition={{ delay: 0.34 + i * 0.05, type: "spring", stiffness: 380, damping: 17 }}
+   588→          whileTap={reduce ? undefined : { scale: 0.88 }}
+   589→          whileHover={reduce ? undefined : { y: g.dy - 4, scale: 1.06 }}
+   590→          onClick={() => onNavigate(g.target)}
+   591→          aria-label={`Open ${g.label}`}
+   592→          className={cn("flex flex-col items-center gap-1", g.accent)}
+   593→          style={{ marginLeft: i === 0 ? 0 : g.mx, paddingTop: g.dy < 0 ? Math.abs(g.dy) : 0, zIndex: 10 - i }}
+   594→        >
+   595→          <span className="relative grid place-items-center">
+   596→            <span
+   597→              aria-hidden
+   598→              className="pointer-events-none absolute inset-0 rounded-[38%] blur-2xl"
+   599→              style={{ background: `radial-gradient(circle at 50% 40%, ${g.bloom}, transparent 72%)` }}
+   600→            />
+   601→            <motion.span
+   602→              className="op-gem relative grid place-items-center"
+   603→              style={{
+   604→                width: g.size, height: g.size,
+   605→                borderRadius: "38%",
+   606→                fontSize: g.size / 2.6,
+   607→              }}
+   608→            >
+   609→              <g.icon style={{ width: g.size * 0.42, height: g.size * 0.42 }} strokeWidth={2.1} />
+   610→            </motion.span>
+   611→          </span>
+   612→          <span className="text-[8.5px] font-bold uppercase tracking-[0.1em] text-muted-foreground">{g.label}</span>
+   613→        </motion.button>
+   614→      ))}
+   615→    </motion.nav>
+   616→  );
+   617→}
+   618→
+   619→/* ================================================================
+   620→   THE DISCOVER STRIP — one wide rail, two unequal cards: a big
+   621→   gallery tile (stacked deck photos, a second peeking behind)
+   622→   and a narrower sheen-swept news card pushed down.
+   623→   ================================================================ */
+   624→function DiscoverStrip({ album, notice, onOpenGallery, onOpenNews }: {
+   625→  album: HomeData["gallery"][number] | null;
+   626→  notice: HomeData["announcements"][number] | null;
+   627→  onOpenGallery: () => void; onOpenNews: () => void;
+   628→}) {
+   629→  const reduce = useReducedMotion();
+   630→  const cover = album?.coverPhoto ?? "/school/gallery-9.jpg";
+   631→  return (
+   632→    <motion.section
+   633→      initial={reduce ? false : { opacity: 0, y: 16 }}
+   634→      animate={{ opacity: 1, y: 0 }}
+   635→      transition={{ delay: 0.4, type: "spring", stiffness: 330, damping: 27 }}
+   636→      aria-label="Highlights"
+   637→      className="mt-7 flex items-start gap-3.5 op-rise op-rise-3"
+   638→    >
+   639→      {/* THE WIDE ONE — gallery, with a second photo behind */}
+   640→      <div className="dim-tilt op-lift op-deck flex-[1.6]">
+   641→        <motion.button
+   642→          initial={reduce ? false : { opacity: 0, y: 18 }}
+   643→          animate={{ opacity: 1, y: 0 }}
+   644→          transition={{ delay: 0.42, type: "spring", stiffness: 320, damping: 24 }}
+   645→          whileTap={reduce ? undefined : { scale: 0.97 }}
+   646→          onClick={onOpenGallery}
+   647→          aria-label={album ? `Latest album: ${album.title} — open gallery` : "Open gallery"}
+   648→          className="op-press relative block w-full text-left"
+   649→          style={{ borderRadius: "1.4rem" }}
+   650→        >
+   651→        <span className="relative block overflow-hidden rounded-[1.4rem]" style={{ border: "1px solid var(--op-edge)" }}>
+   652→          <img src={cover} alt="School life" className="h-[7.25rem] w-full object-cover" draggable={false} />
+   653→          <span
+   654→            aria-hidden
+   655→            className="absolute inset-0"
+   656→            style={{ background: "rgba(15,17,21,.45)" }}
+   657→          />
+   658→          <span className="absolute inset-x-3 bottom-2.5 flex items-center gap-1.5">
+   659→            <span className="op-chip op-chip-on py-0.5 px-2 text-[8.5px] gap-1">
+   660→              <Images className="h-3 w-3" strokeWidth={2.2} /> Gallery
+   661→            </span>
+   662→            {album && <span className="min-w-0 flex-1 truncate text-[10px] font-bold text-white">{album.title}</span>}
+   663→          </span>
+   664→        </span>
+   665→        {/* a second photo peeking out from behind the deck */}
+   666→        <span
+   667→          aria-hidden
+   668→          className="absolute -right-3 -top-2.5 z-[-1] h-[4.5rem] w-[3.25rem] overflow-hidden rounded-[0.9rem] opacity-70"
+   669→          style={{ border: "1px solid var(--op-edge)", boxShadow: "var(--op-e1)" }}
+   670→        >
+   671→          <img src="/school/gallery-18.jpg" alt="" className="h-full w-full object-cover" draggable={false} />
+   672→        </span>
+   673→        </motion.button>
+   674→      </div>
+   675→
+   676→      {/* THE NARROW ONE — news, pushed down */}
+   677→      <div className="dim-tilt op-lift flex flex-[1] flex-col">
+   678→        <motion.button
+   679→          initial={reduce ? false : { opacity: 0, y: 26 }}
+   680→          animate={{ opacity: 1, y: 12 }}
+   681→          transition={{ delay: 0.46, type: "spring", stiffness: 320, damping: 24 }}
+   682→          whileTap={reduce ? undefined : { scale: 0.96 }}
+   683→          onClick={onOpenNews}
+   684→          aria-label={notice ? `Latest news: ${notice.title} — open news` : "Open news"}
+   685→          className="op-card op-acc-gold op-press dim-sheen relative flex w-full flex-col p-3 text-left"
+   686→        >
+   687→        <div className="flex items-center justify-between">
+   688→          <span className="op-gem-sm"><Newspaper className="h-4 w-4" strokeWidth={2.1} /></span>
+   689→          <span className="op-rail-sub text-[8.5px]">News</span>
+   690→        </div>
+   691→        <p className="mt-2 line-clamp-2 text-[11.5px] font-bold leading-snug">
+   692→          {notice ? notice.title : "Quiet week at Comboni"}
+   693→        </p>
+   694→        <span className="op-chip-ghost mt-auto self-start rounded-full px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em]">
+   695→          {notice ? notice.category : "News"}
+   696→        </span>
+   697→        </motion.button>
+   698→      </div>
+   699→    </motion.section>
+   700→  );
+   701→}
+   702→
+   703→/* ============ skeleton ============ */
+   704→function HomeSkeleton() {
+   705→  return (
+   706→    <div className="mx-auto w-full max-w-xl px-4 pt-4 pb-6" aria-busy>
+   707→      <div className="relative">
+   708→        <SkeletonBlock className="h-[19rem] rounded-[1.75rem]" />
+   709→        <SkeletonBlock className="absolute right-2 top-[3.5rem] h-28 w-28 rounded-full" />
+   710→      </div>
+   711→      <div className="mt-6 grid grid-cols-5 gap-2.5">
+   712→        <SkeletonBlock className="col-span-3 rounded-[1.75rem] min-h-[10.4rem]" />
+   713→        <div className="col-span-2 flex flex-col gap-2.5 pt-3">
+   714→          <SkeletonBlock className="h-[4.6rem] rounded-[1.5rem]" />
+   715→          <SkeletonBlock className="h-[4.6rem] rounded-[1.5rem]" />
+   716→        </div>
+   717→      </div>
+   718→      <div className="mt-6 flex justify-between px-1">
+   719→        {[...Array(5)].map((_, i) => <SkeletonBlock key={i} className="h-16 w-[58px] rounded-[38%]" />)}
+   720→      </div>
+   721→      <div className="mt-8 flex gap-3.5">
+   722→        <SkeletonBlock className="h-[7.25rem] flex-[1.6] rounded-[1.4rem]" />
+   723→        <SkeletonBlock className="h-[7.25rem] flex-1 rounded-[1.4rem] translate-y-3" />
+   724→      </div>
+   725→    </div>
+   726→  );
+   727→}
+   728→

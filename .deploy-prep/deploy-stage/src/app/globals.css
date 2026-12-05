@@ -3921,3 +3921,447 @@ header .topbar-crest::before { inset: -6px; }
   header .topbar-divider { display: none; }
   header .topbar-act { width: 36px; height: 36px; }
 }
+
+/* ╔══════════════════════════════════════════════════════════════╗
+   ║  PRISM v6.7 — IVORY RELIEF (Student Home, every theme).      ║
+   ║  The home hero melts into one wide super-ellipse (28px) of   ║
+   ║  pearlescent ivory carrying two translucent 3D ribbon        ║
+   ║  waves; the date rides an embossed metallic-gold capsule;    ║
+   ║  the greeting name is inked in bronze-gold relief; the        ║
+   ║  attendance gauge becomes a sculpted bezel in a recessed      ║
+   ║  well under concentric halo arcs; the what's-next strip       ║
+   ║  floats free as a stadium capsule with a glossy amber         ║
+   ║  squircle and a chevron action key; the AVERAGE slab wears   ║
+   ║  a lilac surface under a violet-pink rim glow with jelly-     ║
+   ║  gloss squircle and five glossy capsule bars; LAST takes      ║
+   ║  lavender, DAYS takes peach, and the Top 50 tag becomes a     ║
+   ║  floating metallic-gold pill. Text, data and icons untouched. ║
+   ╚══════════════════════════════════════════════════════════════╝ */
+
+/* ---------- 7.1 the hero — one pearlescent ivory super-ellipse ---------- */
+.pr-hero-v7 {
+  --wv-a1: rgba(245, 158, 11, .40);
+  --wv-a2: rgba(252, 211, 77, .26);
+  --wv-a3: rgba(255, 251, 240, 0);
+  --wv-b1: rgba(255, 255, 255, .55);
+  --wv-b2: rgba(253, 230, 138, .30);
+  --wv-b3: rgba(255, 255, 255, 0);
+  --wv-edge: rgba(255, 255, 255, .8);
+  position: relative;
+  border-radius: 28px;
+  background:
+    radial-gradient(135% 92% at 16% 0%, #fffdf7 0%, rgba(255, 253, 247, 0) 58%),
+    linear-gradient(177deg, #fdf8ec 0%, #f8f0da 56%, #f3e7cb 100%);
+  border: 1px solid rgba(214, 168, 74, .34);
+  border-top: 1px solid rgba(222, 178, 82, .68);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .85),
+    0 12px 28px rgba(180, 130, 40, 0.14),
+    0 22px 44px -18px rgba(180, 130, 40, .16),
+    0 3px 8px -2px rgba(180, 130, 40, .10);
+}
+.dark .pr-hero-v7 {
+  --wv-a1: rgba(217, 119, 6, .45);
+  --wv-a2: rgba(245, 158, 11, .26);
+  --wv-a3: rgba(38, 30, 14, 0);
+  --wv-b1: rgba(252, 211, 77, .15);
+  --wv-b2: rgba(217, 119, 6, .22);
+  --wv-b3: rgba(28, 22, 10, 0);
+  --wv-edge: rgba(253, 230, 138, .34);
+  background:
+    radial-gradient(135% 92% at 16% 0%, #2d2415 0%, rgba(45, 36, 21, 0) 58%),
+    linear-gradient(177deg, #272013 0%, #201a10 56%, #191408 100%);
+  border-color: rgba(146, 64, 14, .55);
+  border-top-color: rgba(234, 179, 8, .40);
+  box-shadow:
+    inset 0 1px 0 rgba(252, 211, 77, .18),
+    0 12px 28px rgba(0, 0, 0, .52),
+    0 22px 46px -18px rgba(0, 0, 0, .5),
+    0 3px 8px -2px rgba(0, 0, 0, .4);
+}
+/* the two ribbon waves */
+.pr-hero-waves { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pr-hero-waves .pr-wv { filter: drop-shadow(0 3px 7px rgba(146, 64, 14, .14)); }
+.dark .pr-hero-waves .pr-wv { filter: drop-shadow(0 3px 7px rgba(0, 0, 0, .4)); }
+/* the amber aura where the right wave passes behind the gauge */
+.pr-ring-blend-v7 {
+  position: absolute;
+  top: 1.75rem;
+  right: 8.125rem;
+  width: 10.5rem;
+  height: 10.5rem;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, var(--wv-b2), rgba(255, 255, 255, 0) 72%);
+  pointer-events: none;
+}
+
+/* ---------- 7.2 the date — an embossed metallic-gold capsule ---------- */
+.pr-date-pill-v7 {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-weight: 800;
+  color: #5b3a08;
+  background: linear-gradient(180deg, #fbe7b2 0%, #f2c14e 38%, #e0a230 72%, #c98a20 100%);
+  border: 1px solid rgba(146, 64, 14, .42);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, .95),
+    inset 0 -2px 3px rgba(120, 53, 15, .30),
+    0 3px 7px -1px rgba(180, 130, 40, .38);
+}
+.dark .pr-date-pill-v7 {
+  color: #fdeec9;
+  background: linear-gradient(180deg, #8a5a0e 0%, #a16207 38%, #7c4a08 72%, #5d3806 100%);
+  border-color: rgba(217, 119, 6, .5);
+  box-shadow:
+    inset 0 1.5px 0 rgba(252, 211, 77, .55),
+    inset 0 -2px 3px rgba(0, 0, 0, .5),
+    0 4px 9px -1px rgba(0, 0, 0, .55);
+}
+
+/* ---------- 7.3 the name — bronze-gold relief ink ---------- */
+.pr-name-gold-v7 {
+  background: linear-gradient(170deg, #9a6b12 0%, #7c530b 36%, #a97e1f 58%, #6e4a09 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .6)) drop-shadow(0 2px 1.5px rgba(122, 77, 12, .3));
+}
+.dark .pr-name-gold-v7 {
+  background: linear-gradient(170deg, #f7d98b 0%, #eab846 34%, #f3d383 58%, #d9992b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 1px 0 rgba(255, 236, 189, .25)) drop-shadow(0 2px 2px rgba(0, 0, 0, .6));
+}
+
+/* ---------- 7.4 the attendance gauge — a sculpted 3D bezel ---------- */
+.pr-ring-v7 {
+  --rg-bez1: #fdf3d3;
+  --rg-bez2: #eec664;
+  --rg-bez3: #c99433;
+  --rg-arc1: #fbbf24;
+  --rg-arc2: #f59e0b;
+  --rg-arc3: #d97706;
+  --rg-well1: #fffdf4;
+  --rg-well2: #f0e3c0;
+  --rg-track: rgba(180, 130, 40, .18);
+  --rg-halo1: rgba(217, 119, 6, .5);
+  --rg-halo2: rgba(255, 255, 255, .68);
+  --rg-edge: rgba(146, 64, 14, .35);
+  background: radial-gradient(circle at 34% 28%, #fffef8 0%, #f7ecd2 58%, #efdfb9 100%);
+  border: 1px solid rgba(201, 148, 51, .55);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, .95),
+    inset 0 -2px 4px rgba(146, 64, 14, .16),
+    0 9px 22px -6px rgba(180, 130, 40, .42),
+    0 2px 6px rgba(180, 130, 40, .2);
+}
+.dark .pr-ring-v7 {
+  --rg-bez1: #4a3a13;
+  --rg-bez2: #8a611c;
+  --rg-bez3: #3c2c0d;
+  --rg-arc1: #fcd34d;
+  --rg-arc2: #f59e0b;
+  --rg-arc3: #b45309;
+  --rg-well1: #2d2412;
+  --rg-well2: #1c160a;
+  --rg-track: rgba(217, 119, 6, .2);
+  --rg-halo1: rgba(245, 158, 11, .45);
+  --rg-halo2: rgba(252, 211, 77, .3);
+  --rg-edge: rgba(0, 0, 0, .5);
+  background: radial-gradient(circle at 34% 28%, #33291a 0%, #241c0e 58%, #191408 100%);
+  border-color: rgba(146, 64, 14, .6);
+  box-shadow:
+    inset 0 1.5px 0 rgba(252, 211, 77, .3),
+    inset 0 -2px 4px rgba(0, 0, 0, .5),
+    0 9px 24px -6px rgba(0, 0, 0, .62),
+    0 2px 6px rgba(0, 0, 0, .5);
+}
+.pr-ring-svg-v7 { filter: drop-shadow(0 3px 5px rgba(146, 64, 14, .3)); }
+.dark .pr-ring-svg-v7 { filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .55)); }
+
+/* ---------- 7.5 the what's-next strip — a detached stadium capsule ---------- */
+.pr-capsule-v7 {
+  --cw1: rgba(245, 158, 11, .34);
+  --cw2: rgba(252, 211, 77, .22);
+  position: relative;
+  border-radius: 32px;
+  background: linear-gradient(178deg, #fffaf0 0%, #f9f1de 58%, #f2e6c8 100%);
+  border: 1px solid rgba(214, 168, 74, .3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .9),
+    0 8px 20px -8px rgba(180, 130, 40, .2),
+    0 2px 6px -2px rgba(180, 130, 40, .12);
+}
+.dark .pr-capsule-v7 {
+  --cw1: rgba(217, 119, 6, .38);
+  --cw2: rgba(146, 64, 14, .24);
+  background: linear-gradient(178deg, #292115 0%, #221c11 58%, #1a150b 100%);
+  border-color: rgba(120, 53, 15, .5);
+  box-shadow:
+    inset 0 1px 0 rgba(252, 211, 77, .16),
+    0 8px 22px -8px rgba(0, 0, 0, .55);
+}
+.pr-capsule-wave {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 5px rgba(146, 64, 14, .12));
+}
+.dark .pr-capsule-wave { filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .4)); }
+
+/* ---------- 7.6 the glossy squircles ---------- */
+/* amber — the capsule's sun container */
+.pr-gem-amber-v7 {
+  border-radius: 18px;
+  color: #fff;
+  background: linear-gradient(146deg, #ffdf96 0%, #fbbf24 34%, #f59e0b 62%, #d97706 100%);
+  border: 1px solid rgba(146, 64, 14, .4);
+  box-shadow:
+    inset 0 2.5px 0 rgba(255, 255, 255, .8),
+    inset 2.5px 2px 5px rgba(255, 255, 255, .5),
+    inset -4px -6px 10px rgba(124, 45, 18, .38),
+    0 6px 14px -4px rgba(217, 119, 6, .6);
+}
+.dark .pr-gem-amber-v7 {
+  background: linear-gradient(146deg, #d97706 0%, #b45309 40%, #92400e 70%, #78350f 100%);
+  border-color: rgba(124, 45, 18, .6);
+  box-shadow:
+    inset 0 2.5px 0 rgba(252, 211, 77, .4),
+    inset 2.5px 2px 5px rgba(252, 211, 77, .18),
+    inset -4px -6px 10px rgba(0, 0, 0, .5),
+    0 6px 16px -4px rgba(217, 119, 6, .45);
+}
+/* the circular chevron action key at the capsule's right end */
+.pr-act-chev-v7 {
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(160deg, #fde68a 0%, #f59e0b 52%, #c2760a 100%);
+  border: 1px solid rgba(146, 64, 14, .45);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .75),
+    inset -2px -3px 5px rgba(124, 45, 18, .35),
+    0 5px 12px -3px rgba(180, 83, 9, .55);
+}
+.dark .pr-act-chev-v7 {
+  background: linear-gradient(160deg, #b45309 0%, #92400e 52%, #652f04 100%);
+  border-color: rgba(120, 53, 15, .55);
+  box-shadow:
+    inset 0 2px 0 rgba(252, 211, 77, .38),
+    inset -2px -3px 5px rgba(0, 0, 0, .5),
+    0 5px 12px -3px rgba(0, 0, 0, .55);
+}
+/* violet jelly — the trend badge */
+.pr-gem-violet-v7 {
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(146deg, #e3ccff 0%, #a78bfa 36%, #8b5cf6 64%, #6d28d9 100%);
+  border: 1px solid rgba(76, 29, 149, .42);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, .6),
+    inset 0 2.5px 0 rgba(255, 255, 255, .5),
+    inset -4px -6px 10px rgba(76, 29, 149, .4),
+    0 6px 14px -4px rgba(139, 92, 246, .6);
+}
+.dark .pr-gem-violet-v7 {
+  background: linear-gradient(146deg, #8b5cf6 0%, #7c3aed 36%, #5b21b6 68%, #4c1d95 100%);
+  border-color: rgba(76, 29, 149, .65);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(196, 181, 253, .5),
+    inset 0 2.5px 0 rgba(196, 181, 253, .35),
+    inset -4px -6px 10px rgba(0, 0, 0, .5),
+    0 6px 16px -4px rgba(139, 92, 246, .45);
+}
+/* magenta-purple gloss — the last-result badge */
+.pr-gem-magenta-v7 {
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(146deg, #f5c2ff 0%, #d946ef 34%, #a21caf 68%, #86198f 100%);
+  border: 1px solid rgba(112, 26, 117, .45);
+  box-shadow:
+    inset 0 2.5px 0 rgba(255, 255, 255, .55),
+    inset 2px 2px 5px rgba(255, 255, 255, .32),
+    inset -4px -6px 10px rgba(74, 4, 78, .4),
+    0 6px 14px -4px rgba(217, 70, 239, .55);
+}
+.dark .pr-gem-magenta-v7 {
+  background: linear-gradient(146deg, #a21caf 0%, #86198f 38%, #701a75 70%, #4a0d50 100%);
+  border-color: rgba(112, 26, 117, .7);
+  box-shadow:
+    inset 0 2.5px 0 rgba(240, 171, 252, .4),
+    inset 2px 2px 5px rgba(240, 171, 252, .2),
+    inset -4px -6px 10px rgba(0, 0, 0, .5),
+    0 6px 16px -4px rgba(217, 70, 239, .4);
+}
+/* ruby-crimson gloss — the days badge */
+.pr-gem-ruby-v7 {
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(146deg, #ffb3ba 0%, #f43f5e 34%, #e11d48 66%, #9f1239 100%);
+  border: 1px solid rgba(136, 19, 55, .5);
+  box-shadow:
+    inset 0 2.5px 0 rgba(255, 255, 255, .65),
+    inset 2px 2px 5px rgba(255, 255, 255, .35),
+    inset -4px -6px 10px rgba(80, 7, 36, .42),
+    0 6px 14px -4px rgba(225, 29, 72, .55);
+}
+.dark .pr-gem-ruby-v7 {
+  background: linear-gradient(146deg, #e11d48 0%, #be123c 38%, #9f1239 70%, #6b0d27 100%);
+  border-color: rgba(136, 19, 55, .75);
+  box-shadow:
+    inset 0 2.5px 0 rgba(253, 164, 175, .42),
+    inset 2px 2px 5px rgba(253, 164, 175, .2),
+    inset -4px -6px 10px rgba(0, 0, 0, .5),
+    0 6px 16px -4px rgba(225, 29, 72, .42);
+}
+
+/* ---------- 7.7 the AVERAGE slab — lilac under a violet-pink rim glow ---------- */
+.pr-avg-v7 {
+  --pw1: rgba(139, 92, 246, .4);
+  --pw2: rgba(217, 70, 239, .22);
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  background:
+    radial-gradient(115% 105% at 0% 0%, #faf6ff 0%, rgba(250, 246, 255, 0) 55%),
+    linear-gradient(178deg, #fdfcff 0%, #f8f3fd 62%, #f3ecfb 100%);
+  border: 1px solid rgba(196, 181, 253, .38);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .95),
+    0 9px 22px -10px rgba(139, 92, 246, .3),
+    0 2px 6px -2px rgba(139, 92, 246, .14);
+}
+.dark .pr-avg-v7 {
+  --pw1: rgba(139, 92, 246, .38);
+  --pw2: rgba(217, 70, 239, .2);
+  background:
+    radial-gradient(115% 105% at 0% 0%, #25202f 0%, rgba(37, 32, 47, 0) 55%),
+    linear-gradient(178deg, #221d2e 0%, #1d1927 62%, #171320 100%);
+  border-color: rgba(109, 40, 217, .45);
+  box-shadow:
+    inset 0 1px 0 rgba(196, 181, 253, .14),
+    0 9px 24px -10px rgba(0, 0, 0, .6);
+}
+/* the luminous violet-pink rim glow hugging the top and left borders */
+.pr-avg-v7::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(205deg,
+    rgba(236, 72, 153, .78) 0%,
+    rgba(192, 132, 252, .62) 22%,
+    rgba(139, 92, 246, .26) 46%,
+    rgba(139, 92, 246, 0) 68%,
+    rgba(139, 92, 246, 0) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  filter: drop-shadow(0 0 6px rgba(192, 132, 252, .55));
+  pointer-events: none;
+  z-index: 2;
+}
+.dark .pr-avg-v7::before {
+  background: linear-gradient(205deg,
+    rgba(236, 72, 153, .55) 0%,
+    rgba(192, 132, 252, .45) 22%,
+    rgba(139, 92, 246, .2) 46%,
+    rgba(139, 92, 246, 0) 68%,
+    rgba(139, 92, 246, 0) 100%);
+}
+.pr-avg-wave { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* ---------- 7.8 the five glossy capsule bars ---------- */
+.pr-bar-v7 {
+  border-radius: 999px;
+  box-shadow:
+    inset 2px 0 3px rgba(255, 255, 255, .6),
+    inset -2px -2px 4px rgba(0, 0, 0, .12),
+    0 4px 8px -2px rgba(26, 24, 17, .28);
+}
+.dark .pr-bar-v7 {
+  box-shadow:
+    inset 2px 0 3px rgba(255, 255, 255, .38),
+    inset -2px -2px 4px rgba(0, 0, 0, .4),
+    0 4px 10px -2px rgba(0, 0, 0, .55);
+}
+
+/* ---------- 7.9 the stepped tiles — lavender (LAST) and peach (DAYS) ---------- */
+.pr-card-lavender-v7 {
+  position: relative;
+  border-radius: 24px;
+  background: linear-gradient(178deg, #fdfcff 0%, #f9f5fe 58%, #f3edfb 100%);
+  border: 1px solid rgba(196, 181, 253, .3);
+  border-top: 1px solid rgba(167, 139, 250, .58);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .95),
+    0 8px 20px -9px rgba(139, 92, 246, .32),
+    0 2px 5px -2px rgba(139, 92, 246, .14);
+}
+.dark .pr-card-lavender-v7 {
+  background: linear-gradient(178deg, #241f31 0%, #1e1a29 58%, #181422 100%);
+  border-color: rgba(109, 40, 217, .4);
+  border-top-color: rgba(139, 92, 246, .5);
+  box-shadow:
+    inset 0 1px 0 rgba(196, 181, 253, .16),
+    0 8px 20px -9px rgba(0, 0, 0, .6);
+}
+.pr-card-peach-v7 {
+  position: relative;
+  border-radius: 24px;
+  background:
+    radial-gradient(120% 100% at 100% 0%, #fff4e8 0%, rgba(255, 244, 232, 0) 52%),
+    linear-gradient(178deg, #fffdf8 0%, #fdf3e6 58%, #f7e8d4 100%);
+  border: 1px solid rgba(251, 191, 36, .28);
+  border-top: 1px solid rgba(244, 163, 96, .52);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .95),
+    0 8px 20px -9px rgba(234, 88, 12, .22),
+    0 2px 5px -2px rgba(234, 88, 12, .12);
+}
+.dark .pr-card-peach-v7 {
+  background:
+    radial-gradient(120% 100% at 100% 0%, #2e2318 0%, rgba(46, 35, 24, 0) 52%),
+    linear-gradient(178deg, #272016 0%, #211a12 58%, #191309 100%);
+  border-color: rgba(146, 64, 14, .45);
+  border-top-color: rgba(217, 119, 6, .45);
+  box-shadow:
+    inset 0 1px 0 rgba(252, 211, 77, .14),
+    0 8px 20px -9px rgba(0, 0, 0, .6);
+}
+
+/* ---------- 7.10 the Top 50 tag — a floating metallic-gold pill ---------- */
+.top50-fab {
+  border-radius: 999px;
+  padding: 8px 15px;
+  background: linear-gradient(180deg, #fde9a9 0%, #f6c34a 30%, #f0a71e 58%, #c07f0d 100%);
+  box-shadow:
+    inset 0 2.5px 0 rgba(255, 255, 255, .85),
+    inset 0 8px 12px -6px rgba(255, 255, 255, .45),
+    inset 0 -3px 0 rgba(0, 0, 0, .16),
+    0 6px 0 -1px #92400e,
+    0 18px 32px -10px rgba(180, 83, 9, .72);
+}
+.top50-fab:active {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, .4),
+    1px 1px 0 -1px #92400e,
+    0 6px 14px -8px rgba(180, 83, 9, .5);
+}
+.top50-fab span { border-radius: 999px; }
+.dark .top50-fab {
+  background: linear-gradient(180deg, #fcd34d 0%, #d97706 42%, #92400e 74%, #71380a 100%);
+  border-color: rgba(217, 119, 6, .55);
+  box-shadow:
+    inset 0 2.5px 0 rgba(252, 211, 77, .5),
+    inset 0 8px 12px -6px rgba(252, 211, 77, .25),
+    inset 0 -3px 0 rgba(0, 0, 0, .3),
+    0 6px 0 -1px #1d1408,
+    0 18px 36px -10px rgba(217, 119, 6, .5);
+}
