@@ -1,5 +1,22 @@
 # Comboni School OS — Deployment Runbook
 
+## ZCode Sites track — RE-VERIFIED 2026-12-05 16:55 +08 (user asked "update the z.ai web" — no redeploy needed)
+Live site still serves the latest local v6.8 state: / 200, both live CSS
+chunks (base 18unj7cmqqzh2 + v8 415w7hdqmzzvc) cmp-match deploy-stage
+byte-exact, all 10 live-referenced JS chunks cmp-match, login (student)
+200 + /api/student/home 200 w/ live data, all 3 /downloads/*.zip 206-range
+OK. Main/repo-stage/deploy-stage trees identical on design files
+(student-home.tsx + globals.css md5-equal; remaining src diffs are the
+known serverless adaptations: boot-debug/diag, db.ts, page.tsx,
+auth-gate.tsx, uploads/files routes, upload-dir.ts). Live agent-browser:
+light mode shows v6.8 goldlight news card (dual radial gold washes over
+cream→honey gradient, 2px #e79c0b border, amber slab shadow + bloom) +
+2px gold gallery frame; dark mode keeps exact v6.7 slate card
+(v8 rules correctly :root:not(.dark) scoped); VLM light screenshot:
+bold bright gold slab + gold-edged frames, no defects (peek-photo edge =
+intentional pr-gal-peek-v8). Conclusion: deployed site == latest local
+state; nothing to push.
+
 ## ZCode Sites track — DEPLOYED + VERIFIED 2026-12-05 10:11 +08 (v6.8 goldlight updates strip)
 SITE: https://comboni-school-mtg7.zai-ai.site (site 2128883228569690112)
 DEPLOYMENT 2129035945368178688 (function version 26, 105.7MB packed / 198.4MB unpacked /
