@@ -1,5 +1,18 @@
 # Comboni School OS — Deployment Runbook
 
+## DEV SERVER RECOVERY LESSON (2026-12-05 17:10 +08)
+Environment restore killed the :3000 dev server (no process, no dev.log).
+Plain `nohup bun run dev &` from a tool shell DIES silently when the shell
+call ends (sandbox reaps the process group). FIX that survives across
+calls, from the project root:
+  setsid nohup bun run dev </dev/null >/dev/null 2>&1 &
+(the dev script itself tees dev.log). Verified: boot ~300ms, GET / 200,
+login 200, student home 200 w/ live prisma data, v6.8 goldlight + dark
+parity + theme toggle OK in agent-browser, 0 console errors. NOTE: the
+old keep-alive/supervisor cron jobs (559927, 561000/561003/561261/561264)
+were wiped by the restore too — if :3000 is down again, just re-run the
+setsid line; do NOT recreate deployment-watcher crons (see lesson 4 below).
+
 ## ZCode Sites track — RE-VERIFIED 2026-12-05 16:55 +08 (user asked "update the z.ai web" — no redeploy needed)
 Live site still serves the latest local v6.8 state: / 200, both live CSS
 chunks (base 18unj7cmqqzh2 + v8 415w7hdqmzzvc) cmp-match deploy-stage
