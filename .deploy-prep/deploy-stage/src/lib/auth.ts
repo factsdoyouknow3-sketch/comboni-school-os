@@ -76,6 +76,7 @@ export type SessionUser = {
     rollNumber: number;
     gradeId: string;
     photo: string | null;
+    canUploadNews: boolean;
   } | null;
   teacher?: {
     id: string;
@@ -143,6 +144,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
           rollNumber: currentEnrollment?.rollNumber ?? 0,
           gradeId: currentEnrollment?.gradeId ?? "",
           photo: u.student.photo,
+          canUploadNews: u.student.canUploadNews,
         }
       : null,
     teacher: u.teacher

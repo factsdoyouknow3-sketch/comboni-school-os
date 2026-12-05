@@ -1,5 +1,211 @@
 # Comboni School OS — Deployment Runbook
 
+## Status — SERVER RESTORED + LIVE v7.0 RECONFIRMED 2026-12-05 20:44 +08
+User: "Server is down so fix that and update the z.ai web." The :3000 dev
+server had been killed by another environment reset; the keep-alive cron
+restarted it at 20:38 +08 (bun run dev, next-server v16.5.0). RECHECKED
+LOCAL: / 200 (title intact); POST /api/auth/login 200 (Dagim demo);
+/api/student/home 200 (5,062B, all sections); /api/news 200 (17,908B →
+12 articles + 6 categories; response key is `articles`, NOT `news`).
+RECHECKED LIVE z.ai (comboni-school-mtg7.zai-ai.site): / 200; home-referenced
+chunks vs deploy-stage = 12/12 BYTE-MATCH (2 CSS incl. newsroom
+3ypghm_8k2aku.css + 10 JS) — live is exactly the v30/v31 refined v7.0 build,
+NO redeploy needed; downloads zip 206 + docx 200 (44,618B). agent-browser
+live E2E: STUDENT ACCESS → Dagim login → News room — header "News & Updates",
+12 story dots, 3 cards in DOM (center + peeking neighbors), active photo
+variant, 4 thumbs, gallery counter "1 / 5", 20 laurel-leaf SVG ellipses,
+trophy+laurel seals ×2, 3 megaphone sound waves, Create btn present,
+"Newer story" DISABLED at index 0 (chronological left-boundary lock);
+light AND dark themes rendered; 0 page/console errors; VLM dark 3/3
+(sculpted 3D claymorphic gold-on-dark, trophy+laurels, layout correct).
+Screenshots: .deploy-prep/live-v70-light-recheck.png + live-v70-dark-recheck.png.
+
+## ZCode Sites track — DEPLOYED + VERIFIED 2026-12-05 20:26 +08 (v7.0 NEWSROOM spec-pass refinements)
+User: full News & Updates overhaul spec (re-sent, refined wording). v7.0 The
+Newsroom was already live (18:54 +08); this pass closed every remaining gap
+between the refined spec letter and the build. WHAT SHIPPED (2 files:
+src/components/screens/news-room.tsx + src/app/globals.css; new CSS block
+"7.12 — v7.0 SPEC-PASS REFINEMENTS" at globals.css EOF): (1) §1 light room
+now carries its own warm alabaster-ivory #F6F4EE floor (gradient
+#F8F6F1→#F6F4EE→#F1EEE5) + a warm brushed-gold ribbon layer rgba(229,184,75,
+.13-.15) beside the champagne-cream/sage sweeps; dark floor deepened to
+spec-exact obsidian #070709→#0B0B0F→#0E0E12 with a champagne-ivory #EAE1CE
+sheen layer rgba(234,225,206,.07) and metallic-gold sweep edges
+rgba(181,124,24,.62)/rgba(229,184,75,.46) (#B57C18/#E5B84B families);
+(2) §2 molded organic contour rim — .nr-face::after inset 7px ring with
+asymmetric wave radii 30/21/27/22 | 21/28/22/30px, champagne-gold 46%
+(light)/24% (dark); (3) §2 ORNATE CORNER SEAL — TrophyLaurel component
+(3D gold 44px clay cup + Trophy icon, gloss bevel, gold-glow ring) flanked
+by two hand-drawn SVG golden laurel sprigs (5 two-tone leaves #E5B84B/
+#D49B2A + #B57C18 stem each, right one mirrored), absolute bottom-right
+z-5 over the photo/illus curve, drop-shadow + sway animation, rendered on
+featured || ACADEMIC || ACHIEVEMENT || AWARD cards inside both face frames
+(overflow-hidden keeps it in-card; pointer-events none); (4) §1 megaphone
+SOUND WAVES — two pulsing arcs (.nr-mega-wave: 7x15 + 6x11 px, right-side
+border-radius arcs, #C88A14 light/#F6C343 dark, nr-wave-pulse 2.2s
+staggered) beside the header + empty-room megaphones; (5) §3 Variant B
+still-life upgraded: ADMISSIONS + school-news fallback now render a
+SCULPTED cream folded newspaper (.nr-paper 88x106, gradient #FBF7EC→
+#E9E2CC, folded-corner flap clip-path, embossed "NEWS" word with
+text-shadow bevel, 4 dark headline lines, nr-paper-float animation)
+beside the glossy gold bell clay + sparkle motion accent; illus zone got
+the curved wave divider (::after twin of the photo curve) + recessed
+stage vault (inset shadows); (6) §2 gold rule + pills gained glow/bevels.
+Carousel behavior untouched (verified again: drag changes articles, photo
+taps never hijack, elastic bounce at index 0 anchors, neighbors peek L/R).
+PIPELINE: cp 2 files → repo-stage → npx next build (OK) → python3
+assemble-v70.py (2136 files, 119.6MB) → cp downloads → /tmp smoke test
+PORT=3124 COMBONI_DB_DIR (GOTCHA: stale server still holds :3123 from a
+previous session — use another port or kill it) → deploy. DEPLOYS: v30 =
+2129189519929540608 (20:21 +08, 95.7MB/2140 files) + v31 =
+2129190654857871360 (20:26 +08, static-only: canonical
+comboni-school-os-src.zip regenerated = refined source, 17,795,616B,
+408 entries; SETUP.md date-stamped 2026-12-05; 3-diff audit vs old zip =
+globals.css + news-room.tsx + db session rows only). VERIFIED LIVE v30:
+12/12 home-referenced _next chunks cmp-match stage (base CSS
+18unj7cmqqzh2 unchanged since v6.7 + NEW newsroom CSS chunk
+3ypghm_8k2aku.css replacing 2epvk6wzwedez.css — chunk GOTCHA: live
+_next/static/chunks/X maps to stage .next/static/chunks/X, NOT
+.next/chunks/X); login 200; newsroom E2E: ornPresent + 20 laurel-leaf
+ellipses, 2 sound waves, "1 / 12" + 12 dots, Create btn (canUploadNews
+student), illus curve + recessed stage, paper/bell/sparkle composition,
+Blackboard (#121816 slate, chalk chips, author badge, illus fills board
+194/196px, grain + inner line, 5 paras), gallery arrows/thumbs switch
+photo in-card (1→2→4→5/5) while card stays story 2, dots jump, left-drag
+advances, right-drag at index 0 rubber-bands back (counter stays 1/12,
+"Newer story" disabled); VLM dark 4/4 PASS (obsidian + gold/emerald
+ribbons, trophy+laurels, sound waves, clean card) + light 4/4 PASS
+(ivory floor, trophy+laurels, waves, badges/gold headline/thumbs); 0
+page/console errors. VERIFIED LIVE v31: home 200, E2E light room renders
+(orn + waves + 1/12 + dots + curve), zip 206 range + 200 HEAD +
+byte-identical 17,795,616B, docx 206. DOWNLOAD:
+https://comboni-school-mtg7.zai-ai.site/downloads/comboni-school-os-src.zip
+(new) + Update-the-z.ai-Web_BusinessProfessional_2026-12-05.docx.
+
+## ZCode Sites track — REDEPLOYED + VERIFIED 2026-12-05 19:45 +08 (report docx published to downloads)
+User: "Update the z.ai web" + fast-write Business Professional document
+(topic: Update the z.ai web). v7.0 The Newsroom was already deployed +
+verified (18:54 +08 entry below), so this pass produced the release report
+document and published it to the live site. DELIVERABLE: .deploy-prep/
+gen-update-report.py (python-docx, per user's explicit library requirement)
+→ public/downloads/Update-the-z.ai-Web_BusinessProfessional_2026-12-05.docx
+(44,618B; A4 3-section doc: full-page cover wrapper table 15638tw exact rows /
+Contents page w/ roman-i footer + real TOC field 'TOC \o "1-2" \h \z \u' with
+cached entries + updateFields-on-open + italic refresh hint / body arabic
+start-1 w/ running header + centered PAGE fields; 6 H1 + 6 H2, 4 data tables
+(forest-green headers, cantSplit+tblHeader, alt ivory rows), 1,165 words;
+verified: python-docx reopen + soffice→pdf→pdftoppm renders + VLM QA —
+COVER 6/6 PASS, CONTENTS 6/6 PASS, both body pages PASS; two-pass TOC page
+numbering via pdftotext heading map, bodyPage = pdfPage - 2). GOTCHAS FIXED
+(python-docx add_section CLONES the body sectPr into the previous section):
+(a) sec3 carried a duplicate w:pgNumType (stale lowerRoman clone + new
+decimal) — strip existing before inserting; (b) sec3 w:footerReference was a
+cloned r:id pointing at the roman footer part (body pages would show i/ii)
+— strip footerReference THEN is_linked_to_previous=False to mint a new part.
+DEPLOY (static-only, no code change — same v7.0 build): cp docx →
+deploy-stage/public/downloads/ → node skills/site-deploy/scripts/
+zcode-site.mjs deploy .deploy-prep/deploy-stage → deployment 2129179491600199680,
+function version 29, 95.7MB packed / 173.0MB unpacked / 2,140 files, health
+check passed. VERIFIED LIVE: / 200; NEW docx URL 200 44,618B cmp-identical;
+17/17 live-referenced _next assets byte-match stage (grep GOTCHA: RSC flight
+data chunk refs end with backslash-escaped quotes — '...css\' — strip the
+trailing backslash or paths look "missing in stage"; 28 raw refs dedupe to
+17); zip range 206; agent-browser live golden path: home → STUDENT ACCESS →
+Dagim login → News room renders — header "News & Updates" + subtitle +
+Create button visible (canUploadNews student), story 1 of 12 "Dagim Takes
+the School Chess Crown" w/ LATEST + Achievement + 5 Dec 2026, "Newer story"
+DISABLED at index 0 (strict chronological left-boundary lock intact), 12
+story dots, 0 page errors (screenshot .deploy-prep/live-report-check.png).
+NOTE: /api/news via bare curl = 401 (session-gated — expected unauthenticated;
+authenticated E2E above is the real check); /login is not a route (404).
+No new source zip — no code change, canonical zip stays v7.0. DOWNLOAD:
+https://comboni-school-mtg7.zai-ai.site/downloads/Update-the-z.ai-Web_BusinessProfessional_2026-12-05.docx
+
+## ZCode Sites track — DEPLOYED + VERIFIED 2026-12-05 18:54 +08 (v7.0 THE NEWSROOM)
+SITE: https://comboni-school-mtg7.zai-ai.site (site 2128883228569690112)
+DEPLOYMENT 2129167339560660992 (function version 28, 95.6MB packed / 172.9MB
+unpacked / 2139 files): PRISM v7.0 "The Newsroom" — the full News & Updates
+upgrade per the user's detailed spec. WHAT SHIPPED: (1) Student News section
+rebuilt as a luxury-academic lounge (dark "Luxury Obsidian & Brushed Gold" /
+light "Ivory Paper, Deep Forest & Warm Gold") in a new v7.0 CSS block at
+globals.css EOF (~1250 lines, base=light + .dark overrides; verify via
+.nr-* rule values like #F6C343/#161E1B, not comments); (2) header "News &
+Updates" (gold Updates) + subtitle + vertical gold pill bar + 3D gold
+megaphone + Create button (permission-gated); (3) cards — Variant A photo-
+led (hero photo + curved transition + up-to-4 thumb strip + "+N" tile +
+compact gallery bar with arrows and live "1 / 5" counter; taps switch the
+photo in-card, never hijack the carousel) and Variant B illustrated (3D
+clay still-life per category: trophy/laurel, cap+books+microscope,
+newspaper+bell, church, users, megaphone; floating motes; theme-aware);
+uniform geometry both variants; date/Latest/category pills; gold-emphasis
+headlines; thin gold rule; Read More + pin mark; (4) strict chronological
+3D carousel (latest = index 0 at far left, NO card left of it initially,
+elastic rubber-band lock at 0 — 0.16 resistance factor, snapTo clamps,
+mounted set excludes i<0; neighbors translateX/rotateY/scale/translateZ
+with opacity falloff; drag + rail arrows + wheel + arrow keys + story
+dots); (5) Blackboard "See More" full view (portal modal; #161E1B slate
+in light framed by wooden+brass gradient, #121816 in dark; chalk white
+#F4F6F4 title/body, chalk yellow #F7D560 chips, chalk gray #B8C2BC
+author badge; dust grain + dashed inner chalk line; big main photo + 4
+thumbs + counter + arrows, or the clay illustration; full story scroll);
+(6) upload system: NewsArticle.illustrated + Student.canUploadNews added
+(schema + db push), POST /api/admin/news now enforces word limits
+(12/35/220) + accepts illustrated + allows students w/ canUploadNews;
+GET /api/news includes author {displayName, role}; composer rewritten
+(word-counters + progress bar, main-image slot + up to 4 supporting
+w/ promote-to-main + remove, category chips, Pin toggle, Illustrated
+toggle, author badge, publish → returns to the room); (7) 3D
+claymorphic "News & Updates · School Feed" button in the ☰ console
+drawer for Teacher AND Director modes (spec-exact clay shadows both
+themes, gold megaphone badge w/ emerald stud, press-down compressed
+shadow) opening the SAME room; old news-coverflow.tsx deleted, feed.tsx
+now a thin wrapper over news-room.tsx. SEED: scripts/seed-news.mjs (11
+stories: 7 photo-led 1-5 imgs + 4 illustrated, 150-220 word bodies,
+authors across director/teacher/student/admin; demo student
+ST-2026-0007 granted canUploadNews; TC-0001 granted canPostNews) — run
+with `bun scripts/seed-news.mjs` after db push. E2E proven live: student
+published "Dagim Takes the School Chess Crown" (illustrated) from the
+composer → appeared at index 0 w/ Latest badge → 12 stories on the
+live API. REBUILD PIPELINE (env restores keep wiping node_modules in
+both stages): sync changed files → repo-stage → npm ci → npx prisma
+generate → npm run decode-assets → cp db → npx next build → python3
+assemble-v70.py (NEW: builds deploy-stage from the NFT trace union
+under .next/standalone/.deploy-prep/repo-stage/.next/server/**, drops
+mammoth+pdf-parse, strips .map/.d.ts/.nft.json, tiny REAL @prisma
+client-cdaf3085a11616f2 shim dir, reuses proven root server.js+start.sh
+from /tmp backups) → cp public/downloads/*.zip into stage → test at
+/tmp PORT=3123 COMBONI_DB_DIR → node skills/site-deploy/scripts/
+zcode-site.mjs deploy .deploy-prep/deploy-stage. VERIFIED LIVE: / 200;
+12/12 chunks cmp-match stage (base CSS 18unj7cmqqzh2 same since v6.7 +
+NEW newsroom CSS chunk 2epvk6wzwedez.css + new JS chunk 3j837lt5_ly_x);
+login 200; /api/news 200 (12 articles, authors TEACHER/STUDENT/
+SUPER_ADMIN/DIRECTOR, illustrated flag); all 3 /downloads zips 206
+(canonical regenerated = v7.0 source, 17,813,944B); agent-browser
+live: light room (Latest badge, gold words, 4 thumbs + "1 / 5", Read
+More, rail + dots), Blackboard (student author badge, clay illus),
+dark room VLM 5/5 PASS (obsidian + champagne-gold cards + thumbs +
+counter + megaphone + gold emphasis + luxury feel). Local dev :3000 =
+same source, v6.9 home + v7.0 news coexist (pr block untouched).
+
+## ZCode Sites track — RE-VERIFIED + DEV SERVER RESTORED 2026-12-05 18:05 +08 (user: "server down, update z.ai web too")
+1) DEV SERVER: environment had again killed :3000 (port dead, no process).
+Re-ran the setsid recovery line from project root:
+  setsid nohup bun run dev </dev/null >/dev/null 2>&1 &
+Boot ~50s (npm install-scripts phase then Ready), GET / 200. Login → student
+home renders v6.9 daylight in agent-browser: hero rim computed #d99006/#edb80a
+1px-top, avg slab 2px rgba(124,58,237,.52) + glow, step tiles 2px rims, 31
+v7/v8 elements. DARK toggle = v6.7 byte-values (1px rgba(146,64,14,.55) hero,
+1px rgba(109,40,217,.45) avg) — dark untouched. 0 console errors, dev.log clean
+(only prisma queries). VLM light screenshot: all 3 checks PASS (bold borders +
+saturated fills, crisp typography, no dull leftovers).
+2) LIVE == v6.9, NO REDEPLOY NEEDED: user asked to "update the z.ai web with
+the above changes" but v6.9 Solar Vivid was already deployed + verified (see
+record below). Re-verified now: / 200; both live CSS chunks (18unj7cmqqzh2 +
+30h4u2mqe0dup) cmp-match deploy-stage byte-exact; all 10 live-referenced JS
+chunks cmp-match; v6.9 markers present in live chunk (#d99006 x1, #5b21b6 x2,
+#6d28d9 x10); login 200; /api/student/home 200 (5062B, fullName/attendance/
+average live data); all 3 /downloads/*.zip 206. Nothing to push.
+
 ## ZCode Sites track — DEPLOYED + VERIFIED 2026-12-05 17:24 +08 (v6.9 solar vivid)
 SITE: https://comboni-school-mtg7.zai-ai.site (site 2128883228569690112)
 DEPLOYMENT 2129144602999214080 (function version 27, 105.7MB packed / 198.5MB

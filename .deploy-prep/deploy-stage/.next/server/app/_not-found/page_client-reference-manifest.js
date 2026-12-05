@@ -1,6 +1,6 @@
 (() => {
 const p0 = "/_next/static/chunks/", p1 = "server/chunks/ssr/", p2 = "static/chunks/";
-const s = [p0+"1smt_te2oy9kh.js",p0+"1rcqvpeuhtag1.js",p1+"[root-of-the-server]__09x5ckb2nhnyl._.js",p1+"_deploy-prep_repo-stage_1ngk0wgh3s4jp._.js",p1+"0pga_next_dist_1v0a1fn85gvsq._.js",p1+"0pga_next_dist_client_components_server-async-storage_15q_5g595-105.js",p1+"0pga_02cwruclvlz3y._.js",p2+"18unj7cmqqzh2.css",p2+"30h4u2mqe0dup.css",p2+"1smt_te2oy9kh.js",p2+"1rcqvpeuhtag1.js"];
+const s = [p0+"1smt_te2oy9kh.js",p0+"1rcqvpeuhtag1.js",p1+"[root-of-the-server]__09x5ckb2nhnyl._.js",p1+"_deploy-prep_repo-stage_1ngk0wgh3s4jp._.js",p1+"0pga_next_dist_1v0a1fn85gvsq._.js",p1+"0pga_next_dist_client_components_server-async-storage_15q_5g595-105.js",p1+"0pga_02cwruclvlz3y._.js",p2+"18unj7cmqqzh2.css",p2+"3ypghm_8k2aku.css",p2+"1smt_te2oy9kh.js",p2+"1rcqvpeuhtag1.js"];
 const r = (...a) => { const parts = []; for (let i = 0; i < a.length; i += 2) parts.push(s.slice(a[i], a[i] + a[i + 1])); return parts.length === 1 ? parts[0] : [].concat(...parts); };
 const l = [[s[0],s[1]],[s[2],s[3],s[4]],[],[{"path":s[7],"inlined":false},{"path":s[8],"inlined":false}],[s[9],s[10]]];
 const e = (id, chunks, async = false) => ({ id, name: "*", chunks, async }), n = (id, chunks, async) => ({ "*": e(id, chunks, async) });

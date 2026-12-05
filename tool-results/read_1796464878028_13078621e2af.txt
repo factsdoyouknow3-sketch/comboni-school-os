@@ -1,0 +1,800 @@
+     1→"use client";
+     2→import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+     3→import { createPortal } from "react-dom";
+     4→import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform, type MotionValue } from "framer-motion";
+     5→import { useQuery } from "@tanstack/react-query";
+     6→import {
+     7→  Award, CalendarHeart, ChevronLeft, ChevronRight, Church, Map, Megaphone,
+     8→  Newspaper, Sparkles, TrendingUp, Trophy, Users, Volleyball, X,
+     9→  type LucideIcon,
+    10→} from "lucide-react";
+    11→import { api } from "@/lib/store";
+    12→import { cn } from "@/lib/utils";
+    13→
+    14→/* ============================================================
+    15→   NEWS — STUDENT MODE · THE READING ROOM.
+    16→   A flat editorial news reader on the plain canvas: one story
+    17→   at a time as a clean card — category chip, serif headline,
+    18→   date, summary, a hero photograph and a flat strip of the
+    19→   story's other pictures. The neighbouring stories rest left
+    20→   and right, dimmed and square to the grid. The student walks
+    21→   the carousel with a drag, the dock buttons, the arrow keys
+    22→   or the wheel. The data shape is mapped here (id / title /
+    23→   summary / date / category / images) and the backend is left
+    24→   exactly as it is.
+    25→
+    26→   · a flat horizontal track — translateX only, never 3D
+    27→   · one index per card-width of travel; release snaps with a
+    28→     light spring; the loop is infinite
+    29→   · each category keeps its accent — a 3px top bar on the
+    30→     card and a coloured dot in the dock (cf-m-* / cf-thumb-*)
+    31→   · only transform + opacity ever animate
+    32→   ============================================================ */
+    33→
+    34→type Article = {
+    35→  id: string; title: string; excerpt: string; body: string; category: string;
+    36→  coverPhoto: string; photos?: string | null; featured: boolean;
+    37→  relatedEventId: string | null; publishedAt: string;
+    38→};
+    39→type SchoolEvent = {
+    40→  id: string; title: string; category: string; location: string;
+    41→  startDate: string; coverPhoto: string | null; galleryPhotoIds: string | null;
+    42→};
+    43→
+    44→/* the student-facing card — the spec's own shape */
+    45→type NewsCard = {
+    46→  id: string;
+    47→  kind: "article" | "event";
+    48→  title: string;
+    49→  summary: string;
+    50→  date: string;
+    51→  category: string;
+    52→  images: string[];
+    53→};
+    54→
+    55→/* ---------- the five accents ---------- */
+    56→type MaterialName = "leather" | "kraft" | "holo" | "festival" | "ticket";
+    57→const MATERIALS: MaterialName[] = ["leather", "kraft", "holo", "festival", "ticket"];
+    58→
+    59→/* accent by news category (event cards are celebrations by nature) */
+    60→const CAT_MATERIAL: Record<string, MaterialName> = {
+    61→  ACHIEVEMENT: "leather", AWARD: "leather",
+    62→  COMMUNITY: "kraft", FAITH: "kraft", SPORT: "kraft",
+    63→  ACADEMIC: "holo",
+    64→  EVENT: "festival", CULTURAL: "festival", TRIP: "festival",
+    65→  ADMISSIONS: "ticket", ANNOUNCEMENT: "ticket",
+    66→};
+    67→function materialFor(card: NewsCard, i: number): MaterialName {
+    68→  if (card.kind === "event") return "festival";
+    69→  return CAT_MATERIAL[card.category] ?? MATERIALS[((i % 5) + 5) % 5];
+    70→}
+    71→
+    72→const CAT_ICON: Record<string, LucideIcon> = {
+    73→  ACHIEVEMENT: Award, AWARD: Trophy, FAITH: Church, SPORT: Volleyball,
+    74→  COMMUNITY: Users, ACADEMIC: TrendingUp, ADMISSIONS: Megaphone,
+    75→  EVENT: CalendarHeart, CULTURAL: Sparkles, TRIP: Map,
+    76→};
+    77→
+    78→/* ---------- carousel geometry (flat: one card width per step) ---------- */
+    79→const CARD_MAX_W = 560;
+    80→const SNAP = { type: "spring" as const, stiffness: 210, damping: 22, mass: 1.02 };
+    81→const MAX_CARDS = 12;
+    82→/** px of track travel per index — a card's width plus a gutter */
+    83→const spacingFor = (w: number) => Math.max(260, Math.min(w * 0.74, CARD_MAX_W + 48));
+    84→/* NOTE: the carousel never advances by itself — the student walks it
+    85→   with a drag, the dock buttons, the arrow keys or the wheel, and a
+    86→   story's photographs stay put until they are tapped.  */
+    87→
+    88→const fmtDay = (v: string | Date) =>
+    89→  new Date(v).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+    90→const fmtDayWeek = (v: string | Date) =>
+    91→  new Date(v).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+    92→
+    93→/** wrapped offset of v on a ring of n — the signed short way round */
+    94→function wrap(v: number, n: number): number {
+    95→  if (n < 1) return 0;
+    96→  const m = ((v % n) + n) % n;
+    97→  return m > n / 2 ? m - n : m;
+    98→}
+    99→
+   100→/* ---------- photos: the cover plus the attached set, at most all ---------- */
+   101→function parseExtraPhotos(raw: string | null | undefined): string[] {
+   102→  if (!raw) return [];
+   103→  try {
+   104→    const parsed = JSON.parse(raw) as unknown;
+   105→    if (!Array.isArray(parsed)) return [];
+   106→    return (parsed as unknown[]).filter((p): p is string => typeof p === "string" && p.startsWith("/"));
+   107→  } catch {
+   108→    return [];
+   109→  }
+   110→}
+   111→function photosOf(a: Article): string[] {
+   112→  const out: string[] = [];
+   113→  if (a.coverPhoto && a.coverPhoto.startsWith("/")) out.push(a.coverPhoto);
+   114→  parseExtraPhotos(a.photos).forEach((p) => { if (!out.includes(p)) out.push(p); });
+   115→  return out;
+   116→}
+   117→function photosOfEvent(e: SchoolEvent): string[] {
+   118→  const out: string[] = [];
+   119→  if (e.coverPhoto && e.coverPhoto.startsWith("/")) out.push(e.coverPhoto);
+   120→  parseExtraPhotos(e.galleryPhotoIds).forEach((p) => { if (!out.includes(p)) out.push(p); });
+   121→  return out;
+   122→}
+   123→
+   124→/** a capacity / deadline / seat line for the story, when the words carry one */
+   125→function seatInfo(text: string): { label: string; pct: number } | null {
+   126→  const m = text.match(/(\d+)\s*(?:of|\/)\s*(\d+)\s*(seats?|places?|slots?|students?)/i);
+   127→  if (m) return { label: `${m[1]} of ${m[2]} ${m[3].toLowerCase()}`, pct: Math.min(1, +m[1] / +m[2]) };
+   128→  const d = text.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2}\b/i);
+   129→  if (d) return { label: `Deadline ${d[0]}`, pct: 1 };
+   130→  const s = text.match(/(\d+)\s*(seats?|places?|slots?)/i);
+   131→  if (s) return { label: `${s[1]} ${s[2].toLowerCase()} left`, pct: 1 };
+   132→  return null;
+   133→}
+   134→
+   135→/* ================================================================
+   136→   THE SCREEN
+   137→   ================================================================ */
+   138→export function StudentNewsCoverflow() {
+   139→  const reduce = !!useReducedMotion();
+   140→
+   141→  const [cur, setCur] = useState(0);          /* rounded position — dock, counter */
+   142→  const [base, setBase] = useState(0);        /* the mounted-set anchor */
+   143→  const [viewer, setViewer] = useState<{ card: NewsCard; index: number } | null>(null);
+   144→  const [heights, setHeights] = useState<Record<string, number>>({});
+   145→  const [availH, setAvailH] = useState(0);
+   146→
+   147→  const stageRef = useRef<HTMLElement>(null);
+   148→  const flowRef = useRef<HTMLDivElement>(null);
+   149→  const guardRef = useRef(false);                /* one swallowed click after a drag */
+   150→
+   151→  /* the continuous carousel position — index units, may be fractional */
+   152→  const pos = useMotionValue(0);
+   153→  const stageWMV = useMotionValue(340);
+   154→
+   155→  const newsQ = useQuery<{ articles: Article[] }>({ queryKey: ["feed-news"], queryFn: () => api("/api/news") });
+   156→  const eventsQ = useQuery<{ events: SchoolEvent[] }>({
+   157→    queryKey: ["feed-events"],
+   158→    queryFn: () => api("/api/events?scope=upcoming"),
+   159→  });
+   160→
+   161→  /* the deck: articles by recency, upcoming events woven in — exactly
+   162→     the room the students already know, capped at twelve cards */
+   163→  const deck = useMemo<NewsCard[]>(() => {
+   164→    const articles = [...(newsQ.data?.articles ?? [])].sort(
+   165→      (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
+   166→    );
+   167→    const events = [...(eventsQ.data?.events ?? [])].sort(
+   168→      (a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime(),
+   169→    );
+   170→    const eventCard = (e: SchoolEvent): NewsCard => ({
+   171→      id: e.id, kind: "event", title: e.title,
+   172→      summary: `${fmtDayWeek(e.startDate)} · ${e.location}`.slice(0, 140),
+   173→      date: e.startDate, category: e.category, images: photosOfEvent(e),
+   174→    });
+   175→    const items: NewsCard[] = [];
+   176→    let ei = 0;
+   177→    articles.forEach((a, ai) => {
+   178→      const text = (a.excerpt || a.body || "").replace(/\s+/g, " ").trim();
+   179→      items.push({
+   180→        id: a.id, kind: "article", title: a.title,
+   181→        summary: text.length > 140 ? `${text.slice(0, 139)}…` : text,
+   182→        date: a.publishedAt, category: a.category, images: photosOf(a),
+   183→      });
+   184→      if ((ai - 1) % 3 === 0 && ei < events.length) items.push(eventCard(events[ei++]));
+   185→    });
+   186→    while (ei < events.length) items.push(eventCard(events[ei++]));
+   187→    return items.slice(0, MAX_CARDS);
+   188→  }, [newsQ.data, eventsQ.data]);
+   189→
+   190→  const n = deck.length;
+   191→  const loading = newsQ.isLoading;
+   192→  const error = newsQ.error;
+   193→  const current = n > 0 ? deck[Math.min(cur, n - 1)] : null;
+   194→  const currentMat = current ? materialFor(current, Math.min(cur, n - 1)) : "ticket";
+   195→
+   196→  /* the position feeds two quiet states — the rounded index, and the
+   197→     mounted-set anchor, which drifts ahead of the motion */
+   198→  useEffect(() => {
+   199→    if (n < 1) return;
+   200→    const unsub = pos.on("change", (p) => {
+   201→      const r = Math.round(p);
+   202→      const ci = ((r % n) + n) % n;
+   203→      setCur((c) => (c === ci ? c : ci));
+   204→      setBase((b) => (Math.abs(p - b) > 0.55 ? r : b));
+   205→    });
+   206→    return () => unsub();
+   207→  }, [pos, n]);
+   208→
+   209→  /* the snap — remembers its target so rapid steps accumulate cleanly
+   210→     instead of collapsing into whatever the spring is passing through */
+   211→  const pendingRef = useRef<number | null>(null);
+   212→  const snapTo = useCallback((target: number) => {
+   213→    pendingRef.current = target;
+   214→    const ctrl = reduce
+   215→      ? animate(pos, target, { duration: 0.16, ease: "easeOut" })
+   216→      : animate(pos, target, SNAP);
+   217→    void ctrl.then(() => { if (pendingRef.current === target) pendingRef.current = null; }).catch(() => {});
+   218→  }, [pos, reduce]);
+   219→  const anchor = useCallback(() => pendingRef.current ?? Math.round(pos.get()), [pos]);
+   220→
+   221→  const go = useCallback((dir: 1 | -1) => {
+   222→    if (n < 2) return;
+   223→    snapTo(anchor() + dir);
+   224→  }, [n, snapTo, anchor]);
+   225→
+   226→  const goTo = useCallback((i: number) => {
+   227→    const from = anchor();
+   228→    snapTo(from + wrap(i - from, n));
+   229→  }, [n, snapTo, anchor]);
+   230→
+   231→  /* the room never scrolls while the reader is up */
+   232→  useEffect(() => {
+   233→    const prev = document.body.style.overflow;
+   234→    document.body.style.overflow = "hidden";
+   235→    return () => { document.body.style.overflow = prev; };
+   236→  }, []);
+   237→
+   238→  /* keyboard — arrows walk the carousel */
+   239→  useEffect(() => {
+   240→    const onKey = (e: KeyboardEvent) => {
+   241→      if (viewer) return;
+   242→      if (e.key === "ArrowLeft" || e.key === "ArrowUp") go(-1);
+   243→      else if (e.key === "ArrowRight" || e.key === "ArrowDown") go(1);
+   244→    };
+   245→    window.addEventListener("keydown", onKey);
+   246→    return () => window.removeEventListener("keydown", onKey);
+   247→  }, [viewer, go]);
+   248→
+   249→  /* the wheel / trackpad walks too — a nudge accumulates into a step */
+   250→  const wheel = useRef({ acc: 0, until: 0 });
+   251→  useEffect(() => {
+   252→    const onWheel = (e: WheelEvent) => {
+   253→      if (viewer) return;
+   254→      const now = performance.now();
+   255→      if (now < wheel.current.until) { e.preventDefault(); return; }
+   256→      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+   257→      if (Math.abs(d) < 2) return;
+   258→      wheel.current.acc += d;
+   259→      if (Math.abs(wheel.current.acc) > 50) {
+   260→        go(wheel.current.acc > 0 ? 1 : -1);
+   261→        wheel.current.acc = 0;
+   262→        wheel.current.until = now + 380;
+   263→        e.preventDefault();
+   264→      }
+   265→    };
+   266→    window.addEventListener("wheel", onWheel, { passive: false });
+   267→    return () => window.removeEventListener("wheel", onWheel);
+   268→  }, [viewer, go]);
+   269→
+   270→  /* the stage's width, measured — the track's own unit */
+   271→  useEffect(() => {
+   272→    const el = flowRef.current;
+   273→    if (!el) return;
+   274→    const measure = () => stageWMV.set(Math.max(el.offsetWidth, 220));
+   275→    measure();
+   276→    const ro = new ResizeObserver(measure);
+   277→    ro.observe(el);
+   278→    return () => ro.disconnect();
+   279→  }, [stageWMV]);
+   280→
+   281→  /* how much vertical room the flow really has (header + dock removed) */
+   282→  useEffect(() => {
+   283→    const sec = stageRef.current;
+   284→    if (!sec) return;
+   285→    const measure = () => {
+   286→      const header = (sec.querySelector("header") as HTMLElement | null)?.offsetHeight ?? 0;
+   287→      const dock = (sec.querySelector(".cf-dock-wrap") as HTMLElement | null)?.offsetHeight ?? 0;
+   288→      setAvailH(Math.max(220, sec.clientHeight - header - dock));
+   289→    };
+   290→    measure();
+   291→    const ro = new ResizeObserver(measure);
+   292→    ro.observe(sec);
+   293→    return () => ro.disconnect();
+   294→  }, [n, loading, !!error]);
+   295→
+   296→  /* the pan — the whole stage is the handle; the track follows the
+   297→     finger one card width per card width of travel */
+   298→  const pan = useRef({ active: false, start: 0, moved: 0 });
+   299→  const spacingPx = useCallback(() => spacingFor(stageWMV.get()), [stageWMV]);
+   300→  const onPanStart = useCallback(() => {
+   301→    if (viewer) return;
+   302→    pan.current = { active: true, start: pos.get(), moved: 0 };
+   303→  }, [viewer, pos]);
+   304→  const onPan = useCallback((_e: unknown, info: { offset: { x: number; y: number } }) => {
+   305→    if (!pan.current.active || viewer) return;
+   306→    pan.current.moved = Math.max(pan.current.moved, Math.abs(info.offset.x) + Math.abs(info.offset.y));
+   307→    pos.set(pan.current.start - info.offset.x / spacingPx());
+   308→  }, [viewer, pos, spacingPx]);
+   309→  const onPanEnd = useCallback((_e: unknown, info: { velocity: { x: number } }) => {
+   310→    if (!pan.current.active) return;
+   311→    pan.current.active = false;
+   312→    guardRef.current = pan.current.moved >= 8;
+   313→    if (viewer || pan.current.moved < 8) return;
+   314→    const flick = Math.max(-1.2, Math.min(1.2, (-info.velocity.x / spacingPx()) * 0.5));
+   315→    snapTo(anchor() + Math.round(Math.max(-1.2, Math.min(1.2, flick))));
+   316→  }, [viewer, snapTo, anchor, spacingPx]);
+   317→
+   318→  /* preload the photographs of the neighbours */
+   319→  useEffect(() => {
+   320→    if (typeof window === "undefined" || n < 1) return;
+   321→    [cur - 1, cur, cur + 1].forEach((k) => {
+   322→      const card = deck[((k % n) + n) % n];
+   323→      card?.images.forEach((src) => { const img = new window.Image(); img.src = src; });
+   324→    });
+   325→  }, [cur, deck, n]);
+   326→
+   327→  /* the mounted set — only the cards near the centre exist; the
+   328→     opacity transform makes anything beyond two positions invisible */
+   329→  const mounted = useMemo(() => {
+   330→    if (n < 1) return [] as number[];
+   331→    const out: number[] = [];
+   332→    const seen = new Set<number>();
+   333→    for (let k = 0; k <= 3; k++) {
+   334→      for (const s of k === 0 ? [0] : [k, -k]) {
+   335→        const idx = (((base + s) % n) + n) % n;
+   336→        if (!seen.has(idx)) { seen.add(idx); out.push(idx); }
+   337→        if (seen.size >= Math.min(n, 7)) break;
+   338→      }
+   339→    }
+   340→    return out;
+   341→  }, [base, n]);
+   342→
+   343→  /* the stage's height: the tallest card, plus air */
+   344→  const maxH = useMemo(() => Math.max(320, ...Object.values(heights)), [heights]);
+   345→  const stageMin = Math.min(maxH + 56, availH || maxH + 56);
+   346→  const onHeight = useCallback((id: string, h: number) => {
+   347→    setHeights((prev) => (prev[id] === h ? prev : { ...prev, [id]: h }));
+   348→  }, []);
+   349→
+   350→  return (
+   351→    <section
+   352→      ref={stageRef}
+   353→      className="cf-stage deck-no-touch relative mx-auto flex h-[calc(100dvh-166px)] w-full max-w-3xl flex-col overflow-hidden lg:h-[calc(100dvh-140px)]"
+   354→      role="region"
+   355→      aria-roledescription="carousel"
+   356→      aria-label="News stories"
+   357→    >
+   358→      {/* ============ the masthead ============ */}
+   359→      <header className="relative z-10 flex items-center justify-between px-5 pb-1 pt-3.5">
+   360→        <p className="cf-brand">NEWS · Comboni School</p>
+   361→        {n > 1 && <span className="cf-count" aria-hidden>{cur + 1}/{n}</span>}
+   362→        {n > 0 && <span className="sr-only" aria-live="polite">Story {cur + 1} of {n}</span>}
+   363→      </header>
+   364→
+   365→      {/* ============ THE FLOW ============ */}
+   366→      <motion.div
+   367→        ref={flowRef}
+   368→        className="cf-flow relative z-10 flex-1"
+   369→        style={{ minHeight: stageMin }}
+   370→        onPanStart={onPanStart}
+   371→        onPan={onPan}
+   372→        onPanEnd={onPanEnd}
+   373→        aria-busy={loading}
+   374→      >
+   375→        {error ? (
+   376→          <NoticeCard
+   377→            title="The news didn't arrive"
+   378→            hint="The school's feed could not be reached just now."
+   379→            action={
+   380→              <button
+   381→                type="button"
+   382→                onClick={() => { void newsQ.refetch(); void eventsQ.refetch(); }}
+   383→                className="op-btn mt-4 h-11 px-5 text-[12px]"
+   384→              >
+   385→                Try again
+   386→              </button>
+   387→            }
+   388→          />
+   389→        ) : loading ? (
+   390→          <FlowSkeleton />
+   391→        ) : n === 0 ? (
+   392→          <NoticeCard
+   393→            title="No news yet"
+   394→            hint="Stories appear here as the school publishes them — achievements, campus life, results and events."
+   395→            action={null}
+   396→          />
+   397→        ) : (
+   398→          mounted.map((i) => (
+   399→            <CfCard
+   400→              key={deck[i].id}
+   401→              card={deck[i]}
+   402→              index={i}
+   403→              n={n}
+   404→              pos={pos}
+   405→              stageWMV={stageWMV}
+   406→              front={i === cur}
+   407→              guardRef={guardRef}
+   408→              onSnap={goTo}
+   409→              onOpenViewer={(index) => setViewer({ card: deck[i], index })}
+   410→              onHeight={onHeight}
+   411→            />
+   412→          ))
+   413→        )}
+   414→      </motion.div>
+   415→
+   416→      {/* ============ THE DOCK ============ */}
+   417→      {current && !error && (
+   418→        <div className="cf-dock-wrap relative z-10 px-4 pb-2.5">
+   419→          <div className="cf-dock" role="group" aria-label="News carousel controls">
+   420→            {n > 1 && (
+   421→              <button type="button" className="cf-dock-btn" onClick={() => go(-1)} aria-label="Previous story">
+   422→                <ChevronLeft className="h-5 w-5" strokeWidth={2.4} />
+   423→              </button>
+   424→            )}
+   425→            <div className="cf-dock-chip">
+   426→              <span className={cn("cf-thumb", `cf-thumb-${currentMat}`)} aria-hidden />
+   427→              <div className="cf-dock-meta">
+   428→                <p className="cf-dock-title">{current.title}</p>
+   429→                <p className="cf-dock-date">{fmtDay(current.date)}</p>
+   430→              </div>
+   431→            </div>
+   432→            {n > 1 && (
+   433→              <button type="button" className="cf-dock-btn" onClick={() => go(1)} aria-label="Next story">
+   434→                <ChevronRight className="h-5 w-5" strokeWidth={2.4} />
+   435→              </button>
+   436→            )}
+   437→          </div>
+   438→        </div>
+   439→      )}
+   440→
+   441→      {/* the photograph, alone, full-screen */}
+   442→      {typeof document !== "undefined" && createPortal(
+   443→        <AnimatePresence>
+   444→          {viewer && (
+   445→            <CfViewer
+   446→              key="cf-photo-viewer"
+   447→              photos={viewer.card.images}
+   448→              start={viewer.index}
+   449→              caption={viewer.card.title}
+   450→              onClose={() => setViewer(null)}
+   451→            />
+   452→          )}
+   453→        </AnimatePresence>,
+   454→        document.body,
+   455→      )}
+   456→    </section>
+   457→  );
+   458→}
+   459→
+   460→/* ================================================================
+   461→   THE CARD — one editorial story on the track. Its whole pose
+   462→   is a single translateX driven straight from the carousel
+   463→   position; neighbours sit square beside it, dimmed by their
+   464→   own opacity, never by a filter or a plate.
+   465→   ================================================================ */
+   466→function CfCard({
+   467→  card, index, n, pos, stageWMV, front, guardRef, onSnap, onOpenViewer, onHeight,
+   468→}: {
+   469→  card: NewsCard; index: number; n: number;
+   470→  pos: MotionValue<number>;
+   471→  stageWMV: MotionValue<number>;
+   472→  front: boolean;
+   473→  guardRef: React.RefObject<boolean>;
+   474→  onSnap: (i: number) => void; onOpenViewer: (index: number) => void;
+   475→  onHeight: (id: string, h: number) => void;
+   476→}) {
+   477→  const i = index;
+   478→  const mat = materialFor(card, i);
+   479→  const rootRef = useRef<HTMLDivElement>(null);
+   480→  const faceRef = useRef<HTMLDivElement>(null);
+   481→
+   482→  /* the whole pose, in one string — only this ever animates */
+   483→  const transform = useTransform([pos, stageWMV], (latest: number[]) => {
+   484→    const [p, w] = latest as [number, number];
+   485→    const o = wrap(i - p, n);
+   486→    return `translateX(${(o * spacingFor(w)).toFixed(1)}px)`;
+   487→  });
+   488→
+   489→  /* the front card is fully inked; neighbours rest at half; beyond
+   490→     two positions a card fades out on its own opacity */
+   491→  const opacity = useTransform(pos, (p) => {
+   492→    const a = Math.abs(wrap(i - p, n));
+   493→    if (a < 0.35) return 1;
+   494→    if (a <= 2) return 0.45;
+   495→    return Math.max(0, 0.45 - (a - 2) * 0.45);
+   496→  });
+   497→
+   498→  /* measure the card — its height feeds the stage; re-measured when
+   499→     fonts land and on resize */
+   500→  useEffect(() => {
+   501→    const el = faceRef.current;
+   502→    if (!el) return;
+   503→    const measure = () => onHeight(card.id, el.offsetHeight);
+   504→    measure();
+   505→    const ro = new ResizeObserver(measure);
+   506→    ro.observe(el);
+   507→    const fonts = (document as Document & { fonts?: { ready?: Promise<unknown> } }).fonts;
+   508→    void fonts?.ready?.then(measure).catch(() => {});
+   509→    return () => ro.disconnect();
+   510→  }, [card.id, onHeight]);
+   511→
+   512→  const title = card.title.replace(/\s+/g, " ").trim();
+   513→  const summary = card.summary.replace(/\s+/g, " ").trim();
+   514→  const meter = mat === "ticket" ? seatInfo(`${title} ${summary}`) : null;
+   515→  const hero = card.images[0] ?? null;
+   516→  const strip = card.images.slice(1, 5);
+   517→  const more = card.images.length - 5;
+   518→  const CatIcon = CAT_ICON[card.category] ?? Newspaper;
+   519→
+   520→  /* one tap handler for every photograph control on the card */
+   521→  const tapPhoto = (e: React.MouseEvent, photoIndex: number) => {
+   522→    e.stopPropagation();
+   523→    if (guardRef.current) { guardRef.current = false; return; }
+   524→    if (!front) { onSnap(i); return; }
+   525→    onOpenViewer(photoIndex);
+   526→  };
+   527→
+   528→  return (
+   529→    <motion.div
+   530→      ref={rootRef}
+   531→      className="cf-card"
+   532→      style={{
+   533→        transform,
+   534→        opacity,
+   535→        position: "absolute",
+   536→        inset: 0,
+   537→        margin: "auto",
+   538→        width: `min(100% - 24px, ${CARD_MAX_W}px)`,
+   539→        maxHeight: "100%",
+   540→        willChange: front ? "transform" : "auto",
+   541→        zIndex: front ? 30 : 20,
+   542→        cursor: front ? "grab" : "pointer",
+   543→      }}
+   544→      role="group"
+   545→      aria-roledescription="slide"
+   546→      aria-label={`${i + 1} of ${n}: ${title}`}
+   547→      aria-hidden={!front}
+   548→      onClick={() => {
+   549→        if (guardRef.current) { guardRef.current = false; return; }
+   550→        if (!front) onSnap(i);
+   551→      }}
+   552→    >
+   553→      {/* ---- the face: the story itself ---- */}
+   554→      <div ref={faceRef} className={cn("cf-face", `cf-m-${mat}`)}>
+   555→        <div className="cf-row">
+   556→          <span className="cf-pill" style={{ gap: 6 }}>
+   557→            <CatIcon className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden />
+   558→            {card.kind === "event" ? "Event" : card.category}
+   559→          </span>
+   560→          <span className="cf-date">{fmtDay(card.date)}</span>
+   561→        </div>
+   562→        <h3 className="cf-title">{title}</h3>
+   563→
+   564→        {/* the lead photograph, flat and square to the card */}
+   565→        {hero && (
+   566→          <button
+   567→            type="button"
+   568→            className="mt-3 block w-full overflow-hidden rounded-xl border"
+   569→            style={{ borderColor: "var(--op-edge)" }}
+   570→            onClick={(e) => tapPhoto(e, 0)}
+   571→            tabIndex={front ? 0 : -1}
+   572→            aria-hidden={!front}
+   573→            aria-label={`Open the lead photograph of ${title}`}
+   574→          >
+   575→            <CardImg src={hero} alt="" className="h-40 w-full select-none object-cover sm:h-52" />
+   576→          </button>
+   577→        )}
+   578→
+   579→        <p className="cf-sum">{summary}</p>
+   580→
+   581→        {meter && (
+   582→          <div className="cf-meter">
+   583→            <span className="cf-meter-label">{meter.label}</span>
+   584→            <div className="cf-meter-track">
+   585→              <div className="cf-meter-fill" style={{ width: `${Math.round(meter.pct * 100)}%` }} />
+   586→            </div>
+   587→          </div>
+   588→        )}
+   589→
+   590→        {/* the story's other photographs — a flat strip of thumbnails */}
+   591→        {strip.length > 0 && (
+   592→          <div
+   593→            className="mt-3.5 flex items-center gap-2 overflow-x-auto pb-0.5"
+   594→            aria-label={`${card.images.length} photographs`}
+   595→          >
+   596→            {strip.map((src, k) => (
+   597→              <button
+   598→                key={`${src}-${k}`}
+   599→                type="button"
+   600→                className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border"
+   601→                style={{ borderColor: "var(--op-edge)" }}
+   602→                onClick={(e) => tapPhoto(e, k + 1)}
+   603→                tabIndex={front ? 0 : -1}
+   604→                aria-hidden={!front}
+   605→                aria-label={`Photograph ${k + 2} of ${card.images.length}`}
+   606→              >
+   607→                <CardImg src={src} alt="" className="h-full w-full select-none object-cover" />
+   608→              </button>
+   609→            ))}
+   610→            {more > 0 && (
+   611→              <button
+   612→                type="button"
+   613→                className="op-num grid h-14 w-14 shrink-0 place-items-center rounded-lg border text-[12px] font-extrabold"
+   614→                style={{ borderColor: "var(--op-edge)", color: "var(--muted-foreground)" }}
+   615→                onClick={(e) => tapPhoto(e, 5)}
+   616→                tabIndex={front ? 0 : -1}
+   617→                aria-hidden={!front}
+   618→                aria-label={`${more} more photographs`}
+   619→              >
+   620→                +{more}
+   621→              </button>
+   622→            )}
+   623→          </div>
+   624→        )}
+   625→      </div>
+   626→    </motion.div>
+   627→  );
+   628→}
+   629→
+   630→/* a photograph that fades in once it has arrived */
+   631→function CardImg({ src, alt, className }: { src: string; alt: string; className?: string }) {
+   632→  const [loaded, setLoaded] = useState(false);
+   633→  return (
+   634→    <img
+   635→      src={src}
+   636→      alt={alt}
+   637→      draggable={false}
+   638→      decoding="async"
+   639→      onLoad={() => setLoaded(true)}
+   640→      className={className}
+   641→      style={{ opacity: loaded ? 1 : 0, transition: "opacity .35s ease", background: "var(--surface-flat)" }}
+   642→    />
+   643→  );
+   644→}
+   645→
+   646→/* ================================================================
+   647→   THE VIEWER — one photograph alone, full-screen. Swipe to move
+   648→   between that story's photographs; tap outside or the small
+   649→   close control to return.
+   650→   ================================================================ */
+   651→function CfViewer({
+   652→  photos, start, caption, onClose,
+   653→}: { photos: string[]; start: number; caption?: string; onClose: () => void }) {
+   654→  const reduce = !!useReducedMotion();
+   655→  const [cur, setCur] = useState(Math.min(Math.max(start, 0), photos.length - 1));
+   656→  const [dir, setDir] = useState(1);
+   657→  /* the frame hugs each photograph's own aspect — the print fills the
+   658→     width it is given, never letterboxed inside a fixed portrait box */
+   659→  const [ratio, setRatio] = useState(1.33);
+   660→
+   661→  const step = (d: number) => {
+   662→    const nx = Math.min(Math.max(cur + d, 0), photos.length - 1);
+   663→    if (nx !== cur) { setDir(d); setCur(nx); }
+   664→  };
+   665→
+   666→  useEffect(() => {
+   667→    const onKey = (e: KeyboardEvent) => {
+   668→      if (e.key === "Escape") onClose();
+   669→      else if (e.key === "ArrowLeft") step(-1);
+   670→      else if (e.key === "ArrowRight") step(1);
+   671→    };
+   672→    window.addEventListener("keydown", onKey);
+   673→    return () => window.removeEventListener("keydown", onKey);
+   674→  });
+   675→
+   676→  return (
+   677→    <motion.div
+   678→      className="fixed inset-0 z-[95] flex flex-col items-center justify-center gap-4"
+   679→      style={{ background: "rgba(10, 12, 14, 0.96)" }}
+   680→      initial={{ opacity: 0 }}
+   681→      animate={{ opacity: 1 }}
+   682→      exit={{ opacity: 0 }}
+   683→      transition={{ duration: reduce ? 0 : 0.18 }}
+   684→      onClick={onClose}
+   685→      role="dialog"
+   686→      aria-modal="true"
+   687→      aria-label="Photograph viewer"
+   688→    >
+   689→      <motion.div
+   690→        className="relative"
+   691→        drag="x"
+   692→        dragConstraints={{ left: 0, right: 0 }}
+   693→        dragElastic={0.22}
+   694→        onDragEnd={(_, info) => {
+   695→          if (info.offset.x < -60 || info.velocity.x < -420) step(1);
+   696→          else if (info.offset.x > 60 || info.velocity.x > 420) step(-1);
+   697→        }}
+   698→        onClick={(e) => e.stopPropagation()}
+   699→        style={{
+   700→          width: `min(94vw, 720px, calc(80dvh * ${ratio.toFixed(4)}))`,
+   701→          aspectRatio: String(ratio.toFixed(4)),
+   702→          cursor: "grab",
+   703→        }}
+   704→      >
+   705→        <AnimatePresence initial={false}>
+   706→          <motion.img
+   707→            key={cur}
+   708→            src={photos[cur]}
+   709→            alt=""
+   710→            draggable={false}
+   711→            onLoad={(e) => {
+   712→              const img = e.currentTarget;
+   713→              if (img.naturalWidth && img.naturalHeight) {
+   714→                setRatio((r) => (Math.abs(r - img.naturalWidth / img.naturalHeight) < 0.01 ? r : img.naturalWidth / img.naturalHeight));
+   715→              }
+   716→            }}
+   717→            initial={reduce ? { opacity: 0 } : { opacity: 0, x: dir > 0 ? 64 : -64 }}
+   718→            animate={{ opacity: 1, x: 0 }}
+   719→            exit={reduce ? { opacity: 0 } : { opacity: 0, x: dir > 0 ? -64 : 64 }}
+   720→            transition={reduce ? { duration: 0.12 } : { type: "spring", stiffness: 330, damping: 34 }}
+   721→            className="absolute inset-0 h-full w-full select-none rounded-xl bg-[#111219] object-contain"
+   722→          />
+   723→        </AnimatePresence>
+   724→      </motion.div>
+   725→
+   726→      {caption && (
+   727→        <p className="max-w-[80vw] px-4 text-center text-[12.5px] font-semibold text-white/70" onClick={(e) => e.stopPropagation()}>
+   728→          {caption}
+   729→        </p>
+   730→      )}
+   731→
+   732→      <button
+   733→        type="button"
+   734→        onClick={(e) => { e.stopPropagation(); onClose(); }}
+   735→        className="absolute right-3 top-[max(0.9rem,env(safe-area-inset-top))] z-10 grid h-11 w-11 place-items-center rounded-full text-white transition-colors hover:bg-white/25"
+   736→        style={{ background: "rgba(255, 255, 255, 0.12)" }}
+   737→        aria-label="Close photograph"
+   738→      >
+   739→        <X className="h-[18px] w-[18px]" strokeWidth={2} />
+   740→      </button>
+   741→
+   742→      {photos.length > 1 && (
+   743→        <div
+   744→          className="absolute bottom-[max(0.9rem,env(safe-area-inset-bottom))] left-1/2 flex -translate-x-1/2 gap-1.5"
+   745→          aria-label={`Photograph ${cur + 1} of ${photos.length}`}
+   746→        >
+   747→          {photos.map((_, k) => (
+   748→            <span
+   749→              key={k}
+   750→              className="h-1.5 rounded-full transition-all"
+   751→              style={{ width: k === cur ? 16 : 6, background: k === cur ? "rgba(255,255,255,.9)" : "rgba(255,255,255,.28)" }}
+   752→            />
+   753→          ))}
+   754→        </div>
+   755→      )}
+   756→    </motion.div>
+   757→  );
+   758→}
+   759→
+   760→/* ================================================================
+   761→   THE NOTICE CARD — empty and error states arrive as one centred
+   762→   editorial card.
+   763→   ================================================================ */
+   764→function NoticeCard({ title, hint, action }: { title: string; hint: string; action: React.ReactNode }) {
+   765→  return (
+   766→    <div
+   767→      className="cf-card"
+   768→      style={{ position: "absolute", inset: 0, margin: "auto", width: `min(100% - 24px, ${CARD_MAX_W}px)` }}
+   769→    >
+   770→      <div className="cf-face cf-m-ticket">
+   771→        <div className="cf-row">
+   772→          <span className="cf-pill">News</span>
+   773→        </div>
+   774→        <h3 className="cf-title">{title}</h3>
+   775→        <p className="cf-sum">{hint}</p>
+   776→        {action}
+   777→      </div>
+   778→    </div>
+   779→  );
+   780→}
+   781→
+   782→/* ================================================================
+   783→   THE SKELETON — one quiet card taking the story's shape.
+   784→   ================================================================ */
+   785→function FlowSkeleton() {
+   786→  return (
+   787→    <div
+   788→      className="cf-sk absolute inset-0 m-auto flex flex-col gap-3 p-5"
+   789→      style={{ width: `min(100% - 24px, ${CARD_MAX_W}px)`, height: "min(100%, 400px)" }}
+   790→      aria-hidden
+   791→    >
+   792→      <div className="cf-sk-bar" style={{ width: 96, height: 11 }} />
+   793→      <div className="cf-sk-bar" style={{ width: "68%", height: 20 }} />
+   794→      <div className="cf-sk-bar" style={{ width: "45%", height: 11 }} />
+   795→      <div className="cf-sk-bar mt-2" style={{ height: 130 }} />
+   796→      <div className="cf-sk-bar" style={{ width: "58%", height: 10 }} />
+   797→    </div>
+   798→  );
+   799→}
+   800→
