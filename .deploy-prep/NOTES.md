@@ -1,5 +1,59 @@
 # Comboni School OS — Deployment Runbook
 
+## ROLLBACK — v7.0 NEWSROOM FULLY REVERTED, LIVE 2026-12-12 04:35 +08 (function v32, deployment 2131487966535643136)
+User: "Remove all the new change that is related to the news — all the news
+section upgrade, go back to what it was before, all the director mode,
+student mode, upload area." EVERY v7.0 news-upgrade change was reverted to
+the exact pre-upgrade v6.9 Solar Vivid state (git baseline da5100c = "Deploy
+PRISM v6.9", deployment 2129144602999214080). REVERTED IN SOURCE (all v7.0
+changes vs da5100c were exactly 13 paths): schema.prisma (-Student.
+canUploadNews, -NewsArticle.illustrated), src/app/globals.css (-1532 nr-*
+newsroom lines), src/components/screens/news-room.tsx (DELETED, 940 lines),
+feed.tsx (restored — v7.0 had gutted it into a news-room wrapper),
+news-compose.tsx (restored old composer: Headline 0/60 + Story 0/140 +
+Photographs 0/5 + More options — NO word counters, NO main/detailed fields),
+shell.tsx (-clay News drawer button), src/lib/auth.ts, api/news + api/admin/
+news routes, scripts/seed-news.mjs (DELETED), public/downloads docx report
+(DELETED, now 404 live), canonical src zip restored to the v6.9 build
+(17,798,001B), db/custom.db restored from git (8 news articles, v6.9
+permissions — no teacher has canPostNews). LOCAL: bun run db:generate after
+schema revert (V7 client would SELECT dropped columns), dev server restarted,
+lint noise = pre-existing v6.9 (all in .deploy-prep mirrors, src/ clean).
+PIPELINE: rsync reverted src/prisma/scripts/downloads/db → repo-stage
+(GOTCHA: rsync --delete on scripts/ wiped repo-stage-only decode-assets.mjs
+— restored from git HEAD; seed-news.mjs stayed out) → npm ci → npx prisma
+generate → npm run decode-assets (63 assets) → npx next build (fresh v6.9
+traces; fresh build emits the SAME prisma hash client-cdaf3085a11616f2 as
+the original v6.9 stage) → rm -rf deploy-stage + git checkout da5100c --
+.deploy-prep/deploy-stage (byte-exact original v6.9 stage: .next runtime +
+src + db + 3 v6.9 zips + server.js/start.sh) → NEW assemble-v69-rollback.py
+(node_modules ONLY from the fresh trace union INTO the git-restored stage —
+v6.9 INCLUDES mammoth/pdf-parse per next.config outputFileTracingIncludes;
+pruned @prisma/engines 36MB CLI-only dead weight the original lacked;
+tiny-real-dir prisma shim) → STAGE 2493 files / 213.9MB unpacked (original
+v6.9: 2227 / 198.5MB — same profile). /tmp SMOKE TEST (setsid GOTCHA: plain
+nohup test server gets reaped between Bash calls — use setsid): / 200,
+login 200, /api/news 200 = 8 v6.9 articles (v6.9 field set, no illustrated),
+student-home 200, chunks = 18unj7cmqqzh2.css + 30h4u2mqe0dup.css, 0 nr-
+rules anywhere. DEPLOY: zcode-site.mjs deploy → deployment 2131487966535643136,
+function version 32, 109.6MB packed / 213.9MB unpacked / 2493 files, health
+check passed. VERIFIED LIVE: / 200; 2/2 CSS + 10/10 JS home-referenced
+chunks BYTE-MATCH stage (v7.0 newsroom chunk 3ypghm_8k2aku.css GONE from
+live); login 200; /api/news = 8 articles ("Five Hawks in the National
+Sky"…); agent-browser live E2E: student dashboard = v6.9 layout, News nav →
+OLD feed ("NEWS · COMBONI SCHOOL", "1/8 · Story 1 of 8", old article
+headings, 0 nr- classes, 0 console errors); teacher mode = v6.9 ("Hello,
+Yonas", "Post news — school feed" → old permission gate "News posting is
+off for this account" — correct, no teacher had canPostNews in v6.9 db);
+NO News button anywhere in teacher/director modes (clay drawer button gone);
+director mode = v6.9 (Command/LUMEN, Pulse, …). Upload-area form verified on
+local dev (same source) with a temporary canPostNews flip (reverted after):
+old composer renders — Headline 0/60, Story 0/140, Photographs 0/5, More
+options, Send; screenshot .deploy-prep/v69-rollback-compose.png. Downloads:
+zip 200/206 = v6.9 source; v7.0 report docx = 404. NOTE (clock): sandbox
+clock drifted to 2026-12-12 during this session; deploy timestamps above
+use the site's own log timestamps.
+
 ## Status — SERVER RESTORED + LIVE v7.0 RECONFIRMED 2026-12-05 20:44 +08
 User: "Server is down so fix that and update the z.ai web." The :3000 dev
 server had been killed by another environment reset; the keep-alive cron

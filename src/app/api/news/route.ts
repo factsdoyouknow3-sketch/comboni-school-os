@@ -10,7 +10,6 @@ export const GET = route(async (req: Request) => {
   const articles = await db.newsArticle.findMany({
     where: category ? { category } : {},
     orderBy: [{ featured: "desc" }, { publishedAt: "desc" }],
-    include: { author: { select: { displayName: true, role: true } } },
   });
   const categories = [...new Set((await db.newsArticle.findMany({ select: { category: true } })).map((a) => a.category))];
   return ok({ articles, categories });

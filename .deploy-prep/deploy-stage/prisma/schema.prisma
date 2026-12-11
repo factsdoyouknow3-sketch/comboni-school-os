@@ -4,7 +4,10 @@ generator client {
 
 datasource db {
   provider = "sqlite"
-  url      = env("DATABASE_URL")
+  // Fixed path relative to prisma/schema.prisma → <project>/db/custom.db.
+  // Works for local dev and the Vercel build with zero environment setup;
+  // override with DATABASE_URL only if you relocate the file.
+  url      = "file:../db/custom.db"
 }
 
 // ============================================================
@@ -149,8 +152,6 @@ model Student {
   guardianPhone String? // synthetic
   address     String?
   status      AccountStatus @default(ACTIVE)
-  // director-granted publishing permission (default off)
-  canUploadNews Boolean @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -369,7 +370,6 @@ model NewsArticle {
   coverPhoto  String
   photos      String? // JSON array of extra photo urls (coverPhoto is always photo #1)
   featured    Boolean @default(false)
-  illustrated Boolean @default(false) // Variant B — the 3D category illustration replaces the photograph
   authorId    String
   author      User @relation(fields: [authorId], references: [id])
   relatedEventId String?

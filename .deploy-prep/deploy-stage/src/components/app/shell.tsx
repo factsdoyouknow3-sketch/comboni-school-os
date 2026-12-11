@@ -628,13 +628,6 @@ function ConsoleDrawer({ open, onOpenChange, user, yearLabel, activeModule, acti
           </div>
         </div>
 
-        {/* the claymorphic News card — one tactile button, both modes.
-            Opens the exact room the students walk: the luxury newsroom
-            (chronological 3D carousel + the Blackboard full view). */}
-        <div className="px-4 pt-4">
-          <ClayNewsButton active={activeModule === "news"} onClick={() => { onNavigate("news"); onOpenChange(false); }} />
-        </div>
-
         {/* the rooms */}
         <div className="scroll-slim flex-1 overflow-y-auto overscroll-contain py-1.5">
           {groups.map((g, gi) => (
@@ -709,39 +702,6 @@ function ConsoleDrawer({ open, onOpenChange, user, yearLabel, activeModule, acti
         </div>
       </SheetContent>
     </Sheet>
-  );
-}
-
-/* ============================================================
-   THE CLAYMORPHIC NEWS BUTTON — the ☰ drawer's standout tactile
-   card. A soft-sculpted 3D clay slab with a glossy gold megaphone
-   badge, plush bevels and inner depth shading; press-down gives a
-   compressed inner-shadow tap. Styled per mode in the nr-clay-*
-   rules (PRISM v7.0 NEWSROOM, globals.css).
-   ============================================================ */
-function ClayNewsButton({ active, onClick }: { active: boolean; onClick: () => void }) {
-  const reduce = useReducedMotion();
-  return (
-    <motion.button
-      type="button"
-      onClick={onClick}
-      aria-label="News and updates — the school feed"
-      aria-current={active ? "page" : undefined}
-      whileTap={reduce ? undefined : { scale: 0.97 }}
-      className={cn("nr-clay-btn", active && "nr-clay-btn-on")}
-    >
-      <span className="nr-clay-icon" aria-hidden>
-        <span className="nr-clay-icon-gloss" />
-        <Megaphone className="h-[19px] w-[19px]" strokeWidth={2.2} />
-      </span>
-      <span className="min-w-0 flex-1 text-left">
-        <span className="nr-clay-label">News &amp; Updates</span>
-        <span className="nr-clay-sub">School Feed</span>
-      </span>
-      <span className="nr-clay-chev" aria-hidden>
-        <ChevronRight className="h-[18px] w-[18px]" strokeWidth={2.6} />
-      </span>
-    </motion.button>
   );
 }
 
