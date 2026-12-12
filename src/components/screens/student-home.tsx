@@ -732,7 +732,7 @@ function DiscoverStrip({ album, notice, onOpenGallery, onOpenNews }: {
             aria-hidden
             className="pr-gal-veil-v8 absolute inset-0"
           />
-          <span className="absolute inset-x-3 bottom-2.5 flex items-center gap-1.5">
+          <span className="pr-gal-cap-v9 absolute inset-x-3 bottom-2.5 flex items-center gap-1.5">
             <span className="op-chip op-chip-on pr-gal-chip-v8 py-0.5 px-2 text-[8.5px] gap-1">
               <Images className="h-3 w-3" strokeWidth={2.2} /> Gallery
             </span>

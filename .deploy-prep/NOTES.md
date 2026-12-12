@@ -1,3 +1,50 @@
+# v7.3 STUDENT LIGHT HOME GLASS REFINEMENT — DEPLOYED + LIVE-VERIFIED 2026-12-12 (function v35, deployment 2131759747313987584)
+User: "Student Mode — Light Mode Home View UI Refinement" — strict scope:
+Student Mode + Light Mode + Home tab ONLY; no dark-mode / teacher /
+director / News / School bleed-over. CHANGED (exactly 2 paths): (1)
+src/app/globals.css — v8 GOLDLIGHT block de-golded: gallery frame 2px
+#eda80c → 1px rgba(255,255,255,.55) hairline + neutral ambient shadow
+(borderless dark-mode aesthetic); veil warm gold dusk → neutral dusk;
+peek + op-deck plates golden → neutral frosted; NEW .pr-gal-cap-v9
+liquid-glass caption strip (blur(12px) saturate(1.5), frosted white
+gradient, hairline border, inset top specular, ambient shadow; .text-white
+child gets legibility shadow) wired in student-home.tsx caption row;
+gallery chip → translucent glass pill; news card golden slab → frosted
+glass (blur(10px), neutral-white translucent gradient, 1px champagne
+rgba(212,175,55,.25) hairline, layered elevation shadows); news gem →
+champagne glass crystal; label #92400e → #a1741e; title → #443f38; chip →
+minimal champagne glass pill; disc bloom gold → ivory + champagne whisper.
+(2) LAST card de-duplication: pr-card-lavender-v7 light override lavender
+→ teal/cyan (e8faf7 washes, 2px rgba(13,148,136,.45) rim, teal shadow),
+.text-muted-foreground #6d28d9 → #0f766e (/20 + LAST label); base
+.pr-gem-magenta-v7 (light-mode magenta gloss, only used by StudentHome)
+→ teal gradient a7f3e5→115e59 — metric identity now violet Average ·
+teal Last · peach Due. NEW v9.0 AIRLIGHT block (all :root:not(.dark)):
+hero ::after morning-light specular + name halo (pr-amb-breathe 8s,
+reduced-motion guarded), capsule ::after top-left light whisper, avg slab
+extra white radial behind the numeral, step tiles 115deg white sheen layer.
+GOTCHA avoided: base lavender card rule (4296) left alone — v6.9 override
+wins in light, .dark rule wins in dark; dark untouched everywhere.
+VERIFIED LOCAL: lint clean for student-home.tsx (27k pre-existing
+project-wide warnings untouched); agent-browser local Student light home
+(glass caption strip, borderless gallery, frosted news, teal LAST) +
+dark home byte-same-appearance + News page + Teacher cockpit untouched.
+PIPELINE (v7.2 runbook, no surprises this run): cp 2 files → repo-stage
+(node_modules intact 61748 files, npm ci SKIPPED) → prisma generate →
+next build BUILD_ID kAU2hDQdRfPsgjJdxK7aR → recover /tmp/server.js+
+start.sh from .deploy-prep/deploy-stage (live stage) → assemble-v70.py
+(2229 files 166.0MB, 2360 trace nm files, 1536 mammoth/pdf-parse dropped)
+→ cp clean da5100c db (31 msgs; working-tree db has 41 QA — do NOT ship)
+→ cloud-sim smoke (rm -rf /dev/shm|/data|/tmp/comboni; env -u
+DATABASE_URL PORT=3124 setsid bash start.sh: / 200, home chunk
+35j208jaib2z0.css referenced, login POST role:STUDENT name+code → 200,
+student/home authed 200, /dev/shm/comboni/custom.db writable-copy OK;
+killed by pid) → zcode-site deploy .deploy-prep/deploy-stage →
+2131759747313987584 function v35. VERIFIED LIVE: / 200; chunk
+35j208jaib2z0.css sha256 eecbba59e6fec2be BYTE-MATCH stage, contains
+pr-gal-cap-v9; live agent-browser E2E student: light home shows teal LAST
+18.5/20 + glass gallery caption + frosted news card, dark home unchanged
+(dark violet LAST), 0 page errors. db live stays clean 31.
 # v7.2 BOTTOM-ANCHORED CHAT FLOW — DEPLOYED + LIVE-VERIFIED 2026-12-12 (function v34, deployment 2131748781830602752)
 User: "keep all existing fixed elements intact … update ONLY the vertical
 anchoring and placement of messages … so they sit lower and closer to the
