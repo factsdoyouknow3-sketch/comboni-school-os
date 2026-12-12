@@ -1,3 +1,38 @@
+## ZCode Sites track — DEPLOYED + VERIFIED 2026-12-13 02:32 +08 (v7.2 teacher cockpit ULTRA CLAY + LIQUID GLASS)
+User: master prompt — ultra-detailed 3D claymorphism + liquid glass + bento overhaul of
+the Teacher Mode Home Playground (both themes). WHAT SHIPPED (2 files: teacher-cockpit.tsx
++ globals.css — tc8 CSS block fully rewritten to v9): (1) ambient color-field canvas
+(tc8-canvas: light #EEF2F7→#E2E8F0 / dark #0B0D14→#111522 + 3 drifting blurred blobs
+tc8-blob violet/mint-amber/sky-rose, z-index -1, isolation on root); (2) hero upgraded to
+gradient clay-glass (135deg sheen layer) + NEW tc8-chamfer diagonal HUD ribbon top-right
+(violet→magenta→teal, layered echo stripe) + glowing live dot; (3) subject/day pills +
+Full-matrix button + count badges = liquid glass (blur 16px saturate 150%, 135deg sheen
+.45/.06/.18 light .14/.02/.08 dark, 1px rim .72/.16 — tc8-plate/tc8-day/tc8-matrix/
+tc8-count; control-small-button swapped for tc8-matrix on this screen only); (4) KPI
+strip → THREE separate color-coded clay mini-pods (tc8-stat own border/tint/underglow,
+grid-cols-3 gap-2.5; removed the old divider bar); (5) MENTOR AI bar = iridescent
+liquid-glass + clay (backdrop-filter over ambient canvas); (6) homeroom pulse chips now
+2-column at ALL widths (grid-cols-2), per-subject color-coding via --acc = s.subject.color
+(color-mix derives tint/border/number), long names ellipsized via scoped
+.tc8-pulse .spatial-subject-chip display:block + text-overflow rule (SubjectChip component
+NOT modified); (7) full spec shadow stacks everywhere (light inset 2px 2px 5px .85 /
+inset -3px -4px 8px .14 / 0 12px 24px -8px .16 + colored underglow; dark inset 1.5px
+1.5px 4px .22 / inset -4px -5px 10px .55 / 0 14px 28px -8px .65) and press physics
+(140ms cubic-bezier(.22,1,.36,1), active translateY(2px) scale(.985)). PIPELINE: synced 2
+files → repo-stage npm ci + prisma generate + decode-assets + next build (fresh traces,
+same prisma hash client-cdaf3085a11616f2) → assemble-v71.py (NEW — v70 pattern + live dev
+db 12.7MB refresh + mammoth/pdf-parse INCLUDED per live profile) → STAGE 2412 files /
+191.0MB → /tmp smoke test GOTCHA: stale next-server on :3100 from an earlier smoke run
+survived pkill (cmdline "node server.js" doesn't match) — kill via ss -tlnp grep pid →
+fresh server verified (login/teacher-home/section-results 200, v9 CSS in chunk) → deploy
+(function v39, deployment 2131819487360479232) → LIVE VERIFIED: root 200; teacher login +
+home API 200 (Yonas/Physics/9 pending); CSS chunk 1o98bj-2s2puw.css byte-matches stage
+with tc8-canvas/chamfer/matrix/blob; agent-browser live DOM: hero+chamfer+3 blobs+3 pods+
+8 pulse chips+matrix+aiBar all present; VLM QA on live light+dark screenshots: 8/9 PASS
+(the 1 flag = content scrolling under the floating glass bottom nav — standard app-shell
+behavior on every tab, shell already pads pb-[110px] for end-of-scroll clearance, out of
+scope). Student mode untouched (teacher token gets 403 on /api/student/home as expected).
+Screenshots: .deploy-prep/v72-live-light.png / v72-live-dark.png / v72-pulse-*.png.
 # v7.4 STUDENT LIGHT HOME — LAST REVERT + SMOKED GLASS GALLERY BAR + CRYSTALLINE NEWS — DEPLOYED + LIVE-VERIFIED 2026-12-12 (function v37, deployment 2131779914970595328)
 User: "Modify ONLY three specific elements … leaving all other elements,
 layout, icons, text, and claymorphic buttons completely untouched" (ref

@@ -43,13 +43,17 @@ export function TeacherCockpit() {
   const attendanceSaved = homeroom?.[0]?.taken ?? false;
   const unread = alerts?.unread ?? 0;
 
-  return <div className="control-v3 min-h-full px-4 pb-8 pt-4 sm:px-6 lg:px-8">
+  return <div className="control-v3 tc8-canvas min-h-full px-4 pb-8 pt-4 sm:px-6 lg:px-8">
+    <span aria-hidden="true" className="tc8-blob tc8-blob-violet" />
+    <span aria-hidden="true" className="tc8-blob tc8-blob-mint" />
+    <span aria-hidden="true" className="tc8-blob tc8-blob-rose" />
     <div className="mx-auto max-w-5xl space-y-3.5">
 
       {/* ── HERO COCKPIT + QUICK-ACTION BENTO ─────────────────────────────── */}
       <motion.section initial={reduce ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="grid gap-3.5 lg:grid-cols-[.94fr_1.06fr]">
         <div className="tc8-hero relative flex flex-col justify-center">
           <span aria-hidden="true" className="tc8-nebula" />
+          <span aria-hidden="true" className="tc8-chamfer" />
           <DimMotes count={5} color="rgba(139, 92, 246, .65)" />
           <SparkleStar size={12} color="#c4b5fd" className="right-[9%] top-[14%]" delay={0.4} />
           <SparkleStar size={9} color="#5eead4" className="right-[26%] bottom-[16%]" delay={1.3} />
@@ -87,7 +91,7 @@ export function TeacherCockpit() {
       </motion.section>
 
       {/* ── COMPACT KPI STRIP ─────────────────────────────────────────────── */}
-      <section aria-label="Key numbers" className="tc8-strip op-rise op-rise-1 grid grid-cols-3">
+      <section aria-label="Key numbers" className="tc8-strip op-rise op-rise-1 grid grid-cols-3 gap-2.5">
         <Stat icon={Users} label="My classes" value={data.today.lessons.length} tone={TEAL} />
         <Stat icon={PenSquare} label="Needs marks" value={data.pendingResults.length} tone={VIOLET} />
         <Stat icon={CheckCircle2} label="Homeroom" value={homeroom?.filter((x) => x.taken).length ?? 0} tone={EMERALD} />
@@ -103,13 +107,13 @@ export function TeacherCockpit() {
               <h3 className="control-title truncate">{section.section.label}</h3>
             </span>
           </button>
-          <button onClick={() => nav.navigate("teacher-section-results")} className="control-small-button shrink-0">Full matrix <ArrowRight size={13} /></button>
+          <button onClick={() => nav.navigate("teacher-section-results")} className="tc8-matrix shrink-0">Full matrix <ArrowRight size={13} /></button>
         </header>
         <AnimatePresence initial={false}>
           {pulseOpen && (
             <motion.div key="pulse" initial={reduce ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.24, ease: "easeOut" }} className="overflow-hidden">
-              <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                {section.subjects.slice(0, 8).map((s) => <div key={s.assignmentId} className="tc8-pulse"><SubjectChip subject={s.subject} size="sm" /><strong className="tc8-pulse-num">{s.classAverage == null ? "—" : `${s.classAverage}%`}</strong></div>)}
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                {section.subjects.slice(0, 8).map((s) => <div key={s.assignmentId} className="tc8-pulse" style={{ "--acc": s.subject.color } as React.CSSProperties}><SubjectChip subject={s.subject} size="sm" /><strong className="tc8-pulse-num">{s.classAverage == null ? "—" : `${s.classAverage}%`}</strong></div>)}
               </div>
             </motion.div>
           )}
