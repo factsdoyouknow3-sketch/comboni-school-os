@@ -4705,12 +4705,16 @@ html.tg-chat-open { overflow: hidden; }
     transparent 100%);
 }
 .tg-scrim-bottom {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: calc(138px + env(safe-area-inset-bottom, 0px)); pointer-events: none;
+  /* tracks the live composer-zone height (--tg-cz-h, measured by JS):
+     solid backing behind the writing box, then the fade completes inside
+     the 10px gap — the bottom-hugging bubble itself stays fully legible */
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  height: calc(var(--tg-cz-h, 59px) + 12px); pointer-events: none;
   background: linear-gradient(to top,
     var(--background) 0,
-    var(--background) calc(96px + env(safe-area-inset-bottom, 0px)),
-    color-mix(in srgb, var(--background) 72%, transparent) calc(116px + env(safe-area-inset-bottom, 0px)),
-    transparent 100%);
+    var(--background) calc(var(--tg-cz-h, 59px) + 1px),
+    color-mix(in srgb, var(--background) 62%, transparent) calc(var(--tg-cz-h, 59px) + 6px),
+    transparent calc(var(--tg-cz-h, 59px) + 12px));
 }
 
 /* ---- width column shared by every floating row ---- */
@@ -4781,15 +4785,28 @@ html.tg-chat-open { overflow: hidden; }
 }
 @media (hover: hover) { .tg-menu button:hover { background: color-mix(in srgb, var(--acc) 10%, transparent); } }
 
-/* ---- the scrolling message feed (runs under the floating bars) ---- */
+/* ---- the scrolling message feed (runs under the floating bars) ----
+   Bottom-anchored flow: short conversations stack upward so the newest
+   bubble sits snugly 10px above the writing box; tall conversations
+   scroll cleanly (the leading spacer collapses, so early messages stay
+   reachable by scrolling up). --tg-cz-h is the live composer-zone height
+   published by ActiveChatSurface's ResizeObserver. */
 .tg-feed {
   position: absolute; inset: 0; z-index: 1;
+  min-height: 0;
   overflow-y: auto; overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
 .tg-feed-inner {
-  display: flex; flex-direction: column; min-height: 100%;
-  padding: calc(env(safe-area-inset-top, 0px) + 74px) 12px calc(env(safe-area-inset-bottom, 0px) + 122px);
+  display: flex; flex-direction: column; justify-content: flex-end;
+  min-height: 100%;
+  padding: calc(env(safe-area-inset-top, 0px) + 74px) 12px calc(var(--tg-cz-h, 59px) + 10px);
+}
+/* bottom inner spacer: eats the free space on short threads (pushing
+   messages down against the composer) and shrinks to zero when the
+   history outgrows the viewport — overflow-safe in every engine */
+.tg-feed-inner::before {
+  content: ""; display: block; flex: 1 0 0; min-height: 0;
 }
 @media (min-width: 640px) { .tg-feed-inner { padding-left: 20px; padding-right: 20px; } }
 
