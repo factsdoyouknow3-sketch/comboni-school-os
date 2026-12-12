@@ -5072,3 +5072,521 @@ html.tg-chat-open { overflow: hidden; }
 .dark .tg-status { color: rgba(255, 255, 255, .62) !important; }
 .dark .tg-status[data-online="true"] { color: var(--acc-deep) !important; }
 
+/* ╔══════════════════════════════════════════════════════════════╗
+   ║  TEACHER COCKPIT v8 — CLAY BENTO PLAYGROUND                  ║
+   ║  Friendly 3D claymorphism + bento home. Daylight: pastel-    ║
+   ║  tinted clay with top-left inner highlights and soft drop    ║
+   ║  shadows. Evening: dark glass-clay (#151821→#1E2230) with    ║
+   ║  ambient accent glows. Scoped to the teacher Home playground ║
+   ║  ONLY — every class carries the tc8- prefix.                 ║
+   ╚══════════════════════════════════════════════════════════════╝ */
+
+/* ---- shared clay card (homeroom pulse / classes / updates) ---- */
+.tc8-card {
+  position: relative;
+  border-radius: 22px;
+  border: 1px solid rgba(15, 23, 42, .06);
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  box-shadow:
+    inset 2px 2px 5px rgba(255, 255, 255, .92),
+    inset -1px -2px 4px rgba(15, 23, 42, .03),
+    0 10px 22px -9px rgba(15, 23, 42, .12);
+}
+.dark .tc8-card {
+  border-color: rgba(255, 255, 255, .07);
+  background: linear-gradient(180deg, #1e2230 0%, #151821 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .08),
+    inset 2px 2px 6px rgba(255, 255, 255, .03),
+    0 14px 28px -14px rgba(0, 0, 0, .6);
+}
+
+/* ---- hero cockpit board ---- */
+.tc8-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 18px 20px;
+  border: 1px solid color-mix(in srgb, #8b5cf6 14%, #fff);
+  background:
+    radial-gradient(130% 120% at 88% -10%, rgba(139, 92, 246, .13), transparent 55%),
+    linear-gradient(180deg, #fdfcff 0%, #f7f8fc 100%);
+  box-shadow:
+    inset 2px 2px 6px rgba(255, 255, 255, .95),
+    inset -1px -2px 4px rgba(15, 23, 42, .03),
+    0 12px 26px -10px rgba(15, 23, 42, .14);
+}
+.dark .tc8-hero {
+  border-color: rgba(139, 92, 246, .22);
+  background:
+    radial-gradient(130% 120% at 88% -10%, rgba(139, 92, 246, .22), transparent 55%),
+    linear-gradient(180deg, #1e2230 0%, #151821 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .08),
+    inset 2px 2px 6px rgba(255, 255, 255, .03),
+    0 18px 36px -16px rgba(0, 0, 0, .7),
+    0 24px 60px -22px rgba(139, 92, 246, .18);
+}
+.tc8-nebula {
+  position: absolute;
+  right: -14%; bottom: -34%;
+  width: 70%; height: 95%;
+  pointer-events: none;
+  background:
+    radial-gradient(52% 56% at 68% 58%, rgba(20, 184, 166, .14), transparent 70%),
+    radial-gradient(46% 52% at 38% 42%, rgba(139, 92, 246, .18), transparent 72%);
+  filter: blur(26px);
+}
+.dark .tc8-nebula { opacity: .6; }
+
+.tc8-overline {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 10px; font-weight: 600;
+  color: var(--muted-foreground);
+}
+.tc8-live-dot {
+  width: 7px; height: 7px; border-radius: 999px; flex: none;
+  background: var(--success);
+  animation: tc8-breathe 3s ease-in-out infinite;
+}
+@keyframes tc8-breathe {
+  0%, 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--success) 12%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--success) 24%, transparent); }
+}
+.tc8-greeting {
+  margin-top: 10px;
+  font-size: clamp(1.9rem, 5.4vw, 2.55rem);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  color: var(--foreground);
+}
+.tc8-name {
+  position: relative;
+  display: inline-block;
+  font-weight: 800;
+  color: #7c3aed;
+}
+.dark .tc8-name { color: #c4b5fd; }
+.tc8-swash {
+  position: absolute;
+  left: -1%; bottom: -0.12em;
+  width: 102%; height: 0.22em;
+  overflow: visible;
+  pointer-events: none;
+}
+.tc8-swash path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  opacity: .8;
+}
+.tc8-swash-echo { stroke-width: 2; opacity: .4; }
+.tc8-plate {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 12px 6px 10px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, #8b5cf6 24%, #fff);
+  background: linear-gradient(145deg, #f2eefd 0%, #ede9fe 60%, #e4dbfd 100%);
+  box-shadow:
+    inset 2px 2px 4px rgba(255, 255, 255, .9),
+    inset -1px -2px 4px rgba(139, 92, 246, .16),
+    0 5px 12px -6px rgba(139, 92, 246, .38);
+  font-size: 10px; font-weight: 800;
+  letter-spacing: .16em; text-transform: uppercase;
+  color: #6d28d9;
+}
+.dark .tc8-plate {
+  border-color: color-mix(in srgb, #8b5cf6 40%, transparent);
+  background: linear-gradient(145deg, rgba(139, 92, 246, .3), rgba(109, 40, 217, .18));
+  color: #d8b4fe;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .14),
+    inset 0 -2px 5px rgba(0, 0, 0, .35),
+    0 0 16px rgba(139, 92, 246, .24);
+}
+.tc8-day {
+  display: inline-flex; align-items: center;
+  padding: 6px 11px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 23, 42, .07);
+  background: linear-gradient(180deg, #ffffff, #f4f6fa);
+  box-shadow:
+    inset 1.5px 1.5px 4px rgba(255, 255, 255, .9),
+    0 4px 10px -6px rgba(15, 23, 42, .14);
+  font-size: 10px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.dark .tc8-day {
+  border-color: rgba(255, 255, 255, .08);
+  background: linear-gradient(180deg, #1b1f2b, #171a24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .07),
+    0 4px 10px -6px rgba(0, 0, 0, .5);
+}
+.tc8-sub {
+  margin-top: 10px;
+  font-size: 13.5px; font-weight: 500;
+  line-height: 1.35;
+  color: var(--muted-foreground);
+}
+
+/* ---- tactile clay icon badges (squircle, color-coded) ---- */
+.tc8-badge {
+  position: relative;
+  display: grid; place-items: center;
+  width: 42px; height: 42px;
+  border-radius: 14px;
+  color: var(--acc-deep);
+  background:
+    radial-gradient(120% 120% at 28% 22%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 46%),
+    linear-gradient(145deg, color-mix(in srgb, var(--tint, #ede9fe) 82%, #fff) 0%, var(--tint, #ede9fe) 58%, color-mix(in srgb, var(--tint, #ede9fe) 74%, var(--acc, #8b5cf6) 14%) 100%);
+  border: 1px solid color-mix(in srgb, var(--acc, #8b5cf6) 20%, #fff);
+  box-shadow:
+    inset 2px 2px 5px rgba(255, 255, 255, .92),
+    inset -2px -3px 6px color-mix(in srgb, var(--acc, #8b5cf6) 22%, transparent),
+    0 5px 12px -5px color-mix(in srgb, var(--acc, #8b5cf6) 42%, transparent);
+  transition: transform .16s var(--ease-micro), box-shadow .18s ease, filter .18s ease;
+}
+.tc8-badge-sm { width: 30px; height: 30px; border-radius: 10px; }
+.dark .tc8-badge {
+  color: var(--acc-2, #c4b5fd);
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--acc, #8b5cf6) 34%, #262b3a) 0%,
+    color-mix(in srgb, var(--acc, #8b5cf6) 20%, #1a1e29) 55%,
+    color-mix(in srgb, var(--acc-deep, #6d28d9) 26%, #12151d) 100%);
+  border-color: color-mix(in srgb, var(--acc, #8b5cf6) 30%, transparent);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, .16),
+    inset 2px 2px 5px rgba(255, 255, 255, .05),
+    inset 0 -3px 6px rgba(0, 0, 0, .38),
+    0 0 16px color-mix(in srgb, var(--acc, #8b5cf6) 26%, transparent);
+}
+@media (hover: hover) {
+  .tc8-tile:hover .tc8-badge, .tc8-lesson:hover .tc8-badge, .tc8-update:hover .tc8-badge {
+    transform: translateY(-1px) scale(1.03);
+    filter: saturate(1.12) brightness(1.04);
+  }
+}
+
+/* ---- quick-action clay tiles (bento) ---- */
+.tc8-tile {
+  position: relative;
+  display: flex; flex-direction: column;
+  align-items: flex-start; justify-content: space-between;
+  gap: 8px;
+  min-height: 102px;
+  padding: 12px;
+  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--acc, #8b5cf6) 13%, #fff);
+  background:
+    radial-gradient(130% 100% at 18% 0%, color-mix(in srgb, var(--tint, #ede9fe) 70%, transparent) 0%, transparent 56%),
+    linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  box-shadow:
+    inset 2px 2px 5px rgba(255, 255, 255, .92),
+    inset -1px -2px 4px rgba(15, 23, 42, .03),
+    0 10px 22px -9px rgba(15, 23, 42, .13);
+  text-align: left;
+  transition: transform .16s var(--ease-micro), box-shadow .16s ease, border-color .16s ease;
+}
+.dark .tc8-tile {
+  border-color: color-mix(in srgb, var(--acc, #8b5cf6) 20%, transparent);
+  background:
+    radial-gradient(130% 100% at 18% 0%, color-mix(in srgb, var(--acc, #8b5cf6) 16%, transparent) 0%, transparent 56%),
+    linear-gradient(180deg, #1e2230 0%, #171a24 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .09),
+    inset 2px 2px 6px rgba(255, 255, 255, .03),
+    0 12px 26px -12px rgba(0, 0, 0, .65);
+}
+@media (hover: hover) {
+  .tc8-tile:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--acc) 32%, transparent);
+    box-shadow:
+      inset 2px 2px 5px rgba(255, 255, 255, .95),
+      inset -1px -2px 4px rgba(15, 23, 42, .04),
+      0 16px 30px -10px rgba(15, 23, 42, .18),
+      0 10px 26px -10px color-mix(in srgb, var(--acc) 45%, transparent);
+  }
+  .dark .tc8-tile:hover {
+    border-color: color-mix(in srgb, var(--acc) 42%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .1),
+      inset 2px 2px 6px rgba(255, 255, 255, .03),
+      0 16px 32px -12px rgba(0, 0, 0, .7),
+      0 12px 30px -10px color-mix(in srgb, var(--acc) 32%, transparent);
+  }
+}
+.tc8-tile:active { transform: translateY(0) scale(.98); }
+.tc8-tile-label {
+  font-size: 12.5px; font-weight: 800;
+  letter-spacing: -0.005em; line-height: 1.15;
+  color: var(--foreground);
+}
+.tc8-tile[data-done="true"] { border-color: rgba(16, 185, 129, .38); }
+.dark .tc8-tile[data-done="true"] { border-color: rgba(16, 185, 129, .4); }
+.tc8-done-chip {
+  position: absolute; top: 10px; right: 10px;
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  font-size: 8px; font-weight: 800;
+  letter-spacing: .08em; text-transform: uppercase;
+  color: #047857;
+  background: #d1fae5;
+  border: 1px solid rgba(16, 185, 129, .35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .8),
+    0 2px 6px -2px rgba(4, 120, 87, .35);
+}
+.dark .tc8-done-chip {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, .18);
+  border-color: rgba(16, 185, 129, .38);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1);
+}
+
+/* the 5th key — MENTOR AI spanning wide */
+.tc8-ai {
+  flex-direction: row;
+  align-items: center;
+  grid-column: 1 / -1;
+  min-height: 58px;
+  padding: 9px 12px;
+  gap: 11px;
+  border-color: color-mix(in srgb, var(--acc) 22%, #fff);
+  background:
+    linear-gradient(100deg, color-mix(in srgb, var(--acc) 13%, transparent) 0%, transparent 42%, color-mix(in srgb, var(--acc-2) 11%, transparent) 100%),
+    radial-gradient(130% 100% at 18% 0%, color-mix(in srgb, var(--tint) 60%, transparent) 0%, transparent 56%),
+    linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+}
+.dark .tc8-ai {
+  border-color: color-mix(in srgb, var(--acc) 34%, transparent);
+  background:
+    linear-gradient(100deg, color-mix(in srgb, var(--acc) 18%, transparent) 0%, transparent 42%, color-mix(in srgb, var(--acc-2) 14%, transparent) 100%),
+    linear-gradient(180deg, #1e2230 0%, #171a24 100%);
+}
+.tc8-ai-text {
+  font-size: 13px; font-weight: 800;
+  background: linear-gradient(92deg, var(--foreground) 30%, color-mix(in srgb, var(--acc) 72%, var(--foreground)) 78%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.tc8-ai-tag {
+  flex: none;
+  display: inline-flex; align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 8px; font-weight: 800;
+  letter-spacing: .14em;
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .25);
+  background: linear-gradient(120deg, var(--acc), var(--acc-2));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .25),
+    0 3px 8px -3px color-mix(in srgb, var(--acc) 60%, transparent);
+}
+
+/* ---- compact KPI strip (one clay bar, three cells) ---- */
+.tc8-strip {
+  border-radius: 20px;
+  border: 1px solid rgba(15, 23, 42, .06);
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  box-shadow:
+    inset 2px 2px 5px rgba(255, 255, 255, .92),
+    inset -1px -2px 4px rgba(15, 23, 42, .03),
+    0 10px 22px -9px rgba(15, 23, 42, .13);
+  overflow: hidden;
+}
+.dark .tc8-strip {
+  border-color: rgba(255, 255, 255, .07);
+  background: linear-gradient(180deg, #1e2230 0%, #151821 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .08),
+    inset 2px 2px 6px rgba(255, 255, 255, .03),
+    0 14px 28px -14px rgba(0, 0, 0, .6);
+}
+.tc8-stat {
+  display: flex; align-items: center; gap: 9px;
+  min-width: 0;
+  padding: 10px 12px;
+}
+.tc8-stat + .tc8-stat { border-left: 1px solid rgba(15, 23, 42, .07); }
+.dark .tc8-stat + .tc8-stat { border-left-color: rgba(255, 255, 255, .07); }
+.tc8-stat-num {
+  font-family: var(--font-sora), ui-monospace, monospace;
+  font-size: 20px; font-weight: 800;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+.tc8-stat-label {
+  display: block;
+  font-size: 8.5px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+  line-height: 1.25;
+  color: var(--muted-foreground);
+}
+.dark .tc8-stat-label { color: rgba(255, 255, 255, .72); }
+
+/* ---- homeroom pulse pills + fold ---- */
+.tc8-fold {
+  color: var(--muted-foreground);
+  transition: transform .18s var(--ease-micro), color .15s ease;
+}
+.tc8-fold-open { transform: rotate(180deg); }
+.tc8-pulse {
+  display: flex; align-items: center; gap: 8px;
+  min-width: 0;
+  border-radius: 14px;
+  padding: 7px 9px;
+  border: 1px solid rgba(15, 23, 42, .06);
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  box-shadow:
+    inset 1.5px 1.5px 4px rgba(255, 255, 255, .9),
+    0 3px 8px -5px rgba(15, 23, 42, .12);
+}
+.dark .tc8-pulse {
+  border-color: rgba(255, 255, 255, .06);
+  background: linear-gradient(180deg, #1c202c, #171a24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .06),
+    0 4px 10px -8px rgba(0, 0, 0, .55);
+}
+.tc8-pulse-num {
+  margin-left: auto;
+  font-size: 13px; font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+
+/* ---- your classes / updates rows ---- */
+.tc8-lesson, .tc8-update {
+  position: relative;
+  display: flex; align-items: center; gap: 9px;
+  width: 100%;
+  border-radius: 14px;
+  padding: 7px 10px;
+  border: 1px solid rgba(15, 23, 42, .05);
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  box-shadow:
+    inset 1.5px 1.5px 4px rgba(255, 255, 255, .9),
+    0 3px 8px -5px rgba(15, 23, 42, .12);
+  text-align: left;
+  transition: transform .15s var(--ease-micro), box-shadow .15s ease, border-color .15s ease;
+}
+.dark .tc8-lesson, .dark .tc8-update {
+  border-color: rgba(255, 255, 255, .06);
+  background: linear-gradient(180deg, #1c202c, #171a24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .06),
+    0 4px 10px -8px rgba(0, 0, 0, .55);
+}
+@media (hover: hover) {
+  .tc8-lesson:hover, .tc8-update:hover {
+    transform: translateY(-1.5px);
+    border-color: color-mix(in srgb, var(--acc) 30%, transparent);
+    box-shadow:
+      inset 1.5px 1.5px 4px rgba(255, 255, 255, .92),
+      0 6px 16px -8px rgba(15, 23, 42, .16),
+      0 6px 18px -8px color-mix(in srgb, var(--acc) 40%, transparent);
+  }
+  .dark .tc8-lesson:hover, .dark .tc8-update:hover {
+    border-color: color-mix(in srgb, var(--acc) 38%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .08),
+      0 8px 20px -8px rgba(0, 0, 0, .6),
+      0 8px 22px -8px color-mix(in srgb, var(--acc) 26%, transparent);
+  }
+}
+.tc8-lesson:active, .tc8-update:active { transform: translateY(0) scale(.985); }
+.tc8-lesson[data-live="true"] {
+  border-color: color-mix(in srgb, var(--acc) 38%, transparent);
+  box-shadow:
+    inset 1.5px 1.5px 4px rgba(255, 255, 255, .9),
+    0 4px 14px -6px color-mix(in srgb, var(--acc) 55%, transparent);
+}
+.dark .tc8-lesson[data-live="true"] {
+  border-color: color-mix(in srgb, var(--acc) 46%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .08),
+    0 4px 16px -6px color-mix(in srgb, var(--acc) 42%, transparent);
+}
+.tc8-lesson-bar {
+  position: absolute; left: 0; top: 8px; bottom: 8px;
+  width: 3px; border-radius: 99px;
+  background: linear-gradient(180deg, var(--acc), var(--acc-deep));
+  opacity: .8;
+}
+.tc8-live-chip {
+  flex: none;
+  display: inline-flex; align-items: center;
+  padding: 2.5px 7px;
+  border-radius: 999px;
+  font-size: 8px; font-weight: 800;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: #fff;
+  background: linear-gradient(180deg, #12966a, #0e7f58);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .2),
+    0 3px 8px -3px rgba(16, 137, 94, .55);
+}
+
+/* ---- small shared bits ---- */
+.tc8-count {
+  display: inline-grid; place-items: center;
+  min-width: 20px; height: 20px; padding: 0 7px;
+  border-radius: 999px;
+  font-size: 10px; font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--acc-deep) 85%, var(--foreground));
+  background: color-mix(in srgb, var(--tint) 70%, #fff);
+  border: 1px solid color-mix(in srgb, var(--acc) 22%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .85),
+    0 2px 6px -3px color-mix(in srgb, var(--acc) 45%, transparent);
+}
+.dark .tc8-count {
+  color: var(--acc-2);
+  background: color-mix(in srgb, var(--acc) 18%, #151821);
+  border-color: color-mix(in srgb, var(--acc) 34%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .1),
+    0 0 12px color-mix(in srgb, var(--acc) 22%, transparent);
+}
+.tc8-chev {
+  color: color-mix(in srgb, var(--muted-foreground) 85%, transparent);
+  transition: transform .16s var(--ease-micro), color .15s ease;
+}
+.tc8-empty {
+  padding: 14px 12px;
+  border-radius: 14px;
+  border: 1px dashed color-mix(in srgb, var(--muted-foreground) 28%, transparent);
+  font-size: 10.5px; font-weight: 600;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+@media (hover: hover) {
+  .tc8-tile:hover .tc8-chev, .tc8-lesson:hover .tc8-chev, .tc8-update:hover .tc8-chev {
+    transform: translateX(3px);
+    color: var(--acc);
+  }
+}
+.tc8-tile:focus-visible, .tc8-lesson:focus-visible, .tc8-update:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
+/* reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .tc8-live-dot { animation: none !important; }
+  .tc8-tile:hover, .tc8-tile:active,
+  .tc8-lesson:hover, .tc8-update:hover,
+  .tc8-tile:hover .tc8-badge { transform: none; }
+  .tc8-tile:hover .tc8-chev, .tc8-lesson:hover .tc8-chev, .tc8-update:hover .tc8-chev { transform: none; }
+}
+
