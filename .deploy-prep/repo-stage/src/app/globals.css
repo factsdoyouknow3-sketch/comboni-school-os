@@ -4176,17 +4176,18 @@ header .topbar-crest::before { inset: -6px; }
     inset -4px -6px 10px rgba(0, 0, 0, .5),
     0 6px 16px -4px rgba(139, 92, 246, .45);
 }
-/* magenta-purple gloss — the last-result badge */
+/* teal-cyan gloss — the last-result badge (fresh accent; keeps the metric
+   cards unique: violet Average · teal Last · peach Due) */
 .pr-gem-magenta-v7 {
   border-radius: 16px;
   color: #fff;
-  background: linear-gradient(146deg, #f5c2ff 0%, #d946ef 34%, #a21caf 68%, #86198f 100%);
-  border: 1px solid rgba(112, 26, 117, .45);
+  background: linear-gradient(146deg, #a7f3e5 0%, #2dd4bf 34%, #0d9488 68%, #115e59 100%);
+  border: 1px solid rgba(15, 118, 110, .5);
   box-shadow:
-    inset 0 2.5px 0 rgba(255, 255, 255, .55),
-    inset 2px 2px 5px rgba(255, 255, 255, .32),
-    inset -4px -6px 10px rgba(74, 4, 78, .4),
-    0 6px 14px -4px rgba(217, 70, 239, .55);
+    inset 0 2.5px 0 rgba(255, 255, 255, .6),
+    inset 2px 2px 5px rgba(255, 255, 255, .35),
+    inset -4px -6px 10px rgba(19, 78, 74, .42),
+    0 6px 14px -4px rgba(20, 184, 166, .55);
 }
 .dark .pr-gem-magenta-v7 {
   background: linear-gradient(146deg, #a21caf 0%, #86198f 38%, #701a75 70%, #4a0d50 100%);
@@ -4382,106 +4383,109 @@ header .topbar-crest::before { inset: -6px; }
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(58% 88% at 15% 52%, rgba(245, 158, 11, .18), transparent 70%),
-    radial-gradient(52% 82% at 88% 58%, rgba(217, 119, 6, .14), transparent 72%);
+    radial-gradient(58% 88% at 15% 52%, rgba(255, 255, 255, .55), transparent 70%),
+    radial-gradient(52% 82% at 88% 58%, rgba(212, 175, 55, .09), transparent 72%);
 }
 
-/* —— THE NEWS CARD — a bold, sun-drenched golden slab —— */
+/* —— THE NEWS CARD — a clean frosted-glass plate with a champagne hairline —— */
 :root:not(.dark) .pr-news-card-v8 {
   background:
-    radial-gradient(135% 105% at 100% 0%, rgba(253, 224, 130, .92) 0%, rgba(253, 224, 130, 0) 56%),
-    radial-gradient(150% 120% at 0% 100%, rgba(245, 158, 11, .5) 0%, rgba(245, 158, 11, 0) 60%),
-    linear-gradient(168deg, #fffaeb 0%, #fdf1c9 32%, #fbe19a 66%, #f9cd66 100%);
-  border: 2px solid #e79c0b;
+    radial-gradient(130% 90% at 100% 0%, rgba(212, 175, 55, .13) 0%, rgba(212, 175, 55, 0) 55%),
+    linear-gradient(165deg, rgba(255, 255, 255, .8) 0%, rgba(255, 253, 246, .66) 52%, rgba(253, 249, 238, .58) 100%);
+  -webkit-backdrop-filter: blur(10px) saturate(1.35);
+  backdrop-filter: blur(10px) saturate(1.35);
+  border: 1px solid rgba(212, 175, 55, .25);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, .95),
-    inset 0 -5px 10px rgba(180, 83, 9, .18),
-    0 3px 0 -1px #d97706,
-    0 14px 30px -10px rgba(217, 119, 6, .5),
-    0 28px 54px -20px rgba(245, 158, 11, .42);
+    inset 0 1px 0 rgba(255, 255, 255, .85),
+    0 1px 2px rgba(15, 23, 42, .05),
+    0 10px 26px -12px rgba(15, 23, 42, .16),
+    0 24px 48px -24px rgba(180, 130, 40, .16);
 }
-/* brighter, wider light sweep across the golden slab */
+/* a soft, slower light sweep across the glass */
 :root:not(.dark) .pr-news-card-v8.dim-sheen::after {
-  width: 40%;
-  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .62), transparent);
+  width: 32%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .48), transparent);
 }
 
-/* the news gem — a supersaturated glossy gold crystal */
+/* the news gem — a refined champagne-glass crystal */
 :root:not(.dark) .pr-news-gem-v8 {
-  background:
-    linear-gradient(148deg, #fef3c7 0%, #fbbf24 32%, #f59e0b 60%, #b45309 100%);
-  border: 1px solid #92400e;
+  background: linear-gradient(150deg, rgba(253, 230, 138, .7) 0%, rgba(233, 196, 106, .5) 46%, rgba(212, 175, 55, .4) 100%);
+  border: 1px solid rgba(212, 175, 55, .45);
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, .9),
-    inset 0 -5px 8px rgba(120, 53, 15, .38),
-    inset 2px 0 6px rgba(255, 255, 255, .3),
-    0 4px 0 -2px #92400e,
-    0 10px 22px -6px rgba(217, 119, 6, .8),
-    0 0 24px -4px rgba(245, 158, 11, .55);
+    inset 0 1px 0 rgba(255, 255, 255, .75),
+    inset 0 -3px 6px rgba(180, 130, 40, .18),
+    0 6px 14px -6px rgba(180, 130, 40, .42);
 }
 
-/* the "News" wordmark — deep amber ink with a sunlit underline */
+/* the "News" wordmark — muted champagne ink */
 :root:not(.dark) .pr-news-label-v8 {
-  color: #92400e;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, .55);
+  color: #a1741e;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .5);
 }
 
-/* the headline — warm dark-bronze ink on gold */
-:root:not(.dark) .pr-news-title-v8 { color: #7c2d12; }
+/* the headline — warm charcoal ink on glass */
+:root:not(.dark) .pr-news-title-v8 { color: #443f38; }
 
-/* the category capsule — a bold solid-gold pill */
+/* the category capsule — a minimal champagne-glass pill */
 :root:not(.dark) .pr-news-chip-v8 {
-  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
-  border: 1px solid #b45309;
-  color: #fff;
-  text-shadow: 0 1px 1px rgba(120, 53, 15, .45);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .55),
-    inset 0 -2px 0 rgba(120, 53, 15, .22),
-    0 2px 0 -1px #b45309,
-    0 7px 16px -6px rgba(217, 119, 6, .7);
+  background: rgba(212, 175, 55, .15);
+  border: 1px solid rgba(212, 175, 55, .32);
+  color: #8a6a17;
+  text-shadow: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55);
 }
 
-/* —— THE GALLERY CARD — a gold-framed sunlit plate —— */
-/* frame: 2px saturated gold ring + amber under-glow (dark keeps the old hairline) */
+/* —— THE GALLERY CARD — borderless, the photo straight on the canvas
+   (matching dark mode's clean aesthetic; no gold frame, no gold glow) —— */
+/* frame: whisper hairline + soft neutral ambient shadow only */
 .pr-gal-frame-v8 { border: 1px solid var(--op-edge); }
 :root:not(.dark) .pr-gal-frame-v8 {
-  border: 2px solid #eda80c;
+  border: 1px solid rgba(255, 255, 255, .55);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, .3),
-    0 3px 0 -1px #d97706,
-    0 16px 34px -12px rgba(217, 119, 6, .55);
+    0 16px 34px -16px rgba(15, 23, 42, .28),
+    0 2px 8px -2px rgba(15, 23, 42, .1);
 }
-/* veil: warm golden dusk over the photo (dark keeps the neutral shade) */
+/* veil: neutral dusk scrim for legibility — no warm gold cast */
 .pr-gal-veil-v8 { background: rgba(15, 17, 21, .45); }
 :root:not(.dark) .pr-gal-veil-v8 {
   background: linear-gradient(180deg,
-    rgba(120, 53, 15, .05) 0%,
-    rgba(69, 26, 3, .14) 45%,
-    rgba(69, 26, 3, .62) 100%);
+    rgba(15, 17, 21, .02) 0%,
+    rgba(15, 17, 21, .16) 45%,
+    rgba(15, 17, 21, .6) 100%);
 }
-/* the gallery chip — a brighter, glossier gold key */
-:root:not(.dark) .pr-gal-chip-v8 {
-  background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 52%, #c2410c 100%);
-  border: 1px solid #92400e;
+/* the liquid-glass caption bar — frosted strip floating over the photo */
+:root:not(.dark) .pr-gal-cap-v9 {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .4) 0%, rgba(255, 255, 255, .16) 100%);
+  -webkit-backdrop-filter: blur(12px) saturate(1.5);
+  backdrop-filter: blur(12px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, .5);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .6),
-    inset 0 -2px 0 rgba(120, 53, 15, .28),
-    0 3px 0 -1px #92400e,
-    0 8px 18px -6px rgba(194, 65, 12, .65);
+    inset 0 1px 0 rgba(255, 255, 255, .65),
+    0 8px 22px -8px rgba(15, 23, 42, .4);
 }
-/* the peeking photo — gold-edged in light mode */
+:root:not(.dark) .pr-gal-cap-v9 > .text-white { text-shadow: 0 1px 3px rgba(15, 23, 42, .45); }
+/* the gallery chip — a translucent liquid-glass pill inside the strip */
+:root:not(.dark) .pr-gal-chip-v8 {
+  background: rgba(255, 255, 255, .26);
+  border: 1px solid rgba(255, 255, 255, .42);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, .4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45);
+}
+/* the peeking photo — whisper-edged in light mode */
 .pr-gal-peek-v8 { border: 1px solid var(--op-edge); box-shadow: var(--op-e1); }
 :root:not(.dark) .pr-gal-peek-v8 {
-  border: 2px solid #eda80c;
-  box-shadow: 0 8px 18px -8px rgba(217, 119, 6, .6);
+  border: 1px solid rgba(255, 255, 255, .55);
+  box-shadow: 0 8px 18px -8px rgba(15, 23, 42, .28);
 }
-/* the stacked deck plates — golden plates beneath the photo */
+/* the stacked deck plates — neutral frosted plates beneath the photo */
 :root:not(.dark) .pr-gal-deck-v8::before,
 :root:not(.dark) .pr-gal-deck-v8::after {
-  background: linear-gradient(180deg, #fdf3d3 0%, #f4dfaa 100%);
-  border: 1px solid rgba(217, 119, 6, .38);
-  box-shadow: 0 10px 22px -10px rgba(217, 119, 6, .38);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .92) 0%, rgba(255, 255, 255, .72) 100%);
+  border: 1px solid rgba(15, 23, 42, .07);
+  box-shadow: 0 10px 22px -10px rgba(15, 23, 42, .2);
 }
 
 /* ================================================================
@@ -4572,6 +4576,7 @@ header .topbar-crest::before { inset: -6px; }
 /* —— 9.4 the AVERAGE slab — rich violet dynamic fill, bold rim —— */
 :root:not(.dark) .pr-avg-v7 {
   background:
+    radial-gradient(56% 42% at 16% 26%, rgba(255, 255, 255, .55), transparent 72%),
     radial-gradient(120% 108% at 0% 0%, #f7efff 0%, rgba(247, 239, 255, 0) 55%),
     radial-gradient(130% 118% at 100% 100%, rgba(139, 92, 246, .34) 0%, rgba(139, 92, 246, 0) 58%),
     radial-gradient(90% 120% at 100% 0%, rgba(217, 70, 239, .16) 0%, rgba(217, 70, 239, 0) 50%),
@@ -4610,22 +4615,26 @@ header .topbar-crest::before { inset: -6px; }
     0 0 14px -4px rgba(139, 92, 246, .55);
 }
 
-/* —— 9.5 the step tiles — rich lavender & peach under bold rims —— */
+/* —— 9.5 the step tiles — fresh teal (LAST) & peach (DUE) under bold rims.
+   Teal replaces the old lavender so no metric card repeats a colour:
+   violet Average · teal Last · peach Due. —— */
 :root:not(.dark) .pr-card-lavender-v7 {
   background:
-    radial-gradient(120% 100% at 0% 0%, #f6effe 0%, rgba(246, 239, 254, 0) 55%),
-    radial-gradient(110% 120% at 100% 100%, rgba(168, 85, 247, .18) 0%, rgba(168, 85, 247, 0) 55%),
-    linear-gradient(178deg, #fdfcff 0%, #f6effd 58%, #eee1fb 100%);
-  border: 2px solid rgba(139, 92, 246, .5);
-  border-top: 2px solid rgba(167, 139, 250, .8);
+    linear-gradient(115deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 40%),
+    radial-gradient(120% 100% at 0% 0%, #e8faf7 0%, rgba(232, 250, 247, 0) 55%),
+    radial-gradient(110% 120% at 100% 100%, rgba(20, 184, 166, .17) 0%, rgba(20, 184, 166, 0) 55%),
+    linear-gradient(178deg, #fcffff 0%, #effaf8 58%, #e0f4f1 100%);
+  border: 2px solid rgba(13, 148, 136, .45);
+  border-top: 2px solid rgba(45, 212, 191, .8);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .95),
-    0 8px 20px -9px rgba(139, 92, 246, .44),
-    0 2px 5px -2px rgba(139, 92, 246, .2);
+    0 8px 20px -9px rgba(13, 148, 136, .42),
+    0 2px 5px -2px rgba(13, 148, 136, .2);
 }
-:root:not(.dark) .pr-card-lavender-v7 .text-muted-foreground { color: #6d28d9; }
+:root:not(.dark) .pr-card-lavender-v7 .text-muted-foreground { color: #0f766e; }
 :root:not(.dark) .pr-card-peach-v7 {
   background:
+    linear-gradient(115deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 40%),
     radial-gradient(120% 100% at 100% 0%, #fff1e2 0%, rgba(255, 241, 226, 0) 52%),
     radial-gradient(110% 120% at 0% 100%, rgba(244, 63, 94, .14) 0%, rgba(244, 63, 94, 0) 55%),
     linear-gradient(178deg, #fffdf8 0%, #fdf0df 58%, #f9e0c4 100%);
@@ -4651,6 +4660,42 @@ header .topbar-crest::before { inset: -6px; }
 
 /* —— 9.7 the archipelago labels — warm ink instead of gray —— */
 :root:not(.dark) nav[aria-label="Quick links"] .text-muted-foreground { color: #6b430a; }
+
+/* =====================================================================
+   v9.0 "AIRLIGHT" — Student Home · Light Mode ambient accents ONLY:
+   low-opacity specular light sweeps and soft radial glows behind key
+   stats. Refined and airy — no neon, no oversaturation. Every rule is
+   scoped :root:not(.dark); dark mode untouched. Reduced-motion aware.
+   ===================================================================== */
+/* the hero — morning light falling across the ivory stage + a soft halo
+   behind the greeting/name (the key stat of the top deck) */
+:root:not(.dark) .pr-hero-v7::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    linear-gradient(118deg, rgba(255, 255, 255, .48) 0%, rgba(255, 255, 255, 0) 32%),
+    radial-gradient(46% 36% at 22% 40%, rgba(255, 255, 255, .3), transparent 74%);
+  animation: pr-amb-breathe 8s ease-in-out infinite;
+}
+/* the what's-next capsule — a whisper of light along its top-left edge */
+:root:not(.dark) .pr-capsule-v7::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(104deg, rgba(255, 255, 255, .38) 0%, rgba(255, 255, 255, 0) 34%);
+}
+@keyframes pr-amb-breathe {
+  0%, 100% { opacity: .8; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not(.dark) .pr-hero-v7::after { animation: none; }
+}
 
 /* =====================================================================
    v7.2 — TELEGRAM ACTIVE CHAT · full-screen takeover (every role)
