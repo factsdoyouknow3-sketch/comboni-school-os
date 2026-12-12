@@ -16,7 +16,6 @@ import type { SessionUser } from "@/lib/auth";
 import { CrestMark, InitialsAvatar } from "@/components/school/atoms";
 import { cn } from "@/lib/utils";
 import { SCHOOL } from "@/lib/school";
-import { Toaster } from "@/components/ui/toaster";
 import { SpatialScreen } from "@/components/spatial/system";
 import { useToast } from "@/hooks/use-toast";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
@@ -417,7 +416,6 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
         onNavigate={nav.navigate}
         onLogout={logout}
       />
-      <Toaster />
     </div>
   );
 }

@@ -1,0 +1,120 @@
+- generic
+  - generic
+    - banner
+      - image "Comboni crest"
+      - paragraph
+        - StaticText "COMBONI OS"
+      - button "Account" [ref=e584]
+      - button "Search" [ref=e585]
+      - button "Toggle theme" [ref=e586]
+      - button "Notifications" [ref=e587]
+        - StaticText "9"
+    - main
+      - generic
+        - sectionheader
+          - paragraph
+            - StaticText "MESSAGES"
+          - heading "Chat" [level=1, ref=e613]
+          - button "Notifications, 4 unread" [ref=e614]
+            - StaticText "4"
+    - button "Top 50 students" [ref=e581]
+      - StaticText "Top 50"
+    - navigation "Primary" [ref=e582]
+      - button "Home" [ref=e588]
+        - StaticText "Home"
+      - button "School" [ref=e589]
+        - StaticText "School"
+      - button "Chat" [ref=e590]
+        - generic
+          - StaticText "9"
+        - StaticText "Chat"
+      - button "Me" [ref=e591]
+        - StaticText "Me"
+    - region "Notifications (F8)" [ref=e583]
+      - list
+  - region "Notifications (F8)" [ref=e563]
+    - list
+  - generic [ref=e571] clickable [onclick]
+    - StaticText "Drag to move the badge to another corner."
+    - StaticText " To move it with a keyboard, open Preferences and choose Position."
+    - button "Open Next.js Dev Tools" [expanded=false, ref=e572]
+      - image
+  - alert
+  - dialog "Conversation with Mr. Yonas Girma"
+    - banner
+      - button "Back to chats" [ref=e622]
+      - button "Chat details for Mr. Yonas Girma" [ref=e623]
+        - StaticText "Mr. Yonas Girma"
+        - StaticText "last seen recently"
+      - button "Search in chat" [ref=e624]
+      - button "Chat options" [expanded=false, ref=e625]
+    - log "Messages"
+      - StaticText "24 SEPTEMBER"
+      - button "Message from Dagim Dawit Darimo" [ref=e626] hint="icon:lucide-check-check"
+        - paragraph
+          - StaticText "Thank you, Mr. Yonas — I will come on Thursday."
+          - StaticText "7:19 PM"
+      - button "Message from Dagim Dawit Darimo" [ref=e627] hint="icon:lucide-check-check"
+        - paragraph
+          - StaticText "PHYSICS"
+        - paragraph
+          - StaticText "11 Sept 2026"
+        - paragraph
+          - StaticText "Assignment 1"
+        - paragraph
+          - StaticText "9/10"
+        - paragraph
+          - StaticText "Could you explain where I lost marks on question 3? I expected a higher score."
+          - StaticText "7:33 PM"
+      - StaticText "25 SEPTEMBER"
+      - button "Message from Dagim Dawit Darimo" [ref=e628] hint="icon:lucide-check-check"
+        - paragraph
+          - StaticText "PHYSICS"
+        - paragraph
+          - StaticText "24 Sept 2026"
+        - paragraph
+          - StaticText "Test 2"
+        - paragraph
+          - StaticText "17/20"
+        - paragraph
+          - StaticText "Good afternoon Mr. Yonas. I saw my Test 2 result — could you help me understand where I lost the marks? I expected to do better on the mechanics section."
+          - StaticText "2:02 PM"
+      - button "Message from Mr. Yonas Girma" [ref=e629]
+        - paragraph
+          - StaticText "Of course, Dagim. Your work-energy problem was strong — you lost most marks on the friction component of question 3. Come to the lab Thursday at 16:00 and we'll go through the scheme together."
+      - StaticText "26 SEPTEMBER"
+      - button "Message from Mr. Yonas Girma" [ref=e630]
+        - paragraph
+          - StaticText "Physics lab Thursday 16:00 still works — bring your notebook."
+      - button "Message from Mr. Yonas Girma" [ref=e631]
+        - paragraph
+          - StaticText "The reply feature works — confirmed."
+      - button "Message from Dagim Dawit Darimo" [ref=e632] hint="icon:lucide-file-text"
+        - button "Download test-att.txt" [ref=e638]
+          - StaticText "test-att.txt"
+          - StaticText "11 B"
+        - paragraph
+          - StaticText "Hello teacher, here is my homework"
+          - StaticText "9:06 AM"
+      - button "Message from Dagim Dawit Darimo" [ref=e633] hint="icon:lucide-check-check"
+        - paragraph
+          - StaticText "Replying to homework message"
+          - StaticText "9:06 AM"
+      - button "Message from Dagim Dawit Darimo" [ref=e634] hint="icon:lucide-check-check"
+        - paragraph
+          - StaticText "Replying to homework message"
+          - StaticText "9:07 AM"
+      - StaticText "TODAY"
+      - button "Message from Dagim Dawit Darimo" [ref=e635] hint="icon:lucide-forward"
+        - StaticText "Forwarded from "
+        - StaticText "Dagim Dawit Darimo"
+        - paragraph
+          - StaticText "Hello Mr. Alemayehu, testing the new chat!"
+          - StaticText "9:08 AM"
+    - button "Send a photo or media" [ref=e636]
+    - form
+      - LabelText
+        - StaticText "Write a message"
+      - textbox "Write a message" [ref=e639]
+      - button "Attach a file or homework" [ref=e640]
+    - button "Record a voice message" [ref=e637]

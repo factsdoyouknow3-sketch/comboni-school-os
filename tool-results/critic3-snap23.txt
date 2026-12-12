@@ -1,0 +1,79 @@
+- generic
+  - generic
+    - banner
+      - image "Comboni crest"
+      - paragraph
+        - StaticText "COMBONI OS"
+      - button "Account" [ref=e584]
+      - button "Search" [ref=e585]
+      - button "Toggle theme" [ref=e586]
+      - button "Notifications" [ref=e587]
+        - StaticText "9"
+    - main
+      - generic
+        - sectionheader
+          - paragraph
+            - StaticText "MESSAGES"
+          - heading "Chat" [level=1, ref=e613]
+          - button "Notifications, 4 unread" [ref=e614]
+            - StaticText "4"
+        - textbox "Search conversations" [ref=e615]
+        - button "Open contacts directory" [ref=e609]
+        - button "All" [ref=e610]
+        - button "Unread" [ref=e611]
+        - button "Groups 2" [ref=e612]
+          - StaticText "Groups"
+          - StaticText "2"
+        - list
+          - listitem [level=1]
+            - button "Mr. Alemayehu Bekele 10:34 AM You: supercalifragilisticexpialidocious_consequences_of_everlasting_perambulation_2026 done" [ref=e616]
+              - StaticText "Mr. Alemayehu Bekele"
+              - StaticText "10:34 AM"
+              - StaticText "You: supercalifragilisticexpialidocious_consequences_of_everlasting_perambulation_2026 done"
+          - listitem [level=1]
+            - button "Mr. Getachew Worku Tap to start chatting" [ref=e617]
+              - StaticText "Mr. Getachew Worku"
+              - StaticText "Tap to start chatting"
+          - listitem [level=1]
+            - button "Mr. Dawit Haile 9:09 AM You: Sending from the UI composer works!" [ref=e618]
+              - StaticText "Mr. Dawit Haile"
+              - StaticText "9:09 AM"
+              - StaticText "You: Sending from the UI composer works!"
+          - listitem [level=1]
+            - button "Mr. Yonas Girma 9:08 AM You: Hello Mr. Alemayehu, testing the new chat!" [ref=e619]
+              - StaticText "Mr. Yonas Girma"
+              - StaticText "9:08 AM"
+              - StaticText "You: Hello Mr. Alemayehu, testing the new chat!"
+          - listitem [level=1]
+            - button "Grade 11A · Class Group 25 Sept You: Hi" [ref=e620]
+              - StaticText "Grade 11A · Class Group"
+              - StaticText "25 Sept"
+              - StaticText "You: Hi"
+          - listitem [level=1]
+            - button "Grade 11A · Physics 24 Sept Yonas: Test 2 scripts are marked. If your result looks off, ask me before Thursday — I'll walk th" [ref=e621]
+              - StaticText "Grade 11A · Physics"
+              - StaticText "24 Sept"
+              - StaticText "Yonas: Test 2 scripts are marked. If your result looks off, ask me before Thursday — I'll walk th"
+    - button "Top 50 students" [ref=e581]
+      - StaticText "Top 50"
+    - navigation "Primary" [ref=e582]
+      - button "Home" [ref=e588]
+        - StaticText "Home"
+      - button "School" [ref=e589]
+        - StaticText "School"
+      - button "Chat" [ref=e590]
+        - generic
+          - StaticText "9"
+        - StaticText "Chat"
+      - button "Me" [ref=e591]
+        - StaticText "Me"
+    - region "Notifications (F8)" [ref=e583]
+      - list
+  - region "Notifications (F8)" [ref=e563]
+    - list
+  - generic [ref=e571] clickable [onclick]
+    - StaticText "Drag to move the badge to another corner."
+    - StaticText " To move it with a keyboard, open Preferences and choose Position."
+    - button "Open Next.js Dev Tools" [expanded=false, ref=e572]
+      - image
+  - alert

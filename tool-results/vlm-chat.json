@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**1) Top floating header bar:**\n- Floating rounded white bar, not full-width edge-to-edge (inset with margins, pill-style segments).\n- Left: a circular white back button with a dark arrow (←), separate from the contact pill.\n- Center-left: a white contact pill containing a dark maroon/burgundy circular avatar with \"MA\" initials, the name **\"Mr. Alemayehu Be...\"** (truncated with ellipsis) in bold dark text, and a gray status line **\"last seen recently\"** below it.\n- Right: a separate circular white button with a search (magnifying glass) icon, and next to it a vertical three-dot (⋮) menu icon on the white background.\n\n**2) Message bubbles:**\n- One message visible: **\"Hello from the redesign QA!\"**\n- Right-aligned, solid **green** bubble with white text, rounded corners (more rounded on the left side).\n- Timestamp **\"9:41 AM\"** in the top-right corner of the bubble, with a **double checkmark (✓✓)** below it — read/delivered style, drawn in white outline.\n- No incoming/received messages present; the left side is empty.\n\n**3) Bottom composer bar:**\n- Left: a circular black button with a white \"N\" (appears to be a bot/app avatar or quick-action button).\n- Center: a rounded white input field with gray placeholder text **\"Message\"**.\n- Inside the field on the right: a **paperclip (attach) icon** in gray.\n- Far right: a circular **green button with a white microphone icon** (mic shown because the field is empty; presumably becomes a send button when typing).\n- The composer is a floating pill-style bar near the bottom with rounded elements, not a flat full-width bar.\n\n**4) Global app chrome:**\n- **Not visible.** There is no top global app bar (no school crest, no \"COMBONI OS\" branding), and **no bottom tab navigation** — the chat view fills the whole screen, with the header and composer floating over the background.\n\n**5) Visual glitches / issues:**\n- **Name truncation:** \"Mr. Alemayehu Be...\" is cut off in the header pill.\n- **Large empty chat area:** only one message; the rest of the screen is a beige/cream background filled with a **faint doodle pattern** (music notes, hearts, stars, paper planes, smiley faces, pencils, graduation caps) as wallpaper.\n- The chat background doodles are intentionally decorative but make the screen look mostly empty; the date chip **\"27 SEPTEMBER\"** floats near the top.\n- No obvious overlaps or broken layout — elements are cleanly separated; the main \"issues\" are the truncated contact name and the sparse/empty conversation state.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797074917,
+  "id": "2026121219282508c38ad417224cb2",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026121219282508c38ad417224cb2",
+  "usage": {
+    "completion_tokens": 601,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 574,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 1175
+  }
+}

@@ -1,0 +1,81 @@
+- generic
+  - generic
+    - banner
+      - image "Comboni crest"
+      - paragraph
+        - StaticText "COMBONI OS"
+      - button "Account" [ref=e218]
+      - button "Open console menu" [ref=e219]
+      - button "Search" [ref=e220]
+      - button "Toggle theme" [ref=e221]
+      - button "Notifications" [ref=e222]
+        - StaticText "9+"
+    - main
+      - generic
+        - sectionheader
+          - paragraph
+            - StaticText "MESSAGES"
+          - heading "Chat" [level=1, ref=e248]
+          - button "Notifications, 15 unread" [ref=e249]
+            - StaticText "9+"
+    - navigation "Primary" [ref=e216]
+      - button "Today" [ref=e224]
+        - StaticText "Today"
+      - button "Classes" [ref=e225]
+        - StaticText "Classes"
+      - button "AI" [ref=e226]
+        - StaticText "AI"
+      - button "Chat" [ref=e227]
+        - generic
+          - StaticText "9+"
+        - StaticText "Chat"
+      - button "Me" [ref=e228]
+        - StaticText "Me"
+    - region "Notifications (F8)" [ref=e217]
+      - list
+  - region "Notifications (F8)" [ref=e215]
+    - list
+  - generic [ref=e223] clickable [onclick]
+    - StaticText "Drag to move the badge to another corner."
+    - StaticText " To move it with a keyboard, open Preferences and choose Position."
+    - button "Open Next.js Dev Tools" [expanded=false, ref=e229]
+      - image
+  - alert
+  - dialog "Conversation with Grade 11A · Class Group"
+    - banner
+      - button "Back to chats" [ref=e313]
+      - button "Chat details for Grade 11A · Class Group" [ref=e314]
+        - StaticText "Grade 11A · Class Group"
+        - StaticText "54 members"
+      - button "Search in chat" [ref=e315]
+      - button "Chat options" [expanded=false, ref=e316]
+    - log "Messages"
+      - StaticText "21 SEPTEMBER"
+      - button "Message from Mr. Yonas Girma" [ref=e317]
+        - paragraph
+          - StaticText "Good morning 11A — weekly class assembly moves to Tuesday first period in R-201 this week. Bring your Physics lab notebooks."
+          - StaticText "7:15 AM"
+      - StaticText "23 SEPTEMBER"
+      - button "Message from Mr. Dawit Haile" [ref=e318]
+        - paragraph
+          - StaticText "Mr. Dawit Haile"
+        - paragraph
+          - StaticText "SCHOOL EVENT"
+        - paragraph
+          - StaticText "Grade 11 Midterm Examinations"
+        - StaticText "5 Oct 2026"
+        - paragraph
+          - StaticText "Reminder: Grade 11 Physics midterm is October 5. Practical revision sessions run Thursday afternoons in the Physics Lab."
+      - StaticText "25 SEPTEMBER"
+      - button "Message from Dagim Dawit Darimo" [ref=e319]
+        - paragraph
+          - StaticText "Dagim Dawit Darimo"
+        - paragraph
+          - StaticText "Hi"
+    - button "Send a photo or media" [ref=e320]
+    - form
+      - LabelText
+        - StaticText "Write a message"
+      - textbox "Write a message" [ref=e322]
+      - button "Attach a file or homework" [ref=e323]
+    - button "Record a voice message" [ref=e321]

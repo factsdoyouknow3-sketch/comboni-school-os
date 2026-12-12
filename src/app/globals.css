@@ -4672,7 +4672,15 @@ html.tg-chat-open { overflow: hidden; }
   background: var(--background);
   isolation: isolate;
   will-change: transform;
+  /* the portal escapes the shell's .op-acc-* scope, so the Telegram
+     surface carries its own emerald set — matching the green own-bubbles
+     and the send button (fixes fwd headers, quote bars, wallpaper tint) */
+  --acc: #10b981;
+  --acc-2: #6ee7b7;
+  --acc-deep: #047857;
+  --acc-soft: color-mix(in srgb, #10b981 10%, transparent);
 }
+.dark .tg-overlay { --acc-deep: #63d6a4; }
 
 /* ---- the doodle wallpaper canvas ---- */
 .tg-wall { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
@@ -4688,18 +4696,21 @@ html.tg-chat-open { overflow: hidden; }
 
 /* ---- legibility scrims under the floating bars ---- */
 .tg-scrim-top {
-  position: absolute; top: 0; left: 0; right: 0; z-index: 2; height: 118px; pointer-events: none;
+  position: absolute; top: 0; left: 0; right: 0; z-index: 2; height: calc(118px + env(safe-area-inset-top, 0px)); pointer-events: none;
   background: linear-gradient(to bottom,
-    color-mix(in srgb, var(--background) 94%, transparent),
-    color-mix(in srgb, var(--background) 62%, transparent) 52%,
-    transparent);
+    var(--background) 0,
+    var(--background) calc(56px + env(safe-area-inset-top, 0px)),
+    color-mix(in srgb, var(--background) 82%, transparent) calc(78px + env(safe-area-inset-top, 0px)),
+    color-mix(in srgb, var(--background) 45%, transparent) calc(100px + env(safe-area-inset-top, 0px)),
+    transparent 100%);
 }
 .tg-scrim-bottom {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: 138px; pointer-events: none;
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: calc(138px + env(safe-area-inset-bottom, 0px)); pointer-events: none;
   background: linear-gradient(to top,
-    var(--background) 38%,
-    color-mix(in srgb, var(--background) 68%, transparent) 74%,
-    transparent);
+    var(--background) 0,
+    var(--background) calc(96px + env(safe-area-inset-bottom, 0px)),
+    color-mix(in srgb, var(--background) 72%, transparent) calc(116px + env(safe-area-inset-bottom, 0px)),
+    transparent 100%);
 }
 
 /* ---- width column shared by every floating row ---- */
@@ -4798,7 +4809,7 @@ html.tg-chat-open { overflow: hidden; }
 .tg-bubble {
   position: relative; min-width: 0;
   display: flex; flex-direction: column;
-  padding: 7px 12px 8px;
+  padding: 8px 12px;
   font-size: 14.5px; line-height: 1.38;
   cursor: pointer;
   -webkit-user-select: none; user-select: none;

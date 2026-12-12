@@ -775,7 +775,7 @@ export function ChatScreen({ embedded = false }: { embedded?: boolean }) {
         conversations={conversations.filter((c) => c.type === "DIRECT")}
         contacts={contacts}
         busy={forwardBusy}
-        onClose={() => setForwardSource(null)}
+        onClose={() => setForwardQueue(null)}
         onPickConversation={(convId) => doForward({ kind: "conversation", id: convId })}
         onPickUser={(userId) => doForward({ kind: "user", userId })}
       />
@@ -1406,6 +1406,13 @@ function ActiveChatSurface(p: ActiveChatProps) {
     p.role === "ACADEMIC_ADMIN" ||
     p.role === "SUPER_ADMIN";
   const isStudent = p.role === "STUDENT";
+  const attachLabel = isStudent
+    ? "Attach a file or homework"
+    : p.role === "TEACHER" || p.role === "CLASS_TEACHER"
+      ? "Attach a file or homework review"
+      : isStaff
+        ? "Attach a file or circular"
+        : "Attach a file";
   const selectedCount = p.selectedIds.length;
   const allSelectedOwn =
     selectedCount > 0 &&
@@ -1733,6 +1740,7 @@ function ActiveChatSurface(p: ActiveChatProps) {
             onAttach={p.onAttach}
             onQuickPhoto={p.onQuickPhoto}
             onVoiceTap={p.onVoiceTap}
+            attachLabel={attachLabel}
             onFocus={() => {
               window.setTimeout(() => {
                 feedRef.current?.scrollTo({ top: feedRef.current.scrollHeight, behavior: "smooth" });
@@ -1913,7 +1921,7 @@ function TgMeta({ own, inFlight, read, time }: { own: boolean; inFlight: boolean
 
 /* ---- the sleek bottom composer: media · pill input · mic → send ---- */
 function TelegramComposer({
-  onSend, sending, onAttach, onQuickPhoto, onVoiceTap, onFocus,
+  onSend, sending, onAttach, onQuickPhoto, onVoiceTap, onFocus, attachLabel,
 }: {
   onSend: (text: string) => void;
   sending: boolean;
@@ -1921,6 +1929,7 @@ function TelegramComposer({
   onQuickPhoto: () => void;
   onVoiceTap: () => void;
   onFocus: () => void;
+  attachLabel: string;
 }) {
   const [text, setText] = useState("");
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -1976,7 +1985,7 @@ function TelegramComposer({
             }
           }}
         />
-        <button type="button" className="tg-clip" onClick={onAttach} aria-label="Attach a file or homework">
+        <button type="button" className="tg-clip" onClick={onAttach} aria-label={attachLabel}>
           <Paperclip className="h-[19px] w-[19px]" strokeWidth={2} />
         </button>
       </form>

@@ -1,0 +1,117 @@
+- generic
+  - generic
+    - banner
+      - image "Comboni crest"
+      - paragraph
+        - StaticText "COMBONI OS"
+      - button "Account" [ref=e218]
+      - button "Open console menu" [ref=e219]
+      - button "Search" [ref=e220]
+      - button "Toggle theme" [ref=e221]
+      - button "Notifications" [ref=e222]
+        - StaticText "9+"
+    - main
+      - generic
+        - sectionheader
+          - paragraph
+            - StaticText "MESSAGES"
+          - heading "Chat" [level=1, ref=e248]
+          - button "Notifications, 15 unread" [ref=e249]
+            - StaticText "9+"
+    - navigation "Primary" [ref=e216]
+      - button "Today" [ref=e224]
+        - StaticText "Today"
+      - button "Classes" [ref=e225]
+        - StaticText "Classes"
+      - button "AI" [ref=e226]
+        - StaticText "AI"
+      - button "Chat" [ref=e227]
+        - generic
+          - StaticText "9+"
+        - StaticText "Chat"
+      - button "Me" [ref=e228]
+        - StaticText "Me"
+    - region "Notifications (F8)" [ref=e217]
+      - list
+  - region "Notifications (F8)" [ref=e215]
+    - list
+  - generic [ref=e223] clickable [onclick]
+    - StaticText "Drag to move the badge to another corner."
+    - StaticText " To move it with a keyboard, open Preferences and choose Position."
+    - button "Open Next.js Dev Tools" [expanded=false, ref=e229]
+      - image
+  - alert
+  - dialog "Conversation with Dagim Dawit Darimo"
+    - banner
+      - button "Back to chats" [ref=e448]
+      - button "Chat details for Dagim Dawit Darimo" [ref=e449]
+        - StaticText "Dagim Dawit Darimo"
+        - StaticText "last seen recently"
+      - button "Search in chat" [ref=e450]
+      - button "Chat options" [expanded=false, ref=e451]
+    - log "Messages"
+      - StaticText "24 SEPTEMBER"
+      - button "Message from Dagim Dawit Darimo" [ref=e452]
+        - paragraph
+          - StaticText "Thank you, Mr. Yonas — I will come on Thursday."
+      - button "Message from Dagim Dawit Darimo" [ref=e453]
+        - paragraph
+          - StaticText "PHYSICS"
+        - paragraph
+          - StaticText "11 Sept 2026"
+        - paragraph
+          - StaticText "Assignment 1"
+        - paragraph
+          - StaticText "9/10"
+        - paragraph
+          - StaticText "Could you explain where I lost marks on question 3? I expected a higher score."
+      - StaticText "25 SEPTEMBER"
+      - button "Message from Dagim Dawit Darimo" [ref=e454]
+        - paragraph
+          - StaticText "PHYSICS"
+        - paragraph
+          - StaticText "24 Sept 2026"
+        - paragraph
+          - StaticText "Test 2"
+        - paragraph
+          - StaticText "17/20"
+        - paragraph
+          - StaticText "Good afternoon Mr. Yonas. I saw my Test 2 result — could you help me understand where I lost the marks? I expected to do better on the mechanics section."
+      - button "Message from Mr. Yonas Girma" [ref=e455] hint="icon:lucide-check-check"
+        - paragraph
+          - StaticText "Of course, Dagim. Your work-energy problem was strong — you lost most marks on the friction component of question 3. Come to the lab Thursday at 16:00 and we'll go through the scheme together."
+          - StaticText "2:40 PM"
+      - StaticText "26 SEPTEMBER"
+      - button "Message from Mr. Yonas Girma" [ref=e456] hint="icon:lucide-check-check"
+        - paragraph
+          - StaticText "Physics lab Thursday 16:00 still works — bring your notebook."
+          - StaticText "8:57 AM"
+      - button "Message from Mr. Yonas Girma" [ref=e457] hint="icon:lucide-check-check"
+        - paragraph
+          - StaticText "The reply feature works — confirmed."
+          - StaticText "8:58 AM"
+      - button "Message from Dagim Dawit Darimo" [ref=e458] hint="icon:lucide-file-text"
+        - button "Download test-att.txt" [ref=e464]
+          - StaticText "test-att.txt"
+          - StaticText "11 B"
+        - paragraph
+          - StaticText "Hello teacher, here is my homework"
+      - button "Message from Dagim Dawit Darimo" [ref=e459]
+        - paragraph
+          - StaticText "Replying to homework message"
+      - button "Message from Dagim Dawit Darimo" [ref=e460]
+        - paragraph
+          - StaticText "Replying to homework message"
+      - StaticText "TODAY"
+      - button "Message from Dagim Dawit Darimo" [ref=e461] hint="icon:lucide-forward"
+        - StaticText "Forwarded from "
+        - StaticText "Dagim Dawit Darimo"
+        - paragraph
+          - StaticText "Hello Mr. Alemayehu, testing the new chat!"
+    - button "Send a photo or media" [ref=e462]
+    - form
+      - LabelText
+        - StaticText "Write a message"
+      - textbox "Write a message" [ref=e465]
+      - button "Attach a file or homework" [ref=e466]
+    - button "Record a voice message" [ref=e463]

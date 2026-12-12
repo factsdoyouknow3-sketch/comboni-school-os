@@ -1,0 +1,308 @@
+- generic
+  - generic
+    - banner
+      - image "Comboni crest"
+      - paragraph
+        - StaticText "COMBONI OS"
+      - button "Account" [ref=e218]
+      - button "Open console menu" [ref=e219]
+      - button "Search" [ref=e220]
+      - button "Toggle theme" [ref=e221]
+      - button "Notifications" [ref=e222]
+        - StaticText "9+"
+    - main
+      - generic
+        - sectionheader
+          - paragraph
+            - StaticText "MESSAGES"
+          - heading "Chat" [level=1, ref=e248]
+          - button "Notifications, 15 unread" [ref=e249]
+            - StaticText "9+"
+    - navigation "Primary" [ref=e216]
+      - button "Today" [ref=e224]
+        - StaticText "Today"
+      - button "Classes" [ref=e225]
+        - StaticText "Classes"
+      - button "AI" [ref=e226]
+        - StaticText "AI"
+      - button "Chat" [ref=e227]
+        - generic
+          - StaticText "9+"
+        - StaticText "Chat"
+      - button "Me" [ref=e228]
+        - StaticText "Me"
+    - region "Notifications (F8)" [ref=e217]
+      - list [ref=e475] clickable [onclick]
+  - region "Notifications (F8)" [ref=e215]
+    - list [ref=e472] clickable [onclick]
+  - generic [ref=e223] clickable [onclick]
+    - StaticText "Drag to move the badge to another corner."
+    - StaticText " To move it with a keyboard, open Preferences and choose Position."
+    - button "Open Next.js Dev Tools" [expanded=false, ref=e229]
+      - image
+  - alert
+  - dialog "Conversation with Dagim Dawit Darimo"
+    - banner
+      - button "Back to chats" [ref=e448]
+      - button "Chat details for Dagim Dawit Darimo" [ref=e449]
+        - StaticText "Dagim Dawit Darimo"
+        - StaticText "last seen recently"
+      - button "Search in chat" [ref=e450]
+      - button "Chat options" [expanded=false, ref=e451]
+    - log "Messages"
+      - StaticText "24 SEPTEMBER"
+      - button "Message from Dagim Dawit Darimo" [ref=e452]
+        - paragraph
+          - StaticText "Thank you, Mr. Yonas — I will come on Thursday."
+      - button "Message from Dagim Dawit Darimo" [ref=e453]
+        - paragraph
+          - StaticText "PHYSICS"
+        - paragraph
+          - StaticText "11 Sept 2026"
+        - paragraph
+          - StaticText "Assignment 1"
+        - paragraph
+          - StaticText "9/10"
+        - paragraph
+          - StaticText "Could you explain where I lost marks on question 3? I expected a higher score."
+      - StaticText "25 SEPTEMBER"
+      - button "Message from Dagim Dawit Darimo" [ref=e454]
+        - paragraph
+          - StaticText "PHYSICS"
+        - paragraph
+          - StaticText "24 Sept 2026"
+        - paragraph
+          - StaticText "Test 2"
+        - paragraph
+          - StaticText "17/20"
+        - paragraph
+          - StaticText "Good afternoon Mr. Yonas. I saw my Test 2 result — could you help me understand where I lost the marks? I expected to do better on the mechanics section."
+      - button "Message from Mr. Yonas Girma" [ref=e455] hint="icon:lucide-check-check"
+        - paragraph
+          - StaticText "Of course, Dagim. Your work-energy problem was strong — you lost most marks on the friction component of question 3. Come to the lab Thursday at 16:00 and we'll go through the scheme together."
+          - StaticText "2:40 PM"
+      - StaticText "26 SEPTEMBER"
+      - button "Message from Mr. Yonas Girma" [ref=e456] hint="icon:lucide-check-check"
+        - paragraph
+          - StaticText "Physics lab Thursday 16:00 still works — bring your notebook."
+          - StaticText "8:57 AM"
+      - button "Message from Mr. Yonas Girma" [ref=e457] hint="icon:lucide-check-check"
+        - paragraph
+          - StaticText "The reply feature works — confirmed."
+          - StaticText "8:58 AM"
+      - button "Message from Dagim Dawit Darimo" [ref=e458] hint="icon:lucide-file-text"
+        - button "Download test-att.txt" [ref=e464]
+          - StaticText "test-att.txt"
+          - StaticText "11 B"
+        - paragraph
+          - StaticText "Hello teacher, here is my homework"
+      - button "Message from Dagim Dawit Darimo" [ref=e459]
+        - paragraph
+          - StaticText "Replying to homework message"
+      - button "Message from Dagim Dawit Darimo" [ref=e460]
+        - paragraph
+          - StaticText "Replying to homework message"
+      - StaticText "TODAY"
+      - button "Message from Dagim Dawit Darimo" [ref=e461] hint="icon:lucide-forward"
+        - StaticText "Forwarded from "
+        - StaticText "Dagim Dawit Darimo"
+        - paragraph
+          - StaticText "Hello Mr. Alemayehu, testing the new chat!"
+    - button "Send a photo or media" [ref=e462]
+    - form
+      - LabelText
+        - StaticText "Write a message"
+      - textbox "Write a message" [ref=e465]
+      - button "Attach a file or homework" [ref=e466]
+    - button "Record a voice message" [ref=e463]
+  - dialog "Forward message"
+    - paragraph
+      - StaticText "Forward to"
+    - paragraph
+      - StaticText "Thank you, Mr. Yonas — I will come on Thursday."
+    - textbox "Search forward targets" [ref=e485]
+    - generic
+      - paragraph
+        - StaticText "RECENT CHATS"
+      - list
+        - listitem [level=1]
+          - button "Dagim Dawit Darimo" [ref=e486]
+            - StaticText "Dagim Dawit Darimo"
+        - listitem [level=1]
+          - button "Mr. Dawit Haile" [ref=e487]
+            - StaticText "Mr. Dawit Haile"
+        - listitem [level=1]
+          - button "Kalkidan Ediget Endalelelt" [ref=e488]
+            - StaticText "Kalkidan Ediget Endalelelt"
+        - listitem [level=1]
+          - button "Eldana Biniyam Demisse" [ref=e489]
+            - StaticText "Eldana Biniyam Demisse"
+        - listitem [level=1]
+          - button "Delina Fekadu Mamo" [ref=e490]
+            - StaticText "Delina Fekadu Mamo"
+        - listitem [level=1]
+          - button "Abenezer Yared Merid" [ref=e491]
+            - StaticText "Abenezer Yared Merid"
+      - paragraph
+        - StaticText "PEOPLE"
+      - list
+        - listitem [level=1]
+          - button "Abel Yikunoamlak Woldu Grade 11B" [ref=e492]
+            - StaticText "Abel Yikunoamlak Woldu"
+            - StaticText "Grade 11B"
+        - listitem [level=1]
+          - button "Abenezer Yared Merid Grade 11A" [ref=e493]
+            - StaticText "Abenezer Yared Merid"
+            - StaticText "Grade 11A"
+        - listitem [level=1]
+          - button "Ms. Aberash Fikre Amharic Teacher" [ref=e494]
+            - StaticText "Ms. Aberash Fikre"
+            - StaticText "Amharic Teacher"
+        - listitem [level=1]
+          - button "Abeselom Tesfaye Wondimu Grade 11B" [ref=e495]
+            - StaticText "Abeselom Tesfaye Wondimu"
+            - StaticText "Grade 11B"
+        - listitem [level=1]
+          - button "Abigael Kibru Beza Grade 11B" [ref=e496]
+            - StaticText "Abigael Kibru Beza"
+            - StaticText "Grade 11B"
+        - listitem [level=1]
+          - button "Adonay Ayele Girma Grade 11C" [ref=e497]
+            - StaticText "Adonay Ayele Girma"
+            - StaticText "Grade 11C"
+        - listitem [level=1]
+          - button "Mr. Alemayehu Bekele Mathematics Teacher" [ref=e498]
+            - StaticText "Mr. Alemayehu Bekele"
+            - StaticText "Mathematics Teacher"
+        - listitem [level=1]
+          - button "Almaz Lema Girma Grade 12A" [ref=e499]
+            - StaticText "Almaz Lema Girma"
+            - StaticText "Grade 12A"
+        - listitem [level=1]
+          - button "Amen Elias Urage Grade 11A" [ref=e500]
+            - StaticText "Amen Elias Urage"
+            - StaticText "Grade 11A"
+        - listitem [level=1]
+          - button "Mr. Andargachew Tsegaye Mathematics Teacher" [ref=e501]
+            - StaticText "Mr. Andargachew Tsegaye"
+            - StaticText "Mathematics Teacher"
+        - listitem [level=1]
+          - button "Andinet Yoseph Dangiso Grade 11C" [ref=e502]
+            - StaticText "Andinet Yoseph Dangiso"
+            - StaticText "Grade 11C"
+        - listitem [level=1]
+          - button "Anteneh Hamsale Hariso Grade 11A" [ref=e503]
+            - StaticText "Anteneh Hamsale Hariso"
+            - StaticText "Grade 11A"
+        - listitem [level=1]
+          - button "Arsemawit Fitsum Tsegazeab Grade 11A" [ref=e504]
+            - StaticText "Arsemawit Fitsum Tsegazeab"
+            - StaticText "Grade 11A"
+        - listitem [level=1]
+          - button "Asmamaw Eyasu Yetera Grade 11C" [ref=e505]
+            - StaticText "Asmamaw Eyasu Yetera"
+            - StaticText "Grade 11C"
+        - listitem [level=1]
+          - button "Ms. Aster Mengistu Biology Teacher" [ref=e506]
+            - StaticText "Ms. Aster Mengistu"
+            - StaticText "Biology Teacher"
+        - listitem [level=1]
+          - button "Bahran Tesfaye Abebe Grade 11C" [ref=e507]
+            - StaticText "Bahran Tesfaye Abebe"
+            - StaticText "Grade 11C"
+        - listitem [level=1]
+          - button "Bamlaku Tamenme Birhanu Grade 11A" [ref=e508]
+            - StaticText "Bamlaku Tamenme Birhanu"
+            - StaticText "Grade 11A"
+        - listitem [level=1]
+          - button "Beamlak Tesfaye Alemu Grade 11B" [ref=e509]
+            - StaticText "Beamlak Tesfaye Alemu"
+            - StaticText "Grade 11B"
+        - listitem [level=1]
+          - button "Ms. Bekelech Girma Chemistry Teacher" [ref=e510]
+            - StaticText "Ms. Bekelech Girma"
+            - StaticText "Chemistry Teacher"
+        - listitem [level=1]
+          - button "Bemnet Fasil Mulugeta Grade 11B" [ref=e511]
+            - StaticText "Bemnet Fasil Mulugeta"
+            - StaticText "Grade 11B"
+        - listitem [level=1]
+          - button "Bethel Shemsu Gabiso Grade 11C" [ref=e512]
+            - StaticText "Bethel Shemsu Gabiso"
+            - StaticText "Grade 11C"
+        - listitem [level=1]
+          - button "Bethel Shimelis Kassa Grade 11A" [ref=e513]
+            - StaticText "Bethel Shimelis Kassa"
+            - StaticText "Grade 11A"
+        - listitem [level=1]
+          - button "Bethelhem Getu Tulu Grade 11C" [ref=e514]
+            - StaticText "Bethelhem Getu Tulu"
+            - StaticText "Grade 11C"
+        - listitem [level=1]
+          - button "Bethlehem Kebede Ayele Grade 12A" [ref=e515]
+            - StaticText "Bethlehem Kebede Ayele"
+            - StaticText "Grade 12A"
+        - listitem [level=1]
+          - button "Mr. Biniyam Assefa Business Teacher" [ref=e516]
+            - StaticText "Mr. Biniyam Assefa"
+            - StaticText "Business Teacher"
+        - listitem [level=1]
+          - button "Binyam Zeleke Kassa Grade 11B" [ref=e517]
+            - StaticText "Binyam Zeleke Kassa"
+            - StaticText "Grade 11B"
+        - listitem [level=1]
+          - button "Biruk Dancho Debessa Grade 11B" [ref=e518]
+            - StaticText "Biruk Dancho Debessa"
+            - StaticText "Grade 11B"
+        - listitem [level=1]
+          - button "Biruk Getahun Tadele Grade 11C" [ref=e519]
+            - StaticText "Biruk Getahun Tadele"
+            - StaticText "Grade 11C"
+        - listitem [level=1]
+          - button "Bitaniya Demeke Mergeta Grade 11B" [ref=e520]
+            - StaticText "Bitaniya Demeke Mergeta"
+            - StaticText "Grade 11B"
+        - listitem [level=1]
+          - button "Mr. Chala Desta ICT Teacher" [ref=e521]
+            - StaticText "Mr. Chala Desta"
+            - StaticText "ICT Teacher"
+        - listitem [level=1]
+          - button "Chaltu Kebede Tadesse Grade 12A" [ref=e522]
+            - StaticText "Chaltu Kebede Tadesse"
+            - StaticText "Grade 12A"
+        - listitem [level=1]
+          - button "Chiristina Birhanu Mengiste Grade 11C" [ref=e523]
+            - StaticText "Chiristina Birhanu Mengiste"
+            - StaticText "Grade 11C"
+        - listitem [level=1]
+          - button "Dagim Dawit Darimo Grade 11A" [ref=e524]
+            - StaticText "Dagim Dawit Darimo"
+            - StaticText "Grade 11A"
+        - listitem [level=1]
+          - button "Dagim Migbar Assefa Grade 11B" [ref=e525]
+            - StaticText "Dagim Migbar Assefa"
+            - StaticText "Grade 11B"
+        - listitem [level=1]
+          - button "Dagim Taye Gebretsadik Grade 11C" [ref=e526]
+            - StaticText "Dagim Taye Gebretsadik"
+            - StaticText "Grade 11C"
+        - listitem [level=1]
+          - button "Dagmawit Teshome Moges Grade 11A" [ref=e527]
+            - StaticText "Dagmawit Teshome Moges"
+            - StaticText "Grade 11A"
+        - listitem [level=1]
+          - button "Mr. Daniel Mekonnen Mathematics Teacher" [ref=e528]
+            - StaticText "Mr. Daniel Mekonnen"
+            - StaticText "Mathematics Teacher"
+        - listitem [level=1]
+          - button "Mr. Dawit Haile Academic Office" [ref=e529]
+            - StaticText "Mr. Dawit Haile"
+            - StaticText "Academic Office"
+        - listitem [level=1]
+          - button "Delina Fekadu Mamo Grade 11A" [ref=e530]
+            - StaticText "Delina Fekadu Mamo"
+            - StaticText "Grade 11A"
+        - listitem [level=1]
+          - button "Dilayehu Alemu Gabiso Grade 11A" [ref=e531]
+            - StaticText "Dilayehu Alemu Gabiso"
+            - StaticText "Grade 11A"
