@@ -1,3 +1,45 @@
+# v7.2 BOTTOM-ANCHORED CHAT FLOW — DEPLOYED + LIVE-VERIFIED 2026-12-12 (function v34, deployment 2131748781830602752)
+User: "keep all existing fixed elements intact … update ONLY the vertical
+anchoring and placement of messages … so they sit lower and closer to the
+writing/chat box" (bottom-anchored message flow, 8-12px gap above composer,
+overflow-safe, all 3 modes). CHANGED (exactly 2 paths): (1)
+src/components/screens/chat.tsx ActiveChatSurface — composerEl/composerH
+state + ResizeObserver on .tg-composer-zone publishing --tg-cz-h on the
+overlay (covers reply strip / upload strip / textarea growth), overlayStyle
+(height:vvH + --tg-cz-h) applied to all 3 overlay returns, scroll-to-bottom
+effect now also fires on composerH change; (2) globals.css — .tg-feed
+min-height:0; .tg-feed-inner justify-content:flex-end + ::before spacer
+(flex:1 0 0; collapses to 0 on overflow so top messages stay reachable —
+belt-and-suspenders for old engines), bottom padding
+calc(var(--tg-cz-h,59px) + 10px) replacing static safe-area+122px;
+.tg-scrim-bottom now tracks --tg-cz-h (solid behind composer, fade completes
+INSIDE the 10px gap so the newest bubble stays fully legible — first
+attempt washed the bubble bottom ~15px, fixed by tightening fade to
+cz-h+1/+6/+12). NOTHING else changed: header pills, bubbles, reply/forward/
+copy/delete actions, composer, inbox all byte-identical behavior. VERIFIED
+LOCAL (agent-browser): gap exactly 10px all 3 modes (Student/Teacher/
+Director, czVar 59px), send → new bubble at gap 10 + auto-scroll, 25-msg
+overflow thread → auto-scroll bottom + scrollTop:0 reaches first message
+(spacer collapses, justify reported as flow-end), keyboard sim (vv.height
+600) → overlay 600 + gap 11 + re-scroll, scrim re-check after fix,
+probe msgs cleaned from dev db (26 deleted via Prisma). PIPELINE: sync 2
+files → repo-stage (npm ci — node_modules was wiped again; prisma generate;
+decode-assets 63; next build BUILD_ID F-ZiXQoUY_sI8as-sp8nz) →
+assemble-v70.py (GOTCHA repeat: /tmp/server.js+start.sh wiped by env
+restore — recovered BOTH from git 97624e1 deploy-stage into /tmp BEFORE
+assemble; stage rebuilt 2229 files 166.0MB — smaller than v7.1's 232.1MB
+count, same trace-union profile) → cp clean v6.9 db (git da5100c, 31
+messages — NOT git HEAD db which carries 41 w/ QA fixtures) → cloud-sim
+smoke (rm -rf /dev/shm/comboni /data/comboni /tmp/comboni; env -u
+DATABASE_URL PORT=3124 setsid bash start.sh; / 200, login 200, chat 200,
+thread 200, POST message → writable copy OK; killed by ss -ltnp pid) →
+zcode-site deploy → 2131748781830602752 function v34. VERIFIED LIVE:
+/ 200; 12/12 home-referenced chunks BYTE-MATCH stage (GOTCHA repeat:
+/_next/ URL refs map to stage .next/ path — do NOT join literally); live
+agent-browser E2E student: chat → Mr. Alemayehu thread gap 10px czVar 59px
+justify flow-end scrolled-bottom; director live: gap 10px + last bubble
+correct; 0 page errors. Live db stays clean 31 (no live sends this run —
+send path proven in cloud-sim + local).
 # v7.1 TELEGRAM ACTIVE CHAT — DEPLOYED + LIVE-VERIFIED 2026-12-12 ~15:40 +03 (function v33, deployment 2131736528116940800)
 User: "Update the deployed z ai web pwa and give me the link." v7.1 (the
 full-screen Telegram active-chat takeover for Student/Teacher/Director,

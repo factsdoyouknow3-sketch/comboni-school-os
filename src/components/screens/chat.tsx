@@ -1256,6 +1256,20 @@ function ActiveChatSurface(p: ActiveChatProps) {
   const msgRefs = useRef(new Map<string, HTMLDivElement>());
   const firstRenderFor = useRef<string | null>(null);
 
+  /* ---- live composer-zone height → --tg-cz-h on the overlay ----
+     Keeps the bottom-anchored feed hugging the writing box through every
+     state: reply strip opening/closing, upload strip, textarea growth. */
+  const [composerEl, setComposerEl] = useState<HTMLDivElement | null>(null);
+  const [composerH, setComposerH] = useState<number | null>(null);
+  useEffect(() => {
+    if (!composerEl || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => {
+      setComposerH(Math.round(composerEl.getBoundingClientRect().height));
+    });
+    ro.observe(composerEl);
+    return () => ro.disconnect();
+  }, [composerEl]);
+
   /* ---- in-chat search ---- */
   const q = searchQ.trim().toLowerCase();
   const hits = useMemo(() => {
@@ -1288,14 +1302,15 @@ function ActiveChatSurface(p: ActiveChatProps) {
     };
   }, []);
 
-  /* ---- keep the newest bubble visible ---- */
+  /* ---- keep the newest bubble visible (also on composer resize, e.g.
+     a reply strip closing right after a send) ---- */
   const convId = conv?.id;
   useEffect(() => {
     if (!convId) return;
     const first = firstRenderFor.current !== convId;
     firstRenderFor.current = convId;
     feedRef.current?.scrollTo({ top: feedRef.current.scrollHeight, behavior: first ? "auto" : "smooth" });
-  }, [convId, messages.length]);
+  }, [convId, messages.length, composerH]);
 
   /* ---- tap a reply quote → glide to the original & flash it ---- */
   const flashTo = useCallback((id: string) => {
@@ -1367,9 +1382,22 @@ function ActiveChatSurface(p: ActiveChatProps) {
     transition: reduceMotion ? { duration: 0 } : { type: "spring" as const, stiffness: 400, damping: 42 },
   };
 
+  /* keyboard-shrunk height + live composer height for the bottom-anchored feed */
+  const overlayStyle = {
+    ...(vvH ? { height: vvH } : undefined),
+    ...(composerH != null ? { "--tg-cz-h": `${composerH}px` } : undefined),
+  } as React.CSSProperties;
+
   if (p.query.isLoading) {
     return (
-      <motion.div className="tg-overlay" role="dialog" aria-modal="true" aria-label="Loading conversation" {...slideProps}>
+      <motion.div
+        className="tg-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Loading conversation"
+        style={overlayStyle}
+        {...slideProps}
+      >
         <ChatWallpaper />
         <TgHeaderGhost onBack={onBack} />
         <div className="tg-feed">
@@ -1381,7 +1409,14 @@ function ActiveChatSurface(p: ActiveChatProps) {
   }
   if (p.query.error) {
     return (
-      <motion.div className="tg-overlay" role="dialog" aria-modal="true" aria-label="Conversation unavailable" {...slideProps}>
+      <motion.div
+        className="tg-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Conversation unavailable"
+        style={overlayStyle}
+        {...slideProps}
+      >
         <ChatWallpaper />
         <TgHeaderGhost onBack={onBack} />
         <div className="tg-feed">
@@ -1429,7 +1464,7 @@ function ActiveChatSurface(p: ActiveChatProps) {
       aria-modal="true"
       aria-label={`Conversation with ${title}`}
       {...slideProps}
-      style={vvH ? { height: vvH } : undefined}
+      style={overlayStyle}
     >
       <ChatWallpaper />
       <div className="tg-scrim-top" aria-hidden />
@@ -1697,8 +1732,8 @@ function ActiveChatSurface(p: ActiveChatProps) {
         </div>
       </div>
 
-      {/* ---- the bottom composer ---- */}
-      <div className="tg-composer-zone">
+      {/* ---- the bottom composer (its live height feeds --tg-cz-h) ---- */}
+      <div ref={setComposerEl} className="tg-composer-zone">
         <div className="tg-col tg-composer-stack">
           {p.replyTo && (
             <div className="tg-reply-strip">
