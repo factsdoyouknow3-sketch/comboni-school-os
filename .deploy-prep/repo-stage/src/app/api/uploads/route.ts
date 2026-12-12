@@ -2,14 +2,15 @@ import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import { db } from "@/lib/db";
 import { requireUser, ApiError, ok, route } from "@/lib/api";
+import { uploadDir, uploadAssetPath } from "@/lib/upload-dir";
 
 /**
  * POST /api/uploads — multipart FormData (field `file`).
- * Saves to uploads/ at the project root and returns FileAsset metadata.
- * Max 15 MB. Must be parsed with request.formData(), never JSON.
+ * Saves to the writable upload directory (see src/lib/upload-dir.ts) and
+ * returns FileAsset metadata. Max 15 MB. Must be parsed with
+ * request.formData(), never JSON.
  */
 const MAX_BYTES = 15 * 1024 * 1024;
-const UPLOAD_DIR = path.join(process.cwd(), "uploads");
 
 export const POST = route(async (req: Request) => {
   const user = await requireUser();
@@ -34,7 +35,7 @@ export const POST = route(async (req: Request) => {
   const bytes = Buffer.from(await file.arrayBuffer());
   const ext = path.extname(safeName).slice(0, 12); // includes the dot
 
-  await mkdir(UPLOAD_DIR, { recursive: true });
+  await mkdir(uploadDir(), { recursive: true });
 
   // create the row first so the cuid id names the file on disk
   const asset = await db.fileAsset.create({
@@ -47,8 +48,7 @@ export const POST = route(async (req: Request) => {
     },
   });
   const relPath = path.join("uploads", `${asset.id}${ext}`);
-  const absPath = path.join(process.cwd(), relPath);
-  await writeFile(absPath, bytes);
+  await writeFile(uploadAssetPath(relPath), bytes);
   await db.fileAsset.update({ where: { id: asset.id }, data: { path: relPath } });
 
   return ok({ id: asset.id, name: safeName, mime: asset.mime, size: bytes.length });

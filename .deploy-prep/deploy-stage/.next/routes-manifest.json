@@ -315,6 +315,12 @@
       "namedRegex": "^/api/auth/reset\\-password(?:/)?$"
     },
     {
+      "page": "/api/boot-debug",
+      "regex": "^/api/boot\\-debug(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/boot\\-debug(?:/)?$"
+    },
+    {
       "page": "/api/bootstrap",
       "regex": "^/api/bootstrap(?:/)?$",
       "routeKeys": {},
@@ -337,12 +343,6 @@
       "regex": "^/api/chat/conversations(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/chat/conversations(?:/)?$"
-    },
-    {
-      "page": "/api/diag",
-      "regex": "^/api/diag(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/api/diag(?:/)?$"
     },
     {
       "page": "/api/director-ai/chat",

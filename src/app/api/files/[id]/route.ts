@@ -3,6 +3,7 @@ import path from "path";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireUser, ApiError, route } from "@/lib/api";
+import { uploadAssetPath } from "@/lib/upload-dir";
 
 /**
  * GET /api/files/[id] — auth-required byte stream of an uploaded FileAsset.
@@ -25,7 +26,7 @@ export const GET = route<{ params: Promise<{ id: string }> }>(async (_req, ctx) 
   const asset = await db.fileAsset.findUnique({ where: { id } });
   if (!asset || !asset.path) throw new ApiError(404, "File not found");
 
-  const absPath = path.join(process.cwd(), asset.path);
+  const absPath = uploadAssetPath(asset.path);
   try {
     const info = await stat(absPath);
     if (!info.isFile()) throw new Error("not a file");

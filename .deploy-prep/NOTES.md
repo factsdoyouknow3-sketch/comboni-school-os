@@ -1,3 +1,47 @@
+# v7.1 TELEGRAM ACTIVE CHAT — DEPLOYED + LIVE-VERIFIED 2026-12-12 ~15:40 +03 (function v33, deployment 2131736528116940800)
+User: "Update the deployed z ai web pwa and give me the link." v7.1 (the
+full-screen Telegram active-chat takeover for Student/Teacher/Director,
+built + locally verified earlier the same day — see entry below) is now LIVE
+at https://comboni-school-mtg7.zai-ai.site. DEPLOY PIPELINE GOTCHAS THIS RUN:
+(1) env restore had wiped repo-stage node_modules + /tmp/server.js+start.sh —
+recovered start.sh+server.js from git 97624e1 deploy-stage; (2) CRITICAL FIX:
+`rsync --delete src/` from my-project had OVERWRITTEN the deploy-critical
+serverless adaptations — src/lib/db.ts (COMBONI_DB_DIR /tmp-copy logic —
+without it every db route 500s in the cloud, no .env ships) and
+src/lib/upload-dir.ts (writable uploads) + the uploads + files/[id] routes
+that import it — restored all 4 from the live v6.9 deploy-stage (git 97624e1)
+into my-project/src FIRST, so dev == deploy (they no-op in dev: adaptation
+only activates under VERCEL=1, which start.sh sets). Current page.tsx/
+auth-gate.tsx (cloud-resilience versions, dynamic /) kept — dev-proven.
+(3) rsync --delete scripts/ again wiped decode-assets.mjs — restored from
+git. (4) STALE-WRITABLE-DB TRAP in smoke tests: start.sh only copies
+db/custom.db to the writable dir if absent; a previous boot's copy (with QA
+messages) made the stage serve WRONG data — before any stage smoke test rm -rf
+/dev/shm/comboni /data/comboni /tmp/comboni. (5) SHELL DATABASE_URL LEAK:
+the sandbox shell exports DATABASE_URL=file:/home/z/my-project/db/custom.db —
+`setsid bash start.sh` inherits it and the stage silently reads the DEV db,
+masking the missing-serverless-db.ts failure; ALWAYS boot smoke tests with
+`env -u DATABASE_URL PORT=3124 bash start.sh`. (6) chunk byte-check paths:
+HTML refs /_next/... map to stage disk .next/... PIPELINE EXECUTED: sync
+src+db(git v6.9 clean db: 31 messages, 0 QA msgs) → npm ci → prisma generate
+→ decode-assets (63) → next build (BUILD_ID j4OzM8lrxp2x77AitmGGZ; / becomes
+dynamic ƒ — cookies() bail-out caught by page.tsx try/catch, expected) →
+assemble-v70.py (2233 files, 232.1MB, prisma shim tiny-real-dir, mammoth/
+pdf-parse dropped) → /tmp cloud-sim smoke (env -u DATABASE_URL: / 200, login
+200, chat 200 clean, thread messages 200, composer send → /dev/shm/comboni/
+custom.db write OK) → zcode-site deploy → 2131736528116940800. VERIFIED LIVE:
+/ 200; login student+teacher+director all 200 (chat API 200 each — same
+ActiveChatView across all 3 modes); 12/12 home-referenced chunks BYTE-MATCH
+stage incl. new tg CSS 39601bokfdohb.css + 3ad9z9drforup.css; agent-browser
+live E2E: STUDENT ACCESS → Dagim → Messages 5 → open "Mr. Alemayehu Bekele"
+→ full Telegram takeover (back pill, MA contact pill + last seen recently,
+search + ⋮, green own bubbles w/ inline stamps + ✓✓, date pill, composer
+pill + paperclip + mic→send morph) → typed + sent "Hello Mr. Alemayehu —
+the new chat is live!" → appeared in feed + persisted (live API lastMessage
+matches); 0 page errors; VLM live check PASS (header pills, bubbles, meta,
+composer; mic icon = correct empty-input state). db ships clean v6.9 (the
+QA critic messages were dev-only).
+
 # v7.1 TELEGRAM ACTIVE CHAT — BUILT + LOCAL-VERIFIED 2026-12-12 ~13:30 +03, NOT YET DEPLOYED
 User task: refactor the opened-conversation view (Student/Teacher/Director) into a
 full-screen Telegram-style chat. WHAT CHANGED (vs live v6.9, exactly 2 paths):

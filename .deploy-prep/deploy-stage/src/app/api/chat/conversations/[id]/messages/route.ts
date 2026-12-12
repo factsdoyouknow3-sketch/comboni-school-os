@@ -57,10 +57,12 @@ export const GET = route<Ctx>(async (req, ctx) => {
   if (!conversation) throw new ApiError(404, "Conversation not found");
   const messages = await db.message.findMany({
     where: { conversationId: id, ...(since ? { sentAt: { gt: new Date(since) } } : {}) },
-    orderBy: { sentAt: "asc" },
+    orderBy: { sentAt: "desc" },
     take: since ? undefined : 80,
     include: MESSAGE_INCLUDE,
   });
+  /* fetch the NEWEST window first, then present oldest → newest for the feed */
+  messages.reverse();
   // mark read
   await db.conversationParticipant.update({ where: { id: participation.id }, data: { lastReadAt: new Date() } });
   await db.message.updateMany({ where: { conversationId: id, senderId: { not: user.id }, readAt: null }, data: { readAt: new Date() } });

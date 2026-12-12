@@ -4,10 +4,7 @@ generator client {
 
 datasource db {
   provider = "sqlite"
-  // Fixed path relative to prisma/schema.prisma → <project>/db/custom.db.
-  // Works for local dev and the Vercel build with zero environment setup;
-  // override with DATABASE_URL only if you relocate the file.
-  url      = "file:../db/custom.db"
+  url      = env("DATABASE_URL")
 }
 
 // ============================================================

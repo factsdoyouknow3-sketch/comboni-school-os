@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  BookOpen, CalendarHeart, CalendarDays, Check, CheckCheck, ChevronLeft, ChevronRight, Clock,
-  Copy, Download, FileText, Forward, ImagePlus, Inbox, Loader2, MapPin, MessageSquare,
-  Plus, Reply, Search, Send, Trash2, Users, X,
+  ArrowLeft, BookOpen, CalendarHeart, CalendarDays, Check, CheckCheck, ChevronDown, ChevronLeft,
+  ChevronRight, ChevronUp, Clock, Copy, Download, FileText, Forward, ImagePlus, Inbox, Info,
+  ListChecks, Loader2, MapPin, Megaphone, MessageSquare, Mic, MoreVertical, Paperclip, Reply,
+  Search, Send, Trash2, Trophy, Users, X,
 } from "lucide-react";
 import { api, getClientSessionToken, useNav } from "@/lib/store";
 import {
@@ -109,9 +110,9 @@ function dayLabel(d: Date): string {
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
 }
 
-/** "14:02" — Telegram-style compact stamp */
+/** "9:11 AM" — Telegram-style compact stamp */
 function fmtTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+  return new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
 }
 
 /** chats-list stamp: "14:02" today · "Yesterday" · "Sep 12" */
@@ -303,7 +304,7 @@ function SheetShell({
       {open && (
         <>
           <motion.div
-            className="fixed inset-0 z-[60] bg-black/45"
+            className="fixed inset-0 z-[90] bg-black/45"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -314,7 +315,7 @@ function SheetShell({
             role="dialog"
             aria-modal="true"
             aria-label={label}
-            className="op-sheet fixed inset-x-0 bottom-0 z-[70] mx-auto w-full max-w-xl overflow-hidden"
+            className="op-sheet fixed inset-x-0 bottom-0 z-[95] mx-auto w-full max-w-xl overflow-hidden"
             initial={{ y: "104%" }}
             animate={{ y: 0 }}
             exit={{ y: "104%" }}
@@ -347,11 +348,16 @@ export function ChatScreen({ embedded = false }: { embedded?: boolean }) {
 
   const [replyTo, setReplyTo] = useState<ThreadMessage | null>(null);
   const [actionMsg, setActionMsg] = useState<ThreadMessage | null>(null);
-  const [forwardSource, setForwardSource] = useState<ThreadMessage | null>(null);
+  /* the forward queue — one message, or many when multi-selecting */
+  const [forwardQueue, setForwardQueue] = useState<ThreadMessage[] | null>(null);
   const [attachSheetOpen, setAttachSheetOpen] = useState(false);
   const [uploadState, setUploadState] = useState<{ name: string; kind: "photo" | "file" } | null>(null);
   const [openingUserId, setOpeningUserId] = useState<string | null>(null);
   const [forwardBusy, setForwardBusy] = useState(false);
+
+  /* Telegram-style multi-select over the thread */
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const photoInputRef = useRef<HTMLInputElement>(null);
   const docInputRef = useRef<HTMLInputElement>(null);
@@ -367,7 +373,7 @@ export function ChatScreen({ embedded = false }: { embedded?: boolean }) {
   const contactsQuery = useQuery<{ contacts: Contact[]; total: number }>({
     queryKey: ["chat-contacts"],
     queryFn: () => api<{ contacts: Contact[]; total: number }>("/api/chat/contacts"),
-    enabled: view === "contacts" || forwardSource !== null,
+    enabled: view === "contacts" || forwardQueue !== null,
     staleTime: 60_000,
   });
 
@@ -464,6 +470,7 @@ export function ChatScreen({ embedded = false }: { embedded?: boolean }) {
       api<{ id: string }>("/api/chat/conversations", { method: "POST", body: JSON.stringify({ withUserId }) }),
     onSuccess: (data) => {
       qc.invalidateQueries({ queryKey: ["chat-conversations"] });
+      exitSelection();
       setSelectedId(data.id);
       setView("conversation");
       setContactSearch("");
@@ -473,10 +480,10 @@ export function ChatScreen({ embedded = false }: { embedded?: boolean }) {
     },
   });
 
-  const deleteMessage = useMutation<{ ok: boolean }, Error, { messageId: string; convId: string }>({
+  const deleteMessage = useMutation<{ ok: boolean }, Error, { messageId: string; convId: string; silent?: boolean }>({
     mutationFn: ({ messageId }) => api<{ ok: boolean }>(`/api/chat/messages/${messageId}`, { method: "DELETE" }),
     onSuccess: (_data, vars) => {
-      toast({ title: "Message deleted" });
+      if (!vars.silent) toast({ title: "Message deleted" });
       if (replyTo?.id === vars.messageId) setReplyTo(null);
       qc.invalidateQueries({ queryKey: ["chat-thread", vars.convId] });
       qc.invalidateQueries({ queryKey: ["chat-conversations"] });
@@ -533,7 +540,8 @@ export function ChatScreen({ embedded = false }: { embedded?: boolean }) {
   /* ---------- forward ---------- */
 
   async function doForward(target: { kind: "conversation"; id: string } | { kind: "user"; userId: string }) {
-    if (!forwardSource) return;
+    const queue = forwardQueue ?? [];
+    if (!queue.length) return;
     setForwardBusy(true);
     try {
       let convId: string;
@@ -546,12 +554,14 @@ export function ChatScreen({ embedded = false }: { embedded?: boolean }) {
         });
         convId = res.id;
       }
-      await api(`/api/chat/conversations/${convId}/messages`, {
-        method: "POST",
-        body: JSON.stringify({ forwardedFromId: forwardSource.id }),
-      });
-      toast({ title: "Forwarded" });
-      setForwardSource(null);
+      for (const msg of queue) {
+        await api(`/api/chat/conversations/${convId}/messages`, {
+          method: "POST",
+          body: JSON.stringify({ forwardedFromId: msg.id }),
+        });
+      }
+      toast({ title: queue.length > 1 ? `${queue.length} messages forwarded` : "Forwarded" });
+      setForwardQueue(null);
       qc.invalidateQueries({ queryKey: ["chat-conversations"] });
       if (convId === selectedId) qc.invalidateQueries({ queryKey: ["chat-thread", convId] });
     } catch (e) {
@@ -559,6 +569,66 @@ export function ChatScreen({ embedded = false }: { embedded?: boolean }) {
     } finally {
       setForwardBusy(false);
     }
+  }
+
+  /* ---------- selection mode + batch actions ---------- */
+
+  function toggleSelect(id: string) {
+    setSelectedIds((v) => (v.includes(id) ? v.filter((x) => x !== id) : [...v, id]));
+  }
+
+  function enterSelection(seed?: ThreadMessage) {
+    setSelectedIds(seed ? [seed.id] : []);
+    setSelectionMode(true);
+  }
+
+  function exitSelection() {
+    setSelectionMode(false);
+    setSelectedIds([]);
+  }
+
+  function selectedMessages(): ThreadMessage[] {
+    if (!selectedId) return [];
+    const data = qc.getQueryData<ThreadData>(["chat-thread", selectedId]);
+    if (!data) return [];
+    return selectedIds
+      .map((id) => data.messages.find((m) => m.id === id))
+      .filter((m): m is ThreadMessage => !!m);
+  }
+
+  function batchCopy() {
+    const msgs = selectedMessages();
+    if (!msgs.length) return;
+    const text = msgs.map((m) => m.body || (m.attachment ? `📎 ${m.attachment.name}` : "Message")).join("\n\n");
+    void copyText(text, (ok) =>
+      toast(
+        ok
+          ? { title: `${msgs.length} message${msgs.length > 1 ? "s" : ""} copied` }
+          : { title: "Copy not available here", variant: "destructive" },
+      ),
+    );
+    exitSelection();
+  }
+
+  function batchForward() {
+    const msgs = selectedMessages();
+    if (!msgs.length) return;
+    exitSelection();
+    setForwardQueue(msgs);
+  }
+
+  function batchDelete() {
+    const msgs = selectedMessages();
+    if (!msgs.length || !selectedId) return;
+    exitSelection();
+    for (const m of msgs) deleteMessage.mutate({ messageId: m.id, convId: selectedId, silent: true });
+    toast({ title: `${msgs.length} message${msgs.length > 1 ? "s" : ""} deleted` });
+  }
+
+  function closeThread() {
+    exitSelection();
+    setView("chats");
+    qc.invalidateQueries({ queryKey: ["chat-conversations"] });
   }
 
   /* ---------- derived ---------- */
@@ -637,27 +707,38 @@ export function ChatScreen({ embedded = false }: { embedded?: boolean }) {
           />
         )}
 
-        {view === "conversation" && (
-          <ConversationView
-            query={threadQuery}
-            onBack={() => {
-              setView("chats");
-              qc.invalidateQueries({ queryKey: ["chat-conversations"] });
-            }}
-            replyTo={replyTo}
-            onOpenActions={setActionMsg}
-            onSend={(text) => {
-              if (!selectedId) return;
-              send.mutate({ convId: selectedId, text, parentId: replyTo?.id ?? null });
-              setReplyTo(null);
-            }}
-            sending={send.isPending}
-            uploadState={uploadState}
-            onCancelReply={() => setReplyTo(null)}
-            onAttach={() => setAttachSheetOpen(true)}
-          />
-        )}
       </div>
+
+      {/* ---- the opened thread: the full-screen Telegram takeover ----
+          portaled above the shell chrome (top bar · bottom dock · Top 50
+          FAB), slides in from the right, slides back to the inbox */}
+      <ActiveChatPortal
+        open={view === "conversation" && !!selectedId}
+        query={threadQuery}
+        role={bootQuery.data?.user.role ?? null}
+        onBack={closeThread}
+        replyTo={replyTo}
+        onOpenActions={setActionMsg}
+        onSend={(text) => {
+          if (!selectedId) return;
+          send.mutate({ convId: selectedId, text, parentId: replyTo?.id ?? null });
+          setReplyTo(null);
+        }}
+        sending={send.isPending}
+        uploadState={uploadState}
+        onCancelReply={() => setReplyTo(null)}
+        onAttach={() => setAttachSheetOpen(true)}
+        onQuickPhoto={() => photoInputRef.current?.click()}
+        onVoiceTap={() => toast({ title: "Voice notes are coming soon", description: "For now, type a message or attach a file." })}
+        selectionMode={selectionMode}
+        selectedIds={selectedIds}
+        onToggleSelect={toggleSelect}
+        onEnterSelection={enterSelection}
+        onExitSelection={exitSelection}
+        onBatchCopy={batchCopy}
+        onBatchForward={batchForward}
+        onBatchDelete={batchDelete}
+      />
 
       {/* ---- message actions (reply / copy / forward / delete) ---- */}
       <ActionSheet
@@ -676,21 +757,25 @@ export function ChatScreen({ embedded = false }: { embedded?: boolean }) {
         }}
         onForward={(m) => {
           setActionMsg(null);
-          setForwardSource(m);
+          setForwardQueue([m]);
         }}
         onDelete={(m) => {
           setActionMsg(null);
           if (selectedId) deleteMessage.mutate({ messageId: m.id, convId: selectedId });
         }}
+        onSelect={(m) => {
+          setActionMsg(null);
+          enterSelection(m);
+        }}
       />
 
       {/* ---- forward picker ---- */}
       <ForwardSheet
-        source={forwardSource}
+        sources={forwardQueue}
         conversations={conversations.filter((c) => c.type === "DIRECT")}
         contacts={contacts}
         busy={forwardBusy}
-        onClose={() => setForwardSource(null)}
+        onClose={() => setForwardQueue(null)}
         onPickConversation={(convId) => doForward({ kind: "conversation", id: convId })}
         onPickUser={(userId) => doForward({ kind: "user", userId })}
       />
@@ -698,6 +783,7 @@ export function ChatScreen({ embedded = false }: { embedded?: boolean }) {
       {/* ---- photo / document picker ---- */}
       <AttachSheet
         open={attachSheetOpen}
+        role={bootQuery.data?.user.role ?? null}
         onClose={() => setAttachSheetOpen(false)}
         onPickPhoto={() => {
           setAttachSheetOpen(false);
@@ -1059,289 +1145,1009 @@ function ContactsView({
   );
 }
 
-/* ============================== conversation ============================== */
+/* ============================== active chat overlay ============================== */
 
-function ConversationView({
-  query, onBack, replyTo, onOpenActions, onSend, sending, uploadState, onCancelReply, onAttach,
-}: {
-  query: ReturnType<typeof useQuery<ThreadData>>;
-  onBack: () => void;
-  replyTo: ThreadMessage | null;
-  onOpenActions: (m: ThreadMessage) => void;
-  onSend: (text: string) => void;
-  sending: boolean;
-  uploadState: { name: string; kind: "photo" | "file" } | null;
-  onCancelReply: () => void;
-  onAttach: () => void;
-}) {
-  if (query.isLoading) return <ThreadSkeleton />;
-  if (query.error) {
-    return (
-      <div className="flex flex-1 items-center justify-center p-4">
-        <ErrorState message={query.error.message} onRetry={() => query.refetch()} />
-      </div>
-    );
-  }
-  const data = query.data;
-  if (!data) return null;
+/** the doodle-field wallpaper — an inline SVG pattern of tiny school-life
+    icons stroked in the theme ink at whisper opacity (light & dark aware) */
+const WALL_DOODLES: { d: string[]; x: number; y: number; r?: number; s?: number }[] = [
+  { d: ["M22 2 11 13", "m22 2-7 20-4-9-9-4Z"], x: 26, y: 30, r: -14, s: 1.5 },
+  { d: ["M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"], x: 168, y: 24, r: 8, s: 1.45 },
+  { d: ["M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"], x: 92, y: 104, r: -8, s: 1.65 },
+  { d: ["M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"], x: 218, y: 92, r: 12, s: 1.3 },
+  { d: ["M9 18V5l12-2v13", "M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"], x: 40, y: 180, r: 10, s: 1.4 },
+  { d: ["M4 19.5A2.5 2.5 0 0 1 6.5 17H20", "M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"], x: 158, y: 168, r: -10, s: 1.5 },
+  { d: ["M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"], x: 234, y: 240, r: 28, s: 1.4 },
+  { d: ["M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z", "M8 14s1.5 2 4 2 4-2 4-2", "M9 9h.01", "M15 9h.01"], x: 84, y: 248, r: -5, s: 1.4 },
+  { d: ["M12 8v4l3 3", "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"], x: 216, y: 286, r: 0, s: 1.35 },
+  { d: ["M22 10 12 5 2 10l10 5 10-5z", "M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"], x: 252, y: 46, r: -18, s: 1.2 },
+];
 
+function ChatWallpaper() {
   return (
-    <Thread
-      data={data}
-      onBack={onBack}
-      replyTo={replyTo}
-      onOpenActions={onOpenActions}
-      onSend={onSend}
-      sending={sending}
-      uploadState={uploadState}
-      onCancelReply={onCancelReply}
-      onAttach={onAttach}
-    />
-  );
-}
-
-function Thread({
-  data, onBack, replyTo, onOpenActions, onSend, sending, uploadState, onCancelReply, onAttach,
-}: {
-  data: ThreadData;
-  onBack: () => void;
-  replyTo: ThreadMessage | null;
-  onOpenActions: (m: ThreadMessage) => void;
-  onSend: (text: string) => void;
-  sending: boolean;
-  uploadState: { name: string; kind: "photo" | "file" } | null;
-  onCancelReply: () => void;
-  onAttach: () => void;
-}) {
-  const conv = data.conversation;
-  const me = data.me;
-  const isGroup = conv.type !== "DIRECT";
-  const title = isGroup ? conv.title ?? "Conversation" : titleCaseName(conv.participants.find((p) => p.userId !== me)?.displayName ?? "Conversation");
-  const other = conv.participants.find((p) => p.userId !== me);
-  const messages = data.messages;
-  const reduceMotion = useReducedMotion();
-
-  // "online now" when their latest message is under two minutes old
-  const lastFromOther = [...messages].reverse().find((m) => m.senderId !== me);
-  const online = !!lastFromOther && Date.now() - new Date(lastFromOther.sentAt).getTime() < 2 * 60 * 1000;
-
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
-  const firstRenderFor = useRef<string | null>(null);
-
-  useEffect(() => {
-    const instant = firstRenderFor.current !== conv.id;
-    firstRenderFor.current = conv.id;
-    bottomRef.current?.scrollIntoView({ behavior: instant ? "auto" : "smooth", block: "end" });
-  }, [conv.id, messages.length]);
-
-  return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      {/* ---- header ---- */}
-      <header
-        className="op-glass dim-sheen flex items-center gap-2.5 px-1.5 py-1.5"
-        style={{ borderRadius: "1.5rem" }}
-      >
-        <button
-          onClick={onBack}
-          className="ml-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-transform active:scale-90 hover:bg-[color-mix(in_srgb,var(--acc)_9%,transparent)]"
-          aria-label="Back to chats"
-        >
-          <ChevronLeft className="h-[24px] w-[24px]" strokeWidth={2} />
-        </button>
-        {/* the active conversation's avatar — a flat tinted frame */}
-        <span
-          className="relative inline-flex shrink-0 items-center justify-center rounded-[15px] p-[3px]"
-          style={{
-            background: "color-mix(in srgb, var(--acc) 14%, var(--card))",
-          }}
-          aria-hidden
-        >
-          {isGroup ? <GroupAvatar conv={conv} size={40} /> : <InitialsAvatar name={title} color={other?.avatarColor} size={40} />}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="font-bricolage truncate text-[15.5px] font-bold leading-tight">{title}</p>
-          {isGroup ? (
-            <p className="op-num truncate" style={{ fontSize: "10.5px", color: "var(--muted-foreground)" }}>
-              {conv.participants.length} members
-            </p>
-          ) : (
-            <p className="flex items-center gap-1.5 truncate text-[11px]" style={{ color: online ? "var(--acc-deep)" : "var(--muted-foreground)" }}>
-              {online && <span className="h-1.5 w-1.5 shrink-0 rounded-full animate-pulse" style={{ background: "var(--acc)" }} aria-hidden />}
-              {online ? "online now" : "last seen recently"}
-            </p>
-          )}
-        </div>
-      </header>
-
-      {/* ---- messages ---- */}
-      <div
-        ref={scrollRef}
-        role="log"
-        aria-label="Messages"
-        aria-live="polite"
-        className="scroll-slim relative min-h-0 flex-1 overflow-y-auto px-2.5 py-3 sm:px-4"
-      >
-        {messages.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center gap-3 px-8 text-center">
-            <span className="op-gem-lg">
-              <MessageSquare className="h-6 w-6" strokeWidth={1.8} />
-            </span>
-            <p className="text-[13.5px] font-semibold">No messages yet</p>
-            <p className="text-[12px]" style={{ color: "var(--muted-foreground)" }}>
-              Say hello — it starts a conversation.
-            </p>
-          </div>
-        ) : (
-          messages.map((m, i) => {
-            const own = m.senderId === me;
-            const prev = messages[i - 1];
-            const next = messages[i + 1];
-            const newDay = !prev || !sameDay(new Date(prev.sentAt), new Date(m.sentAt));
-            const runStart = newDay || !prev || prev.senderId !== m.senderId;
-            const runEnd = !next || next.senderId !== m.senderId || !sameDay(new Date(next.sentAt), new Date(m.sentAt));
-            const sender = conv.participants.find((p) => p.userId === m.senderId);
-            const inFlight = m.id.startsWith("optimistic-");
-
-            return (
-              <div key={m.id}>
-                {newDay && (
-                  <div className="my-3.5 flex justify-center">
-                    <span
-                      className="op-num px-3.5 py-1 uppercase"
-                      style={{ borderRadius: "999px", fontSize: "9.5px", letterSpacing: "0.16em", color: "var(--muted-foreground)", background: "color-mix(in srgb, var(--card) 92%, transparent)", border: "1px solid var(--op-edge)", boxShadow: "var(--op-e1)", backdropFilter: "none" }}
-                    >
-                      {dayLabel(new Date(m.sentAt))}
-                    </span>
-                  </div>
-                )}
-                <div className={cn("flex", own ? "justify-end" : "justify-start", newDay ? "mt-0.5" : runStart ? "mt-2" : "mt-0.5")}>
-                  {/* sender avatar rail — groups only, Telegram-style run indentation */}
-                  {!own && isGroup && (
-                    <span className="mr-2.5 flex h-8 w-8 shrink-0 items-start justify-center" aria-hidden>
-                      {runStart && sender && <InitialsAvatar name={sender.displayName} color={sender.avatarColor} size={32} />}
-                    </span>
-                  )}
-                  <div
-                    className={cn(
-                      "flex min-w-0 flex-col",
-                      isGroup && !own ? "max-w-[78%] sm:max-w-[72%]" : "max-w-[82%] sm:max-w-[76%]",
-                      own ? "items-end" : "items-start",
-                    )}
-                  >
-                    {runStart && !own && isGroup && (
-                      <p className="mb-1 truncate text-[11px] font-bold" style={{ color: sender?.avatarColor ?? "var(--acc-deep)" }}>
-                        {titleCaseName(sender?.displayName ?? "Member")}
-                      </p>
-                    )}
-                    <motion.div
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`Message from ${titleCaseName(sender?.displayName ?? "Member")}`}
-                      initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.96 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 470, damping: 32 }}
-                      onClick={() => onOpenActions(m)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          onOpenActions(m);
-                        }
-                      }}
-                      className={cn(
-                        "cursor-pointer select-text px-3.5 py-2",
-                        own ? "text-white" : "op-card",
-                        inFlight && "opacity-80",
-                      )}
-                      style={
-                        own
-                          ? {
-                              borderRadius: runEnd ? "1.2rem 1.2rem 0.45rem 1.2rem" : "1.2rem",
-                              background: MINE_BUBBLE,
-                              color: "#ffffff",
-                            }
-                          : {
-                              borderRadius: runEnd ? "1.2rem 1.2rem 1.2rem 0.45rem" : "1.2rem",
-                            }
-                      }
-                    >
-                      {m.forwardedFrom && (
-                        <div className="mb-1 flex items-center gap-1.5 px-0.5">
-                          <Forward className="h-3 w-3 shrink-0" style={{ color: own ? "rgba(255,255,255,0.85)" : "var(--acc-deep)" }} aria-hidden />
-                          <p className="truncate text-[11px] font-semibold" style={{ color: own ? "rgba(255,255,255,0.9)" : "var(--acc-deep)" }}>
-                            Forwarded from {titleCaseName(m.forwardedFrom.senderName)}
-                          </p>
-                        </div>
-                      )}
-
-                      {m.parent && (
-                        <div className="mb-1.5 flex overflow-hidden rounded-lg" style={{ background: own ? "rgba(255,255,255,0.18)" : "var(--acc-soft)" }}>
-                          <span className="w-[3px] shrink-0" style={{ background: own ? "rgba(255,255,255,0.85)" : "var(--acc)" }} aria-hidden />
-                          <div className="min-w-0 max-w-[220px] px-2 py-1">
-                            <p className="truncate text-[11px] font-bold" style={{ color: own ? "#ffffff" : "var(--acc-deep)" }}>
-                              {titleCaseName(m.parent.senderName)}
-                            </p>
-                            <p className="truncate text-[11px]" style={{ color: own ? "rgba(255,255,255,0.82)" : "var(--muted-foreground)" }}>
-                              {m.parent.body || (m.parent.id ? "Attachment" : "")}
-                            </p>
-                          </div>
-                        </div>
-                      )}
-
-                      {m.contextType === "RESULT_CARD" && m.context && <ResultCard ctx={m.context} own={own} />}
-                      {m.contextType === "EVENT_CARD" && m.context && <EventCard ctx={m.context} own={own} />}
-                      {m.contextType && m.contextType !== "RESULT_CARD" && m.contextType !== "EVENT_CARD" && (
-                        <p
-                          className="op-num mb-1 px-0.5 uppercase"
-                          style={{ fontSize: "10px", letterSpacing: "0.16em", color: own ? "rgba(255,255,255,0.8)" : "var(--acc-deep)" }}
-                        >
-                          {m.contextType.replace("_CARD", "").toLowerCase()}
-                        </p>
-                      )}
-
-                      {m.attachment && <AttachmentView attachment={m.attachment} own={own} />}
-
-                      {m.body && (
-                        <p className="whitespace-pre-wrap break-words px-0.5 text-[14px] leading-[1.45]">{m.body}</p>
-                      )}
-
-                      <div className="mt-0.5 flex items-center justify-end gap-1 px-0.5">
-                        <span className="op-num" style={{ fontSize: "10px", color: own ? "rgba(255,255,255,0.85)" : "var(--muted-foreground)" }}>
-                          {fmtTime(m.sentAt)}
-                        </span>
-                        {own &&
-                          (inFlight ? (
-                            <Clock className="h-3.5 w-3.5" style={{ color: "rgba(255,255,255,0.85)" }} aria-label="Sending" />
-                          ) : m.readAt ? (
-                            <CheckCheck className="h-3.5 w-3.5" style={{ color: "#d1fae5" }} aria-label="Read" />
-                          ) : (
-                            <Check className="h-3.5 w-3.5" style={{ color: "rgba(255,255,255,0.85)" }} aria-label="Sent" />
-                          ))}
-                      </div>
-                    </motion.div>
-                  </div>
-                </div>
-              </div>
-            );
-          })
-        )}
-        <div ref={bottomRef} className="h-1" aria-hidden />
-      </div>
-
-      {/* ---- composer — floating card ---- */}
-      <Composer
-        replyTo={replyTo}
-        replyName={replyTo ? titleCaseName(senderNameOf(data, replyTo.senderId)) : null}
-        onCancelReply={onCancelReply}
-        onSend={onSend}
-        sending={sending}
-        uploadState={uploadState}
-        onAttach={onAttach}
-      />
+    <div className="tg-wall" aria-hidden>
+      <svg className="tg-wall-svg">
+        <defs>
+          <pattern id="tg-doodles" width="300" height="300" patternUnits="userSpaceOnUse">
+            {WALL_DOODLES.map((ic, i) => (
+              <g
+                key={i}
+                transform={`translate(${ic.x},${ic.y}) rotate(${ic.r ?? 0}) scale(${ic.s ?? 1})`}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.6}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                {ic.d.map((p) => (
+                  <path key={p} d={p} />
+                ))}
+              </g>
+            ))}
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#tg-doodles)" />
+      </svg>
     </div>
   );
 }
 
+/** full-screen takeover — the one active-chat surface shared by Student,
+    Teacher and Director modes. Portaled to document.body at z-80 so the
+    COMBONI top bar, bottom dock, inbox headers and the Top 50 FAB can
+    never peek or bleed through. */
+type ActiveChatProps = {
+  query: ReturnType<typeof useQuery<ThreadData>>;
+  role: string | null | undefined;
+  onBack: () => void;
+  replyTo: ThreadMessage | null;
+  onOpenActions: (m: ThreadMessage) => void;
+  onSend: (text: string) => void;
+  sending: boolean;
+  uploadState: { name: string; kind: "photo" | "file" } | null;
+  onCancelReply: () => void;
+  onAttach: () => void;
+  onQuickPhoto: () => void;
+  onVoiceTap: () => void;
+  selectionMode: boolean;
+  selectedIds: string[];
+  onToggleSelect: (id: string) => void;
+  onEnterSelection: (seed?: ThreadMessage) => void;
+  onExitSelection: () => void;
+  onBatchCopy: () => void;
+  onBatchForward: () => void;
+  onBatchDelete: () => void;
+};
+
+function ActiveChatPortal({ open, ...props }: ActiveChatProps & { open: boolean }) {
+  /* lock the page scroll underneath while the takeover is on stage */
+  useEffect(() => {
+    if (!open) return;
+    document.documentElement.classList.add("tg-chat-open");
+    return () => document.documentElement.classList.remove("tg-chat-open");
+  }, [open]);
+
+  if (typeof document === "undefined") return null;
+  return createPortal(
+    <AnimatePresence>
+      {open && <ActiveChatSurface key="tg-active-chat" {...props} />}
+    </AnimatePresence>,
+    document.body,
+  );
+}
+
+function ActiveChatSurface(p: ActiveChatProps) {
+  const nav = useNav();
+  const reduceMotion = useReducedMotion();
+  const { onBack, onExitSelection, selectionMode } = p;
+
+  const conv = p.query.data?.conversation;
+  const me = p.query.data?.me ?? "";
+  const messages = p.query.data?.messages ?? [];
+
+  /* ---- header states ---- */
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQ, setSearchQ] = useState("");
+  const [hitIdx, setHitIdx] = useState(0);
+
+  /* ---- refs ---- */
+  const feedRef = useRef<HTMLDivElement>(null);
+  const msgRefs = useRef(new Map<string, HTMLDivElement>());
+  const firstRenderFor = useRef<string | null>(null);
+
+  /* ---- in-chat search ---- */
+  const q = searchQ.trim().toLowerCase();
+  const hits = useMemo(() => {
+    if (!q) return [] as ThreadMessage[];
+    return messages.filter(
+      (m) => m.body?.toLowerCase().includes(q) || m.attachment?.name.toLowerCase().includes(q),
+    );
+  }, [messages, q]);
+  const hitSet = useMemo(() => new Set(hits.map((h) => h.id)), [hits]);
+
+  /* ---- keyboard-aware viewport (mobile keyboards shrink visualViewport) ---- */
+  const [vvH, setVvH] = useState<number | null>(null);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const onChange = () => {
+      const keyboard = window.innerHeight - vv.height > 110;
+      setVvH(keyboard ? vv.height : null);
+      if (keyboard) {
+        requestAnimationFrame(() => {
+          feedRef.current?.scrollTo({ top: feedRef.current.scrollHeight });
+        });
+      }
+    };
+    vv.addEventListener("resize", onChange);
+    vv.addEventListener("scroll", onChange);
+    return () => {
+      vv.removeEventListener("resize", onChange);
+      vv.removeEventListener("scroll", onChange);
+    };
+  }, []);
+
+  /* ---- keep the newest bubble visible ---- */
+  const convId = conv?.id;
+  useEffect(() => {
+    if (!convId) return;
+    const first = firstRenderFor.current !== convId;
+    firstRenderFor.current = convId;
+    feedRef.current?.scrollTo({ top: feedRef.current.scrollHeight, behavior: first ? "auto" : "smooth" });
+  }, [convId, messages.length]);
+
+  /* ---- tap a reply quote → glide to the original & flash it ---- */
+  const flashTo = useCallback((id: string) => {
+    const el = msgRefs.current.get(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.classList.remove("tg-flash");
+    void el.offsetWidth; // restart the animation
+    el.classList.add("tg-flash");
+    window.setTimeout(() => el.classList.remove("tg-flash"), 1400);
+  }, []);
+
+  function jumpHit(step: number) {
+    if (!hits.length) return;
+    const next = (step + hits.length) % hits.length;
+    setHitIdx(next);
+    flashTo(hits[next].id);
+  }
+
+  /** typing in the in-chat search bar jumps straight to the newest match */
+  function onSearchType(value: string) {
+    setSearchQ(value);
+    setHitIdx(0);
+    const needle = value.trim().toLowerCase();
+    if (!needle) return;
+    const first = messages.find(
+      (m) => m.body?.toLowerCase().includes(needle) || m.attachment?.name.toLowerCase().includes(needle),
+    );
+    if (first) flashTo(first.id);
+  }
+
+  /* ---- Escape peels one layer at a time: menu → search → selection → back ---- */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (menuOpen) {
+        setMenuOpen(false);
+        return;
+      }
+      if (searchOpen) {
+        setSearchOpen(false);
+        setSearchQ("");
+        return;
+      }
+      if (infoOpen) return; // the info sheet closes itself
+      if (document.querySelector(".op-sheet")) return; // an open bottom sheet owns this Escape
+      if (selectionMode) {
+        onExitSelection();
+        return;
+      }
+      onBack();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen, searchOpen, infoOpen, selectionMode, onBack, onExitSelection]);
+
+  /* ---- presence: "online" when their latest message is under 2 minutes old ---- */
+  const lastFromOther = useMemo(
+    () => [...messages].reverse().find((m) => m.senderId !== me),
+    [messages, me],
+  );
+  const online =
+    !!lastFromOther && Date.now() - new Date(lastFromOther.sentAt).getTime() < 2 * 60 * 1000;
+
+  const slideProps = {
+    initial: reduceMotion ? false : { x: "100%" },
+    animate: { x: 0 },
+    exit: reduceMotion ? { x: 0 } : { x: "100%" },
+    transition: reduceMotion ? { duration: 0 } : { type: "spring" as const, stiffness: 400, damping: 42 },
+  };
+
+  if (p.query.isLoading) {
+    return (
+      <motion.div className="tg-overlay" role="dialog" aria-modal="true" aria-label="Loading conversation" {...slideProps}>
+        <ChatWallpaper />
+        <TgHeaderGhost onBack={onBack} />
+        <div className="tg-feed">
+          <TgFeedGhost />
+        </div>
+        <TgComposerGhost />
+      </motion.div>
+    );
+  }
+  if (p.query.error) {
+    return (
+      <motion.div className="tg-overlay" role="dialog" aria-modal="true" aria-label="Conversation unavailable" {...slideProps}>
+        <ChatWallpaper />
+        <TgHeaderGhost onBack={onBack} />
+        <div className="tg-feed">
+          <div className="tg-col flex min-h-full items-center justify-center p-4">
+            <ErrorState message={p.query.error.message} onRetry={() => p.query.refetch()} />
+          </div>
+        </div>
+      </motion.div>
+    );
+  }
+  if (!conv) return null;
+
+  const isGroup = conv.type !== "DIRECT";
+  const other = conv.participants.find((pp) => pp.userId !== me);
+  const title = isGroup
+    ? conv.title ?? "Conversation"
+    : titleCaseName(other?.displayName ?? "Conversation");
+  const isStaff =
+    p.role === "TEACHER" ||
+    p.role === "CLASS_TEACHER" ||
+    p.role === "DIRECTOR" ||
+    p.role === "ACADEMIC_ADMIN" ||
+    p.role === "SUPER_ADMIN";
+  const isStudent = p.role === "STUDENT";
+  const attachLabel = isStudent
+    ? "Attach a file or homework"
+    : p.role === "TEACHER" || p.role === "CLASS_TEACHER"
+      ? "Attach a file or homework review"
+      : isStaff
+        ? "Attach a file or circular"
+        : "Attach a file";
+  const selectedCount = p.selectedIds.length;
+  const allSelectedOwn =
+    selectedCount > 0 &&
+    p.selectedIds.every((id) => messages.find((m) => m.id === id)?.senderId === me);
+
+  function closeMenu() {
+    setMenuOpen(false);
+  }
+
+  return (
+    <motion.div
+      className="tg-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Conversation with ${title}`}
+      {...slideProps}
+      style={vvH ? { height: vvH } : undefined}
+    >
+      <ChatWallpaper />
+      <div className="tg-scrim-top" aria-hidden />
+      <div className="tg-scrim-bottom" aria-hidden />
+
+      {/* ---- floating header: back · contact pill · quick actions ---- */}
+      <header className="tg-head-row">
+        <div className="tg-col flex items-center gap-2">
+          {selectionMode ? (
+            <>
+              <button type="button" className="tg-pill tg-circle" onClick={onExitSelection} aria-label="Close selection">
+                <X className="h-[21px] w-[21px]" strokeWidth={2.2} />
+              </button>
+              <p className="min-w-0 flex-1 truncate px-1 text-[15px] font-bold">
+                {selectedCount} selected
+              </p>
+              <div className="tg-pill tg-actions">
+                <button type="button" className="tg-act-btn" onClick={p.onBatchCopy} aria-label="Copy selected messages">
+                  <Copy className="h-[18px] w-[18px]" strokeWidth={2} />
+                </button>
+                <button type="button" className="tg-act-btn" onClick={p.onBatchForward} aria-label="Forward selected messages">
+                  <Forward className="h-[18px] w-[18px]" strokeWidth={2} />
+                </button>
+                {allSelectedOwn && (
+                  <button type="button" className="tg-act-btn" onClick={p.onBatchDelete} aria-label="Delete selected messages">
+                    <Trash2 className="h-[18px] w-[18px]" strokeWidth={2} style={{ color: "#e11d48" }} />
+                  </button>
+                )}
+              </div>
+            </>
+          ) : searchOpen ? (
+            <>
+              <button
+                type="button"
+                className="tg-pill tg-circle"
+                onClick={() => {
+                  setSearchOpen(false);
+                  setSearchQ("");
+                }}
+                aria-label="Close search"
+              >
+                <ArrowLeft className="h-[22px] w-[22px]" strokeWidth={2.2} />
+              </button>
+              <div className="tg-pill tg-searchbar">
+                <label htmlFor="tg-search" className="sr-only">
+                  Search in chat
+                </label>
+                <input
+                  id="tg-search"
+                  autoFocus
+                  value={searchQ}
+                  onChange={(e) => onSearchType(e.target.value)}
+                  placeholder="Search in chat"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      jumpHit(hitIdx + 1);
+                    }
+                  }}
+                />
+                {q && (
+                  <span className="op-num shrink-0 px-1 text-[11px]" style={{ color: "var(--muted-foreground)" }}>
+                    {hits.length ? `${hitIdx + 1}/${hits.length}` : "0"}
+                  </span>
+                )}
+                <button type="button" className="tg-act-btn" onClick={() => jumpHit(hitIdx - 1)} disabled={!hits.length} aria-label="Previous match">
+                  <ChevronUp className="h-[18px] w-[18px]" strokeWidth={2.2} />
+                </button>
+                <button type="button" className="tg-act-btn" onClick={() => jumpHit(hitIdx + 1)} disabled={!hits.length} aria-label="Next match">
+                  <ChevronDown className="h-[18px] w-[18px]" strokeWidth={2.2} />
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <button type="button" className="tg-pill tg-circle" onClick={onBack} aria-label="Back to chats">
+                <ArrowLeft className="h-[22px] w-[22px]" strokeWidth={2.2} />
+              </button>
+              <button
+                type="button"
+                className="tg-pill tg-contact"
+                onClick={() => setInfoOpen(true)}
+                aria-label={`Chat details for ${title}`}
+              >
+                {isGroup ? (
+                  <GroupAvatar conv={conv} size={38} />
+                ) : (
+                  <InitialsAvatar name={title} color={other?.avatarColor} size={38} />
+                )}
+                <span className="min-w-0 flex-1 text-left">
+                  <span className="block truncate text-[15px] font-bold leading-tight">{title}</span>
+                  <span
+                    className="tg-status flex items-center gap-1.5 text-[11px] leading-tight"
+                    data-online={online && !isGroup ? "true" : undefined}
+                    style={{ color: online && !isGroup ? "var(--acc-deep)" : "var(--muted-foreground)" }}
+                  >
+                    {online && !isGroup && (
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full animate-pulse" style={{ background: "var(--acc)" }} aria-hidden />
+                    )}
+                    {isGroup ? `${conv.participants.length} members` : online ? "online" : "last seen recently"}
+                  </span>
+                </span>
+              </button>
+              <div className="tg-pill tg-actions">
+                <button type="button" className="tg-act-btn" onClick={() => setSearchOpen(true)} aria-label="Search in chat">
+                  <Search className="h-[19px] w-[19px]" strokeWidth={2.1} />
+                </button>
+                <button
+                  type="button"
+                  className="tg-act-btn"
+                  onClick={() => setMenuOpen((v) => !v)}
+                  aria-label="Chat options"
+                  aria-haspopup="menu"
+                  aria-expanded={menuOpen}
+                >
+                  <MoreVertical className="h-[19px] w-[19px]" strokeWidth={2.1} />
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </header>
+
+      {/* ---- the ⋮ overflow menu (role-aware) ---- */}
+      {menuOpen && (
+        <>
+          <button
+            type="button"
+            className="absolute inset-0 z-20 cursor-default"
+            onClick={closeMenu}
+            tabIndex={-1}
+            aria-label="Close menu"
+          />
+          <div className="tg-menu" role="menu">
+            <button
+              role="menuitem"
+              onClick={() => {
+                closeMenu();
+                setInfoOpen(true);
+              }}
+            >
+              <Info className="h-[17px] w-[17px]" strokeWidth={2} style={{ color: "var(--acc-deep)" }} />
+              Chat info
+            </button>
+            <button
+              role="menuitem"
+              onClick={() => {
+                closeMenu();
+                p.onEnterSelection();
+              }}
+            >
+              <ListChecks className="h-[17px] w-[17px]" strokeWidth={2} style={{ color: "var(--acc-deep)" }} />
+              Select messages
+            </button>
+            {isStaff && (
+              <button
+                role="menuitem"
+                onClick={() => {
+                  closeMenu();
+                  nav.navigate("announcements");
+                }}
+              >
+                <Megaphone className="h-[17px] w-[17px]" strokeWidth={2} style={{ color: "var(--acc-deep)" }} />
+                New announcement
+              </button>
+            )}
+            {isStudent && (
+              <button
+                role="menuitem"
+                onClick={() => {
+                  closeMenu();
+                  nav.navigate("top50");
+                }}
+              >
+                <Trophy className="h-[17px] w-[17px]" strokeWidth={2} style={{ color: "var(--acc-deep)" }} />
+                Top 50 students
+              </button>
+            )}
+          </div>
+        </>
+      )}
+
+      {/* ---- the scrolling feed (messages glide under the floating bars) ---- */}
+      <div ref={feedRef} className="tg-feed scroll-slim" role="log" aria-live="polite" aria-label="Messages">
+        <div className="tg-col tg-feed-inner">
+          {messages.length === 0 ? (
+            <div className="flex min-h-[60vh] flex-1 flex-col items-center justify-center gap-3 px-8 text-center">
+              <span className="op-gem-lg">
+                <MessageSquare className="h-6 w-6" strokeWidth={1.8} />
+              </span>
+              <p className="text-[13.5px] font-semibold">No messages yet</p>
+              <p className="text-[12px]" style={{ color: "var(--muted-foreground)" }}>
+                Say hello — it starts a conversation.
+              </p>
+            </div>
+          ) : (
+            messages.map((m, i) => {
+              const own = m.senderId === me;
+              const prev = messages[i - 1];
+              const next = messages[i + 1];
+              const newDay = !prev || !sameDay(new Date(prev.sentAt), new Date(m.sentAt));
+              const runStart = newDay || !prev || prev.senderId !== m.senderId;
+              const runEnd =
+                !next || next.senderId !== m.senderId || !sameDay(new Date(next.sentAt), new Date(m.sentAt));
+              const sender = conv.participants.find((pp) => pp.userId === m.senderId);
+              return (
+                <div
+                  key={m.id}
+                  ref={(el) => {
+                    if (el) msgRefs.current.set(m.id, el);
+                    else msgRefs.current.delete(m.id);
+                  }}
+                  className="flex flex-col"
+                >
+                  {newDay && (
+                    <div className="flex justify-center py-2.5">
+                      <span className="tg-datepill">{dayLabel(new Date(m.sentAt))}</span>
+                    </div>
+                  )}
+                  <div
+                    className={cn(
+                      "flex items-center gap-2",
+                      own ? "justify-end" : "justify-start",
+                      newDay ? "mt-1" : runStart ? "mt-3" : "mt-[3px]",
+                    )}
+                  >
+                    {selectionMode ? (
+                      <button
+                        type="button"
+                        className="tg-check"
+                        data-on={p.selectedIds.includes(m.id)}
+                        role="checkbox"
+                        aria-checked={p.selectedIds.includes(m.id)}
+                        aria-label={`Select message from ${titleCaseName(sender?.displayName ?? "Member")}`}
+                        onClick={() => p.onToggleSelect(m.id)}
+                      >
+                        <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                      </button>
+                    ) : !own && isGroup ? (
+                      <span className="mr-1.5 flex h-8 w-8 shrink-0 items-end justify-center self-end" aria-hidden>
+                        {runEnd && sender && <InitialsAvatar name={sender.displayName} color={sender.avatarColor} size={30} />}
+                      </span>
+                    ) : null}
+                    <TgBubble
+                      m={m}
+                      own={own}
+                      runStart={runStart}
+                      runEnd={runEnd}
+                      isGroup={isGroup}
+                      sender={sender}
+                      inFlight={m.id.startsWith("optimistic-")}
+                      isSel={p.selectedIds.includes(m.id)}
+                      hit={searchOpen && !!q && hitSet.has(m.id)}
+                      selectionMode={selectionMode}
+                      onActivate={p.onOpenActions}
+                      onToggle={p.onToggleSelect}
+                      onJumpTo={flashTo}
+                      reduceMotion={!!reduceMotion}
+                    />
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+
+      {/* ---- the bottom composer ---- */}
+      <div className="tg-composer-zone">
+        <div className="tg-col tg-composer-stack">
+          {p.replyTo && (
+            <div className="tg-reply-strip">
+              <span className="h-9 w-[3px] shrink-0 rounded-full" style={{ background: "var(--acc)" }} aria-hidden />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[11.5px] font-bold" style={{ color: "var(--acc-deep)" }}>
+                  {titleCaseName(senderNameOf(p.query.data!, p.replyTo.senderId))}
+                </p>
+                <p className="truncate text-[11.5px]" style={{ color: "var(--muted-foreground)" }}>
+                  {messageLabel(p.replyTo)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={p.onCancelReply}
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors hover:bg-[color-mix(in_srgb,var(--acc)_12%,transparent)]"
+                aria-label="Cancel reply"
+              >
+                <X className="h-4 w-4" strokeWidth={2} />
+              </button>
+            </div>
+          )}
+          {p.uploadState && (
+            <div className="tg-reply-strip" aria-live="polite">
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin" style={{ color: "var(--acc-deep)" }} aria-label="Uploading" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[12px] font-semibold">
+                  {p.uploadState.kind === "photo" ? "Sending photo" : "Sending file"}
+                </p>
+                <p className="op-num truncate" style={{ fontSize: "10px", color: "var(--muted-foreground)" }}>
+                  {p.uploadState.name}
+                </p>
+              </div>
+            </div>
+          )}
+          <TelegramComposer
+            onSend={p.onSend}
+            sending={p.sending}
+            onAttach={p.onAttach}
+            onQuickPhoto={p.onQuickPhoto}
+            onVoiceTap={p.onVoiceTap}
+            attachLabel={attachLabel}
+            onFocus={() => {
+              window.setTimeout(() => {
+                feedRef.current?.scrollTo({ top: feedRef.current.scrollHeight, behavior: "smooth" });
+              }, 140);
+            }}
+          />
+        </div>
+      </div>
+
+      <ChatInfoSheet open={infoOpen} onClose={() => setInfoOpen(false)} conv={conv} me={me} online={online} />
+    </motion.div>
+  );
+}
+
+/* ---- one Telegram bubble: forwarded header, reply quote, cards,
+      attachments, inline time + ticks, long-press / right-click actions ---- */
+function TgBubble({
+  m, own, runStart, runEnd, isGroup, sender, inFlight, isSel, hit, selectionMode,
+  onActivate, onToggle, onJumpTo, reduceMotion,
+}: {
+  m: ThreadMessage;
+  own: boolean;
+  runStart: boolean;
+  runEnd: boolean;
+  isGroup: boolean;
+  sender: ThreadData["conversation"]["participants"][number] | undefined;
+  inFlight: boolean;
+  isSel: boolean;
+  hit: boolean;
+  selectionMode: boolean;
+  onActivate: (m: ThreadMessage) => void;
+  onToggle: (id: string) => void;
+  onJumpTo: (id: string) => void;
+  reduceMotion: boolean;
+}) {
+  const pressTimer = useRef<number | null>(null);
+  const swallowClick = useRef(false);
+
+  function startPress(e: React.PointerEvent) {
+    if (selectionMode || e.pointerType === "mouse") return; // desktop uses click / right-click
+    pressTimer.current = window.setTimeout(() => {
+      pressTimer.current = null;
+      swallowClick.current = true;
+      onActivate(m);
+    }, 430);
+  }
+  function endPress() {
+    if (pressTimer.current !== null) {
+      window.clearTimeout(pressTimer.current);
+      pressTimer.current = null;
+    }
+  }
+
+  function activate() {
+    if (swallowClick.current) {
+      swallowClick.current = false;
+      return;
+    }
+    if (selectionMode) onToggle(m.id);
+    else onActivate(m);
+  }
+
+  return (
+    <motion.div
+      role={selectionMode ? "checkbox" : "button"}
+      aria-checked={selectionMode ? isSel : undefined}
+      aria-label={`Message from ${titleCaseName(sender?.displayName ?? "Member")}`}
+      tabIndex={0}
+      initial={reduceMotion ? false : { opacity: 0, y: 8, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 480, damping: 34 }}
+      onClick={activate}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          activate();
+        }
+      }}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        if (!selectionMode) onActivate(m);
+      }}
+      onPointerDown={startPress}
+      onPointerUp={endPress}
+      onPointerLeave={endPress}
+      onPointerCancel={endPress}
+      onPointerMove={endPress}
+      className={cn(
+        "tg-bubble",
+        own ? "tg-bubble-own" : "tg-bubble-in",
+        own ? (runEnd ? "tg-tail-own" : "") : runEnd ? "tg-tail-in" : "",
+        isSel && "tg-bubble-sel",
+        hit && "tg-hit",
+        inFlight && "opacity-80",
+      )}
+      style={{ maxWidth: isGroup && !own ? "78%" : "82%" }}
+    >
+      {runStart && !own && isGroup && (
+        <p className="tg-sender" style={{ color: sender?.avatarColor ?? "var(--acc-deep)" }}>
+          {titleCaseName(sender?.displayName ?? "Member")}
+        </p>
+      )}
+
+      {m.forwardedFrom && (
+        <p className="tg-fwd">
+          <Forward className="h-3 w-3 shrink-0" aria-hidden />
+          Forwarded from {titleCaseName(m.forwardedFrom.senderName)}
+        </p>
+      )}
+
+      {m.parent && (
+        <button
+          type="button"
+          className="tg-quote"
+          onClick={(e) => {
+            e.stopPropagation();
+            onJumpTo(m.parent!.id);
+          }}
+          aria-label={`Jump to quoted message from ${titleCaseName(m.parent.senderName)}`}
+        >
+          <span className="tg-quote-bar" aria-hidden />
+          <span className="min-w-0">
+            <span className="tg-quote-name">{titleCaseName(m.parent.senderName)}</span>
+            <span className="tg-quote-snip">{m.parent.body || "📎 Attachment"}</span>
+          </span>
+        </button>
+      )}
+
+      {m.contextType === "RESULT_CARD" && m.context && <ResultCard ctx={m.context} own={own} />}
+      {m.contextType === "EVENT_CARD" && m.context && <EventCard ctx={m.context} own={own} />}
+      {m.contextType && m.contextType !== "RESULT_CARD" && m.contextType !== "EVENT_CARD" && (
+        <p
+          className="op-num px-0.5"
+          style={{
+            fontSize: "10px",
+            letterSpacing: "0.16em",
+            color: own ? "rgba(255,255,255,0.8)" : "var(--acc-deep)",
+            textTransform: "uppercase",
+            marginBottom: 4,
+          }}
+        >
+          {m.contextType.replace("_CARD", "").toLowerCase()}
+        </p>
+      )}
+
+      {m.attachment && <AttachmentView attachment={m.attachment} own={own} />}
+
+      {m.body ? (
+        <p className="tg-text">
+          {m.body}
+          <TgMeta own={own} inFlight={inFlight} read={!!m.readAt} time={fmtTime(m.sentAt)} />
+        </p>
+      ) : (
+        <div className="tg-meta-row">
+          <TgMeta own={own} inFlight={inFlight} read={!!m.readAt} time={fmtTime(m.sentAt)} />
+        </div>
+      )}
+    </motion.div>
+  );
+}
+
+/** "12:10 ✓" — the meta tucked into the last line, Telegram style */
+function TgMeta({ own, inFlight, read, time }: { own: boolean; inFlight: boolean; read: boolean; time: string }) {
+  return (
+    <span className="tg-meta-inline" aria-label={own ? `${time}, ${read ? "read" : "sent"}` : time}>
+      {time}
+      {own &&
+        (inFlight ? (
+          <Clock className="h-3 w-3" aria-hidden />
+        ) : read ? (
+          <CheckCheck className="h-3 w-3" style={{ color: "#b7f4dd" }} aria-hidden />
+        ) : (
+          <Check className="h-3 w-3" aria-hidden />
+        ))}
+    </span>
+  );
+}
+
+/* ---- the sleek bottom composer: media · pill input · mic → send ---- */
+function TelegramComposer({
+  onSend, sending, onAttach, onQuickPhoto, onVoiceTap, onFocus, attachLabel,
+}: {
+  onSend: (text: string) => void;
+  sending: boolean;
+  onAttach: () => void;
+  onQuickPhoto: () => void;
+  onVoiceTap: () => void;
+  onFocus: () => void;
+  attachLabel: string;
+}) {
+  const [text, setText] = useState("");
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const hasText = text.trim().length > 0;
+
+  function resize() {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 116)}px`;
+  }
+
+  function submit() {
+    const trimmed = text.trim();
+    if (!trimmed || sending) return;
+    onSend(trimmed);
+    setText("");
+    requestAnimationFrame(() => {
+      if (ref.current) ref.current.style.height = "auto";
+    });
+  }
+
+  return (
+    <div className="tg-composer">
+      <button type="button" className="tg-circle tg-media" onClick={onQuickPhoto} aria-label="Send a photo or media">
+        <ImagePlus className="h-[21px] w-[21px]" strokeWidth={2} />
+      </button>
+      <form
+        className="tg-input-pill"
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
+        }}
+      >
+        <label htmlFor="tg-composer" className="sr-only">
+          Write a message
+        </label>
+        <textarea
+          id="tg-composer"
+          ref={ref}
+          rows={1}
+          value={text}
+          placeholder="Message"
+          onFocus={onFocus}
+          onChange={(e) => {
+            setText(e.target.value);
+            resize();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              submit();
+            }
+          }}
+        />
+        <button type="button" className="tg-clip" onClick={onAttach} aria-label={attachLabel}>
+          <Paperclip className="h-[19px] w-[19px]" strokeWidth={2} />
+        </button>
+      </form>
+      <button
+        type="button"
+        className="tg-send"
+        onClick={() => (hasText || sending ? submit() : onVoiceTap())}
+        aria-label={hasText ? "Send message" : "Record a voice message"}
+      >
+        {sending ? (
+          <Loader2 className="h-[19px] w-[19px] animate-spin" aria-label="Sending" />
+        ) : hasText ? (
+          <Send className="h-[19px] w-[19px]" strokeWidth={2.2} />
+        ) : (
+          <Mic className="h-[20px] w-[20px]" strokeWidth={2.1} />
+        )}
+      </button>
+    </div>
+  );
+}
+
+/* ---- contact / group details sheet ---- */
+function ChatInfoSheet({
+  open, onClose, conv, me, online,
+}: {
+  open: boolean;
+  onClose: () => void;
+  conv: ThreadData["conversation"];
+  me: string;
+  online: boolean;
+}) {
+  const isGroup = conv.type !== "DIRECT";
+  const other = conv.participants.find((pp) => pp.userId !== me);
+  const title = isGroup ? conv.title ?? "Group" : titleCaseName(other?.displayName ?? "Conversation");
+  const subtitle = isGroup
+    ? `${conv.participants.length} members${conv.subject ? ` · ${conv.subject.name}` : conv.sectionLabel ? ` · ${conv.sectionLabel}` : ""}`
+    : online
+      ? "online"
+      : "last seen recently";
+
+  return (
+    <SheetShell open={open} onClose={onClose} label="Chat details">
+      <div className="px-5 pb-6 pt-2">
+        <div className="flex flex-col items-center gap-2 pb-4 text-center">
+          {isGroup ? (
+            <GroupAvatar conv={conv} size={76} />
+          ) : (
+            <InitialsAvatar name={title} color={other?.avatarColor} size={76} />
+          )}
+          <p className="font-bricolage mt-1 truncate text-[19px] font-extrabold leading-tight">{title}</p>
+          <p className="text-[12px]" style={{ color: "var(--muted-foreground)" }}>
+            {subtitle}
+          </p>
+        </div>
+        {isGroup ? (
+          <div className="overflow-hidden rounded-[1.1rem]" style={{ border: "1px solid var(--op-edge)" }}>
+            {conv.participants.map((pp, i) => (
+              <div
+                key={pp.userId}
+                className="flex items-center gap-3 px-3 py-2.5"
+                style={{
+                  background: "var(--card)",
+                  borderBottom: i < conv.participants.length - 1 ? "1px solid var(--op-edge)" : undefined,
+                }}
+              >
+                <InitialsAvatar name={pp.displayName} color={pp.avatarColor} size={36} />
+                <div className="min-w-0 flex-1 text-left">
+                  <p className="truncate text-[13.5px] font-bold">{titleCaseName(pp.displayName)}</p>
+                  <p className="truncate text-[11px]" style={{ color: "var(--acc-deep)" }}>
+                    {roleLabel(pp.role)}
+                  </p>
+                </div>
+                {pp.userId === me && <span className="op-chip">You</span>}
+              </div>
+            ))}
+          </div>
+        ) : (
+          other && (
+            <div className="rounded-[1.1rem] px-4 py-3 text-center" style={{ background: "var(--acc-soft)" }}>
+              <p className="text-[12.5px] font-semibold" style={{ color: "var(--acc-deep)" }}>
+                {roleLabel(other.role)}
+              </p>
+            </div>
+          )
+        )}
+      </div>
+    </SheetShell>
+  );
+}
+
+function roleLabel(role: string): string {
+  return role
+    .replace(/_/g, " ")
+    .toLowerCase()
+    .replace(/^./, (c) => c.toUpperCase());
+}
+
+/* ---- loading ghosts ---- */
+function TgHeaderGhost({ onBack }: { onBack: () => void }) {
+  return (
+    <>
+      <div className="tg-scrim-top" aria-hidden />
+      <header className="tg-head-row">
+        <div className="tg-col flex items-center gap-2">
+          <button type="button" className="tg-pill tg-circle" onClick={onBack} aria-label="Back to chats">
+            <ArrowLeft className="h-[22px] w-[22px]" strokeWidth={2.2} />
+          </button>
+          <span className="tg-pill tg-contact" aria-hidden>
+            <SkeletonBlock className="h-[38px] w-[38px] rounded-full" />
+            <span className="flex min-w-0 flex-1 flex-col gap-2 py-1">
+              <SkeletonBlock className="h-3 w-32" />
+              <SkeletonBlock className="h-2.5 w-20" />
+            </span>
+          </span>
+          <span className="tg-pill tg-actions" aria-hidden>
+            <SkeletonBlock className="h-[42px] w-[42px] rounded-full" />
+            <SkeletonBlock className="h-[42px] w-[42px] rounded-full" />
+          </span>
+        </div>
+      </header>
+    </>
+  );
+}
+
+function TgFeedGhost() {
+  return (
+    <div className="tg-col tg-feed-inner" aria-hidden>
+      <div className="flex justify-center py-2.5">
+        <SkeletonBlock className="h-6 w-24 rounded-full" />
+      </div>
+      <div className="space-y-3 pt-3">
+        <SkeletonBlock className="h-10 w-44 rounded-2xl" />
+        <SkeletonBlock className="ml-auto h-12 w-56 rounded-2xl" />
+        <SkeletonBlock className="h-10 w-40 rounded-2xl" />
+        <SkeletonBlock className="ml-auto h-14 w-60 rounded-2xl" />
+        <SkeletonBlock className="h-10 w-52 rounded-2xl" />
+      </div>
+    </div>
+  );
+}
+
+function TgComposerGhost() {
+  return (
+    <div className="tg-composer-zone" aria-hidden>
+      <div className="tg-col tg-composer-stack">
+        <div className="tg-composer">
+          <span className="tg-circle tg-media">
+            <ImagePlus className="h-[21px] w-[21px]" strokeWidth={2} />
+          </span>
+          <span className="tg-input-pill">
+            <SkeletonBlock className="h-10 flex-1 rounded-full" />
+          </span>
+          <span className="tg-send">
+            <Mic className="h-5 w-5" strokeWidth={2.1} />
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---- the group avatar for class / subject threads ---- */
 function GroupAvatar({ conv, size = 40 }: { conv: ThreadData["conversation"]; size?: number }) {
   if (conv.subject) {
     return (
@@ -1369,30 +2175,6 @@ function GroupAvatar({ conv, size = 40 }: { conv: ThreadData["conversation"]; si
       aria-hidden
     >
       <Users style={{ width: size * 0.44, height: size * 0.44 }} strokeWidth={1.9} />
-    </div>
-  );
-}
-
-function ThreadSkeleton() {
-  return (
-    <div className="flex flex-1 flex-col overflow-hidden gap-2" aria-hidden>
-      <div className="op-glass flex items-center gap-3 px-3 py-2.5" style={{ borderRadius: "1.5rem" }}>
-        <SkeletonBlock className="h-6 w-6 rounded-full" />
-        <SkeletonBlock className="h-11 w-11 rounded-[36%]" />
-        <div className="flex-1 space-y-2">
-          <SkeletonBlock className="h-3.5 w-36" />
-          <SkeletonBlock className="h-3 w-24" />
-        </div>
-      </div>
-      <div className="flex-1 space-y-3 px-2 py-4">
-        <SkeletonBlock className="mx-auto h-2.5 w-24 rounded-full" />
-        <SkeletonBlock className="h-9 w-44 rounded-[1.2rem]" />
-        <SkeletonBlock className="ml-auto h-12 w-56 rounded-[1.2rem]" />
-        <SkeletonBlock className="h-9 w-40 rounded-[1.2rem]" />
-        <SkeletonBlock className="ml-auto h-16 w-60 rounded-[1.2rem]" />
-        <SkeletonBlock className="h-9 w-52 rounded-[1.2rem]" />
-      </div>
-      <SkeletonBlock className="h-[68px] rounded-[1.75rem]" />
     </div>
   );
 }
@@ -1562,144 +2344,10 @@ function EventCard({ ctx, own }: { ctx: MsgContext; own: boolean }) {
   );
 }
 
-/* ============================== composer ============================== */
-
-function Composer({
-  replyTo, replyName, onCancelReply, onSend, sending, uploadState, onAttach,
-}: {
-  replyTo: ThreadMessage | null;
-  replyName: string | null;
-  onCancelReply: () => void;
-  onSend: (text: string) => void;
-  sending: boolean;
-  uploadState: { name: string; kind: "photo" | "file" } | null;
-  onAttach: () => void;
-}) {
-  const [text, setText] = useState("");
-  const ref = useRef<HTMLTextAreaElement>(null);
-  const hasText = text.trim().length > 0;
-
-  function resize() {
-    const el = ref.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 110)}px`;
-  }
-
-  function submit() {
-    const trimmed = text.trim();
-    if (!trimmed || sending) return;
-    onSend(trimmed);
-    setText("");
-    requestAnimationFrame(() => {
-      if (ref.current) ref.current.style.height = "auto";
-    });
-  }
-
-  return (
-    <div className="mt-2">
-      {replyTo && (
-        <div className="mb-1.5 flex items-center gap-2.5 rounded-[1.1rem] px-3 py-1.5" style={{ background: "var(--acc-soft)" }}>
-          <span className="h-8 w-[3px] shrink-0 rounded-full" style={{ background: "var(--acc)" }} aria-hidden />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[11px] font-bold" style={{ color: "var(--acc-deep)" }}>{replyName}</p>
-            <p className="truncate text-[11px]" style={{ color: "var(--muted-foreground)" }}>
-              {messageLabel(replyTo)}
-            </p>
-          </div>
-          <button
-            onClick={onCancelReply}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[color-mix(in_srgb,var(--acc)_12%,transparent)]"
-            aria-label="Cancel reply"
-          >
-            <X className="h-4 w-4" strokeWidth={2} />
-          </button>
-        </div>
-      )}
-
-      {uploadState && (
-        <div className="mb-1.5 flex items-center gap-2.5 rounded-[1.1rem] px-3 py-1.5" style={{ background: "var(--acc-soft)" }}>
-          <Loader2 className="h-4 w-4 shrink-0 animate-spin" style={{ color: "var(--acc-deep)" }} aria-label="Uploading" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[12px] font-semibold">{uploadState.kind === "photo" ? "Sending photo" : "Sending file"}</p>
-            <p className="op-num truncate" style={{ fontSize: "10px", color: "var(--muted-foreground)" }}>
-              {uploadState.name}
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* the composer — attach button · input · send button */}
-      <form
-        className="op-bar flex items-end gap-1.5 p-1.5"
-        style={{ borderRadius: "1.75rem" }}
-        onSubmit={(e) => {
-          e.preventDefault();
-          submit();
-        }}
-      >
-        <button
-          type="button"
-          onClick={onAttach}
-          className="op-gem-sm op-press flex shrink-0 items-center justify-center"
-          style={{
-            width: 44,
-            height: 44,
-            background: "color-mix(in srgb, var(--acc) 12%, var(--card))",
-            color: "var(--acc-deep)",
-          }}
-          aria-label="Attach photo or document"
-        >
-          <Plus className="h-[21px] w-[21px]" strokeWidth={2.2} />
-        </button>
-        <label htmlFor="chat-composer" className="sr-only">
-          Write a message
-        </label>
-        <textarea
-          id="chat-composer"
-          ref={ref}
-          rows={1}
-          value={text}
-          placeholder="Message"
-          onChange={(e) => {
-            setText(e.target.value);
-            resize();
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              submit();
-            }
-          }}
-          className="scroll-slim placeholder:text-muted-foreground op-input min-w-0 flex-1 resize-none text-[14.5px] font-medium leading-[1.45] outline-none"
-          style={{ padding: "0.8rem 1rem", maxHeight: 110, borderRadius: "1.35rem", color: "var(--foreground)" }}
-        />
-        <button
-          type="submit"
-          disabled={!hasText}
-          aria-label="Send message"
-          className="op-gem-sm op-press flex shrink-0 items-center justify-center disabled:opacity-40"
-          style={{
-            width: 44,
-            height: 44,
-            ...(hasText || sending ? {} : { filter: "saturate(0.3)" }),
-          }}
-        >
-          {sending ? (
-            <Loader2 className="h-[19px] w-[19px] animate-spin" />
-          ) : (
-            <Send className="h-[19px] w-[19px]" strokeWidth={2.2} />
-          )}
-        </button>
-      </form>
-    </div>
-  );
-}
-
 /* ============================== sheets ============================== */
 
 function ActionSheet({
-  message, me, onClose, onReply, onCopy, onForward, onDelete,
+  message, me, onClose, onReply, onCopy, onForward, onDelete, onSelect,
 }: {
   message: ThreadMessage | null;
   me: string | undefined;
@@ -1708,12 +2356,14 @@ function ActionSheet({
   onCopy: (m: ThreadMessage) => void;
   onForward: (m: ThreadMessage) => void;
   onDelete: (m: ThreadMessage) => void;
+  onSelect: (m: ThreadMessage) => void;
 }) {
   const own = !!message && message.senderId === me;
   const actions = [
     { key: "reply", icon: Reply, label: "Reply", danger: false, run: onReply },
     { key: "copy", icon: Copy, label: "Copy", danger: false, run: onCopy },
     { key: "forward", icon: Forward, label: "Forward", danger: false, run: onForward },
+    { key: "select", icon: ListChecks, label: "Select", danger: false, run: onSelect },
     ...(own ? [{ key: "delete", icon: Trash2, label: "Delete", danger: true, run: onDelete }] : []),
   ];
 
@@ -1724,18 +2374,18 @@ function ActionSheet({
           {/* mini preview of the tapped message */}
           <div className="mx-4 mb-3 rounded-[1rem] px-3 py-2.5" style={{ background: "var(--acc-soft)" }}>
             <p className="truncate text-[11px] font-bold" style={{ color: "var(--acc-deep)" }}>
-              You tapped
+              Message actions
             </p>
             <p className="mt-0.5 line-clamp-2-x text-[13px]" style={{ color: "var(--foreground)" }}>
               {messageLabel(message)}
             </p>
           </div>
-          <div className={cn("grid gap-2 px-4", actions.length === 4 ? "grid-cols-4" : "grid-cols-3")}>
+          <div className={cn("grid gap-2 px-4", actions.length === 5 ? "grid-cols-5" : "grid-cols-4")}>
             {actions.map((a) => (
               <button
                 key={a.key}
                 onClick={() => a.run(message)}
-                className="op-press flex flex-col items-center gap-1.5 rounded-[1.25rem] py-3"
+                className="op-press flex flex-col items-center gap-1.5 rounded-[1.1rem] py-3"
                 style={{
                   background: a.danger
                     ? "color-mix(in srgb, var(--danger) 9%, var(--card))"
@@ -1765,9 +2415,9 @@ function ActionSheet({
 }
 
 function ForwardSheet({
-  source, conversations, contacts, busy, onClose, onPickConversation, onPickUser,
+  sources, conversations, contacts, busy, onClose, onPickConversation, onPickUser,
 }: {
-  source: ThreadMessage | null;
+  sources: ThreadMessage[] | null;
   conversations: Conversation[];
   contacts: Contact[];
   busy: boolean;
@@ -1776,10 +2426,10 @@ function ForwardSheet({
   onPickUser: (userId: string) => void;
 }) {
   return (
-    <SheetShell open={!!source} onClose={onClose} label="Forward message">
-      {source && (
+    <SheetShell open={!!sources} onClose={onClose} label="Forward message">
+      {sources && (
         <ForwardSheetInner
-          source={source}
+          sources={sources}
           conversations={conversations}
           contacts={contacts}
           busy={busy}
@@ -1793,9 +2443,9 @@ function ForwardSheet({
 
 /** inner list — mounted fresh on every open so the search resets itself */
 function ForwardSheetInner({
-  source, conversations, contacts, busy, onPickConversation, onPickUser,
+  sources, conversations, contacts, busy, onPickConversation, onPickUser,
 }: {
-  source: ThreadMessage;
+  sources: ThreadMessage[];
   conversations: Conversation[];
   contacts: Contact[];
   busy: boolean;
@@ -1813,7 +2463,7 @@ function ForwardSheetInner({
       <div className="px-4 pb-2">
         <p className="font-bricolage text-[16px] font-extrabold">Forward to</p>
         <p className="mt-0.5 truncate text-[11.5px]" style={{ color: "var(--muted-foreground)" }}>
-          {messageLabel(source)}
+          {sources.length > 1 ? `${sources.length} messages` : messageLabel(sources[0])}
         </p>
       </div>
       <div className="px-4 pb-2">
@@ -1885,13 +2535,25 @@ function ForwardSheetInner({
 }
 
 function AttachSheet({
-  open, onClose, onPickPhoto, onPickDocument,
+  open, role, onClose, onPickPhoto, onPickDocument,
 }: {
   open: boolean;
+  role: string | null;
   onClose: () => void;
   onPickPhoto: () => void;
   onPickDocument: () => void;
 }) {
+  /* the document card speaks each role's language — students submit
+     homework, teachers review it, leadership circulates circulars */
+  const docLabel =
+    role === "STUDENT"
+      ? "Homework"
+      : role === "TEACHER" || role === "CLASS_TEACHER"
+        ? "Homework review"
+        : role === "DIRECTOR" || role === "ACADEMIC_ADMIN" || role === "SUPER_ADMIN"
+          ? "Circular"
+          : "Document";
+  const DocIcon = role === "STUDENT" ? BookOpen : FileText;
   return (
     <SheetShell open={open} onClose={onClose} label="Attach file">
       <div className="px-4 pb-5 pt-1.5">
@@ -1915,10 +2577,10 @@ function AttachSheet({
             style={{ background: "var(--acc-soft)" }}
           >
             <span className="op-gem">
-              <FileText className="h-[22px] w-[22px]" strokeWidth={1.9} />
+              <DocIcon className="h-[22px] w-[22px]" strokeWidth={1.9} />
             </span>
             <span className="text-[12.5px] font-bold" style={{ color: "var(--acc-deep)" }}>
-              Document
+              {docLabel}
             </span>
           </button>
         </div>
