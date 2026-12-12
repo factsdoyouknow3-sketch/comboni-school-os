@@ -1,3 +1,57 @@
+# v7.4 STUDENT LIGHT HOME — LAST REVERT + SMOKED GLASS GALLERY BAR + CRYSTALLINE NEWS — DEPLOYED + LIVE-VERIFIED 2026-12-12 (function v37, deployment 2131779914970595328)
+User: "Modify ONLY three specific elements … leaving all other elements,
+layout, icons, text, and claymorphic buttons completely untouched" (ref
+screenshot 7a411370.jpg = the v7.3 light home). CHANGED (exactly 1 path,
+src/app/globals.css only — light-mode Student Home): (1) LAST card
+REVERTED teal → original deep lavender glass matching the AVERAGE slab:
+9.5 block restored to pre-v7.3 lavender body (#fdfcff→#f6effd→#eee1fb +
+violet radials) + 2px violet rims + added white gloss radial + violet
+ambient glow 0 0 36px -12px; .text-muted-foreground #0f766e → #6d28d9;
+NEW .op-num #5b21b6 (deep violet numeral matching AVERAGE's dim-holo);
+base .pr-gem-magenta-v7 (only used by StudentHome) reverted to original
+magenta-purple gloss #f5c2ff→#d946ef→#a21caf→#86198f (dark .dark override
+untouched). (2) GALLERY caption bar v9 liquid-white → high-contrast dark
+smoked glass: rgba(15,23,42,.6→.7) slate-obsidian gradient, blur(16px)
+saturate(1.45), crisp glowing 1px top specular white rim (inset 0 1px
+rgba(255,255,255,.95) + 18px white glow), deep ambient drop; .text-white
+luminous white glow text; chip → golden-lit glass pill (#ffe9ad text,
+#fcd34d svg icon, champagne borders). (3) NEWS card frosted upgrade:
+blur(18px) saturate(1.5), richer 3-layer translucent gradient + champagne
+radial + white gloss, NEW ::before multi-layered crystalline rim (1px
+iridescent champagne ring via mask-composite: white→#fde68a→gold→white
+gradient + drop-shadow 0 0 6px rgba(253,230,138,.45)), ambient gold glow
+shadow, border .35; label #a1741e → #8a6315, title #443f38 → #2e2a22,
+chip → crystalline champagne pill #6d510f. PRISTINE (untouched): news gem
+gold clay button, Top 50 FAB, hero, ring, FREE DAY, AVERAGE, Due tile,
+archipelago gems, dock, dark mode + News page + School page (all rules
+:root:not(.dark) scoped; classes grep-verified exclusive to
+student-home.tsx). VERIFIED LOCAL: agent-browser light home (lavender
+LAST + purple medal + violet numeral; dark smoked bar + gold badge +
+white title + pixel-confirmed 1px white rim; frosted news + ring +
+Top 50) + dark home byte-same (plain caption, charcoal news, dark violet
+LAST) + News page + School page clean; lint = 27k pre-existing
+project-wide warnings untouched (CSS-only change). PIPELINE (v7.3
+runbook): cp 1 file → repo-stage → prisma generate → next build BUILD_ID
+IhQpxgc0Ft0eZIA9nR37u (first ring pass too faint per VLM — strengthened
+ring stops +0.2-0.25 alpha & glow 4px/.3→6px/.45, border .28→.35,
+gallery rim .9→.95 + glow 16px/.16→18px/.22; rebuilt BUILD_ID
+lOMs6mQ7zmsBDvItmCZyz) → GOTCHA: repo-stage/db vanished (was never a
+real repo-stage dir in git; assemble silently skips missing db — ALWAYS
+mkdir deploy-stage/db + git show da5100c:db/custom.db (md5 76c2383a
+clean 31 msgs; NOT da5100c:.deploy-prep/deploy-stage/db/custom.db which
+is a different 66b19025 file)) → assemble-v70.py (2229 files 166.0MB) →
+cloud-sim smoke (env -u DATABASE_URL PORT=3124: / 200, login 200,
+student/home 200, /dev/shm/comboni writable-copy OK) → zcode-site deploy
+→ first deploy v36 2131778979133292544 (byte-match but ring faint),
+strengthened + redeploy v37 2131779914970595328. VERIFIED LIVE: both CSS
+chunks BYTE-MATCH stage (2z2sqvzm37d50.css + 3ad9z9drforup.css); live
+agent-browser E2E student light home: lavender LAST + purple medal +
+purple metrics, smoked glass gallery bar + gold badge + white title,
+frosted news + crystalline ring (pixel-scan confirmed: champagne
+(237,221,173) hairline + white (255,255,254) specular line at the edge)
++ floating Top 50 + 0 page errors; live dark home: dark violet LAST,
+plain gallery caption, charcoal news card — untouched. db ships clean v6.9
+(76c2383a).
 # v7.3 STUDENT LIGHT HOME GLASS REFINEMENT — DEPLOYED + LIVE-VERIFIED 2026-12-12 (function v35, deployment 2131759747313987584)
 User: "Student Mode — Light Mode Home View UI Refinement" — strict scope:
 Student Mode + Light Mode + Home tab ONLY; no dark-mode / teacher /

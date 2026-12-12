@@ -4176,18 +4176,18 @@ header .topbar-crest::before { inset: -6px; }
     inset -4px -6px 10px rgba(0, 0, 0, .5),
     0 6px 16px -4px rgba(139, 92, 246, .45);
 }
-/* teal-cyan gloss — the last-result badge (fresh accent; keeps the metric
-   cards unique: violet Average · teal Last · peach Due) */
+/* magenta-purple gloss — the last-result badge (reverted to its original
+   deep purple clay, matching the violet AVERAGE family) */
 .pr-gem-magenta-v7 {
   border-radius: 16px;
   color: #fff;
-  background: linear-gradient(146deg, #a7f3e5 0%, #2dd4bf 34%, #0d9488 68%, #115e59 100%);
-  border: 1px solid rgba(15, 118, 110, .5);
+  background: linear-gradient(146deg, #f5c2ff 0%, #d946ef 34%, #a21caf 68%, #86198f 100%);
+  border: 1px solid rgba(112, 26, 117, .45);
   box-shadow:
-    inset 0 2.5px 0 rgba(255, 255, 255, .6),
-    inset 2px 2px 5px rgba(255, 255, 255, .35),
-    inset -4px -6px 10px rgba(19, 78, 74, .42),
-    0 6px 14px -4px rgba(20, 184, 166, .55);
+    inset 0 2.5px 0 rgba(255, 255, 255, .55),
+    inset 2px 2px 5px rgba(255, 255, 255, .32),
+    inset -4px -6px 10px rgba(74, 4, 78, .4),
+    0 6px 14px -4px rgba(217, 70, 239, .55);
 }
 .dark .pr-gem-magenta-v7 {
   background: linear-gradient(146deg, #a21caf 0%, #86198f 38%, #701a75 70%, #4a0d50 100%);
@@ -4387,24 +4387,49 @@ header .topbar-crest::before { inset: -6px; }
     radial-gradient(52% 82% at 88% 58%, rgba(212, 175, 55, .09), transparent 72%);
 }
 
-/* —— THE NEWS CARD — a clean frosted-glass plate with a champagne hairline —— */
+/* —— THE NEWS CARD — a premium luminous frosted-glass plate with a delicate
+   multi-layered crystalline rim and soft glowing ambient shadows —— */
 :root:not(.dark) .pr-news-card-v8 {
   background:
-    radial-gradient(130% 90% at 100% 0%, rgba(212, 175, 55, .13) 0%, rgba(212, 175, 55, 0) 55%),
-    linear-gradient(165deg, rgba(255, 255, 255, .8) 0%, rgba(255, 253, 246, .66) 52%, rgba(253, 249, 238, .58) 100%);
-  -webkit-backdrop-filter: blur(10px) saturate(1.35);
-  backdrop-filter: blur(10px) saturate(1.35);
-  border: 1px solid rgba(212, 175, 55, .25);
+    radial-gradient(140% 100% at 100% 0%, rgba(212, 175, 55, .18) 0%, rgba(212, 175, 55, 0) 55%),
+    radial-gradient(120% 130% at 0% 100%, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(165deg, rgba(255, 255, 255, .78) 0%, rgba(255, 253, 246, .62) 52%, rgba(253, 249, 238, .52) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  border: 1px solid rgba(212, 175, 55, .35);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .85),
+    inset 0 1px 0 rgba(255, 255, 255, .9),
     0 1px 2px rgba(15, 23, 42, .05),
-    0 10px 26px -12px rgba(15, 23, 42, .16),
-    0 24px 48px -24px rgba(180, 130, 40, .16);
+    0 12px 30px -12px rgba(15, 23, 42, .18),
+    0 28px 56px -24px rgba(180, 130, 40, .22),
+    0 0 42px -14px rgba(212, 175, 55, .3);
+}
+/* the delicate multi-layered crystalline rim — an iridescent champagne
+   hairline ring floating just outside the border */
+:root:not(.dark) .pr-news-card-v8::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(215deg,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(253, 230, 138, .85) 24%,
+    rgba(212, 175, 55, .5) 50%,
+    rgba(255, 255, 255, .2) 74%,
+    rgba(254, 243, 199, .75) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  filter: drop-shadow(0 0 6px rgba(253, 230, 138, .45));
+  pointer-events: none;
+  z-index: 2;
 }
 /* a soft, slower light sweep across the glass */
 :root:not(.dark) .pr-news-card-v8.dim-sheen::after {
-  width: 32%;
-  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .48), transparent);
+  width: 34%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .55), transparent);
 }
 
 /* the news gem — a refined champagne-glass crystal */
@@ -4417,22 +4442,27 @@ header .topbar-crest::before { inset: -6px; }
     0 6px 14px -6px rgba(180, 130, 40, .42);
 }
 
-/* the "News" wordmark — muted champagne ink */
+/* the "News" wordmark — deep champagne ink, sharply integrated on the glass */
 :root:not(.dark) .pr-news-label-v8 {
-  color: #a1741e;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, .5);
+  color: #8a6315;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .55);
 }
 
-/* the headline — warm charcoal ink on glass */
-:root:not(.dark) .pr-news-title-v8 { color: #443f38; }
+/* the headline — deep warm ink, high-contrast on the frosted glass */
+:root:not(.dark) .pr-news-title-v8 {
+  color: #2e2a22;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
+}
 
-/* the category capsule — a minimal champagne-glass pill */
+/* the category capsule — a crystalline champagne-glass pill with deep ink */
 :root:not(.dark) .pr-news-chip-v8 {
-  background: rgba(212, 175, 55, .15);
-  border: 1px solid rgba(212, 175, 55, .32);
-  color: #8a6a17;
-  text-shadow: none;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55);
+  background: linear-gradient(180deg, rgba(212, 175, 55, .2) 0%, rgba(212, 175, 55, .12) 100%);
+  border: 1px solid rgba(212, 175, 55, .42);
+  color: #6d510f;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .6),
+    0 2px 5px -2px rgba(180, 130, 40, .35);
 }
 
 /* —— THE GALLERY CARD — borderless, the photo straight on the canvas
@@ -4453,27 +4483,43 @@ header .topbar-crest::before { inset: -6px; }
     rgba(15, 17, 21, .16) 45%,
     rgba(15, 17, 21, .6) 100%);
 }
-/* the liquid-glass caption bar — frosted strip floating over the photo */
+/* the caption bar — high-contrast dark smoked glass: deep translucent
+   slate-obsidian under a crisp, glowing 1px top specular white rim,
+   mirroring the premium glass depth of the evening surface */
 :root:not(.dark) .pr-gal-cap-v9 {
   padding: 5px 10px;
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .4) 0%, rgba(255, 255, 255, .16) 100%);
-  -webkit-backdrop-filter: blur(12px) saturate(1.5);
-  backdrop-filter: blur(12px) saturate(1.5);
-  border: 1px solid rgba(255, 255, 255, .5);
+  background: linear-gradient(180deg, rgba(15, 23, 42, .6) 0%, rgba(15, 23, 42, .7) 100%);
+  -webkit-backdrop-filter: blur(16px) saturate(1.45);
+  backdrop-filter: blur(16px) saturate(1.45);
+  border: 1px solid rgba(255, 255, 255, .16);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .65),
-    0 8px 22px -8px rgba(15, 23, 42, .4);
+    inset 0 1px 0 rgba(255, 255, 255, .95),
+    inset 0 -1px 0 rgba(255, 255, 255, .07),
+    0 1px 2px rgba(15, 23, 42, .3),
+    0 10px 26px -10px rgba(15, 23, 42, .6),
+    0 0 18px -5px rgba(255, 255, 255, .22);
 }
-:root:not(.dark) .pr-gal-cap-v9 > .text-white { text-shadow: 0 1px 3px rgba(15, 23, 42, .45); }
-/* the gallery chip — a translucent liquid-glass pill inside the strip */
-:root:not(.dark) .pr-gal-chip-v8 {
-  background: rgba(255, 255, 255, .26);
-  border: 1px solid rgba(255, 255, 255, .42);
+/* the album title — luminous white with a soft glow */
+:root:not(.dark) .pr-gal-cap-v9 > .text-white {
   color: #fff;
-  text-shadow: 0 1px 2px rgba(15, 23, 42, .4);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45);
+  text-shadow:
+    0 1px 2px rgba(2, 6, 23, .65),
+    0 0 12px rgba(255, 255, 255, .3);
 }
+/* the gallery chip — a golden-lit glass pill inside the smoked bar */
+:root:not(.dark) .pr-gal-chip-v8 {
+  background: linear-gradient(180deg, rgba(253, 230, 138, .24) 0%, rgba(255, 255, 255, .07) 100%);
+  border: 1px solid rgba(253, 230, 138, .4);
+  color: #ffe9ad;
+  text-shadow:
+    0 1px 2px rgba(2, 6, 23, .6),
+    0 0 10px rgba(253, 230, 138, .5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .4),
+    inset 0 -2px 4px rgba(120, 53, 15, .25);
+}
+:root:not(.dark) .pr-gal-chip-v8 svg { color: #fcd34d; }
 /* the peeking photo — whisper-edged in light mode */
 .pr-gal-peek-v8 { border: 1px solid var(--op-edge); box-shadow: var(--op-e1); }
 :root:not(.dark) .pr-gal-peek-v8 {
@@ -4615,23 +4661,27 @@ header .topbar-crest::before { inset: -6px; }
     0 0 14px -4px rgba(139, 92, 246, .55);
 }
 
-/* —— 9.5 the step tiles — fresh teal (LAST) & peach (DUE) under bold rims.
-   Teal replaces the old lavender so no metric card repeats a colour:
-   violet Average · teal Last · peach Due. —— */
+/* —— 9.5 the step tiles — lavender (LAST) & peach (DUE) under bold rims.
+   LAST is back to its original deep lavender glass, matching the exact
+   violet aesthetic and depth of the AVERAGE slab beside it:
+   violet Average · lavender Last · peach Due. —— */
 :root:not(.dark) .pr-card-lavender-v7 {
   background:
-    linear-gradient(115deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 40%),
-    radial-gradient(120% 100% at 0% 0%, #e8faf7 0%, rgba(232, 250, 247, 0) 55%),
-    radial-gradient(110% 120% at 100% 100%, rgba(20, 184, 166, .17) 0%, rgba(20, 184, 166, 0) 55%),
-    linear-gradient(178deg, #fcffff 0%, #effaf8 58%, #e0f4f1 100%);
-  border: 2px solid rgba(13, 148, 136, .45);
-  border-top: 2px solid rgba(45, 212, 191, .8);
+    radial-gradient(56% 42% at 18% 22%, rgba(255, 255, 255, .6), transparent 72%),
+    radial-gradient(120% 100% at 0% 0%, #f6effe 0%, rgba(246, 239, 254, 0) 55%),
+    radial-gradient(110% 120% at 100% 100%, rgba(168, 85, 247, .22) 0%, rgba(168, 85, 247, 0) 55%),
+    linear-gradient(178deg, #fdfcff 0%, #f6effd 58%, #eee1fb 100%);
+  border: 2px solid rgba(139, 92, 246, .5);
+  border-top: 2px solid rgba(167, 139, 250, .8);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .95),
-    0 8px 20px -9px rgba(13, 148, 136, .42),
-    0 2px 5px -2px rgba(13, 148, 136, .2);
+    0 8px 20px -9px rgba(139, 92, 246, .44),
+    0 2px 5px -2px rgba(139, 92, 246, .2),
+    0 0 36px -12px rgba(139, 92, 246, .35);
 }
-:root:not(.dark) .pr-card-lavender-v7 .text-muted-foreground { color: #0f766e; }
+:root:not(.dark) .pr-card-lavender-v7 .text-muted-foreground { color: #6d28d9; }
+/* the big LAST numeral — deep violet ink matching the AVERAGE numeral */
+:root:not(.dark) .pr-card-lavender-v7 .op-num { color: #5b21b6; }
 :root:not(.dark) .pr-card-peach-v7 {
   background:
     linear-gradient(115deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 40%),
