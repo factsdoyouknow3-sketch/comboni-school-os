@@ -1,3 +1,30 @@
+# v7.1 TELEGRAM ACTIVE CHAT — BUILT + LOCAL-VERIFIED 2026-12-12 ~13:30 +03, NOT YET DEPLOYED
+User task: refactor the opened-conversation view (Student/Teacher/Director) into a
+full-screen Telegram-style chat. WHAT CHANGED (vs live v6.9, exactly 2 paths):
+(1) src/components/screens/chat.tsx — the conversation view (ConversationView/
+Thread/Composer) was replaced by ActiveChatPortal: a fixed z-80 createPortal
+takeover (slides in/out from the right) with split floating header pills (back
+circle + contact pill + search/⋮ pill), doodle-wallpaper SVG pattern, Telegram
+bubbles (own #10895e light / #168f63 dark, 16px radius, 5px tail on run-end,
+inline time+ticks in the last text line, 3px same-sender / 12px sender-change
+gaps), group sender names inside bubbles + bottom-anchored avatar rail, date
+pills, in-chat search (counter + match rings + jump/flash), Telegram composer
+(media btn + pill input with paperclip + mic→send circle), Chat info sheet,
+⋮ role menus (student: Top 50 · staff: New announcement), role-labeled attach
+sheet (Homework/Homework review/Circular), multi-select mode (batch copy/
+forward/delete), reply-quote jump+flash, long-press/right-click action sheet
+(Reply/Copy/Forward/Select/Delete), Escape layering (menu→search→selection→
+back, sheets own their Escape), visualViewport keyboard handling (composer
+stays above keyboard, feed auto-scrolls). SheetShell z 60/70→90/95 (above
+overlay 80; Toaster 100 still above). (2) src/app/globals.css +~205 lines of
+tg-* styles (append-only). Chat list / inbox / contacts UNTOUCHED. Fixtures
+sent during local QA live in the dev db (a few student test messages —
+harmless). VERIFIED LOCALLY (agent-browser E2E all 3 roles + dark + desktop
+1280 + edge cases: empty chat, contacts directory, long-word wrap, rapid
+open/close, textarea growth, Shift+Enter, right-click menu; VLM visual passes;
+lint chat.tsx clean). LIVE SITE: still v6.9 rollback (function v32) — deploy
+of v7.1 needs the full repo-stage pipeline when requested.
+
 # Comboni School OS — Deployment Runbook
 
 ## ROLLBACK — v7.0 NEWSROOM FULLY REVERTED, LIVE 2026-12-12 04:35 +08 (function v32, deployment 2131487966535643136)

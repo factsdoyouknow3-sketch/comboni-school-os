@@ -1,0 +1,1932 @@
+     1→"use client";
+     2→
+     3→import { useEffect, useMemo, useRef, useState } from "react";
+     4→import { createPortal } from "react-dom";
+     5→import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+     6→import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+     7→import {
+     8→  BookOpen, CalendarHeart, CalendarDays, Check, CheckCheck, ChevronLeft, ChevronRight, Clock,
+     9→  Copy, Download, FileText, Forward, ImagePlus, Inbox, Loader2, MapPin, MessageSquare,
+    10→  Plus, Reply, Search, Send, Trash2, Users, X,
+    11→} from "lucide-react";
+    12→import { api, getClientSessionToken, useNav } from "@/lib/store";
+    13→import {
+    14→  EmptyState, ErrorState, InitialsAvatar, SkeletonBlock, SubjectIcon, titleCaseName,
+    15→} from "@/components/school/atoms";
+    16→import { useToast } from "@/hooks/use-toast";
+    17→import { cn } from "@/lib/utils";
+    18→
+    19→/* ============================== types ============================== */
+    20→
+    21→type SubjectRef = { id: string; name: string; code: string; color: string; icon: string };
+    22→type PersonRef = { id: string; displayName: string; avatarColor: string | null; role: string };
+    23→type Attachment = { id: string; name: string; mime: string; size: number };
+    24→
+    25→type Conversation = {
+    26→  id: string;
+    27→  type: "DIRECT" | "CLASS_GROUP" | "SUBJECT_GROUP";
+    28→  title: string | null;
+    29→  subject: SubjectRef | null;
+    30→  sectionId: string | null;
+    31→  other: PersonRef | null;
+    32→  participantCount: number;
+    33→  unreadCount?: number;
+    34→  lastMessage: {
+    35→    body: string; senderId: string; senderName: string; sentAt: string;
+    36→    hasContext: boolean; hasAttachment: boolean; attachment: Attachment | null;
+    37→  } | null;
+    38→  unread: boolean;
+    39→};
+    40→
+    41→type Contact = {
+    42→  userId: string;
+    43→  displayName: string;
+    44→  role: string;
+    45→  avatarColor: string | null;
+    46→  sectionLabel: string;
+    47→  isTeacher: boolean;
+    48→};
+    49→
+    50→type MsgContext = Partial<{
+    51→  subject: string; assessment: string; score: number; maxScore: number;
+    52→  date: string; student: string; color: string; title: string; location: string;
+    53→}>;
+    54→
+    55→type ThreadMessage = {
+    56→  id: string;
+    57→  senderId: string;
+    58→  body: string;
+    59→  contextType: string | null;
+    60→  context: MsgContext | null;
+    61→  parentId: string | null;
+    62→  parent: { id: string; body: string; senderName: string } | null;
+    63→  forwardedFromId: string | null;
+    64→  forwardedFrom: { id: string; body: string; senderName: string } | null;
+    65→  attachmentId: string | null;
+    66→  attachment: Attachment | null;
+    67→  sentAt: string;
+    68→  readAt: string | null;
+    69→};
+    70→
+    71→type ThreadData = {
+    72→  conversation: {
+    73→    id: string;
+    74→    type: string;
+    75→    title: string | null;
+    76→    subject: SubjectRef | null;
+    77→    sectionLabel: string | null;
+    78→    participants: { userId: string; displayName: string; avatarColor: string | null; role: string; studentId: string | null }[];
+    79→  };
+    80→  messages: ThreadMessage[];
+    81→  me: string;
+    82→};
+    83→
+    84→type Boot = { user: { id: string; role: string; displayName: string; avatarColor: string | null } };
+    85→
+    86→type ChatView = "chats" | "contacts" | "conversation";
+    87→
+    88→/* ============================== helpers ============================== */
+    89→
+    90→/** Telegram-emerald bubble — one solid deep green, white ink (readable light + dark) */
+    91→const MINE_BUBBLE = "#047857";
+    92→
+    93→function firstName(displayName: string): string {
+    94→  const parts = displayName.trim().split(/\s+/);
+    95→  if (parts.length > 1 && /^(mr|mrs|ms|dr|sr|fr|prof)$/i.test(parts[0].replace(/\./g, ""))) return parts[1];
+    96→  return parts[0] ?? displayName;
+    97→}
+    98→
+    99→function sameDay(a: Date, b: Date): boolean {
+   100→  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+   101→}
+   102→
+   103→function dayLabel(d: Date): string {
+   104→  const now = new Date();
+   105→  if (sameDay(d, now)) return "Today";
+   106→  const yesterday = new Date(now);
+   107→  yesterday.setDate(now.getDate() - 1);
+   108→  if (sameDay(d, yesterday)) return "Yesterday";
+   109→  return d.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+   110→}
+   111→
+   112→/** "14:02" — Telegram-style compact stamp */
+   113→function fmtTime(iso: string): string {
+   114→  return new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+   115→}
+   116→
+   117→/** chats-list stamp: "14:02" today · "Yesterday" · "Sep 12" */
+   118→function listTime(iso: string): string {
+   119→  const d = new Date(iso);
+   120→  const now = new Date();
+   121→  if (sameDay(d, now)) return fmtTime(iso);
+   122→  const yesterday = new Date(now);
+   123→  yesterday.setDate(now.getDate() - 1);
+   124→  if (sameDay(d, yesterday)) return "Yesterday";
+   125→  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+   126→}
+   127→
+   128→function fmtCardDate(value: string): string {
+   129→  const d = new Date(value);
+   130→  if (Number.isNaN(d.getTime())) return value;
+   131→  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+   132→}
+   133→
+   134→function fmtSize(bytes: number): string {
+   135→  if (bytes < 1024) return `${bytes} B`;
+   136→  if (bytes < 1024 * 1024) return `${Math.round(bytes / 102.4) / 10} KB`;
+   137→  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+   138→}
+   139→
+   140→function convTitle(c: Conversation): string {
+   141→  if (c.type === "DIRECT") return c.other ? titleCaseName(c.other.displayName) : "Conversation";
+   142→  return c.title ?? "Conversation";
+   143→}
+   144→
+   145→function contactSubtitle(c: Contact): string {
+   146→  if (c.isTeacher) return `${c.sectionLabel} Teacher`;
+   147→  if (c.role === "STUDENT") return `Grade ${c.sectionLabel}`;
+   148→  return c.sectionLabel; // Director · Principal · Academic Office
+   149→}
+   150→
+   151→function previewText(c: Conversation, me: string | undefined): string {
+   152→  const lm = c.lastMessage;
+   153→  if (!lm) return "Tap to start chatting";
+   154→  let prefix = "";
+   155→  if (lm.senderId === me) prefix = "You: ";
+   156→  else if (c.type !== "DIRECT" && lm.senderName) prefix = `${firstName(titleCaseName(lm.senderName))}: `;
+   157→  if (lm.hasAttachment) {
+   158→    const a = lm.attachment;
+   159→    if (a?.mime.startsWith("image/")) return `${prefix}📎 Photo`;
+   160→    return `${prefix}📎 ${a?.name ?? "File"}`;
+   161→  }
+   162→  if (!lm.body) return `${prefix}📎 Attachment`;
+   163→  return prefix + lm.body;
+   164→}
+   165→
+   166→/** a one-line label for a message (reply previews, forward previews, menus) */
+   167→function messageLabel(m: ThreadMessage): string {
+   168→  if (m.body) return m.body.slice(0, 120);
+   169→  if (m.attachment) return m.attachment.mime.startsWith("image/") ? "📎 Photo" : `📎 ${m.attachment.name}`;
+   170→  return "Message";
+   171→}
+   172→
+   173→/** fetch a file as an auth'd blob URL (works even when cookies are blocked in iframes) */
+   174→function useFileUrl(fileId: string | null | undefined): { url: string | null; loading: boolean } {
+   175→  const [url, setUrl] = useState<string | null>(null);
+   176→  const [loading, setLoading] = useState(false);
+   177→  useEffect(() => {
+   178→    let alive = true;
+   179→    let created: string | null = null;
+   180→    if (!fileId) return;
+   181→    const token = getClientSessionToken();
+   182→    void (async () => {
+   183→      setUrl(null);
+   184→      setLoading(true);
+   185→      try {
+   186→        const res = await fetch(`/api/files/${fileId}`, { headers: token ? { "x-session-token": token } : {} });
+   187→        if (!res.ok) throw new Error("unavailable");
+   188→        const blob = await res.blob();
+   189→        if (!alive) return;
+   190→        created = URL.createObjectURL(blob);
+   191→        setUrl(created);
+   192→      } catch {
+   193→        /* stays null — the tile shows a fallback */
+   194→      } finally {
+   195→        if (alive) setLoading(false);
+   196→      }
+   197→    })();
+   198→    return () => {
+   199→      alive = false;
+   200→      if (created) URL.revokeObjectURL(created);
+   201→    };
+   202→  }, [fileId]);
+   203→  return { url: fileId ? url : null, loading: fileId ? loading : false };
+   204→}
+   205→
+   206→async function downloadAttachment(a: Attachment, onError: () => void): Promise<void> {
+   207→  try {
+   208→    const token = getClientSessionToken();
+   209→    const res = await fetch(`/api/files/${a.id}`, { headers: token ? { "x-session-token": token } : {} });
+   210→    if (!res.ok) throw new Error("download failed");
+   211→    const blob = await res.blob();
+   212→    const url = URL.createObjectURL(blob);
+   213→    const link = document.createElement("a");
+   214→    link.href = url;
+   215→    link.download = a.name;
+   216→    document.body.appendChild(link);
+   217→    link.click();
+   218→    link.remove();
+   219→    setTimeout(() => URL.revokeObjectURL(url), 5000);
+   220→  } catch {
+   221→    onError();
+   222→  }
+   223→}
+   224→
+   225→async function copyText(text: string, onDone: (ok: boolean) => void): Promise<void> {
+   226→  try {
+   227→    await navigator.clipboard.writeText(text);
+   228→    onDone(true);
+   229→    return;
+   230→  } catch {
+   231→    // clipboard API blocked (iframe) — textarea fallback
+   232→  }
+   233→  try {
+   234→    const ta = document.createElement("textarea");
+   235→    ta.value = text;
+   236→    ta.setAttribute("readonly", "");
+   237→    ta.style.position = "fixed";
+   238→    ta.style.opacity = "0";
+   239→    document.body.appendChild(ta);
+   240→    ta.select();
+   241→    const ok = document.execCommand("copy");
+   242→    ta.remove();
+   243→    onDone(ok);
+   244→  } catch {
+   245→    onDone(false);
+   246→  }
+   247→}
+   248→
+   249→/* ============================== shared bits ============================== */
+   250→
+   251→function ConvAvatar({ conv, size = 44 }: { conv: Conversation; size?: number }) {
+   252→  if (conv.type === "DIRECT" && conv.other) {
+   253→    return <InitialsAvatar name={conv.other.displayName} color={conv.other.avatarColor} size={size} />;
+   254→  }
+   255→  if (conv.type === "SUBJECT_GROUP" && conv.subject) {
+   256→    return (
+   257→      <div
+   258→        className="flex shrink-0 items-center justify-center rounded-[36%] text-white"
+   259→        style={{
+   260→          width: size,
+   261→          height: size,
+   262→          background: conv.subject.color,
+   263→        }}
+   264→        aria-hidden
+   265→      >
+   266→        <SubjectIcon icon={conv.subject.icon} style={{ width: size * 0.46, height: size * 0.46 }} />
+   267→      </div>
+   268→    );
+   269→  }
+   270→  return (
+   271→    <div
+   272→      className="flex shrink-0 items-center justify-center rounded-[36%] text-white"
+   273→      style={{
+   274→        width: size,
+   275→        height: size,
+   276→        background: "var(--acc)",
+   277→      }}
+   278→      aria-hidden
+   279→    >
+   280→      <Users style={{ width: size * 0.44, height: size * 0.44 }} strokeWidth={1.9} />
+   281→    </div>
+   282→  );
+   283→}
+   284→
+   285→/** opaline glass bottom sheet used by message actions / forwarding / attachments */
+   286→function SheetShell({
+   287→  open, onClose, label, children,
+   288→}: {
+   289→  open: boolean; onClose: () => void; label: string; children: React.ReactNode;
+   290→}) {
+   291→  useEffect(() => {
+   292→    if (!open) return;
+   293→    const onKey = (e: KeyboardEvent) => {
+   294→      if (e.key === "Escape") onClose();
+   295→    };
+   296→    window.addEventListener("keydown", onKey);
+   297→    return () => window.removeEventListener("keydown", onKey);
+   298→  }, [open, onClose]);
+   299→
+   300→  if (typeof document === "undefined") return null;
+   301→  return createPortal(
+   302→    <AnimatePresence>
+   303→      {open && (
+   304→        <>
+   305→          <motion.div
+   306→            className="fixed inset-0 z-[60] bg-black/45"
+   307→            initial={{ opacity: 0 }}
+   308→            animate={{ opacity: 1 }}
+   309→            exit={{ opacity: 0 }}
+   310→            onClick={onClose}
+   311→            aria-hidden
+   312→          />
+   313→          <motion.div
+   314→            role="dialog"
+   315→            aria-modal="true"
+   316→            aria-label={label}
+   317→            className="op-sheet fixed inset-x-0 bottom-0 z-[70] mx-auto w-full max-w-xl overflow-hidden"
+   318→            initial={{ y: "104%" }}
+   319→            animate={{ y: 0 }}
+   320→            exit={{ y: "104%" }}
+   321→            transition={{ type: "spring", stiffness: 380, damping: 36 }}
+   322→          >
+   323→            <div className="mx-auto mt-2.5 h-1 w-10 rounded-full" style={{ background: "var(--op-edge-strong)" }} aria-hidden />
+   324→            {children}
+   325→          </motion.div>
+   326→        </>
+   327→      )}
+   328→    </AnimatePresence>,
+   329→    document.body,
+   330→  );
+   331→}
+   332→
+   333→/* ============================== ChatScreen ============================== */
+   334→
+   335→export function ChatScreen({ embedded = false }: { embedded?: boolean }) {
+   336→  const nav = useNav();
+   337→  const { toast } = useToast();
+   338→  const qc = useQueryClient();
+   339→
+   340→  const [view, setView] = useState<ChatView>("chats");
+   341→  const [selectedId, setSelectedId] = useState<string | null>(null);
+   342→  const [appliedParam, setAppliedParam] = useState<string | null>(null);
+   343→
+   344→  const [chatSearch, setChatSearch] = useState("");
+   345→  const [listFilter, setListFilter] = useState<"all" | "unread" | "groups">("all");
+   346→  const [contactSearch, setContactSearch] = useState("");
+   347→
+   348→  const [replyTo, setReplyTo] = useState<ThreadMessage | null>(null);
+   349→  const [actionMsg, setActionMsg] = useState<ThreadMessage | null>(null);
+   350→  const [forwardSource, setForwardSource] = useState<ThreadMessage | null>(null);
+   351→  const [attachSheetOpen, setAttachSheetOpen] = useState(false);
+   352→  const [uploadState, setUploadState] = useState<{ name: string; kind: "photo" | "file" } | null>(null);
+   353→  const [openingUserId, setOpeningUserId] = useState<string | null>(null);
+   354→  const [forwardBusy, setForwardBusy] = useState(false);
+   355→
+   356→  const photoInputRef = useRef<HTMLInputElement>(null);
+   357→  const docInputRef = useRef<HTMLInputElement>(null);
+   358→
+   359→  /* ---------- queries ---------- */
+   360→
+   361→  const conversationsQuery = useQuery<{ conversations: Conversation[] }>({
+   362→    queryKey: ["chat-conversations"],
+   363→    queryFn: () => api<{ conversations: Conversation[] }>("/api/chat"),
+   364→    refetchInterval: 5000,
+   365→  });
+   366→
+   367→  const contactsQuery = useQuery<{ contacts: Contact[]; total: number }>({
+   368→    queryKey: ["chat-contacts"],
+   369→    queryFn: () => api<{ contacts: Contact[]; total: number }>("/api/chat/contacts"),
+   370→    enabled: view === "contacts" || forwardSource !== null,
+   371→    staleTime: 60_000,
+   372→  });
+   373→
+   374→  const bootQuery = useQuery<Boot>({
+   375→    queryKey: ["bootstrap"],
+   376→    queryFn: () => api<Boot>("/api/bootstrap"),
+   377→  });
+   378→
+   379→  const me = bootQuery.data?.user.id;
+   380→
+   381→  const threadQuery = useQuery<ThreadData>({
+   382→    queryKey: ["chat-thread", selectedId],
+   383→    queryFn: () => api<ThreadData>(`/api/chat/conversations/${selectedId}/messages`),
+   384→    enabled: !!selectedId && view === "conversation",
+   385→    refetchInterval: selectedId && view === "conversation" ? 5000 : false,
+   386→  });
+   387→
+   388→  // deep link from the notification centre ("chat:<id>")
+   389→  const requestedConversationId = nav.params.conversationId ? String(nav.params.conversationId) : null;
+   390→  if (requestedConversationId && requestedConversationId !== appliedParam) {
+   391→    setAppliedParam(requestedConversationId);
+   392→    setSelectedId(requestedConversationId);
+   393→    setView("conversation");
+   394→  }
+   395→
+   396→  // the GET marks the thread read server-side — refresh list + badges once per open
+   397→  const markedRef = useRef<string | null>(null);
+   398→  useEffect(() => {
+   399→    if (!selectedId || !threadQuery.data) return;
+   400→    if (markedRef.current === selectedId) return;
+   401→    markedRef.current = selectedId;
+   402→    qc.invalidateQueries({ queryKey: ["chat-conversations"] });
+   403→    qc.invalidateQueries({ queryKey: ["bootstrap"] });
+   404→  }, [selectedId, threadQuery.data, qc]);
+   405→
+   406→  /* ---------- send (optimistic) ---------- */
+   407→
+   408→  const send = useMutation<
+   409→    { message: { id: string; sentAt: string } },
+   410→    Error,
+   411→    { convId: string; text: string; parentId?: string | null },
+   412→    { prev?: ThreadData; convId: string }
+   413→  >({
+   414→    mutationFn: ({ convId, text, parentId }) =>
+   415→      api<{ message: { id: string; sentAt: string } }>(`/api/chat/conversations/${convId}/messages`, {
+   416→        method: "POST",
+   417→        body: JSON.stringify({ body: text, ...(parentId ? { parentId } : {}) }),
+   418→      }),
+   419→    onMutate: async ({ convId, text, parentId }) => {
+   420→      await qc.cancelQueries({ queryKey: ["chat-thread", convId] });
+   421→      const prev = qc.getQueryData<ThreadData>(["chat-thread", convId]);
+   422→      if (prev) {
+   423→        const replyParent = parentId ? prev.messages.find((m) => m.id === parentId) : null;
+   424→        qc.setQueryData<ThreadData>(["chat-thread", convId], {
+   425→          ...prev,
+   426→          messages: [
+   427→            ...prev.messages,
+   428→            {
+   429→              id: `optimistic-${Date.now()}`,
+   430→              senderId: prev.me,
+   431→              body: text,
+   432→              contextType: null,
+   433→              context: null,
+   434→              parentId: parentId ?? null,
+   435→              parent: replyParent
+   436→                ? { id: replyParent.id, body: replyParent.body, senderName: replyParent.parent?.senderName ?? senderNameOf(prev, replyParent.senderId) }
+   437→                : null,
+   438→              forwardedFromId: null,
+   439→              forwardedFrom: null,
+   440→              attachmentId: null,
+   441→              attachment: null,
+   442→              sentAt: new Date().toISOString(),
+   443→              readAt: null,
+   444→            },
+   445→          ],
+   446→        });
+   447→      }
+   448→      return { prev, convId };
+   449→    },
+   450→    onError: (err, _vars, ctx) => {
+   451→      if (ctx?.prev) qc.setQueryData(["chat-thread", ctx.convId], ctx.prev);
+   452→      toast({ title: "Message not sent", description: err.message || "Try again in a moment.", variant: "destructive" });
+   453→    },
+   454→    onSuccess: (_data, vars) => {
+   455→      qc.invalidateQueries({ queryKey: ["chat-thread", vars.convId] });
+   456→      qc.invalidateQueries({ queryKey: ["chat-conversations"] });
+   457→    },
+   458→  });
+   459→
+   460→  /* ---------- open / delete ---------- */
+   461→
+   462→  const openConversation = useMutation<{ id: string }, Error, string>({
+   463→    mutationFn: (withUserId) =>
+   464→      api<{ id: string }>("/api/chat/conversations", { method: "POST", body: JSON.stringify({ withUserId }) }),
+   465→    onSuccess: (data) => {
+   466→      qc.invalidateQueries({ queryKey: ["chat-conversations"] });
+   467→      setSelectedId(data.id);
+   468→      setView("conversation");
+   469→      setContactSearch("");
+   470→    },
+   471→    onError: (err) => {
+   472→      toast({ title: "Could not open chat", description: err.message, variant: "destructive" });
+   473→    },
+   474→  });
+   475→
+   476→  const deleteMessage = useMutation<{ ok: boolean }, Error, { messageId: string; convId: string }>({
+   477→    mutationFn: ({ messageId }) => api<{ ok: boolean }>(`/api/chat/messages/${messageId}`, { method: "DELETE" }),
+   478→    onSuccess: (_data, vars) => {
+   479→      toast({ title: "Message deleted" });
+   480→      if (replyTo?.id === vars.messageId) setReplyTo(null);
+   481→      qc.invalidateQueries({ queryKey: ["chat-thread", vars.convId] });
+   482→      qc.invalidateQueries({ queryKey: ["chat-conversations"] });
+   483→    },
+   484→    onError: (err) => {
+   485→      toast({ title: "Could not delete", description: err.message, variant: "destructive" });
+   486→    },
+   487→  });
+   488→
+   489→  /* ---------- file upload + send ---------- */
+   490→
+   491→  async function sendFile(file: File) {
+   492→    if (!selectedId) return;
+   493→    setUploadState({ name: file.name, kind: file.type.startsWith("image/") ? "photo" : "file" });
+   494→    try {
+   495→      const fd = new FormData();
+   496→      fd.append("file", file);
+   497→      const token = getClientSessionToken();
+   498→      // FormData sets its own Content-Type — never set it manually here
+   499→      const res = await fetch("/api/uploads", {
+   500→        method: "POST",
+   501→        headers: token ? { "x-session-token": token } : undefined,
+   502→        body: fd,
+   503→      });
+   504→      if (!res.ok) {
+   505→        let message = "Upload failed";
+   506→        try {
+   507→          const data = (await res.json()) as { error?: string };
+   508→          if (data?.error) message = data.error;
+   509→        } catch {}
+   510→        throw new Error(message);
+   511→      }
+   512→      const asset = (await res.json()) as Attachment;
+   513→      await api(`/api/chat/conversations/${selectedId}/messages`, {
+   514→        method: "POST",
+   515→        body: JSON.stringify({ attachmentId: asset.id, ...(replyTo ? { parentId: replyTo.id } : {}) }),
+   516→      });
+   517→      setReplyTo(null);
+   518→      qc.invalidateQueries({ queryKey: ["chat-thread", selectedId] });
+   519→      qc.invalidateQueries({ queryKey: ["chat-conversations"] });
+   520→    } catch (e) {
+   521→      toast({ title: "File not sent", description: e instanceof Error ? e.message : "Try again.", variant: "destructive" });
+   522→    } finally {
+   523→      setUploadState(null);
+   524→    }
+   525→  }
+   526→
+   527→  function onFilePicked(e: React.ChangeEvent<HTMLInputElement>) {
+   528→    const file = e.target.files?.[0] ?? null;
+   529→    e.target.value = ""; // allow re-picking the same file
+   530→    if (file) void sendFile(file);
+   531→  }
+   532→
+   533→  /* ---------- forward ---------- */
+   534→
+   535→  async function doForward(target: { kind: "conversation"; id: string } | { kind: "user"; userId: string }) {
+   536→    if (!forwardSource) return;
+   537→    setForwardBusy(true);
+   538→    try {
+   539→      let convId: string;
+   540→      if (target.kind === "conversation") {
+   541→        convId = target.id;
+   542→      } else {
+   543→        const res = await api<{ id: string }>("/api/chat/conversations", {
+   544→          method: "POST",
+   545→          body: JSON.stringify({ withUserId: target.userId }),
+   546→        });
+   547→        convId = res.id;
+   548→      }
+   549→      await api(`/api/chat/conversations/${convId}/messages`, {
+   550→        method: "POST",
+   551→        body: JSON.stringify({ forwardedFromId: forwardSource.id }),
+   552→      });
+   553→      toast({ title: "Forwarded" });
+   554→      setForwardSource(null);
+   555→      qc.invalidateQueries({ queryKey: ["chat-conversations"] });
+   556→      if (convId === selectedId) qc.invalidateQueries({ queryKey: ["chat-thread", convId] });
+   557→    } catch (e) {
+   558→      toast({ title: "Could not forward", description: e instanceof Error ? e.message : "Try again.", variant: "destructive" });
+   559→    } finally {
+   560→      setForwardBusy(false);
+   561→    }
+   562→  }
+   563→
+   564→  /* ---------- derived ---------- */
+   565→
+   566→  const conversations = conversationsQuery.data?.conversations ?? [];
+   567→  const contacts = contactsQuery.data?.contacts ?? [];
+   568→  const totalUnread = conversations.reduce((s, c) => s + (c.unreadCount ?? 0), 0);
+   569→
+   570→  const filteredConversations = useMemo(() => {
+   571→    const q = chatSearch.trim().toLowerCase();
+   572→    return conversations.filter((c) => {
+   573→      if (listFilter === "unread" && !c.unread) return false;
+   574→      if (listFilter === "groups" && c.type === "DIRECT") return false;
+   575→      if (!q) return true;
+   576→      return (
+   577→        convTitle(c).toLowerCase().includes(q) ||
+   578→        (c.lastMessage?.body ?? "").toLowerCase().includes(q) ||
+   579→        (c.lastMessage?.attachment?.name ?? "").toLowerCase().includes(q)
+   580→      );
+   581→    });
+   582→  }, [conversations, chatSearch, listFilter]);
+   583→
+   584→  const groupedContacts = useMemo(() => {
+   585→    const q = contactSearch.trim().toLowerCase();
+   586→    const filtered = contacts.filter((c) => titleCaseName(c.displayName).toLowerCase().includes(q));
+   587→    const groups = new Map<string, Contact[]>();
+   588→    for (const c of filtered) {
+   589→      const name = titleCaseName(c.displayName);
+   590→      const letter = (firstName(name)[0] ?? "#").toUpperCase();
+   591→      const key = /[A-Z]/.test(letter) ? letter : "#";
+   592→      if (!groups.has(key)) groups.set(key, []);
+   593→      groups.get(key)!.push(c);
+   594→    }
+   595→    return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b));
+   596→  }, [contacts, contactSearch]);
+   597→
+   598→  /* ---------- render ---------- */
+   599→
+   600→  return (
+   601→    <div className="op-acc-green mx-auto w-full max-w-xl px-3 pt-2.5 sm:px-4">
+   602→      <div className="flex h-[calc(100dvh-11rem)] min-h-[460px] max-h-[calc(100dvh-20.75rem)] flex-col lg:h-[calc(100dvh-9.5rem)] lg:max-h-none">
+   603→        {view === "chats" && (
+   604→          <ChatsView
+   605→            hideMasthead={embedded}
+   606→            conversations={conversations}
+   607→            filtered={filteredConversations}
+   608→            me={me}
+   609→            search={chatSearch}
+   610→            onSearch={setChatSearch}
+   611→            filter={listFilter}
+   612→            onFilter={setListFilter}
+   613→            totalUnread={totalUnread}
+   614→            isLoading={conversationsQuery.isLoading}
+   615→            error={conversationsQuery.error?.message ?? null}
+   616→            onRetry={() => conversationsQuery.refetch()}
+   617→            onOpenConversation={(id) => {
+   618→              setSelectedId(id);
+   619→              setView("conversation");
+   620→            }}
+   621→            onOpenContacts={() => setView("contacts")}
+   622→          />
+   623→        )}
+   624→
+   625→        {view === "contacts" && (
+   626→          <ContactsView
+   627→            groups={groupedContacts}
+   628→            total={contacts.length}
+   629→            search={contactSearch}
+   630→            onSearch={setContactSearch}
+   631→            onBack={() => setView("chats")}
+   632→            openingUserId={openingUserId}
+   633→            onOpenContact={(userId) => {
+   634→              setOpeningUserId(userId);
+   635→              openConversation.mutate(userId, { onSettled: () => setOpeningUserId(null) });
+   636→            }}
+   637→          />
+   638→        )}
+   639→
+   640→        {view === "conversation" && (
+   641→          <ConversationView
+   642→            query={threadQuery}
+   643→            onBack={() => {
+   644→              setView("chats");
+   645→              qc.invalidateQueries({ queryKey: ["chat-conversations"] });
+   646→            }}
+   647→            replyTo={replyTo}
+   648→            onOpenActions={setActionMsg}
+   649→            onSend={(text) => {
+   650→              if (!selectedId) return;
+   651→              send.mutate({ convId: selectedId, text, parentId: replyTo?.id ?? null });
+   652→              setReplyTo(null);
+   653→            }}
+   654→            sending={send.isPending}
+   655→            uploadState={uploadState}
+   656→            onCancelReply={() => setReplyTo(null)}
+   657→            onAttach={() => setAttachSheetOpen(true)}
+   658→          />
+   659→        )}
+   660→      </div>
+   661→
+   662→      {/* ---- message actions (reply / copy / forward / delete) ---- */}
+   663→      <ActionSheet
+   664→        message={actionMsg}
+   665→        me={me}
+   666→        onClose={() => setActionMsg(null)}
+   667→        onReply={(m) => {
+   668→          setReplyTo(m);
+   669→          setActionMsg(null);
+   670→        }}
+   671→        onCopy={(m) => {
+   672→          void copyText(m.body || m.attachment?.name || "", (ok) =>
+   673→            toast(ok ? { title: "Copied to clipboard" } : { title: "Copy not available here", variant: "destructive" }),
+   674→          );
+   675→          setActionMsg(null);
+   676→        }}
+   677→        onForward={(m) => {
+   678→          setActionMsg(null);
+   679→          setForwardSource(m);
+   680→        }}
+   681→        onDelete={(m) => {
+   682→          setActionMsg(null);
+   683→          if (selectedId) deleteMessage.mutate({ messageId: m.id, convId: selectedId });
+   684→        }}
+   685→      />
+   686→
+   687→      {/* ---- forward picker ---- */}
+   688→      <ForwardSheet
+   689→        source={forwardSource}
+   690→        conversations={conversations.filter((c) => c.type === "DIRECT")}
+   691→        contacts={contacts}
+   692→        busy={forwardBusy}
+   693→        onClose={() => setForwardSource(null)}
+   694→        onPickConversation={(convId) => doForward({ kind: "conversation", id: convId })}
+   695→        onPickUser={(userId) => doForward({ kind: "user", userId })}
+   696→      />
+   697→
+   698→      {/* ---- photo / document picker ---- */}
+   699→      <AttachSheet
+   700→        open={attachSheetOpen}
+   701→        onClose={() => setAttachSheetOpen(false)}
+   702→        onPickPhoto={() => {
+   703→          setAttachSheetOpen(false);
+   704→          photoInputRef.current?.click();
+   705→        }}
+   706→        onPickDocument={() => {
+   707→          setAttachSheetOpen(false);
+   708→          docInputRef.current?.click();
+   709→        }}
+   710→      />
+   711→      <input ref={photoInputRef} type="file" accept="image/*" className="hidden" onChange={onFilePicked} aria-hidden tabIndex={-1} />
+   712→      <input ref={docInputRef} type="file" className="hidden" onChange={onFilePicked} aria-hidden tabIndex={-1} />
+   713→    </div>
+   714→  );
+   715→}
+   716→
+   717→function senderNameOf(data: ThreadData, senderId: string): string {
+   718→  return titleCaseName(data.conversation.participants.find((p) => p.userId === senderId)?.displayName ?? "Member");
+   719→}
+   720→
+   721→/* ============================== chats list ============================== */
+   722→
+   723→function ChatsView({
+   724→  conversations, filtered, me, search, onSearch, filter, onFilter, totalUnread,
+   725→  isLoading, error, onRetry, onOpenConversation, onOpenContacts, hideMasthead,
+   726→}: {
+   727→  conversations: Conversation[];
+   728→  filtered: Conversation[];
+   729→  me: string | undefined;
+   730→  search: string;
+   731→  onSearch: (v: string) => void;
+   732→  filter: "all" | "unread" | "groups";
+   733→  onFilter: (v: "all" | "unread" | "groups") => void;
+   734→  totalUnread: number;
+   735→  isLoading: boolean;
+   736→  error: string | null;
+   737→  onRetry: () => void;
+   738→  onOpenConversation: (id: string) => void;
+   739→  onOpenContacts: () => void;
+   740→  hideMasthead?: boolean;
+   741→}) {
+   742→  const reduceMotion = useReducedMotion();
+   743→  const chips: { key: "all" | "unread" | "groups"; label: string; count: number }[] = [
+   744→    { key: "all", label: "All", count: conversations.length },
+   745→    { key: "unread", label: "Unread", count: conversations.filter((c) => c.unread).length },
+   746→    { key: "groups", label: "Groups", count: conversations.filter((c) => c.type !== "DIRECT").length },
+   747→  ];
+   748→
+   749→  return (
+   750→    <div className="flex min-h-0 flex-1 flex-col">
+   751→      {/* masthead — hidden when embedded (the host screen owns the header) */}
+   752→      {!hideMasthead && (
+   753→        <div className="op-rise flex items-center gap-2.5 px-1 pb-2.5 pt-1">
+   754→          <h1 className="font-bricolage truncate text-[21px] font-extrabold tracking-tight">Messages</h1>
+   755→          {totalUnread > 0 && (
+   756→            <span
+   757→              className="op-num shrink-0 rounded-full px-2 py-[3px] text-[11px] text-white"
+   758→              style={{ background: "#e11d48" }}
+   759→            >
+   760→              {totalUnread > 99 ? "99+" : totalUnread}
+   761→            </span>
+   762→          )}
+   763→        </div>
+   764→      )}
+   765→
+   766→      {/* search + contacts directory toolbar */}
+   767→      <div className="flex items-center gap-2 px-1 pb-2.5 pt-1 op-rise op-rise-1">
+   768→        <div className="relative min-w-0 flex-1">
+   769→          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: "var(--muted-foreground)" }} aria-hidden />
+   770→          <input
+   771→            value={search}
+   772→            onChange={(e) => onSearch(e.target.value)}
+   773→            placeholder="Search chats"
+   774→            aria-label="Search conversations"
+   775→            className="op-input"
+   776→            style={{ borderRadius: "999px", paddingLeft: "2.6rem" }}
+   777→          />
+   778→        </div>
+   779→        <button
+   780→          onClick={onOpenContacts}
+   781→          className="op-gem-sm op-press flex shrink-0 items-center justify-center"
+   782→          style={{ width: 44, height: 44 }}
+   783→          aria-label="Open contacts directory"
+   784→        >
+   785→          <Users className="h-[18px] w-[18px]" strokeWidth={2} />
+   786→        </button>
+   787→      </div>
+   788→
+   789→      {/* filter chips — compact pill rail, secondary to the list */}
+   790→      <div className="flex gap-2 px-1 pb-2.5 op-rise op-rise-2">
+   791→        {chips.map((chip) => {
+   792→          const on = filter === chip.key;
+   793→          return (
+   794→            <button
+   795→              key={chip.key}
+   796→              onClick={() => onFilter(chip.key)}
+   797→              className={cn("op-chip", on ? "op-chip-on" : "op-chip-ghost")}
+   798→              style={{ fontSize: "11.5px", padding: "0.3rem 0.8rem" }}
+   799→              aria-pressed={on}
+   800→            >
+   801→              {chip.label}
+   802→              {chip.count > 0 && chip.key !== "all" && (
+   803→                <span className="op-num" style={{ fontSize: "10px" }}>{chip.count}</span>
+   804→              )}
+   805→            </button>
+   806→          );
+   807→        })}
+   808→      </div>
+   809→
+   810→      {/* the list — avatar-forward porcelain rows, loud unread treatment */}
+   811→      <div className="scroll-slim min-h-0 flex-1 overflow-y-auto pb-1">
+   812→        {isLoading ? (
+   813→          <ChatsSkeleton />
+   814→        ) : error ? (
+   815→          <div className="p-1">
+   816→            <ErrorState message={error} onRetry={onRetry} />
+   817→          </div>
+   818→        ) : filtered.length === 0 ? (
+   819→          <EmptyState
+   820→            icon={Inbox}
+   821→            title={conversations.length === 0 ? "No chats yet" : "Nothing here"}
+   822→            hint={conversations.length === 0 ? "Find a teacher or classmate and start talking." : "Try a different search or filter."}
+   823→            action={
+   824→              conversations.length === 0 ? (
+   825→                <button
+   826→                  onClick={onOpenContacts}
+   827→                  className="op-btn op-btn-soft"
+   828→                  style={{ padding: "0.6rem 1.25rem", fontSize: "13px" }}
+   829→                >
+   830→                  Find people
+   831→                </button>
+   832→              ) : undefined
+   833→            }
+   834→          />
+   835→        ) : (
+   836→          <ul role="list" className="space-y-2">
+   837→            {filtered.map((c, i) => {
+   838→              const count = c.unreadCount ?? 0;
+   839→              const isGroup = c.type !== "DIRECT";
+   840→              const ringShape = c.type === "DIRECT" ? "9999px" : "44%";
+   841→              return (
+   842→                <motion.li
+   843→                  key={c.id}
+   844→                  role="listitem"
+   845→                  initial={reduceMotion ? false : { opacity: 0, y: 16, scale: 0.98 }}
+   846→                  animate={{ opacity: 1, y: 0, scale: 1 }}
+   847→                  transition={
+   848→                    reduceMotion
+   849→                      ? { duration: 0 }
+   850→                      : { type: "spring", stiffness: 420, damping: 30, delay: Math.min(i * 0.035, 0.32) }
+   851→                  }
+   852→                >
+   853→                  <button
+   854→                    onClick={() => onOpenConversation(c.id)}
+   855→                    className="op-card op-press relative flex w-full items-center gap-3 overflow-hidden text-left transition-transform hover:-translate-y-[3px]"
+   856→                    style={{ borderRadius: "1.4rem", padding: "0.65rem 0.9rem 0.65rem 1rem" }}
+   857→                  >
+   858→                    {c.unread && (
+   859→                      <span
+   860→                        className="absolute inset-y-3 left-0 w-[4.5px] rounded-r-full"
+   861→                        aria-hidden
+   862→                        style={{
+   863→                          background: "var(--acc)",
+   864→                        }}
+   865→                      />
+   866→                    )}
+   867→                    <span className="relative shrink-0">
+   868→                      {c.unread && (
+   869→                        <span
+   870→                          className="absolute -inset-[3px]"
+   871→                          aria-hidden
+   872→                          style={{
+   873→                            borderRadius: ringShape,
+   874→                            boxShadow: "0 0 0 2px var(--acc)",
+   875→                          }}
+   876→                        />
+   877→                      )}
+   878→                      <ConvAvatar conv={c} size={52} />
+   879→                      {count > 0 && (
+   880→                        <span
+   881→                          className="op-num absolute -right-1 -top-1 grid h-[21px] min-w-[21px] place-items-center rounded-full px-1 text-[11px] font-bold text-white"
+   882→                          style={{
+   883→                            background: "#e11d48",
+   884→                            border: "2px solid var(--card)",
+   885→                          }}
+   886→                        >
+   887→                          {count > 99 ? "99+" : count}
+   888→                        </span>
+   889→                      )}
+   890→                    </span>
+   891→                    <span className="min-w-0 flex-1">
+   892→                      <span className="flex items-center gap-1.5">
+   893→                        <span
+   894→                          className={cn("font-bricolage min-w-0 flex-1 truncate text-[14.5px]", c.unread ? "font-extrabold" : "font-bold")}
+   895→                          style={{ color: c.unread ? "var(--acc-deep)" : "var(--foreground)" }}
+   896→                        >
+   897→                          {convTitle(c)}
+   898→                        </span>
+   899→                        {isGroup && (
+   900→                          <span
+   901→                            className="grid h-[17px] w-[17px] shrink-0 place-items-center rounded-[7px]"
+   902→                            style={{ background: "var(--acc-soft)", color: "var(--acc-deep)" }}
+   903→                            aria-hidden
+   904→                          >
+   905→                            {c.type === "SUBJECT_GROUP" ? (
+   906→                              <BookOpen className="h-[11px] w-[11px]" strokeWidth={2.3} />
+   907→                            ) : (
+   908→                              <Users className="h-[11px] w-[11px]" strokeWidth={2.3} />
+   909→                            )}
+   910→                          </span>
+   911→                        )}
+   912→                        <span
+   913→                          className="op-num shrink-0"
+   914→                          style={{ fontSize: "10px", color: c.unread ? "var(--acc-deep)" : "var(--muted-foreground)" }}
+   915→                        >
+   916→                          {c.lastMessage ? listTime(c.lastMessage.sentAt) : ""}
+   917→                        </span>
+   918→                      </span>
+   919→                      <span
+   920→                        className="mt-0.5 block truncate text-[12.5px]"
+   921→                        style={{ color: c.unread ? "var(--foreground)" : "var(--muted-foreground)", fontWeight: c.unread ? 600 : 400 }}
+   922→                      >
+   923→                        {previewText(c, me)}
+   924→                      </span>
+   925→                    </span>
+   926→                  </button>
+   927→                </motion.li>
+   928→              );
+   929→            })}
+   930→          </ul>
+   931→        )}
+   932→      </div>
+   933→    </div>
+   934→  );
+   935→}
+   936→
+   937→function ChatsSkeleton() {
+   938→  return (
+   939→    <div className="space-y-2 p-1" aria-hidden>
+   940→      {Array.from({ length: 7 }).map((_, i) => (
+   941→        <div key={i} className="op-card flex items-center gap-3" style={{ borderRadius: "1.4rem", padding: "0.65rem 0.9rem 0.65rem 1rem" }}>
+   942→          <SkeletonBlock className="h-[52px] w-[52px] rounded-full" />
+   943→          <div className="flex-1 space-y-2">
+   944→            <SkeletonBlock className="h-3.5 w-2/5" />
+   945→            <SkeletonBlock className="h-3 w-4/5" />
+   946→          </div>
+   947→        </div>
+   948→      ))}
+   949→    </div>
+   950→  );
+   951→}
+   952→
+   953→/* ============================== contacts directory ============================== */
+   954→
+   955→function ContactsView({
+   956→  groups, total, search, onSearch, onBack, openingUserId, onOpenContact,
+   957→}: {
+   958→  groups: [string, Contact[]][];
+   959→  total: number;
+   960→  search: string;
+   961→  onSearch: (v: string) => void;
+   962→  onBack: () => void;
+   963→  openingUserId: string | null;
+   964→  onOpenContact: (userId: string) => void;
+   965→}) {
+   966→  const reduceMotion = useReducedMotion();
+   967→  return (
+   968→    <div className="flex min-h-0 flex-1 flex-col">
+   969→      <div className="flex items-center gap-2 px-1 pb-2.5 pt-1 op-rise">
+   970→        <button
+   971→          onClick={onBack}
+   972→          className="-ml-1 flex h-11 w-11 items-center justify-center rounded-full transition-transform active:scale-90 hover:bg-[color-mix(in_srgb,var(--acc)_9%,transparent)]"
+   973→          aria-label="Back to chats"
+   974→        >
+   975→          <ChevronLeft className="h-[24px] w-[24px]" strokeWidth={2} />
+   976→        </button>
+   977→        <div className="min-w-0">
+   978→          <h1 className="font-bricolage text-[19px] font-extrabold leading-tight tracking-tight">Contacts</h1>
+   979→          <p className="op-num" style={{ fontSize: "10px", color: "var(--muted-foreground)" }}>
+   980→            {total} people
+   981→          </p>
+   982→        </div>
+   983→      </div>
+   984→
+   985→      <div className="px-1 pb-2.5">
+   986→        <div className="relative">
+   987→          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: "var(--muted-foreground)" }} aria-hidden />
+   988→          <input
+   989→            value={search}
+   990→            onChange={(e) => onSearch(e.target.value)}
+   991→            placeholder="Search people"
+   992→            aria-label="Search contacts"
+   993→            className="op-input"
+   994→            style={{ borderRadius: "999px", paddingLeft: "2.6rem" }}
+   995→          />
+   996→        </div>
+   997→      </div>
+   998→
+   999→      {/* the directory — avatar-forward rows with sticky letter rails */}
+  1000→      <div className="scroll-slim min-h-0 flex-1 overflow-y-auto pb-1">
+  1001→        {groups.length === 0 ? (
+  1002→          <p className="px-6 py-12 text-center text-[12.5px]" style={{ color: "var(--muted-foreground)" }}>
+  1003→            No one matches “{search.trim()}”.
+  1004→          </p>
+  1005→        ) : (
+  1006→          groups.map(([letter, items]) => (
+  1007→            <section key={letter} aria-label={`Contacts starting with ${letter}`}>
+  1008→              <div
+  1009→                className="sticky top-0 z-10 flex items-center gap-2.5 px-2 py-1.5"
+  1010→                style={{ background: "color-mix(in srgb, var(--card) 95%, transparent)", backdropFilter: "none" }}
+  1011→              >
+  1012→                <span className="op-num text-[11px] font-extrabold" style={{ color: "var(--acc-deep)" }}>
+  1013→                  {letter}
+  1014→                </span>
+  1015→                <span className="op-divider flex-1" />
+  1016→                <span className="op-num" style={{ fontSize: "9px", color: "var(--muted-foreground)" }}>{items.length}</span>
+  1017→              </div>
+  1018→              <ul role="list" className="space-y-1.5">
+  1019→                {items.map((c, i) => (
+  1020→                  <motion.li
+  1021→                    key={c.userId}
+  1022→                    role="listitem"
+  1023→                    initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+  1024→                    animate={{ opacity: 1, y: 0 }}
+  1025→                    transition={
+  1026→                      reduceMotion
+  1027→                        ? { duration: 0 }
+  1028→                        : { type: "spring", stiffness: 440, damping: 32, delay: Math.min(i * 0.03, 0.3) }
+  1029→                    }
+  1030→                  >
+  1031→                    <button
+  1032→                      onClick={() => onOpenContact(c.userId)}
+  1033→                      disabled={openingUserId === c.userId}
+  1034→                      className="op-card op-press flex w-full items-center gap-3.5 p-2 text-left disabled:opacity-60"
+  1035→                      style={{ borderRadius: "1.4rem" }}
+  1036→                    >
+  1037→                      <span className="relative shrink-0">
+  1038→                        <InitialsAvatar name={c.displayName} color={c.avatarColor} size={52} />
+  1039→                        {openingUserId === c.userId && (
+  1040→                          <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/35">
+  1041→                            <Loader2 className="h-5 w-5 animate-spin text-white" />
+  1042→                          </span>
+  1043→                        )}
+  1044→                      </span>
+  1045→                      <span className="min-w-0 flex-1">
+  1046→                        <span className="font-bricolage block truncate text-[14.5px] font-bold">{titleCaseName(c.displayName)}</span>
+  1047→                        <span className="block truncate text-[12px] font-medium" style={{ color: "var(--acc-deep)" }}>{contactSubtitle(c)}</span>
+  1048→                      </span>
+  1049→                      <ChevronRight className="h-4 w-4 shrink-0" style={{ color: "var(--muted-foreground)" }} aria-hidden />
+  1050→                    </button>
+  1051→                  </motion.li>
+  1052→                ))}
+  1053→              </ul>
+  1054→            </section>
+  1055→          ))
+  1056→        )}
+  1057→      </div>
+  1058→    </div>
+  1059→  );
+  1060→}
+  1061→
+  1062→/* ============================== conversation ============================== */
+  1063→
+  1064→function ConversationView({
+  1065→  query, onBack, replyTo, onOpenActions, onSend, sending, uploadState, onCancelReply, onAttach,
+  1066→}: {
+  1067→  query: ReturnType<typeof useQuery<ThreadData>>;
+  1068→  onBack: () => void;
+  1069→  replyTo: ThreadMessage | null;
+  1070→  onOpenActions: (m: ThreadMessage) => void;
+  1071→  onSend: (text: string) => void;
+  1072→  sending: boolean;
+  1073→  uploadState: { name: string; kind: "photo" | "file" } | null;
+  1074→  onCancelReply: () => void;
+  1075→  onAttach: () => void;
+  1076→}) {
+  1077→  if (query.isLoading) return <ThreadSkeleton />;
+  1078→  if (query.error) {
+  1079→    return (
+  1080→      <div className="flex flex-1 items-center justify-center p-4">
+  1081→        <ErrorState message={query.error.message} onRetry={() => query.refetch()} />
+  1082→      </div>
+  1083→    );
+  1084→  }
+  1085→  const data = query.data;
+  1086→  if (!data) return null;
+  1087→
+  1088→  return (
+  1089→    <Thread
+  1090→      data={data}
+  1091→      onBack={onBack}
+  1092→      replyTo={replyTo}
+  1093→      onOpenActions={onOpenActions}
+  1094→      onSend={onSend}
+  1095→      sending={sending}
+  1096→      uploadState={uploadState}
+  1097→      onCancelReply={onCancelReply}
+  1098→      onAttach={onAttach}
+  1099→    />
+  1100→  );
+  1101→}
+  1102→
+  1103→function Thread({
+  1104→  data, onBack, replyTo, onOpenActions, onSend, sending, uploadState, onCancelReply, onAttach,
+  1105→}: {
+  1106→  data: ThreadData;
+  1107→  onBack: () => void;
+  1108→  replyTo: ThreadMessage | null;
+  1109→  onOpenActions: (m: ThreadMessage) => void;
+  1110→  onSend: (text: string) => void;
+  1111→  sending: boolean;
+  1112→  uploadState: { name: string; kind: "photo" | "file" } | null;
+  1113→  onCancelReply: () => void;
+  1114→  onAttach: () => void;
+  1115→}) {
+  1116→  const conv = data.conversation;
+  1117→  const me = data.me;
+  1118→  const isGroup = conv.type !== "DIRECT";
+  1119→  const title = isGroup ? conv.title ?? "Conversation" : titleCaseName(conv.participants.find((p) => p.userId !== me)?.displayName ?? "Conversation");
+  1120→  const other = conv.participants.find((p) => p.userId !== me);
+  1121→  const messages = data.messages;
+  1122→  const reduceMotion = useReducedMotion();
+  1123→
+  1124→  // "online now" when their latest message is under two minutes old
+  1125→  const lastFromOther = [...messages].reverse().find((m) => m.senderId !== me);
+  1126→  const online = !!lastFromOther && Date.now() - new Date(lastFromOther.sentAt).getTime() < 2 * 60 * 1000;
+  1127→
+  1128→  const scrollRef = useRef<HTMLDivElement>(null);
+  1129→  const bottomRef = useRef<HTMLDivElement>(null);
+  1130→  const firstRenderFor = useRef<string | null>(null);
+  1131→
+  1132→  useEffect(() => {
+  1133→    const instant = firstRenderFor.current !== conv.id;
+  1134→    firstRenderFor.current = conv.id;
+  1135→    bottomRef.current?.scrollIntoView({ behavior: instant ? "auto" : "smooth", block: "end" });
+  1136→  }, [conv.id, messages.length]);
+  1137→
+  1138→  return (
+  1139→    <div className="flex min-h-0 flex-1 flex-col">
+  1140→      {/* ---- header ---- */}
+  1141→      <header
+  1142→        className="op-glass dim-sheen flex items-center gap-2.5 px-1.5 py-1.5"
+  1143→        style={{ borderRadius: "1.5rem" }}
+  1144→      >
+  1145→        <button
+  1146→          onClick={onBack}
+  1147→          className="ml-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-transform active:scale-90 hover:bg-[color-mix(in_srgb,var(--acc)_9%,transparent)]"
+  1148→          aria-label="Back to chats"
+  1149→        >
+  1150→          <ChevronLeft className="h-[24px] w-[24px]" strokeWidth={2} />
+  1151→        </button>
+  1152→        {/* the active conversation's avatar — a flat tinted frame */}
+  1153→        <span
+  1154→          className="relative inline-flex shrink-0 items-center justify-center rounded-[15px] p-[3px]"
+  1155→          style={{
+  1156→            background: "color-mix(in srgb, var(--acc) 14%, var(--card))",
+  1157→          }}
+  1158→          aria-hidden
+  1159→        >
+  1160→          {isGroup ? <GroupAvatar conv={conv} size={40} /> : <InitialsAvatar name={title} color={other?.avatarColor} size={40} />}
+  1161→        </span>
+  1162→        <div className="min-w-0 flex-1">
+  1163→          <p className="font-bricolage truncate text-[15.5px] font-bold leading-tight">{title}</p>
+  1164→          {isGroup ? (
+  1165→            <p className="op-num truncate" style={{ fontSize: "10.5px", color: "var(--muted-foreground)" }}>
+  1166→              {conv.participants.length} members
+  1167→            </p>
+  1168→          ) : (
+  1169→            <p className="flex items-center gap-1.5 truncate text-[11px]" style={{ color: online ? "var(--acc-deep)" : "var(--muted-foreground)" }}>
+  1170→              {online && <span className="h-1.5 w-1.5 shrink-0 rounded-full animate-pulse" style={{ background: "var(--acc)" }} aria-hidden />}
+  1171→              {online ? "online now" : "last seen recently"}
+  1172→            </p>
+  1173→          )}
+  1174→        </div>
+  1175→      </header>
+  1176→
+  1177→      {/* ---- messages ---- */}
+  1178→      <div
+  1179→        ref={scrollRef}
+  1180→        role="log"
+  1181→        aria-label="Messages"
+  1182→        aria-live="polite"
+  1183→        className="scroll-slim relative min-h-0 flex-1 overflow-y-auto px-2.5 py-3 sm:px-4"
+  1184→      >
+  1185→        {messages.length === 0 ? (
+  1186→          <div className="flex h-full flex-col items-center justify-center gap-3 px-8 text-center">
+  1187→            <span className="op-gem-lg">
+  1188→              <MessageSquare className="h-6 w-6" strokeWidth={1.8} />
+  1189→            </span>
+  1190→            <p className="text-[13.5px] font-semibold">No messages yet</p>
+  1191→            <p className="text-[12px]" style={{ color: "var(--muted-foreground)" }}>
+  1192→              Say hello — it starts a conversation.
+  1193→            </p>
+  1194→          </div>
+  1195→        ) : (
+  1196→          messages.map((m, i) => {
+  1197→            const own = m.senderId === me;
+  1198→            const prev = messages[i - 1];
+  1199→            const next = messages[i + 1];
+  1200→            const newDay = !prev || !sameDay(new Date(prev.sentAt), new Date(m.sentAt));
+  1201→            const runStart = newDay || !prev || prev.senderId !== m.senderId;
+  1202→            const runEnd = !next || next.senderId !== m.senderId || !sameDay(new Date(next.sentAt), new Date(m.sentAt));
+  1203→            const sender = conv.participants.find((p) => p.userId === m.senderId);
+  1204→            const inFlight = m.id.startsWith("optimistic-");
+  1205→
+  1206→            return (
+  1207→              <div key={m.id}>
+  1208→                {newDay && (
+  1209→                  <div className="my-3.5 flex justify-center">
+  1210→                    <span
+  1211→                      className="op-num px-3.5 py-1 uppercase"
+  1212→                      style={{ borderRadius: "999px", fontSize: "9.5px", letterSpacing: "0.16em", color: "var(--muted-foreground)", background: "color-mix(in srgb, var(--card) 92%, transparent)", border: "1px solid var(--op-edge)", boxShadow: "var(--op-e1)", backdropFilter: "none" }}
+  1213→                    >
+  1214→                      {dayLabel(new Date(m.sentAt))}
+  1215→                    </span>
+  1216→                  </div>
+  1217→                )}
+  1218→                <div className={cn("flex", own ? "justify-end" : "justify-start", newDay ? "mt-0.5" : runStart ? "mt-2" : "mt-0.5")}>
+  1219→                  {/* sender avatar rail — groups only, Telegram-style run indentation */}
+  1220→                  {!own && isGroup && (
+  1221→                    <span className="mr-2.5 flex h-8 w-8 shrink-0 items-start justify-center" aria-hidden>
+  1222→                      {runStart && sender && <InitialsAvatar name={sender.displayName} color={sender.avatarColor} size={32} />}
+  1223→                    </span>
+  1224→                  )}
+  1225→                  <div
+  1226→                    className={cn(
+  1227→                      "flex min-w-0 flex-col",
+  1228→                      isGroup && !own ? "max-w-[78%] sm:max-w-[72%]" : "max-w-[82%] sm:max-w-[76%]",
+  1229→                      own ? "items-end" : "items-start",
+  1230→                    )}
+  1231→                  >
+  1232→                    {runStart && !own && isGroup && (
+  1233→                      <p className="mb-1 truncate text-[11px] font-bold" style={{ color: sender?.avatarColor ?? "var(--acc-deep)" }}>
+  1234→                        {titleCaseName(sender?.displayName ?? "Member")}
+  1235→                      </p>
+  1236→                    )}
+  1237→                    <motion.div
+  1238→                      role="button"
+  1239→                      tabIndex={0}
+  1240→                      aria-label={`Message from ${titleCaseName(sender?.displayName ?? "Member")}`}
+  1241→                      initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.96 }}
+  1242→                      animate={{ opacity: 1, y: 0, scale: 1 }}
+  1243→                      transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 470, damping: 32 }}
+  1244→                      onClick={() => onOpenActions(m)}
+  1245→                      onKeyDown={(e) => {
+  1246→                        if (e.key === "Enter" || e.key === " ") {
+  1247→                          e.preventDefault();
+  1248→                          onOpenActions(m);
+  1249→                        }
+  1250→                      }}
+  1251→                      className={cn(
+  1252→                        "cursor-pointer select-text px-3.5 py-2",
+  1253→                        own ? "text-white" : "op-card",
+  1254→                        inFlight && "opacity-80",
+  1255→                      )}
+  1256→                      style={
+  1257→                        own
+  1258→                          ? {
+  1259→                              borderRadius: runEnd ? "1.2rem 1.2rem 0.45rem 1.2rem" : "1.2rem",
+  1260→                              background: MINE_BUBBLE,
+  1261→                              color: "#ffffff",
+  1262→                            }
+  1263→                          : {
+  1264→                              borderRadius: runEnd ? "1.2rem 1.2rem 1.2rem 0.45rem" : "1.2rem",
+  1265→                            }
+  1266→                      }
+  1267→                    >
+  1268→                      {m.forwardedFrom && (
+  1269→                        <div className="mb-1 flex items-center gap-1.5 px-0.5">
+  1270→                          <Forward className="h-3 w-3 shrink-0" style={{ color: own ? "rgba(255,255,255,0.85)" : "var(--acc-deep)" }} aria-hidden />
+  1271→                          <p className="truncate text-[11px] font-semibold" style={{ color: own ? "rgba(255,255,255,0.9)" : "var(--acc-deep)" }}>
+  1272→                            Forwarded from {titleCaseName(m.forwardedFrom.senderName)}
+  1273→                          </p>
+  1274→                        </div>
+  1275→                      )}
+  1276→
+  1277→                      {m.parent && (
+  1278→                        <div className="mb-1.5 flex overflow-hidden rounded-lg" style={{ background: own ? "rgba(255,255,255,0.18)" : "var(--acc-soft)" }}>
+  1279→                          <span className="w-[3px] shrink-0" style={{ background: own ? "rgba(255,255,255,0.85)" : "var(--acc)" }} aria-hidden />
+  1280→                          <div className="min-w-0 max-w-[220px] px-2 py-1">
+  1281→                            <p className="truncate text-[11px] font-bold" style={{ color: own ? "#ffffff" : "var(--acc-deep)" }}>
+  1282→                              {titleCaseName(m.parent.senderName)}
+  1283→                            </p>
+  1284→                            <p className="truncate text-[11px]" style={{ color: own ? "rgba(255,255,255,0.82)" : "var(--muted-foreground)" }}>
+  1285→                              {m.parent.body || (m.parent.id ? "Attachment" : "")}
+  1286→                            </p>
+  1287→                          </div>
+  1288→                        </div>
+  1289→                      )}
+  1290→
+  1291→                      {m.contextType === "RESULT_CARD" && m.context && <ResultCard ctx={m.context} own={own} />}
+  1292→                      {m.contextType === "EVENT_CARD" && m.context && <EventCard ctx={m.context} own={own} />}
+  1293→                      {m.contextType && m.contextType !== "RESULT_CARD" && m.contextType !== "EVENT_CARD" && (
+  1294→                        <p
+  1295→                          className="op-num mb-1 px-0.5 uppercase"
+  1296→                          style={{ fontSize: "10px", letterSpacing: "0.16em", color: own ? "rgba(255,255,255,0.8)" : "var(--acc-deep)" }}
+  1297→                        >
+  1298→                          {m.contextType.replace("_CARD", "").toLowerCase()}
+  1299→                        </p>
+  1300→                      )}
+  1301→
+  1302→                      {m.attachment && <AttachmentView attachment={m.attachment} own={own} />}
+  1303→
+  1304→                      {m.body && (
+  1305→                        <p className="whitespace-pre-wrap break-words px-0.5 text-[14px] leading-[1.45]">{m.body}</p>
+  1306→                      )}
+  1307→
+  1308→                      <div className="mt-0.5 flex items-center justify-end gap-1 px-0.5">
+  1309→                        <span className="op-num" style={{ fontSize: "10px", color: own ? "rgba(255,255,255,0.85)" : "var(--muted-foreground)" }}>
+  1310→                          {fmtTime(m.sentAt)}
+  1311→                        </span>
+  1312→                        {own &&
+  1313→                          (inFlight ? (
+  1314→                            <Clock className="h-3.5 w-3.5" style={{ color: "rgba(255,255,255,0.85)" }} aria-label="Sending" />
+  1315→                          ) : m.readAt ? (
+  1316→                            <CheckCheck className="h-3.5 w-3.5" style={{ color: "#d1fae5" }} aria-label="Read" />
+  1317→                          ) : (
+  1318→                            <Check className="h-3.5 w-3.5" style={{ color: "rgba(255,255,255,0.85)" }} aria-label="Sent" />
+  1319→                          ))}
+  1320→                      </div>
+  1321→                    </motion.div>
+  1322→                  </div>
+  1323→                </div>
+  1324→              </div>
+  1325→            );
+  1326→          })
+  1327→        )}
+  1328→        <div ref={bottomRef} className="h-1" aria-hidden />
+  1329→      </div>
+  1330→
+  1331→      {/* ---- composer — floating card ---- */}
+  1332→      <Composer
+  1333→        replyTo={replyTo}
+  1334→        replyName={replyTo ? titleCaseName(senderNameOf(data, replyTo.senderId)) : null}
+  1335→        onCancelReply={onCancelReply}
+  1336→        onSend={onSend}
+  1337→        sending={sending}
+  1338→        uploadState={uploadState}
+  1339→        onAttach={onAttach}
+  1340→      />
+  1341→    </div>
+  1342→  );
+  1343→}
+  1344→
+  1345→function GroupAvatar({ conv, size = 40 }: { conv: ThreadData["conversation"]; size?: number }) {
+  1346→  if (conv.subject) {
+  1347→    return (
+  1348→      <div
+  1349→        className="flex shrink-0 items-center justify-center rounded-[36%] text-white"
+  1350→        style={{
+  1351→          width: size,
+  1352→          height: size,
+  1353→          background: conv.subject.color,
+  1354→        }}
+  1355→        aria-hidden
+  1356→      >
+  1357→        <SubjectIcon icon={conv.subject.icon} style={{ width: size * 0.46, height: size * 0.46 }} />
+  1358→      </div>
+  1359→    );
+  1360→  }
+  1361→  return (
+  1362→    <div
+  1363→      className="flex shrink-0 items-center justify-center rounded-[36%] text-white"
+  1364→      style={{
+  1365→        width: size,
+  1366→        height: size,
+  1367→        background: "var(--acc)",
+  1368→      }}
+  1369→      aria-hidden
+  1370→    >
+  1371→      <Users style={{ width: size * 0.44, height: size * 0.44 }} strokeWidth={1.9} />
+  1372→    </div>
+  1373→  );
+  1374→}
+  1375→
+  1376→function ThreadSkeleton() {
+  1377→  return (
+  1378→    <div className="flex flex-1 flex-col overflow-hidden gap-2" aria-hidden>
+  1379→      <div className="op-glass flex items-center gap-3 px-3 py-2.5" style={{ borderRadius: "1.5rem" }}>
+  1380→        <SkeletonBlock className="h-6 w-6 rounded-full" />
+  1381→        <SkeletonBlock className="h-11 w-11 rounded-[36%]" />
+  1382→        <div className="flex-1 space-y-2">
+  1383→          <SkeletonBlock className="h-3.5 w-36" />
+  1384→          <SkeletonBlock className="h-3 w-24" />
+  1385→        </div>
+  1386→      </div>
+  1387→      <div className="flex-1 space-y-3 px-2 py-4">
+  1388→        <SkeletonBlock className="mx-auto h-2.5 w-24 rounded-full" />
+  1389→        <SkeletonBlock className="h-9 w-44 rounded-[1.2rem]" />
+  1390→        <SkeletonBlock className="ml-auto h-12 w-56 rounded-[1.2rem]" />
+  1391→        <SkeletonBlock className="h-9 w-40 rounded-[1.2rem]" />
+  1392→        <SkeletonBlock className="ml-auto h-16 w-60 rounded-[1.2rem]" />
+  1393→        <SkeletonBlock className="h-9 w-52 rounded-[1.2rem]" />
+  1394→      </div>
+  1395→      <SkeletonBlock className="h-[68px] rounded-[1.75rem]" />
+  1396→    </div>
+  1397→  );
+  1398→}
+  1399→
+  1400→/* ============================== attachments ============================== */
+  1401→
+  1402→function AttachmentView({ attachment, own }: { attachment: Attachment; own: boolean }) {
+  1403→  const isImage = attachment.mime.startsWith("image/");
+  1404→  const { url, loading } = useFileUrl(attachment.id);
+  1405→  const { toast } = useToast();
+  1406→
+  1407→  if (isImage) {
+  1408→    if (loading) {
+  1409→      return (
+  1410→        <div className="mb-1.5 flex h-40 w-52 items-center justify-center rounded-[0.875rem]" style={{ background: own ? "rgba(255,255,255,0.22)" : "var(--acc-soft)" }}>
+  1411→          <Loader2 className="h-5 w-5 animate-spin" style={{ color: own ? "#ffffff" : "var(--acc-deep)" }} aria-label="Loading photo" />
+  1412→        </div>
+  1413→      );
+  1414→    }
+  1415→    if (url) {
+  1416→      return (
+  1417→        <button
+  1418→          type="button"
+  1419→          className="mb-1.5 block"
+  1420→          onClick={(e) => {
+  1421→            e.stopPropagation();
+  1422→            window.open(url, "_blank");
+  1423→          }}
+  1424→          aria-label={`Open photo ${attachment.name}`}
+  1425→        >
+  1426→          <img
+  1427→            src={url}
+  1428→            alt={attachment.name}
+  1429→            className="max-h-[300px] w-auto max-w-full rounded-[0.875rem] object-cover transition-transform active:scale-[0.98]"
+  1430→            style={{ boxShadow: "var(--op-e1)" }}
+  1431→            draggable={false}
+  1432→          />
+  1433→        </button>
+  1434→      );
+  1435→    }
+  1436→    return (
+  1437→      <div className="mb-1.5 flex items-center gap-2 rounded-[0.875rem] px-3 py-2.5 text-[12.5px]" style={{ color: own ? "rgba(255,255,255,0.85)" : "var(--muted-foreground)" }}>
+  1438→        Photo unavailable
+  1439→      </div>
+  1440→    );
+  1441→  }
+  1442→
+  1443→  return (
+  1444→    <button
+  1445→      type="button"
+  1446→      className="mb-1.5 flex w-full items-center gap-2.5 rounded-[0.875rem] px-2 py-2"
+  1447→      style={{ background: own ? "rgba(255,255,255,0.2)" : "var(--acc-soft)" }}
+  1448→      onClick={(e) => {
+  1449→        e.stopPropagation();
+  1450→        void downloadAttachment(attachment, () => toast({ title: "Download failed", variant: "destructive" }));
+  1451→      }}
+  1452→      aria-label={`Download ${attachment.name}`}
+  1453→    >
+  1454→      <span
+  1455→        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[28%]"
+  1456→        style={
+  1457→          own
+  1458→            ? { background: "rgba(255,255,255,0.92)", color: "var(--acc-deep)" }
+  1459→            : { background: "var(--acc)", color: "#fff" }
+  1460→        }
+  1461→      >
+  1462→        <FileText className="h-[18px] w-[18px]" strokeWidth={1.9} />
+  1463→      </span>
+  1464→      <span className="min-w-0 flex-1 text-left">
+  1465→        <span className="block truncate text-[12.5px] font-semibold" style={{ color: own ? "#ffffff" : "var(--foreground)" }}>
+  1466→          {attachment.name}
+  1467→        </span>
+  1468→        <span className="op-num block" style={{ fontSize: "10px", color: own ? "rgba(255,255,255,0.85)" : "var(--muted-foreground)" }}>
+  1469→          {fmtSize(attachment.size)}
+  1470→        </span>
+  1471→      </span>
+  1472→      <Download className="h-4 w-4 shrink-0" style={{ color: own ? "rgba(255,255,255,0.9)" : "var(--acc-deep)" }} aria-hidden />
+  1473→    </button>
+  1474→  );
+  1475→}
+  1476→
+  1477→/* ============================== rich context cards ============================== */
+  1478→
+  1479→function ResultCard({ ctx, own }: { ctx: MsgContext; own: boolean }) {
+  1480→  const color = ctx.color ?? "var(--acc-deep)";
+  1481→  const score = typeof ctx.score === "number" ? ctx.score : null;
+  1482→  const maxScore = typeof ctx.maxScore === "number" ? ctx.maxScore : null;
+  1483→  return (
+  1484→    <div
+  1485→      className="mb-1.5 flex items-stretch overflow-hidden rounded-[0.875rem]"
+  1486→      style={
+  1487→        own
+  1488→          ? { background: "rgba(255,255,255,0.94)", boxShadow: "var(--op-e1)" }
+  1489→          : { background: "var(--background)", border: "1px solid var(--op-edge)", boxShadow: "var(--op-e1)" }
+  1490→      }
+  1491→    >
+  1492→      <span className="w-[3px] shrink-0" style={{ background: color }} aria-hidden />
+  1493→      <div className="min-w-0 flex-1 p-2.5">
+  1494→        <div className="flex items-center justify-between gap-3">
+  1495→          <p className="op-num truncate uppercase" style={{ fontSize: "9px", letterSpacing: "0.16em", color }}>
+  1496→            {ctx.subject ?? "Result"}
+  1497→          </p>
+  1498→          {ctx.date && (
+  1499→            <p className="op-num shrink-0" style={{ fontSize: "9px", color: "var(--muted-foreground)" }}>
+  1500→              {fmtCardDate(ctx.date)}
+  1501→            </p>
+  1502→          )}
+  1503→        </div>
+  1504→        <div className="mt-0.5 flex items-baseline justify-between gap-3">
+  1505→          <p className="truncate text-[13px] font-bold" style={{ color: own ? "#1f2937" : "var(--foreground)" }}>{ctx.assessment ?? "Assessment"}</p>
+  1506→          {score !== null && (
+  1507→            <p className="op-num shrink-0 text-[15px] font-extrabold" style={{ color }}>
+  1508→              {score}
+  1509→              {maxScore !== null && (
+  1510→                <span className="text-[11px] font-semibold" style={{ color: "var(--muted-foreground)" }}>
+  1511→                  /{maxScore}
+  1512→                </span>
+  1513→              )}
+  1514→            </p>
+  1515→          )}
+  1516→        </div>
+  1517→      </div>
+  1518→    </div>
+  1519→  );
+  1520→}
+  1521→
+  1522→function EventCard({ ctx, own }: { ctx: MsgContext; own: boolean }) {
+  1523→  return (
+  1524→    <div
+  1525→      className="mb-1.5 flex items-center gap-2.5 rounded-[0.875rem] p-2.5"
+  1526→      style={
+  1527→        own
+  1528→          ? { background: "rgba(255,255,255,0.94)", boxShadow: "var(--op-e1)" }
+  1529→          : { background: "var(--background)", border: "1px solid var(--op-edge)", boxShadow: "var(--op-e1)" }
+  1530→      }
+  1531→    >
+  1532→      <span
+  1533→        className="op-gem-sm"
+  1534→        style={{ "--acc": "#f59e0b", "--acc-2": "#fcd34d", "--acc-deep": "#b45309" } as React.CSSProperties}
+  1535→        aria-hidden
+  1536→      >
+  1537→        <CalendarHeart className="h-4 w-4" strokeWidth={1.8} />
+  1538→      </span>
+  1539→      <div className="min-w-0 flex-1">
+  1540→        <p className="op-num uppercase" style={{ fontSize: "9px", letterSpacing: "0.16em", color: "#b45309" }}>
+  1541→          School event
+  1542→        </p>
+  1543→        <p className="truncate text-[13px] font-bold" style={{ color: own ? "#1f2937" : "var(--foreground)" }}>{ctx.title ?? "Event"}</p>
+  1544→      </div>
+  1545→      {(ctx.date || ctx.location) && (
+  1546→        <p className="op-num flex shrink-0 items-center gap-2" style={{ fontSize: "9.5px", color: "var(--muted-foreground)" }}>
+  1547→          {ctx.date && (
+  1548→            <span className="flex items-center gap-1">
+  1549→              <CalendarDays className="h-3 w-3" strokeWidth={1.8} />
+  1550→              {fmtCardDate(ctx.date)}
+  1551→            </span>
+  1552→          )}
+  1553→          {ctx.location && (
+  1554→            <span className="hidden items-center gap-1 sm:flex">
+  1555→              <MapPin className="h-3 w-3" strokeWidth={1.8} />
+  1556→              {ctx.location}
+  1557→            </span>
+  1558→          )}
+  1559→        </p>
+  1560→      )}
+  1561→    </div>
+  1562→  );
+  1563→}
+  1564→
+  1565→/* ============================== composer ============================== */
+  1566→
+  1567→function Composer({
+  1568→  replyTo, replyName, onCancelReply, onSend, sending, uploadState, onAttach,
+  1569→}: {
+  1570→  replyTo: ThreadMessage | null;
+  1571→  replyName: string | null;
+  1572→  onCancelReply: () => void;
+  1573→  onSend: (text: string) => void;
+  1574→  sending: boolean;
+  1575→  uploadState: { name: string; kind: "photo" | "file" } | null;
+  1576→  onAttach: () => void;
+  1577→}) {
+  1578→  const [text, setText] = useState("");
+  1579→  const ref = useRef<HTMLTextAreaElement>(null);
+  1580→  const hasText = text.trim().length > 0;
+  1581→
+  1582→  function resize() {
+  1583→    const el = ref.current;
+  1584→    if (!el) return;
+  1585→    el.style.height = "auto";
+  1586→    el.style.height = `${Math.min(el.scrollHeight, 110)}px`;
+  1587→  }
+  1588→
+  1589→  function submit() {
+  1590→    const trimmed = text.trim();
+  1591→    if (!trimmed || sending) return;
+  1592→    onSend(trimmed);
+  1593→    setText("");
+  1594→    requestAnimationFrame(() => {
+  1595→      if (ref.current) ref.current.style.height = "auto";
+  1596→    });
+  1597→  }
+  1598→
+  1599→  return (
+  1600→    <div className="mt-2">
+  1601→      {replyTo && (
+  1602→        <div className="mb-1.5 flex items-center gap-2.5 rounded-[1.1rem] px-3 py-1.5" style={{ background: "var(--acc-soft)" }}>
+  1603→          <span className="h-8 w-[3px] shrink-0 rounded-full" style={{ background: "var(--acc)" }} aria-hidden />
+  1604→          <div className="min-w-0 flex-1">
+  1605→            <p className="truncate text-[11px] font-bold" style={{ color: "var(--acc-deep)" }}>{replyName}</p>
+  1606→            <p className="truncate text-[11px]" style={{ color: "var(--muted-foreground)" }}>
+  1607→              {messageLabel(replyTo)}
+  1608→            </p>
+  1609→          </div>
+  1610→          <button
+  1611→            onClick={onCancelReply}
+  1612→            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[color-mix(in_srgb,var(--acc)_12%,transparent)]"
+  1613→            aria-label="Cancel reply"
+  1614→          >
+  1615→            <X className="h-4 w-4" strokeWidth={2} />
+  1616→          </button>
+  1617→        </div>
+  1618→      )}
+  1619→
+  1620→      {uploadState && (
+  1621→        <div className="mb-1.5 flex items-center gap-2.5 rounded-[1.1rem] px-3 py-1.5" style={{ background: "var(--acc-soft)" }}>
+  1622→          <Loader2 className="h-4 w-4 shrink-0 animate-spin" style={{ color: "var(--acc-deep)" }} aria-label="Uploading" />
+  1623→          <div className="min-w-0 flex-1">
+  1624→            <p className="truncate text-[12px] font-semibold">{uploadState.kind === "photo" ? "Sending photo" : "Sending file"}</p>
+  1625→            <p className="op-num truncate" style={{ fontSize: "10px", color: "var(--muted-foreground)" }}>
+  1626→              {uploadState.name}
+  1627→            </p>
+  1628→          </div>
+  1629→        </div>
+  1630→      )}
+  1631→
+  1632→      {/* the composer — attach button · input · send button */}
+  1633→      <form
+  1634→        className="op-bar flex items-end gap-1.5 p-1.5"
+  1635→        style={{ borderRadius: "1.75rem" }}
+  1636→        onSubmit={(e) => {
+  1637→          e.preventDefault();
+  1638→          submit();
+  1639→        }}
+  1640→      >
+  1641→        <button
+  1642→          type="button"
+  1643→          onClick={onAttach}
+  1644→          className="op-gem-sm op-press flex shrink-0 items-center justify-center"
+  1645→          style={{
+  1646→            width: 44,
+  1647→            height: 44,
+  1648→            background: "color-mix(in srgb, var(--acc) 12%, var(--card))",
+  1649→            color: "var(--acc-deep)",
+  1650→          }}
+  1651→          aria-label="Attach photo or document"
+  1652→        >
+  1653→          <Plus className="h-[21px] w-[21px]" strokeWidth={2.2} />
+  1654→        </button>
+  1655→        <label htmlFor="chat-composer" className="sr-only">
+  1656→          Write a message
+  1657→        </label>
+  1658→        <textarea
+  1659→          id="chat-composer"
+  1660→          ref={ref}
+  1661→          rows={1}
+  1662→          value={text}
+  1663→          placeholder="Message"
+  1664→          onChange={(e) => {
+  1665→            setText(e.target.value);
+  1666→            resize();
+  1667→          }}
+  1668→          onKeyDown={(e) => {
+  1669→            if (e.key === "Enter" && !e.shiftKey) {
+  1670→              e.preventDefault();
+  1671→              submit();
+  1672→            }
+  1673→          }}
+  1674→          className="scroll-slim placeholder:text-muted-foreground op-input min-w-0 flex-1 resize-none text-[14.5px] font-medium leading-[1.45] outline-none"
+  1675→          style={{ padding: "0.8rem 1rem", maxHeight: 110, borderRadius: "1.35rem", color: "var(--foreground)" }}
+  1676→        />
+  1677→        <button
+  1678→          type="submit"
+  1679→          disabled={!hasText}
+  1680→          aria-label="Send message"
+  1681→          className="op-gem-sm op-press flex shrink-0 items-center justify-center disabled:opacity-40"
+  1682→          style={{
+  1683→            width: 44,
+  1684→            height: 44,
+  1685→            ...(hasText || sending ? {} : { filter: "saturate(0.3)" }),
+  1686→          }}
+  1687→        >
+  1688→          {sending ? (
+  1689→            <Loader2 className="h-[19px] w-[19px] animate-spin" />
+  1690→          ) : (
+  1691→            <Send className="h-[19px] w-[19px]" strokeWidth={2.2} />
+  1692→          )}
+  1693→        </button>
+  1694→      </form>
+  1695→    </div>
+  1696→  );
+  1697→}
+  1698→
+  1699→/* ============================== sheets ============================== */
+  1700→
+  1701→function ActionSheet({
+  1702→  message, me, onClose, onReply, onCopy, onForward, onDelete,
+  1703→}: {
+  1704→  message: ThreadMessage | null;
+  1705→  me: string | undefined;
+  1706→  onClose: () => void;
+  1707→  onReply: (m: ThreadMessage) => void;
+  1708→  onCopy: (m: ThreadMessage) => void;
+  1709→  onForward: (m: ThreadMessage) => void;
+  1710→  onDelete: (m: ThreadMessage) => void;
+  1711→}) {
+  1712→  const own = !!message && message.senderId === me;
+  1713→  const actions = [
+  1714→    { key: "reply", icon: Reply, label: "Reply", danger: false, run: onReply },
+  1715→    { key: "copy", icon: Copy, label: "Copy", danger: false, run: onCopy },
+  1716→    { key: "forward", icon: Forward, label: "Forward", danger: false, run: onForward },
+  1717→    ...(own ? [{ key: "delete", icon: Trash2, label: "Delete", danger: true, run: onDelete }] : []),
+  1718→  ];
+  1719→
+  1720→  return (
+  1721→    <SheetShell open={!!message} onClose={onClose} label="Message actions">
+  1722→      {message && (
+  1723→        <div className="pb-5 pt-1.5">
+  1724→          {/* mini preview of the tapped message */}
+  1725→          <div className="mx-4 mb-3 rounded-[1rem] px-3 py-2.5" style={{ background: "var(--acc-soft)" }}>
+  1726→            <p className="truncate text-[11px] font-bold" style={{ color: "var(--acc-deep)" }}>
+  1727→              You tapped
+  1728→            </p>
+  1729→            <p className="mt-0.5 line-clamp-2-x text-[13px]" style={{ color: "var(--foreground)" }}>
+  1730→              {messageLabel(message)}
+  1731→            </p>
+  1732→          </div>
+  1733→          <div className={cn("grid gap-2 px-4", actions.length === 4 ? "grid-cols-4" : "grid-cols-3")}>
+  1734→            {actions.map((a) => (
+  1735→              <button
+  1736→                key={a.key}
+  1737→                onClick={() => a.run(message)}
+  1738→                className="op-press flex flex-col items-center gap-1.5 rounded-[1.25rem] py-3"
+  1739→                style={{
+  1740→                  background: a.danger
+  1741→                    ? "color-mix(in srgb, var(--danger) 9%, var(--card))"
+  1742→                    : "var(--acc-soft)",
+  1743→                }}
+  1744→              >
+  1745→                <span
+  1746→                  className="op-gem-sm"
+  1747→                  style={
+  1748→                    a.danger
+  1749→                      ? ({ "--acc": "#f43f5e", "--acc-2": "#fda4af", "--acc-deep": "#be123c" } as React.CSSProperties)
+  1750→                      : undefined
+  1751→                  }
+  1752→                >
+  1753→                  <a.icon className="h-[17px] w-[17px]" strokeWidth={1.9} />
+  1754→                </span>
+  1755→                <span className="text-[10.5px] font-bold" style={{ color: a.danger ? "var(--danger)" : "var(--acc-deep)" }}>
+  1756→                  {a.label}
+  1757→                </span>
+  1758→              </button>
+  1759→            ))}
+  1760→          </div>
+  1761→        </div>
+  1762→      )}
+  1763→    </SheetShell>
+  1764→  );
+  1765→}
+  1766→
+  1767→function ForwardSheet({
+  1768→  source, conversations, contacts, busy, onClose, onPickConversation, onPickUser,
+  1769→}: {
+  1770→  source: ThreadMessage | null;
+  1771→  conversations: Conversation[];
+  1772→  contacts: Contact[];
+  1773→  busy: boolean;
+  1774→  onClose: () => void;
+  1775→  onPickConversation: (convId: string) => void;
+  1776→  onPickUser: (userId: string) => void;
+  1777→}) {
+  1778→  return (
+  1779→    <SheetShell open={!!source} onClose={onClose} label="Forward message">
+  1780→      {source && (
+  1781→        <ForwardSheetInner
+  1782→          source={source}
+  1783→          conversations={conversations}
+  1784→          contacts={contacts}
+  1785→          busy={busy}
+  1786→          onPickConversation={onPickConversation}
+  1787→          onPickUser={onPickUser}
+  1788→        />
+  1789→      )}
+  1790→    </SheetShell>
+  1791→  );
+  1792→}
+  1793→
+  1794→/** inner list — mounted fresh on every open so the search resets itself */
+  1795→function ForwardSheetInner({
+  1796→  source, conversations, contacts, busy, onPickConversation, onPickUser,
+  1797→}: {
+  1798→  source: ThreadMessage;
+  1799→  conversations: Conversation[];
+  1800→  contacts: Contact[];
+  1801→  busy: boolean;
+  1802→  onPickConversation: (convId: string) => void;
+  1803→  onPickUser: (userId: string) => void;
+  1804→}) {
+  1805→  const [q, setQ] = useState("");
+  1806→
+  1807→  const query = q.trim().toLowerCase();
+  1808→  const convMatches = conversations.filter((c) => c.other && convTitle(c).toLowerCase().includes(query)).slice(0, 8);
+  1809→  const contactMatches = contacts.filter((c) => titleCaseName(c.displayName).toLowerCase().includes(query) || contactSubtitle(c).toLowerCase().includes(query)).slice(0, 40);
+  1810→
+  1811→  return (
+  1812→    <div className="flex max-h-[68dvh] flex-col pb-4 pt-1">
+  1813→      <div className="px-4 pb-2">
+  1814→        <p className="font-bricolage text-[16px] font-extrabold">Forward to</p>
+  1815→        <p className="mt-0.5 truncate text-[11.5px]" style={{ color: "var(--muted-foreground)" }}>
+  1816→          {messageLabel(source)}
+  1817→        </p>
+  1818→      </div>
+  1819→      <div className="px-4 pb-2">
+  1820→        <div className="relative">
+  1821→          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: "var(--muted-foreground)" }} aria-hidden />
+  1822→          <input
+  1823→            value={q}
+  1824→            onChange={(e) => setQ(e.target.value)}
+  1825→            placeholder="Search people"
+  1826→            aria-label="Search forward targets"
+  1827→            className="op-input"
+  1828→            style={{ borderRadius: "999px", paddingLeft: "2.6rem" }}
+  1829→          />
+  1830→        </div>
+  1831→      </div>
+  1832→
+  1833→      <div className="scroll-slim min-h-0 flex-1 overflow-y-auto">
+  1834→            {convMatches.length > 0 && (
+  1835→              <>
+  1836→                <p className="op-rail-sub px-4 pb-1 pt-1.5">Recent chats</p>
+  1837→                <ul role="list">
+  1838→                  {convMatches.map((c) => (
+  1839→                    <li key={`c-${c.id}`}>
+  1840→                      <button
+  1841→                        onClick={() => onPickConversation(c.id)}
+  1842→                        disabled={busy}
+  1843→                        className="flex w-full items-center gap-3 rounded-[1rem] px-3 py-2.5 text-left transition-colors hover:bg-[color-mix(in_srgb,var(--acc)_8%,transparent)] disabled:opacity-50"
+  1844→                      >
+  1845→                        <InitialsAvatar name={c.other!.displayName} color={c.other!.avatarColor} size={40} />
+  1846→                        <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">{convTitle(c)}</span>
+  1847→                        <Forward className="h-4 w-4 shrink-0" style={{ color: "var(--acc-deep)" }} aria-hidden />
+  1848→                      </button>
+  1849→                    </li>
+  1850→                  ))}
+  1851→                </ul>
+  1852→              </>
+  1853→            )}
+  1854→            {contactMatches.length > 0 && (
+  1855→              <>
+  1856→                <p className="op-rail-sub px-4 pb-1 pt-2">People</p>
+  1857→                <ul role="list">
+  1858→                  {contactMatches.map((c) => (
+  1859→                    <li key={`u-${c.userId}`}>
+  1860→                      <button
+  1861→                        onClick={() => onPickUser(c.userId)}
+  1862→                        disabled={busy}
+  1863→                        className="flex w-full items-center gap-3 rounded-[1rem] px-3 py-2.5 text-left transition-colors hover:bg-[color-mix(in_srgb,var(--acc)_8%,transparent)] disabled:opacity-50"
+  1864→                      >
+  1865→                        <InitialsAvatar name={c.displayName} color={c.avatarColor} size={40} />
+  1866→                        <span className="min-w-0 flex-1">
+  1867→                          <span className="block truncate text-[14px] font-semibold">{titleCaseName(c.displayName)}</span>
+  1868→                          <span className="block truncate text-[11px]" style={{ color: "var(--acc-deep)" }}>{contactSubtitle(c)}</span>
+  1869→                        </span>
+  1870→                        <Forward className="h-4 w-4 shrink-0" style={{ color: "var(--acc-deep)" }} aria-hidden />
+  1871→                      </button>
+  1872→                    </li>
+  1873→                  ))}
+  1874→                </ul>
+  1875→              </>
+  1876→            )}
+  1877→            {convMatches.length === 0 && contactMatches.length === 0 && (
+  1878→              <p className="px-6 py-8 text-center text-[12.5px]" style={{ color: "var(--muted-foreground)" }}>
+  1879→                No one matches “{q.trim()}”.
+  1880→              </p>
+  1881→            )}
+  1882→          </div>
+  1883→    </div>
+  1884→  );
+  1885→}
+  1886→
+  1887→function AttachSheet({
+  1888→  open, onClose, onPickPhoto, onPickDocument,
+  1889→}: {
+  1890→  open: boolean;
+  1891→  onClose: () => void;
+  1892→  onPickPhoto: () => void;
+  1893→  onPickDocument: () => void;
+  1894→}) {
+  1895→  return (
+  1896→    <SheetShell open={open} onClose={onClose} label="Attach file">
+  1897→      <div className="px-4 pb-5 pt-1.5">
+  1898→        <p className="font-bricolage pb-2.5 text-[16px] font-extrabold">Send</p>
+  1899→        <div className="grid grid-cols-2 gap-2.5">
+  1900→          <button
+  1901→            onClick={onPickPhoto}
+  1902→            className="op-press flex flex-col items-center gap-2.5 rounded-[1.25rem] py-5"
+  1903→            style={{ background: "var(--acc-soft)" }}
+  1904→          >
+  1905→            <span className="op-gem">
+  1906→              <ImagePlus className="h-[22px] w-[22px]" strokeWidth={1.9} />
+  1907→            </span>
+  1908→            <span className="text-[12.5px] font-bold" style={{ color: "var(--acc-deep)" }}>
+  1909→              Photo
+  1910→            </span>
+  1911→          </button>
+  1912→          <button
+  1913→            onClick={onPickDocument}
+  1914→            className="op-press flex flex-col items-center gap-2.5 rounded-[1.25rem] py-5"
+  1915→            style={{ background: "var(--acc-soft)" }}
+  1916→          >
+  1917→            <span className="op-gem">
+  1918→              <FileText className="h-[22px] w-[22px]" strokeWidth={1.9} />
+  1919→            </span>
+  1920→            <span className="text-[12.5px] font-bold" style={{ color: "var(--acc-deep)" }}>
+  1921→              Document
+  1922→            </span>
+  1923→          </button>
+  1924→        </div>
+  1925→        <p className="op-num pt-2.5 text-center uppercase" style={{ fontSize: "9px", letterSpacing: "0.18em", color: "var(--muted-foreground)" }}>
+  1926→          UP TO 15 MB
+  1927→        </p>
+  1928→      </div>
+  1929→    </SheetShell>
+  1930→  );
+  1931→}
+  1932→

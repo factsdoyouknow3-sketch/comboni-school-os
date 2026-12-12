@@ -1,0 +1,832 @@
+     1→"use client";
+     2→import { useState } from "react";
+     3→import { useTheme } from "next-themes";
+     4→import { useQuery } from "@tanstack/react-query";
+     5→import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+     6→import {
+     7→  LayoutDashboard, Home, CalendarClock, BookOpen, IdCard, MessageSquare,
+     8→  Bell, Images, Newspaper, Megaphone, FileQuestion, Settings, Users,
+     9→  ClipboardCheck, PenSquare, ScrollText, LogOut, Moon, Sun, GraduationCap, Landmark,
+    10→  Flag, UserPlus, ChartSpline, Activity, BookUser, HeartHandshake, Menu, Grid3x3,
+    11→  Stamp, Network, KeyRound, ChevronRight, Sparkles as SparklesIcon, Trophy,
+    12→} from "lucide-react";
+    13→import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+    14→import { useNav, api, clearClientSessionToken, type Module, type NavParams } from "@/lib/store";
+    15→import type { SessionUser } from "@/lib/auth";
+    16→import { CrestMark, InitialsAvatar } from "@/components/school/atoms";
+    17→import { cn } from "@/lib/utils";
+    18→import { SCHOOL } from "@/lib/school";
+    19→import { Toaster } from "@/components/ui/toaster";
+    20→import { SpatialScreen } from "@/components/spatial/system";
+    21→import { useToast } from "@/hooks/use-toast";
+    22→import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+    23→
+    24→/* screens */
+    25→import { StudentHome } from "@/components/screens/student-home";
+    26→import { AnnouncementsScreen } from "@/components/screens/announcements";
+    27→import { SettingsScreen } from "@/components/screens/settings";
+    28→import { PlaceholderScreen } from "@/components/screens/placeholder";
+    29→import { StudentTimetable } from "@/components/screens/student-timetable";
+    30→import { StudentSubjects } from "@/components/screens/student-subjects";
+    31→import { StudentAttendance } from "@/components/screens/student-attendance";
+    32→import { StudentRequests } from "@/components/screens/student-requests";
+    33→import { StudentReportCard } from "@/components/screens/student-report-card";
+    34→import { StudentProgress } from "@/components/screens/student-progress";
+    35→import { ChatScreen } from "@/components/screens/chat";
+    36→import { NotificationsScreen } from "@/components/screens/notifications";
+    37→import { GalleryScreen } from "@/components/screens/gallery";
+    38→import { NewsScreen } from "@/components/screens/feed";
+    39→import { TeacherHome } from "@/components/screens/teacher-home";
+    40→import { TeacherCockpit } from "@/components/screens/teacher-cockpit";
+    41→import { DirectorAi } from "@/components/screens/director-ai";
+    42→import { TeacherAi } from "@/components/screens/teacher-ai";
+    43→import { StudentTop50 } from "@/components/screens/student-top50";
+    44→import { GlobalSearch } from "@/components/app/global-search";
+    45→import { TeacherResults } from "@/components/screens/teacher-results";
+    46→import { TeacherAttendance } from "@/components/screens/teacher-attendance";
+    47→import { TeacherSubjects } from "@/components/screens/teacher-subjects";
+    48→import { TeacherRequests } from "@/components/screens/teacher-requests";
+    49→import { TeacherFamily } from "@/components/screens/teacher-family";
+    50→import { GuardianHome } from "@/components/screens/guardian-home";
+    51→import { GuardianChild } from "@/components/screens/guardian-child";
+    52→import { AdminDashboard } from "@/components/screens/admin-dashboard";
+    53→import { AdminStudents } from "@/components/screens/admin-students";
+    54→import { AdminStudentWorkspace } from "@/components/screens/admin-student";
+    55→import { AdminTeachers } from "@/components/screens/admin-teachers";
+    56→import { AdminTeacherWorkspace } from "@/components/screens/admin-teacher";
+    57→import { AdminSections } from "@/components/screens/admin-sections";
+    58→import { AdminResults } from "@/components/screens/admin-results";
+    59→import { AdminAudit } from "@/components/screens/admin-audit";
+    60→import { AdminPromotion } from "@/components/screens/admin-promotion";
+    61→import { AdminIntake } from "@/components/screens/admin-intake";
+    62→import { AdminAnalytics } from "@/components/screens/admin-analytics";
+    63→import { AdminTimetable } from "@/components/screens/admin-timetable";
+    64→import { AdminAttendance } from "@/components/screens/admin-attendance";
+    65→import { TimetablesScreen } from "@/components/screens/timetables";
+    66→import { TeacherSectionResults } from "@/components/screens/teacher-section-results";
+    67→import { TeacherFinish } from "@/components/screens/teacher-finish";
+    68→import { TeacherContact } from "@/components/screens/teacher-contact";
+    69→import { NewsCompose } from "@/components/screens/news-compose";
+    70→import { AdminTermProgress } from "@/components/screens/admin-term-progress";
+    71→import { PasswordGate } from "@/components/app/password-gate";
+    72→import { SchoolHub, ClassHub, ManageHub, InboxScreen, MeHub } from "@/components/app/hubs";
+    73→
+    74→type Boot = { user: SessionUser; year?: { id: string; termLabel: string }; unreadNotifications: number; unreadChat: number; pendingQuestions: number; pendingRequests: number };
+    75→
+    76→type NavIcon = React.ComponentType<{ className?: string; strokeWidth?: number; style?: React.CSSProperties }>;
+    77→type NavItem = { key: Module; label: string; icon: NavIcon; world: string };
+    78→
+    79→/* ============================================================
+    80→   NAVIGATION — exactly four tabs per role, each tab carrying
+    81→   its own color world. Clean, bright, obvious.
+    82→   ============================================================ */
+    83→const STUDENT_NAV: NavItem[] = [
+    84→  { key: "home", label: "Home", icon: Home, world: "sunrise" },
+    85→  { key: "school-hub", label: "School", icon: Landmark, world: "teal" },
+    86→  { key: "inbox", label: "Chat", icon: MessageSquare, world: "emerald" },
+    87→  { key: "me-hub", label: "Me", icon: IdCard, world: "violet" },
+    88→];
+    89→const TEACHER_NAV: NavItem[] = [
+    90→  { key: "home", label: "Today", icon: Home, world: "lime" },
+    91→  { key: "class-hub", label: "Classes", icon: GraduationCap, world: "tangerine" },
+    92→  { key: "teacher-ai", label: "AI", icon: SparklesIcon, world: "violet" },
+    93→  { key: "inbox", label: "Chat", icon: MessageSquare, world: "emerald" },
+    94→  { key: "me-hub", label: "Me", icon: IdCard, world: "violet" },
+    95→];
+    96→const ADMIN_NAV: NavItem[] = [
+    97→  { key: "home", label: "Command", icon: SparklesIcon, world: "gold" },
+    98→  { key: "manage-hub", label: "Manage", icon: Landmark, world: "tangerine" },
+    99→  { key: "inbox", label: "Chat", icon: MessageSquare, world: "emerald" },
+   100→  { key: "me-hub", label: "Me", icon: IdCard, world: "mint" },
+   101→];
+   102→const GUARDIAN_NAV: NavItem[] = [
+   103→  { key: "home", label: "Children", icon: HeartHandshake, world: "rose" },
+   104→  { key: "school-hub", label: "School", icon: Landmark, world: "teal" },
+   105→  { key: "inbox", label: "Chat", icon: MessageSquare, world: "emerald" },
+   106→  { key: "me-hub", label: "Me", icon: IdCard, world: "violet" },
+   107→];
+   108→
+   109→/* desktop sidebar — same four chapters */
+   110→type Group = { title: string; items: NavItem[] };
+   111→const STUDENT_GROUPS: Group[] = [
+   112→  { title: "Home", items: [{ key: "home", label: "Dashboard", icon: Home, world: "sunrise" }] },
+   113→  {
+   114→    title: "School",
+   115→    items: [
+   116→      { key: "feed", label: "News", icon: Newspaper, world: "gold" },
+   117→      { key: "timetable", label: "Timetable", icon: CalendarClock, world: "teal" },
+   118→      { key: "subjects", label: "Subjects", icon: BookOpen, world: "violet" },
+   119→      { key: "gallery", label: "Gallery", icon: Images, world: "rose" },
+   120→    ],
+   121→  },
+   122→  { title: "Messages", items: [{ key: "chat", label: "Messages", icon: MessageSquare, world: "emerald" }, { key: "notifications", label: "Alerts", icon: Bell, world: "coral" }] },
+   123→  {
+   124→    title: "Me",
+   125→    items: [
+   126→      { key: "attendance", label: "Attendance", icon: ClipboardCheck, world: "lime" },
+   127→      { key: "progress", label: "My Progress", icon: ChartSpline, world: "violet" },
+   128→      { key: "requests", label: "Requests", icon: FileQuestion, world: "coral" },
+   129→      { key: "settings", label: "Settings", icon: Settings, world: "graphite" },
+   130→    ],
+   131→  },
+   132→];
+   133→const TEACHER_GROUPS: Group[] = [
+   134→  { title: "Today", items: [{ key: "home", label: "Cockpit", icon: Home, world: "lime" }, { key: "teacher-ai", label: "MENTOR AI", icon: SparklesIcon, world: "violet" }, { key: "timetable", label: "Timetable", icon: CalendarClock, world: "mint" }] },
+   135→  {
+   136→    title: "Classes",
+   137→    items: [
+   138→      { key: "teacher-results", label: "Results", icon: PenSquare, world: "violet" },
+   139→      { key: "teacher-attendance", label: "Attendance", icon: ClipboardCheck, world: "lime" },
+   140→      { key: "teacher-family", label: "Families", icon: BookUser, world: "tangerine" },
+   141→      { key: "timetables", label: "Class Timetables", icon: CalendarClock, world: "mint" },
+   142→    ],
+   143→  },
+   144→  { title: "Inbox", items: [{ key: "chat", label: "Messages", icon: MessageSquare, world: "emerald" }, { key: "notifications", label: "Alerts", icon: Bell, world: "coral" }] },
+   145→  { title: "Me", items: [{ key: "settings", label: "Settings", icon: Settings, world: "graphite" }] },
+   146→];
+   147→const ADMIN_GROUPS: Group[] = [
+   148→  {
+   149→    title: "Overview",
+   150→    items: [
+   151→      { key: "home", label: "Command", icon: SparklesIcon, world: "gold" },
+   152→      { key: "admin-analytics", label: "Pulse", icon: Activity, world: "fuchsia" },
+   153→    ],
+   154→  },
+   155→  {
+   156→    title: "Control",
+   157→    items: [
+   158→      { key: "admin-students", label: "Students", icon: Users, world: "tangerine" },
+   159→      { key: "admin-results", label: "Results", icon: PenSquare, world: "violet" },
+   160→      { key: "admin-sections", label: "Classes", icon: Landmark, world: "mint" },
+   161→      { key: "admin-attendance", label: "Attendance", icon: ClipboardCheck, world: "lime" },
+   162→      { key: "admin-timetable", label: "Timetable Builder", icon: CalendarClock, world: "mint" },
+   163→      { key: "admin-teachers", label: "Teachers", icon: GraduationCap, world: "tangerine" },
+   164→      { key: "admin-intake", label: "Admissions", icon: UserPlus, world: "rose" },
+   165→      { key: "admin-promotion", label: "Year End", icon: Flag, world: "gold" },
+   166→      { key: "admin-audit", label: "Audit Log", icon: ScrollText, world: "graphite" },
+   167→    ],
+   168→  },
+   169→  { title: "Inbox", items: [{ key: "chat", label: "Messages", icon: MessageSquare, world: "emerald" }, { key: "notifications", label: "Alerts", icon: Bell, world: "coral" }] },
+   170→  { title: "Me", items: [{ key: "settings", label: "Settings", icon: Settings, world: "graphite" }] },
+   171→];
+   172→const GUARDIAN_GROUPS: Group[] = [
+   173→  { title: "Home", items: [{ key: "home", label: "Children", icon: HeartHandshake, world: "rose" }] },
+   174→  {
+   175→    title: "School",
+   176→    items: [
+   177→      { key: "timetables", label: "Class Timetables", icon: CalendarClock, world: "mint" },
+   178→      { key: "news", label: "News", icon: Newspaper, world: "editorial" },
+   179→      { key: "gallery", label: "Gallery", icon: Images, world: "rose" },
+   180→      { key: "announcements", label: "Notices", icon: Megaphone, world: "teal" },
+   181→    ],
+   182→  },
+   183→  { title: "Inbox", items: [{ key: "chat", label: "Messages", icon: MessageSquare, world: "emerald" }, { key: "notifications", label: "Alerts", icon: Bell, world: "coral" }] },
+   184→  { title: "Me", items: [{ key: "settings", label: "Settings", icon: Settings, world: "graphite" }] },
+   185→];
+   186→
+   187→export function ComboniApp({ initialUser }: { initialUser: SessionUser }) {
+   188→  return <UserApp key={initialUser.id} initialUser={initialUser} />;
+   189→}
+   190→
+   191→/** Fresh nav + query cache per signed-in user. */
+   192→function UserApp({ initialUser }: { initialUser: SessionUser }) {
+   193→  const [client] = useState(() => {
+   194→    useNav.getState().reset();
+   195→    return new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1 } } });
+   196→  });
+   197→  return (
+   198→    <QueryClientProvider client={client}>
+   199→      <AppInner initialUser={initialUser} />
+   200→    </QueryClientProvider>
+   201→  );
+   202→}
+   203→
+   204→function AppInner({ initialUser }: { initialUser: SessionUser }) {
+   205→  const [drawerOpen, setDrawerOpen] = useState(false);
+   206→  const { data: boot } = useQuery<Boot>({
+   207→    queryKey: ["bootstrap"],
+   208→    queryFn: () => api<Boot>("/api/bootstrap"),
+   209→    initialData: { user: initialUser, unreadNotifications: 0, unreadChat: 0, pendingQuestions: 0, pendingRequests: 0 },
+   210→    staleTime: 0,
+   211→  });
+   212→  const user = boot?.user ?? initialUser;
+   213→  const nav = useNav();
+   214→  const { toast } = useToast();
+   215→
+   216→  // Students and teachers keep their director-issued password permanently —
+   217→  // the forced "set your own password" first-login gate only applies to
+   218→  // guardian and admin-tier accounts.
+   219→  const selfManaged = user.role !== "STUDENT" && user.role !== "TEACHER" && user.role !== "CLASS_TEACHER";
+   220→  if (user.mustResetPassword && selfManaged) {
+   221→    return <PasswordGate displayName={user.displayName} />;
+   222→  }
+   223→
+   224→  const isStudent = user.role === "STUDENT";
+   225→  const isTeacher = user.role === "TEACHER" || user.role === "CLASS_TEACHER";
+   226→  const isAdmin = user.role === "ACADEMIC_ADMIN" || user.role === "SUPER_ADMIN";
+   227→  const isDirector = user.role === "DIRECTOR";
+   228→  const isGuardian = user.role === "GUARDIAN";
+   229→  const primary = isDirector || isAdmin ? ADMIN_NAV : isStudent ? STUDENT_NAV : isTeacher ? TEACHER_NAV : GUARDIAN_NAV;
+   230→  /* the daily register is the homeroom teacher's duty — teachers without
+   231→     a homeroom never see Attendance anywhere (hidden, not disabled) */
+   232→  const teacherHasHomeroom = !!user.teacher?.homeroomSectionId;
+   233→  const groups = isDirector || isAdmin
+   234→    ? ADMIN_GROUPS
+   235→    : isStudent
+   236→      ? STUDENT_GROUPS
+   237→      : isTeacher
+   238→        ? teacherHasHomeroom
+   239→          ? TEACHER_GROUPS
+   240→          : TEACHER_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => i.key !== "teacher-attendance") }))
+   241→        : GUARDIAN_GROUPS;
+   242→  /* the ☰ console drawer — teachers & leadership only (students/guardians keep the four-tab world) */
+   243→  const showConsole = isTeacher || isDirector || isAdmin;
+   244→
+   245→  async function logout() {
+   246→    try {
+   247→      await api("/api/auth/logout", { method: "POST" });
+   248→    } catch {
+   249→      // the token is cleared below regardless — entry is always reachable
+   250→    }
+   251→    clearClientSessionToken();
+   252→    toast({ title: "Signed out", description: "May your day be blessed." });
+   253→    window.location.assign("/");
+   254→  }
+   255→
+   256→  const screen = screenFor(user, nav.module, nav.params, logout);
+   257→
+   258→  /* full-bleed screens (AI chat cockpits) skip the spatial padding —
+   259→     the conversation IS the screen, edge to edge */
+   260→  const fullBleed = (nav.module === "home" && (isDirector || isAdmin)) || nav.module === "teacher-ai";
+   261→
+   262→  const badge = (key: Module) => {
+   263→    if (key === "inbox") return (boot?.unreadChat ?? 0) + (boot?.unreadNotifications ?? 0);
+   264→    if (key === "chat") return boot?.unreadChat ?? 0;
+   265→    if (key === "notifications") return boot?.unreadNotifications ?? 0;
+   266→    if (key === "requests") return isTeacher ? boot?.pendingRequests ?? 0 : undefined;
+   267→    return undefined;
+   268→  };
+   269→
+   270→  const screenKey = nav.module + (nav.params ? JSON.stringify(nav.params) : "");
+   271→
+   272→  const spatialTone = toneForModule(nav.module, isDirector || isAdmin);
+   273→
+   274→  return (
+   275→    <div className="relative min-h-screen flex flex-col bg-background overflow-x-hidden op-acc-teal spatial-shell">
+   276→      {/* full-bleed AI chat screens lock the app to the viewport —
+   277→          the conversation scrolls inside its own river, nothing else moves */}
+   278→      <div className={cn("flex flex-1", fullBleed ? "h-dvh max-h-dvh overflow-hidden" : "min-h-dvh")}>
+   279→        {/* ---------- sidebar (desktop) ---------- */}
+   280→        <aside className="hidden lg:flex w-[264px] shrink-0 flex-col sticky top-0 h-screen spatial-sidebar" style={{ borderRight: "1px solid var(--border)" }}>
+   281→          <div className="relative p-5 pb-5" style={{ borderBottom: "1px solid var(--border)" }}>
+   282→            <div className="relative flex items-center gap-3.5">
+   283→              <CrestMark size={44} />
+   284→              <div className="min-w-0">
+   285→                <p className="font-bricolage text-[15px] font-extrabold text-foreground" title="Comboni School OS">COMBONI OS</p>
+   286→                <p className="text-[11px] truncate text-muted-foreground" title={boot?.year ? `${boot.year.id} · ${boot.year.termLabel}` : "Comboni School OS"}>
+   287→                  {boot?.year ? `${boot.year.id} · ${boot.year.termLabel}` : "Saint Daniel Comboni · Hawassa"}
+   288→                </p>
+   289→              </div>
+   290→            </div>
+   291→          </div>
+   292→          <nav className="flex-1 overflow-y-auto scroll-slim py-4 px-3 space-y-4">
+   293→            {groups.map((g) => (
+   294→              <div key={g.title}>
+   295→                <div className="px-3 pb-1.5">
+   296→                  <p className="font-data text-[9px] font-semibold tracking-[0.24em] uppercase text-muted-foreground">{g.title}</p>
+   297→                </div>
+   298→                <div className="space-y-0.5">
+   299→                  {g.items.map((item) => (
+   300→                    <SideItem key={item.key} item={item} active={nav.module === item.key} badge={badge(item.key)} onClick={() => nav.navigate(item.key)} />
+   301→                  ))}
+   302→                </div>
+   303→              </div>
+   304→            ))}
+   305→          </nav>
+   306→          <UserCard user={user} onLogout={logout} />
+   307→        </aside>
+   308→
+   309→        {/* ---------- main ---------- */}
+   310→        <div className="flex-1 min-w-0 flex flex-col">
+   311→            {/* topbar — ONE brand pill: crest, wordmark and account share a
+   312→                left-aligned container, height-matched (40px rail) with the
+   313→                adjacent search bar for optical alignment at every width */}
+   314→            <header className="sticky top-0 z-30 spatial-topbar" style={{ borderBottom: "1px solid var(--border)" }}>
+   315→              <div className="topbar-row flex h-14 items-center gap-1.5 px-3 sm:px-4">
+   316→                {/* the brand pill — logo + profile, one container, every role */}
+   317→                <div
+   318→                  className="topbar-brand flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-card sm:gap-2 pl-2.5 pr-1.5"
+   319→                  style={{ border: "1px solid var(--op-edge)", boxShadow: "var(--op-e1)" }}
+   320→                >
+   321→                  <span className="prism-crest-glow topbar-crest relative grid shrink-0 place-items-center">
+   322→                    <CrestMark size={19} />
+   323→                  </span>
+   324→                  <p className="topbar-brand-text font-bricolage font-extrabold dim-holo whitespace-nowrap text-[12.5px] sm:text-[13px] lg:text-[14.5px]" style={{ "--acc": "#d97706", "--acc-2": "#fcd34d" } as React.CSSProperties}>
+   325→                    COMBONI&nbsp;OS
+   326→                  </p>
+   327→                  <span className="topbar-divider h-5 w-px shrink-0" style={{ background: "var(--op-edge)" }} aria-hidden />
+   328→                  <button
+   329→                    onClick={() => nav.navigate("me-hub")}
+   330→                    className="grid shrink-0 place-items-center rounded-full animate-micro active:scale-90"
+   331→                    aria-label="Account"
+   332→                  >
+   333→                    <InitialsAvatar name={user.displayName} color={user.avatarColor} size={26} rounded="full" className="ring-2 ring-gold-300" />
+   334→                  </button>
+   335→                </div>
+   336→
+   337→                {/* adjacent search bar — same height, same material as the pill (desktop) */}
+   338→                <GlobalSearch user={user} variant="desktop" />
+   339→
+   340→                <div className="min-w-0 flex-1" />
+   341→
+   342→                {/* action cluster — every key on the same 40px pill rail */}
+   343→                <div className="flex items-center gap-1.5 sm:gap-2">
+   344→                  {showConsole && (
+   345→                    <button
+   346→                      onClick={() => setDrawerOpen(true)}
+   347→                      aria-label="Open console menu"
+   348→                      aria-haspopup="dialog"
+   349→                      className="topbar-act lg:hidden grid h-10 w-10 shrink-0 place-items-center rounded-full bg-card animate-micro active:scale-90"
+   350→                      style={{ border: "1px solid var(--op-edge)", boxShadow: "var(--op-e1)" }}
+   351→                    >
+   352→                      <Menu className="h-[18px] w-[18px]" strokeWidth={2.1} style={{ color: "var(--acc-deep)" }} />
+   353→                    </button>
+   354→                  )}
+   355→                  <GlobalSearch user={user} variant="mobile" />
+   356→                  <ThemeToggle />
+   357→                  <button
+   358→                    onClick={() => nav.navigate("inbox", { focus: "notifications" })}
+   359→                    className="topbar-act lg:hidden relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-card animate-micro active:scale-90"
+   360→                    aria-label="Notifications"
+   361→                    style={{ border: "1px solid var(--op-edge)", boxShadow: "var(--op-e1)" }}
+   362→                  >
+   363→                    <Bell className="h-[17px] w-[17px]" strokeWidth={1.75} style={{ color: "#e11d48" }} />
+   364→                    {((boot?.unreadChat ?? 0) + (boot?.unreadNotifications ?? 0)) > 0 && (
+   365→                      <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 flex items-center justify-center rounded-full text-[9px] font-bold text-white" style={{ background: "#d23849" }}>
+   366→                        {((boot?.unreadChat ?? 0) + (boot?.unreadNotifications ?? 0)) > 9 ? "9+" : (boot?.unreadChat ?? 0) + (boot?.unreadNotifications ?? 0)}
+   367→                      </span>
+   368→                    )}
+   369→                  </button>
+   370→                </div>
+   371→              </div>
+   372→            </header>
+   373→
+   374→          <main
+   375→            key={screenKey}
+   376→            className={cn(
+   377→              "flex-1 min-h-0 flex flex-col screen-enter",
+   378→              fullBleed ? "pb-[92px] lg:pb-0" : "pb-[110px] lg:pb-8",
+   379→            )}
+   380→          >
+   381→            {fullBleed ? screen : <SpatialScreen tone={spatialTone}>{screen}</SpatialScreen>}
+   382→          </main>
+   383→
+   384→          {/* footer (desktop) */}
+   385→          <footer className="hidden lg:block mt-auto border-t border-border bg-card/60 px-8 py-4 backdrop-blur">
+   386→            <div className="flex items-center justify-between type-caption">
+   387→              <span>© 2026 {SCHOOL.name} · {SCHOOL.city}</span>
+   388→              <span style={{ color: "var(--muted-foreground)" }}>{SCHOOL.motto}</span>
+   389→            </div>
+   390→          </footer>
+   391→        </div>
+   392→      </div>
+   393→
+   394→      {isStudent && (
+   395→        <button onClick={() => nav.navigate("top50")} className="top50-fab" aria-label="Top 50 students">
+   396→          <span><Trophy size={16} /></span><b>Top 50</b>
+   397→        </button>
+   398→      )}
+   399→
+   400→      {/* ---------- floating bottom bar (mobile) — bright white pill ---------- */}
+   401→      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 px-4 pt-1 spatial-bottom-dock" aria-label="Primary">
+   402→        <div className="op-bar relative h-[64px]">
+   403→          <div className="grid h-full" style={{ gridTemplateColumns: `repeat(${primary.length}, minmax(0, 1fr))` }}>
+   404→            {primary.map((item) => (
+   405→              <BottomItem key={item.key} item={item} active={nav.module === item.key} badge={badge(item.key)} onClick={() => nav.navigate(item.key)} />
+   406→            ))}
+   407→          </div>
+   408→        </div>
+   409→      </nav>
+   410→      <ConsoleDrawer
+   411→        open={drawerOpen}
+   412→        onOpenChange={setDrawerOpen}
+   413→        user={user}
+   414→        yearLabel={boot?.year?.id}
+   415→        activeModule={nav.module}
+   416→        activeParams={nav.params}
+   417→        onNavigate={nav.navigate}
+   418→        onLogout={logout}
+   419→      />
+   420→      <Toaster />
+   421→    </div>
+   422→  );
+   423→}
+   424→
+   425→function toneForModule(module: Module, admin = false): "emerald" | "gold" | "violet" | "teal" | "coral" | "rose" | "graphite" | "indigo" {
+   426→  if (module === "home" && admin) return "gold";
+   427→  if (module === "teacher-ai") return "violet";
+   428→  if (module.startsWith("admin")) return module === "admin-analytics" ? "indigo" : "gold";
+   429→  if (module.includes("attendance")) return "emerald";
+   430→  if (module.includes("progress") || module.includes("subject")) return "violet";
+   431→  if (module.includes("chat") || module === "inbox") return "teal";
+   432→  if (module.includes("request")) return "coral";
+   433→  if (module.includes("gallery")) return "rose";
+   434→  if (module.includes("timetable")) return "teal";
+   435→  if (module.includes("news") || module === "feed") return "gold";
+   436→  if (module.includes("notification")) return "coral";
+   437→  return "emerald";
+   438→}
+   439→
+   440→function screenFor(user: SessionUser, module: Module, params: Record<string, string | number | undefined>, logout: () => void) {
+   441→  const isTeacher = user.role === "TEACHER" || user.role === "CLASS_TEACHER";
+   442→  const isAdmin = user.role === "ACADEMIC_ADMIN" || user.role === "SUPER_ADMIN" || user.role === "DIRECTOR";
+   443→  const isGuardian = user.role === "GUARDIAN";
+   444→  switch (module) {
+   445→    case "home":
+   446→      return isAdmin ? <DirectorAi /> : isTeacher ? <TeacherCockpit /> : isGuardian ? <GuardianHome /> : <StudentHome />;
+   447→    case "teacher-ai":
+   448→      return isTeacher ? <TeacherAi /> : <PlaceholderScreen title="MENTOR is for teachers" subtitle="Sign in with a teacher account to use the AI assistant." />;
+   449→    case "school-hub": return <SchoolHub />;
+   450→    case "feed": return <NewsScreen />;
+   451→    case "class-hub": return <ClassHub />;
+   452→    case "manage-hub": return <ManageHub />;
+   453→    case "inbox": return <InboxScreen />;
+   454→    case "me-hub": return <MeHub user={user} onLogout={logout} />;
+   455→    case "timetable": return <StudentTimetable />;
+   456→    case "subjects": return isTeacher ? <TeacherSubjects /> : <StudentSubjects />;
+   457→    case "attendance": return <StudentAttendance />;
+   458→    case "progress": return <StudentProgress studentId={params.studentId ? String(params.studentId) : undefined} />;
+   459→    case "requests": return isTeacher ? <TeacherRequests /> : <StudentRequests />;
+   460→    case "report-card": return <StudentReportCard studentId={params.studentId ? String(params.studentId) : undefined} />;
+   461→    case "chat": return <ChatScreen />;
+   462→    case "notifications": return <NotificationsScreen />;
+   463→    case "gallery": return <GalleryScreen />;
+   464→    case "news": return <NewsScreen />;
+   465→    case "announcements": return <AnnouncementsScreen />;
+   466→    case "settings": return <SettingsScreen />;
+   467→    case "teacher-cockpit": return <TeacherCockpit />;
+   468→    case "teacher-results": return <TeacherResults readOnly={user.role === "DIRECTOR"} quick={params.quick ? String(params.quick) === "1" : false} />;
+   469→    case "teacher-attendance": return <TeacherAttendance />;
+   470→    case "teacher-family": return <TeacherFamily />;
+   471→    case "teacher-section-results": return <TeacherSectionResults />;
+   472→    case "teacher-finish": return isTeacher ? <TeacherFinish /> : <PlaceholderScreen title="Finish Semester is for teachers" subtitle="Sign in with a teacher account to seal the term." />;
+   473→    case "contact": return <TeacherContact />;
+   474→    case "news-compose": return <NewsCompose />;
+   475→    case "admin-term-progress": return <AdminTermProgress />;
+   476→    case "guardian-child": return <GuardianChild studentId={String(params.studentId ?? "")} />;
+   477→    case "admin-command": return <DirectorAi />;
+   478→    case "admin-dashboard": return <AdminDashboard />;
+   479→    case "admin-students": return <AdminStudents />;
+   480→    case "admin-student": return <AdminStudentWorkspace studentId={String(params.studentId ?? "")} />;
+   481→    case "admin-teachers": return <AdminTeachers />;
+   482→    case "admin-teacher": return <AdminTeacherWorkspace teacherId={String(params.teacherId ?? "")} />;
+   483→    case "admin-sections": return <AdminSections />;
+   484→    case "admin-results": return <AdminResults />;
+   485→    case "admin-audit": return <AdminAudit />;
+   486→    case "admin-promotion": return <AdminPromotion />;
+   487→    case "admin-intake": return <AdminIntake />;
+   488→    case "admin-analytics": return <AdminAnalytics />;
+   489→    case "admin-timetable": return <AdminTimetable />;
+   490→    case "admin-attendance": return <AdminAttendance />;
+   491→    case "top50": return <StudentTop50 />;
+   492→    case "timetables": return <TimetablesScreen />;
+   493→    default: return <PlaceholderScreen module={module} />;
+   494→  }
+   495→}
+   496→
+   497→/* ============================================================
+   498→   THE ☰ CONSOLE DRAWER — "3-dash" rooms for teachers & leadership.
+   499→   Left slide-out Sheet (Radix-ported to document.body — immune to
+   500→   the animated-screen transform clipping bug). Organized rooms with
+   501→   big 3D op-gem rows, one accent world per group, active-module
+   502→   highlighting, stagger spring entrances, press feedback.
+   503→   ============================================================ */
+   504→type DrawerRow = { key: Module; params?: NavParams; label: string; hint: string; icon: NavIcon };
+   505→type DrawerGroup = { title: string; acc: "green" | "gold" | "violet" | "coral" | "teal" | "fuchsia" | "rose"; rows: DrawerRow[] };
+   506→
+   507→function drawerGroups(user: SessionUser): DrawerGroup[] {
+   508→  if (user.role === "TEACHER" || user.role === "CLASS_TEACHER") {
+   509→    const t = user.teacher;
+   510→    const teachRows: DrawerRow[] = [
+   511→      { key: "teacher-results", params: { quick: 1 }, label: "Add Marks", hint: "Scores & publish", icon: PenSquare },
+   512→    ];
+   513→    /* the daily register — homeroom teachers only, never shown disabled */
+   514→    if (t?.homeroomSectionId) {
+   515→      teachRows.push({ key: "teacher-attendance", label: "Attendance", hint: "Daily register", icon: ClipboardCheck });
+   516→    }
+   517→    const groups: DrawerGroup[] = [
+   518→      { title: "Teach", acc: "violet", rows: teachRows },
+   519→    ];
+   520→    /* MY SECTION — homeroom teachers only. Never greyed out: omitted entirely otherwise. */
+   521→    if (t?.homeroomSectionId) {
+   522→      groups.push({
+   523→        title: "My Section",
+   524→        acc: "gold",
+   525→        rows: [
+   526→          { key: "teacher-section-results", label: "Results", hint: `${t.homeroomSectionId} matrix`, icon: Grid3x3 },
+   527→          { key: "teacher-finish", label: "Finish Semester", hint: "Seal the term", icon: Stamp },
+   528→        ],
+   529→      });
+   530→    }
+   531→    const connect: DrawerRow[] = [{ key: "contact", label: "Contact", hint: "Find anyone", icon: MessageSquare }];
+   532→    if (t?.canPostNews) connect.push({ key: "news-compose", label: "News", hint: "Write a story", icon: Newspaper });
+   533→    if (t?.canPostGallery) connect.push({ key: "gallery", label: "Gallery", hint: "Post photos", icon: Images });
+   534→    groups.push({ title: "Connect", acc: "teal", rows: connect });
+   535→    groups.push({ title: "Me", acc: "fuchsia", rows: [{ key: "settings", label: "Settings", hint: "Preferences", icon: Settings }] });
+   536→    return groups;
+   537→  }
+   538→  /* director / academic admin / super admin console */
+   539→  return [
+   540→    {
+   541→      title: "People",
+   542→      acc: "gold",
+   543→      rows: [
+   544→        { key: "admin-teachers", label: "Teachers", hint: "The faculty", icon: Users },
+   545→        { key: "admin-students", label: "Students", hint: "The student body", icon: GraduationCap },
+   546→        { key: "admin-intake", label: "Add Person", hint: "Admissions", icon: UserPlus },
+   547→      ],
+   548→    },
+   549→    {
+   550→      title: "Classes",
+   551→      acc: "teal",
+   552→      rows: [
+   553→        { key: "admin-sections", label: "Subjects", hint: "Who teaches what", icon: Network },
+   554→        { key: "admin-sections", params: { focus: "homeroom" }, label: "Homerooms", hint: "Class teachers", icon: BookUser },
+   555→        { key: "admin-attendance", label: "Attendance Today", hint: "Every class, one board", icon: ClipboardCheck },
+   556→        { key: "admin-timetable", label: "Timetable", hint: "Weekly plan", icon: CalendarClock },
+   557→      ],
+   558→    },
+   559→    {
+   560→      title: "Permissions",
+   561→      acc: "fuchsia",
+   562→      rows: [{ key: "admin-teachers", label: "Access", hint: "Gallery & news", icon: KeyRound }],
+   563→    },
+   564→    {
+   565→      title: "Oversight",
+   566→      acc: "green",
+   567→      rows: [{ key: "admin-term-progress", label: "Semester", hint: "Finish checklist", icon: ChartSpline }],
+   568→    },
+   569→    {
+   570→      title: "Publish",
+   571→      acc: "rose",
+   572→      rows: [
+   573→        { key: "news-compose", label: "News", hint: "Write a story", icon: Newspaper },
+   574→        { key: "gallery", label: "Gallery", hint: "Post photos", icon: Images },
+   575→      ],
+   576→    },
+   577→  ];
+   578→}
+   579→
+   580→function ConsoleDrawer({ open, onOpenChange, user, yearLabel, activeModule, activeParams, onNavigate, onLogout }: {
+   581→  open: boolean;
+   582→  onOpenChange: (v: boolean) => void;
+   583→  user: SessionUser;
+   584→  yearLabel?: string;
+   585→  activeModule: Module;
+   586→  activeParams: NavParams;
+   587→  onNavigate: (module: Module, params?: NavParams) => void;
+   588→  onLogout: () => void;
+   589→}) {
+   590→  const reduce = useReducedMotion();
+   591→  const groups = drawerGroups(user);
+   592→  const roleWord = user.role.replace("_", " ");
+   593→  const detail = user.teacher
+   594→    ? `${user.teacher.subjectTaught}${user.teacher.homeroomSectionId ? ` · Homeroom ${user.teacher.homeroomSectionId}` : ""}`
+   595→    : roleWord;
+   596→
+   597→  /* two rows can share one destination module (Add Marks / Finish Semester both
+   598→     land on teacher-results; Subjects / Homerooms both on admin-sections) — the
+   599→     param presence disambiguates which console room is "lit". */
+   600→  function rowActive(row: DrawerRow): boolean {
+   601→    if (activeModule !== row.key) return false;
+   602→    if (row.key === "teacher-results") {
+   603→      const quick = activeParams?.quick != null;
+   604→      return row.params?.quick != null ? quick : !quick;
+   605→    }
+   606→    return true;
+   607→  }
+   608→
+   609→  let rowIdx = 0;
+   610→  return (
+   611→    <Sheet open={open} onOpenChange={onOpenChange}>
+   612→      <SheetContent
+   613→        side="left"
+   614→        className="w-[86%] max-w-[330px] gap-0 p-0 bg-card"
+   615→        style={{ borderRight: "1px solid var(--op-edge)" }}
+   616→      >
+   617→        <SheetTitle className="sr-only">Console menu</SheetTitle>
+   618→        <SheetDescription className="sr-only">Console navigation rooms</SheetDescription>
+   619→
+   620→        {/* console masthead */}
+   621→        <div className="flex items-center gap-3 px-5 pt-5 pb-4" style={{ borderBottom: "1px solid var(--op-edge)" }}>
+   622→          <CrestMark size={34} />
+   623→          <div className="min-w-0 flex-1">
+   624→            <p className="font-bricolage text-[15px] font-extrabold leading-none" style={{ color: "var(--foreground)" }}>Console</p>
+   625→            <p className="mt-1.5 truncate text-[10px] font-bold tracking-[0.16em] uppercase text-muted-foreground" title={yearLabel ?? roleWord}>
+   626→              {roleWord}{yearLabel ? ` · ${yearLabel}` : ""}
+   627→            </p>
+   628→          </div>
+   629→        </div>
+   630→
+   631→        {/* the rooms */}
+   632→        <div className="scroll-slim flex-1 overflow-y-auto overscroll-contain py-1.5">
+   633→          {groups.map((g, gi) => (
+   634→            <div key={g.title} className={gi > 0 ? "mt-2.5" : ""}>
+   635→              <p className="op-rail-sub px-5 pb-1 pt-2.5">{g.title}</p>
+   636→              <div className={cn("op-acc-" + g.acc)}>
+   637→                {g.rows.map((row) => {
+   638→                  const active = rowActive(row);
+   639→                  const idx = rowIdx++;
+   640→                  return (
+   641→                    <motion.button
+   642→                      key={row.key + (row.params?.focus ?? "") + (row.params?.quick ?? "")}
+   643→                      onClick={() => {
+   644→                        onNavigate(row.key, row.params && Object.keys(row.params).length > 0 ? row.params : undefined);
+   645→                        onOpenChange(false);
+   646→                      }}
+   647→                      aria-label={`${row.label} — ${row.hint}`}
+   648→                      aria-current={active ? "page" : undefined}
+   649→                      initial={reduce ? { opacity: 0 } : { opacity: 0, x: -18 }}
+   650→                      animate={{ opacity: 1, x: 0 }}
+   651→                      transition={reduce ? { duration: 0.15 } : { delay: Math.min(0.05 + idx * 0.045, 0.5), type: "spring", stiffness: 380, damping: 30 }}
+   652→                      whileTap={reduce ? undefined : { scale: 0.97 }}
+   653→                      className="op-press-flat relative flex w-full items-center gap-3.5 px-5 py-3 text-left"
+   654→                      style={{
+   655→                        minHeight: 56,
+   656→                        background: active ? "var(--acc-soft)" : undefined,
+   657→                        boxShadow: active ? "inset 3px 0 0 var(--acc)" : undefined,
+   658→                      }}
+   659→                    >
+   660→                      <span className="op-gem-sm shrink-0">
+   661→                        <row.icon className="h-[18px] w-[18px]" strokeWidth={2} />
+   662→                      </span>
+   663→                      <span className="min-w-0 flex-1">
+   664→                        <span
+   665→                          className="block truncate font-bricolage text-[14.5px] font-bold leading-tight"
+   666→                          style={active ? { color: "var(--acc-deep)" } : undefined}
+   667→                        >
+   668→                          {row.label}
+   669→                        </span>
+   670→                        <span className="mt-0.5 block truncate text-[10.5px] font-semibold text-muted-foreground">{row.hint}</span>
+   671→                      </span>
+   672→                      {active ? (
+   673→                        <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full" style={{ background: "var(--acc)", color: "#fff" }}>
+   674→                          <ChevronRight className="h-3 w-3" strokeWidth={2.75} />
+   675→                        </span>
+   676→                      ) : (
+   677→                        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+   678→                      )}
+   679→                    </motion.button>
+   680→                  );
+   681→                })}
+   682→              </div>
+   683→            </div>
+   684→          ))}
+   685→        </div>
+   686→
+   687→        {/* user card */}
+   688→        <div className="m-3 mt-auto flex items-center gap-3 rounded-2xl bg-surface-flat p-3" style={{ border: "1px solid var(--op-edge)" }}>
+   689→          <InitialsAvatar name={user.displayName} color={user.avatarColor} size={36} rounded="lg" />
+   690→          <div className="min-w-0 flex-1">
+   691→            <p className="truncate text-[13px] font-bold" title={user.displayName}>{user.displayName}</p>
+   692→            <p className="truncate text-[10.5px] text-muted-foreground" title={detail}>{detail}</p>
+   693→          </div>
+   694→          <button
+   695→            onClick={onLogout}
+   696→            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg animate-micro active:scale-90 hover:bg-card"
+   697→            aria-label="Sign out"
+   698→            title="Sign out"
+   699→          >
+   700→            <LogOut className="h-4 w-4 text-muted-foreground" />
+   701→          </button>
+   702→        </div>
+   703→      </SheetContent>
+   704→    </Sheet>
+   705→  );
+   706→}
+   707→
+   708→const WORLD_COLORS: Record<string, string> = {
+   709→  sunrise: "#b45309",
+   710→  mint: "#0f766e",
+   711→  violet: "#6d28d9",
+   712→  lime: "#4d7c0f",
+   713→  emerald: "#047857",
+   714→  tangerine: "#c2410c",
+   715→  rose: "#be123c",
+   716→  editorial: "#92400e",
+   717→  fuchsia: "#86198f",
+   718→  teal: "#0f766e",
+   719→  gold: "#a16207",
+   720→  graphite: "#334155",
+   721→  coral: "#be123c",
+   722→};
+   723→
+   724→function SideItem({ item, active, badge, onClick }: {
+   725→  item: NavItem;
+   726→  active: boolean; badge?: number; onClick: () => void;
+   727→}) {
+   728→  const color = WORLD_COLORS[item.world] ?? WORLD_COLORS.graphite;
+   729→  return (
+   730→    <button
+   731→      onClick={onClick}
+   732→      title={item.label}
+   733→      className={cn(
+   734→        "group relative w-full flex items-center gap-3 rounded-2xl px-3 py-2.5 text-[13.5px] font-semibold animate-micro transition-all",
+   735→        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400",
+   736→        active
+   737→          ? "text-white is-active"
+   738→          : "text-muted-foreground hover:bg-surface-flat hover:text-foreground",
+   739→        "spatial-nav-item"
+   740→      )}
+   741→      style={active ? { "--w": color } as React.CSSProperties : undefined}
+   742→    >
+   743→      <span className={cn("relative z-10 grid place-items-center h-7 w-7 shrink-0 rounded-[10px]", active && "bg-white/15")}>
+   744→        <item.icon className="h-[18px] w-[18px]" strokeWidth={2} />
+   745→      </span>
+   746→      <span className="relative z-10 truncate">{item.label}</span>
+   747→      {!!badge && badge > 0 && (
+   748→        <span className="relative z-10 ml-auto min-w-[20px] h-5 px-1.5 flex items-center justify-center rounded-full text-[10px] font-bold op-dot">{badge > 9 ? "9+" : badge}</span>
+   749→      )}
+   750→    </button>
+   751→  );
+   752→}
+   753→
+   754→function BottomItem({ item, active, badge, onClick }: {
+   755→  item: { key: string; label: string; icon: NavIcon; world: string };
+   756→  active: boolean; badge?: number; onClick: () => void;
+   757→}) {
+   758→  const color = WORLD_COLORS[item.world] ?? WORLD_COLORS.graphite;
+   759→  return (
+   760→    <button
+   761→      onClick={onClick}
+   762→      className="relative flex flex-col items-center justify-center gap-[3px] h-full animate-micro active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold-400"
+   763→      aria-label={item.label} aria-current={active ? "page" : undefined}
+   764→    >
+   765→      {active && (
+   766→        <motion.span
+   767→          layoutId="bottom-nav-pill"
+   768→          className="dock-pill absolute inset-[5px] rounded-[14px]"
+   769→          style={{ "--w": color } as React.CSSProperties}
+   770→          transition={{ type: "spring", stiffness: 420, damping: 34 }}
+   771→        />
+   772→      )}
+   773→      <div className="relative">
+   774→        <motion.span
+   775→          animate={active ? { y: -1, scale: 1.12 } : { y: 0, scale: 1 }}
+   776→          transition={{ type: "spring", stiffness: 500, damping: 26 }}
+   777→          className="block"
+   778→        >
+   779→          <item.icon className="h-[20px] w-[20px]" strokeWidth={active ? 2.2 : 1.9} style={active ? { color: "#fff" } : { color: "var(--muted-foreground)" }} />
+   780→        </motion.span>
+   781→        {!!badge && badge > 0 && (
+   782→          <span className="absolute -top-1 -right-1.5 min-w-[15px] h-[15px] px-1 flex items-center justify-center rounded-full text-[8.5px] font-bold text-white" style={{ background: "#d23849" }}>
+   783→            {badge > 9 ? "9+" : badge}
+   784→          </span>
+   785→        )}
+   786→      </div>
+   787→      <span className="relative text-[9.5px] font-bold tracking-wide" style={{ color: active ? "#fff" : "var(--muted-foreground)" }}>
+   788→        {item.label}
+   789→      </span>
+   790→    </button>
+   791→  );
+   792→}
+   793→
+   794→function UserCard({ user, onLogout }: { user: SessionUser; onLogout: () => void }) {
+   795→  const detail = user.student
+   796→    ? `Grade ${user.student.gradeId}${user.student.sectionId.slice(-1)} · Roll ${String(user.student.rollNumber).padStart(2, "0")}`
+   797→    : user.guardian
+   798→      ? `Guardian · ${user.guardian.children.length} ${user.guardian.children.length === 1 ? "child" : "children"}`
+   799→      : user.role.replace("_", " ");
+   800→  return (
+   801→    <div className="dim-user-card m-3 rounded-2xl p-3 flex items-center gap-3">
+   802→      <div className="relative shrink-0">
+   803→        <InitialsAvatar name={user.displayName} color={user.avatarColor} size={38} rounded="lg" />
+   804→      </div>
+   805→      <div className="flex-1 min-w-0">
+   806→        <p className="text-[13px] font-bold truncate" title={user.displayName}>{user.displayName}</p>
+   807→        <p className="text-[11px] truncate text-muted-foreground" title={detail}>
+   808→          {detail}
+   809→        </p>
+   810→      </div>
+   811→      <button onClick={onLogout} className="p-2 rounded-lg hover:bg-card animate-micro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400" aria-label="Sign out" title="Sign out">
+   812→        <LogOut className="h-4 w-4 text-muted-foreground" />
+   813→      </button>
+   814→    </div>
+   815→  );
+   816→}
+   817→
+   818→function ThemeToggle() {
+   819→  const { resolvedTheme, setTheme } = useTheme();
+   820→  return (
+   821→    <button
+   822→      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+   823→      className="topbar-act grid h-10 w-10 shrink-0 place-items-center rounded-full bg-card animate-micro hover:brightness-95 active:scale-90"
+   824→      style={{ border: "1px solid var(--op-edge)", boxShadow: "var(--op-e1)" }}
+   825→      aria-label="Toggle theme"
+   826→    >
+   827→      <Sun className="hidden dark:block h-[17px] w-[17px]" strokeWidth={1.75} style={{ color: "#f59e0b" }} />
+   828→      <Moon className="dark:hidden h-[17px] w-[17px]" strokeWidth={1.75} style={{ color: "var(--muted-foreground)" }} />
+   829→    </button>
+   830→  );
+   831→}
+   832→

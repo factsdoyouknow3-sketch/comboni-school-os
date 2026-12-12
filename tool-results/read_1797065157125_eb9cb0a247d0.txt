@@ -1,0 +1,562 @@
+   544→   544→          method: "POST",
+   545→   545→          body: JSON.stringify({ withUserId: target.userId }),
+   546→   546→        });
+   547→   547→        convId = res.id;
+   548→   548→      }
+   549→   549→      await api(`/api/chat/conversations/${convId}/messages`, {
+   550→   550→        method: "POST",
+   551→   551→        body: JSON.stringify({ forwardedFromId: forwardSource.id }),
+   552→   552→      });
+   553→   553→      toast({ title: "Forwarded" });
+   554→   554→      setForwardSource(null);
+   555→   555→      qc.invalidateQueries({ queryKey: ["chat-conversations"] });
+   556→   556→      if (convId === selectedId) qc.invalidateQueries({ queryKey: ["chat-thread", convId] });
+   557→   557→    } catch (e) {
+   558→   558→      toast({ title: "Could not forward", description: e instanceof Error ? e.message : "Try again.", variant: "destructive" });
+   559→   559→    } finally {
+   560→   560→      setForwardBusy(false);
+   561→   561→    }
+   562→   562→  }
+   563→   563→
+   564→   564→  /* ---------- derived ---------- */
+   565→   565→
+   566→   566→  const conversations = conversationsQuery.data?.conversations ?? [];
+   567→   567→  const contacts = contactsQuery.data?.contacts ?? [];
+   568→   568→  const totalUnread = conversations.reduce((s, c) => s + (c.unreadCount ?? 0), 0);
+   569→   569→
+   570→   570→  const filteredConversations = useMemo(() => {
+   571→   571→    const q = chatSearch.trim().toLowerCase();
+   572→   572→    return conversations.filter((c) => {
+   573→   573→      if (listFilter === "unread" && !c.unread) return false;
+   574→   574→      if (listFilter === "groups" && c.type === "DIRECT") return false;
+   575→   575→      if (!q) return true;
+   576→   576→      return (
+   577→   577→        convTitle(c).toLowerCase().includes(q) ||
+   578→   578→        (c.lastMessage?.body ?? "").toLowerCase().includes(q) ||
+   579→   579→        (c.lastMessage?.attachment?.name ?? "").toLowerCase().includes(q)
+   580→   580→      );
+   581→   581→    });
+   582→   582→  }, [conversations, chatSearch, listFilter]);
+   583→   583→
+   584→   584→  const groupedContacts = useMemo(() => {
+   585→   585→    const q = contactSearch.trim().toLowerCase();
+   586→   586→    const filtered = contacts.filter((c) => titleCaseName(c.displayName).toLowerCase().includes(q));
+   587→   587→    const groups = new Map<string, Contact[]>();
+   588→   588→    for (const c of filtered) {
+   589→   589→      const name = titleCaseName(c.displayName);
+   590→   590→      const letter = (firstName(name)[0] ?? "#").toUpperCase();
+   591→   591→      const key = /[A-Z]/.test(letter) ? letter : "#";
+   592→   592→      if (!groups.has(key)) groups.set(key, []);
+   593→   593→      groups.get(key)!.push(c);
+   594→   594→    }
+   595→   595→    return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b));
+   596→   596→  }, [contacts, contactSearch]);
+   597→   597→
+   598→   598→  /* ---------- render ---------- */
+   599→   599→
+   600→   600→  return (
+   601→   601→    <div className="op-acc-green mx-auto w-full max-w-xl px-3 pt-2.5 sm:px-4">
+   602→   602→      <div className="flex h-[calc(100dvh-11rem)] min-h-[460px] max-h-[calc(100dvh-20.75rem)] flex-col lg:h-[calc(100dvh-9.5rem)] lg:max-h-none">
+   603→   603→        {view === "chats" && (
+   604→   604→          <ChatsView
+   605→   605→            hideMasthead={embedded}
+   606→   606→            conversations={conversations}
+   607→   607→            filtered={filteredConversations}
+   608→   608→            me={me}
+   609→   609→            search={chatSearch}
+   610→   610→            onSearch={setChatSearch}
+   611→   611→            filter={listFilter}
+   612→   612→            onFilter={setListFilter}
+   613→   613→            totalUnread={totalUnread}
+   614→   614→            isLoading={conversationsQuery.isLoading}
+   615→   615→            error={conversationsQuery.error?.message ?? null}
+   616→   616→            onRetry={() => conversationsQuery.refetch()}
+   617→   617→            onOpenConversation={(id) => {
+   618→   618→              setSelectedId(id);
+   619→   619→              setView("conversation");
+   620→   620→            }}
+   621→   621→            onOpenContacts={() => setView("contacts")}
+   622→   622→          />
+   623→   623→        )}
+   624→   624→
+   625→   625→        {view === "contacts" && (
+   626→   626→          <ContactsView
+   627→   627→            groups={groupedContacts}
+   628→   628→            total={contacts.length}
+   629→   629→            search={contactSearch}
+   630→   630→            onSearch={setContactSearch}
+   631→   631→            onBack={() => setView("chats")}
+   632→   632→            openingUserId={openingUserId}
+   633→   633→            onOpenContact={(userId) => {
+   634→   634→              setOpeningUserId(userId);
+   635→   635→              openConversation.mutate(userId, { onSettled: () => setOpeningUserId(null) });
+   636→   636→            }}
+   637→   637→          />
+   638→   638→        )}
+   639→   639→
+   640→   640→        {view === "conversation" && (
+   641→   641→          <ConversationView
+   642→   642→            query={threadQuery}
+   643→   643→            onBack={() => {
+   644→   644→              setView("chats");
+   645→   645→              qc.invalidateQueries({ queryKey: ["chat-conversations"] });
+   646→   646→            }}
+   647→   647→            replyTo={replyTo}
+   648→   648→            onOpenActions={setActionMsg}
+   649→   649→            onSend={(text) => {
+   650→   650→              if (!selectedId) return;
+   651→   651→              send.mutate({ convId: selectedId, text, parentId: replyTo?.id ?? null });
+   652→   652→              setReplyTo(null);
+   653→   653→            }}
+   654→   654→            sending={send.isPending}
+   655→   655→            uploadState={uploadState}
+   656→   656→            onCancelReply={() => setReplyTo(null)}
+   657→   657→            onAttach={() => setAttachSheetOpen(true)}
+   658→   658→          />
+   659→   659→        )}
+   660→   660→      </div>
+   661→   661→
+   662→   662→      {/* ---- message actions (reply / copy / forward / delete) ---- */}
+   663→   663→      <ActionSheet
+   664→   664→        message={actionMsg}
+   665→   665→        me={me}
+   666→   666→        onClose={() => setActionMsg(null)}
+   667→   667→        onReply={(m) => {
+   668→   668→          setReplyTo(m);
+   669→   669→          setActionMsg(null);
+   670→   670→        }}
+   671→   671→        onCopy={(m) => {
+   672→   672→          void copyText(m.body || m.attachment?.name || "", (ok) =>
+   673→   673→            toast(ok ? { title: "Copied to clipboard" } : { title: "Copy not available here", variant: "destructive" }),
+   674→   674→          );
+   675→   675→          setActionMsg(null);
+   676→   676→        }}
+   677→   677→        onForward={(m) => {
+   678→   678→          setActionMsg(null);
+   679→   679→          setForwardSource(m);
+   680→   680→        }}
+   681→   681→        onDelete={(m) => {
+   682→   682→          setActionMsg(null);
+   683→   683→          if (selectedId) deleteMessage.mutate({ messageId: m.id, convId: selectedId });
+   684→   684→        }}
+   685→   685→      />
+   686→   686→
+   687→   687→      {/* ---- forward picker ---- */}
+   688→   688→      <ForwardSheet
+   689→   689→        source={forwardSource}
+   690→   690→        conversations={conversations.filter((c) => c.type === "DIRECT")}
+   691→   691→        contacts={contacts}
+   692→   692→        busy={forwardBusy}
+   693→   693→        onClose={() => setForwardSource(null)}
+   694→   694→        onPickConversation={(convId) => doForward({ kind: "conversation", id: convId })}
+   695→   695→        onPickUser={(userId) => doForward({ kind: "user", userId })}
+   696→   696→      />
+   697→   697→
+   698→   698→      {/* ---- photo / document picker ---- */}
+   699→   699→      <AttachSheet
+   700→   700→        open={attachSheetOpen}
+   701→   701→        onClose={() => setAttachSheetOpen(false)}
+   702→   702→        onPickPhoto={() => {
+   703→   703→          setAttachSheetOpen(false);
+   704→   704→          photoInputRef.current?.click();
+   705→   705→        }}
+   706→   706→        onPickDocument={() => {
+   707→   707→          setAttachSheetOpen(false);
+   708→   708→          docInputRef.current?.click();
+   709→   709→        }}
+   710→   710→      />
+   711→   711→      <input ref={photoInputRef} type="file" accept="image/*" className="hidden" onChange={onFilePicked} aria-hidden tabIndex={-1} />
+   712→   712→      <input ref={docInputRef} type="file" className="hidden" onChange={onFilePicked} aria-hidden tabIndex={-1} />
+   713→   713→    </div>
+   714→   714→  );
+   715→   715→}
+   716→   716→
+   717→   717→function senderNameOf(data: ThreadData, senderId: string): string {
+   718→   718→  return titleCaseName(data.conversation.participants.find((p) => p.userId === senderId)?.displayName ?? "Member");
+   719→   719→}
+   720→   720→
+   721→   721→/* ============================== chats list ============================== */
+   722→   722→
+   723→   723→function ChatsView({
+   724→   724→  conversations, filtered, me, search, onSearch, filter, onFilter, totalUnread,
+   725→   725→  isLoading, error, onRetry, onOpenConversation, onOpenContacts, hideMasthead,
+   726→   726→}: {
+   727→   727→  conversations: Conversation[];
+   728→   728→  filtered: Conversation[];
+   729→   729→  me: string | undefined;
+   730→   730→  search: string;
+   731→   731→  onSearch: (v: string) => void;
+   732→   732→  filter: "all" | "unread" | "groups";
+   733→   733→  onFilter: (v: "all" | "unread" | "groups") => void;
+   734→   734→  totalUnread: number;
+   735→   735→  isLoading: boolean;
+   736→   736→  error: string | null;
+   737→   737→  onRetry: () => void;
+   738→   738→  onOpenConversation: (id: string) => void;
+   739→   739→  onOpenContacts: () => void;
+   740→   740→  hideMasthead?: boolean;
+   741→   741→}) {
+   742→   742→  const reduceMotion = useReducedMotion();
+   743→   743→  const chips: { key: "all" | "unread" | "groups"; label: string; count: number }[] = [
+   744→   744→    { key: "all", label: "All", count: conversations.length },
+   745→   745→    { key: "unread", label: "Unread", count: conversations.filter((c) => c.unread).length },
+   746→   746→    { key: "groups", label: "Groups", count: conversations.filter((c) => c.type !== "DIRECT").length },
+   747→   747→  ];
+   748→   748→
+   749→   749→  return (
+   750→   750→    <div className="flex min-h-0 flex-1 flex-col">
+   751→   751→      {/* masthead — hidden when embedded (the host screen owns the header) */}
+   752→   752→      {!hideMasthead && (
+   753→   753→        <div className="op-rise flex items-center gap-2.5 px-1 pb-2.5 pt-1">
+   754→   754→          <h1 className="font-bricolage truncate text-[21px] font-extrabold tracking-tight">Messages</h1>
+   755→   755→          {totalUnread > 0 && (
+   756→   756→            <span
+   757→   757→              className="op-num shrink-0 rounded-full px-2 py-[3px] text-[11px] text-white"
+   758→   758→              style={{ background: "#e11d48" }}
+   759→   759→            >
+   760→   760→              {totalUnread > 99 ? "99+" : totalUnread}
+   761→   761→            </span>
+   762→   762→          )}
+   763→   763→        </div>
+   764→   764→      )}
+   765→   765→
+   766→   766→      {/* search + contacts directory toolbar */}
+   767→   767→      <div className="flex items-center gap-2 px-1 pb-2.5 pt-1 op-rise op-rise-1">
+   768→   768→        <div className="relative min-w-0 flex-1">
+   769→   769→          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: "var(--muted-foreground)" }} aria-hidden />
+   770→   770→          <input
+   771→   771→            value={search}
+   772→   772→            onChange={(e) => onSearch(e.target.value)}
+   773→   773→            placeholder="Search chats"
+   774→   774→            aria-label="Search conversations"
+   775→   775→            className="op-input"
+   776→   776→            style={{ borderRadius: "999px", paddingLeft: "2.6rem" }}
+   777→   777→          />
+   778→   778→        </div>
+   779→   779→        <button
+   780→   780→          onClick={onOpenContacts}
+   781→   781→          className="op-gem-sm op-press flex shrink-0 items-center justify-center"
+   782→   782→          style={{ width: 44, height: 44 }}
+   783→   783→          aria-label="Open contacts directory"
+   784→   784→        >
+   785→   785→          <Users className="h-[18px] w-[18px]" strokeWidth={2} />
+   786→   786→        </button>
+   787→   787→      </div>
+   788→   788→
+   789→   789→      {/* filter chips — compact pill rail, secondary to the list */}
+   790→   790→      <div className="flex gap-2 px-1 pb-2.5 op-rise op-rise-2">
+   791→   791→        {chips.map((chip) => {
+   792→   792→          const on = filter === chip.key;
+   793→   793→          return (
+   794→   794→            <button
+   795→   795→              key={chip.key}
+   796→   796→              onClick={() => onFilter(chip.key)}
+   797→   797→              className={cn("op-chip", on ? "op-chip-on" : "op-chip-ghost")}
+   798→   798→              style={{ fontSize: "11.5px", padding: "0.3rem 0.8rem" }}
+   799→   799→              aria-pressed={on}
+   800→   800→            >
+   801→   801→              {chip.label}
+   802→   802→              {chip.count > 0 && chip.key !== "all" && (
+   803→   803→                <span className="op-num" style={{ fontSize: "10px" }}>{chip.count}</span>
+   804→   804→              )}
+   805→   805→            </button>
+   806→   806→          );
+   807→   807→        })}
+   808→   808→      </div>
+   809→   809→
+   810→   810→      {/* the list — avatar-forward porcelain rows, loud unread treatment */}
+   811→   811→      <div className="scroll-slim min-h-0 flex-1 overflow-y-auto pb-1">
+   812→   812→        {isLoading ? (
+   813→   813→          <ChatsSkeleton />
+   814→   814→        ) : error ? (
+   815→   815→          <div className="p-1">
+   816→   816→            <ErrorState message={error} onRetry={onRetry} />
+   817→   817→          </div>
+   818→   818→        ) : filtered.length === 0 ? (
+   819→   819→          <EmptyState
+   820→   820→            icon={Inbox}
+   821→   821→            title={conversations.length === 0 ? "No chats yet" : "Nothing here"}
+   822→   822→            hint={conversations.length === 0 ? "Find a teacher or classmate and start talking." : "Try a different search or filter."}
+   823→   823→            action={
+   824→   824→              conversations.length === 0 ? (
+   825→   825→                <button
+   826→   826→                  onClick={onOpenContacts}
+   827→   827→                  className="op-btn op-btn-soft"
+   828→   828→                  style={{ padding: "0.6rem 1.25rem", fontSize: "13px" }}
+   829→   829→                >
+   830→   830→                  Find people
+   831→   831→                </button>
+   832→   832→              ) : undefined
+   833→   833→            }
+   834→   834→          />
+   835→   835→        ) : (
+   836→   836→          <ul role="list" className="space-y-2">
+   837→   837→            {filtered.map((c, i) => {
+   838→   838→              const count = c.unreadCount ?? 0;
+   839→   839→              const isGroup = c.type !== "DIRECT";
+   840→   840→              const ringShape = c.type === "DIRECT" ? "9999px" : "44%";
+   841→   841→              return (
+   842→   842→                <motion.li
+   843→   843→                  key={c.id}
+   844→   844→                  role="listitem"
+   845→   845→                  initial={reduceMotion ? false : { opacity: 0, y: 16, scale: 0.98 }}
+   846→   846→                  animate={{ opacity: 1, y: 0, scale: 1 }}
+   847→   847→                  transition={
+   848→   848→                    reduceMotion
+   849→   849→                      ? { duration: 0 }
+   850→   850→                      : { type: "spring", stiffness: 420, damping: 30, delay: Math.min(i * 0.035, 0.32) }
+   851→   851→                  }
+   852→   852→                >
+   853→   853→                  <button
+   854→   854→                    onClick={() => onOpenConversation(c.id)}
+   855→   855→                    className="op-card op-press relative flex w-full items-center gap-3 overflow-hidden text-left transition-transform hover:-translate-y-[3px]"
+   856→   856→                    style={{ borderRadius: "1.4rem", padding: "0.65rem 0.9rem 0.65rem 1rem" }}
+   857→   857→                  >
+   858→   858→                    {c.unread && (
+   859→   859→                      <span
+   860→   860→                        className="absolute inset-y-3 left-0 w-[4.5px] rounded-r-full"
+   861→   861→                        aria-hidden
+   862→   862→                        style={{
+   863→   863→                          background: "var(--acc)",
+   864→   864→                        }}
+   865→   865→                      />
+   866→   866→                    )}
+   867→   867→                    <span className="relative shrink-0">
+   868→   868→                      {c.unread && (
+   869→   869→                        <span
+   870→   870→                          className="absolute -inset-[3px]"
+   871→   871→                          aria-hidden
+   872→   872→                          style={{
+   873→   873→                            borderRadius: ringShape,
+   874→   874→                            boxShadow: "0 0 0 2px var(--acc)",
+   875→   875→                          }}
+   876→   876→                        />
+   877→   877→                      )}
+   878→   878→                      <ConvAvatar conv={c} size={52} />
+   879→   879→                      {count > 0 && (
+   880→   880→                        <span
+   881→   881→                          className="op-num absolute -right-1 -top-1 grid h-[21px] min-w-[21px] place-items-center rounded-full px-1 text-[11px] font-bold text-white"
+   882→   882→                          style={{
+   883→   883→                            background: "#e11d48",
+   884→   884→                            border: "2px solid var(--card)",
+   885→   885→                          }}
+   886→   886→                        >
+   887→   887→                          {count > 99 ? "99+" : count}
+   888→   888→                        </span>
+   889→   889→                      )}
+   890→   890→                    </span>
+   891→   891→                    <span className="min-w-0 flex-1">
+   892→   892→                      <span className="flex items-center gap-1.5">
+   893→   893→                        <span
+   894→   894→                          className={cn("font-bricolage min-w-0 flex-1 truncate text-[14.5px]", c.unread ? "font-extrabold" : "font-bold")}
+   895→   895→                          style={{ color: c.unread ? "var(--acc-deep)" : "var(--foreground)" }}
+   896→   896→                        >
+   897→   897→                          {convTitle(c)}
+   898→   898→                        </span>
+   899→   899→                        {isGroup && (
+   900→   900→                          <span
+   901→   901→                            className="grid h-[17px] w-[17px] shrink-0 place-items-center rounded-[7px]"
+   902→   902→                            style={{ background: "var(--acc-soft)", color: "var(--acc-deep)" }}
+   903→   903→                            aria-hidden
+   904→   904→                          >
+   905→   905→                            {c.type === "SUBJECT_GROUP" ? (
+   906→   906→                              <BookOpen className="h-[11px] w-[11px]" strokeWidth={2.3} />
+   907→   907→                            ) : (
+   908→   908→                              <Users className="h-[11px] w-[11px]" strokeWidth={2.3} />
+   909→   909→                            )}
+   910→   910→                          </span>
+   911→   911→                        )}
+   912→   912→                        <span
+   913→   913→                          className="op-num shrink-0"
+   914→   914→                          style={{ fontSize: "10px", color: c.unread ? "var(--acc-deep)" : "var(--muted-foreground)" }}
+   915→   915→                        >
+   916→   916→                          {c.lastMessage ? listTime(c.lastMessage.sentAt) : ""}
+   917→   917→                        </span>
+   918→   918→                      </span>
+   919→   919→                      <span
+   920→   920→                        className="mt-0.5 block truncate text-[12.5px]"
+   921→   921→                        style={{ color: c.unread ? "var(--foreground)" : "var(--muted-foreground)", fontWeight: c.unread ? 600 : 400 }}
+   922→   922→                      >
+   923→   923→                        {previewText(c, me)}
+   924→   924→                      </span>
+   925→   925→                    </span>
+   926→   926→                  </button>
+   927→   927→                </motion.li>
+   928→   928→              );
+   929→   929→            })}
+   930→   930→          </ul>
+   931→   931→        )}
+   932→   932→      </div>
+   933→   933→    </div>
+   934→   934→  );
+   935→   935→}
+   936→   936→
+   937→   937→function ChatsSkeleton() {
+   938→   938→  return (
+   939→   939→    <div className="space-y-2 p-1" aria-hidden>
+   940→   940→      {Array.from({ length: 7 }).map((_, i) => (
+   941→   941→        <div key={i} className="op-card flex items-center gap-3" style={{ borderRadius: "1.4rem", padding: "0.65rem 0.9rem 0.65rem 1rem" }}>
+   942→   942→          <SkeletonBlock className="h-[52px] w-[52px] rounded-full" />
+   943→   943→          <div className="flex-1 space-y-2">
+   944→   944→            <SkeletonBlock className="h-3.5 w-2/5" />
+   945→   945→            <SkeletonBlock className="h-3 w-4/5" />
+   946→   946→          </div>
+   947→   947→        </div>
+   948→   948→      ))}
+   949→   949→    </div>
+   950→   950→  );
+   951→   951→}
+   952→   952→
+   953→   953→/* ============================== contacts directory ============================== */
+   954→   954→
+   955→   955→function ContactsView({
+   956→   956→  groups, total, search, onSearch, onBack, openingUserId, onOpenContact,
+   957→   957→}: {
+   958→   958→  groups: [string, Contact[]][];
+   959→   959→  total: number;
+   960→   960→  search: string;
+   961→   961→  onSearch: (v: string) => void;
+   962→   962→  onBack: () => void;
+   963→   963→  openingUserId: string | null;
+   964→   964→  onOpenContact: (userId: string) => void;
+   965→   965→}) {
+   966→   966→  const reduceMotion = useReducedMotion();
+   967→   967→  return (
+   968→   968→    <div className="flex min-h-0 flex-1 flex-col">
+   969→   969→      <div className="flex items-center gap-2 px-1 pb-2.5 pt-1 op-rise">
+   970→   970→        <button
+   971→   971→          onClick={onBack}
+   972→   972→          className="-ml-1 flex h-11 w-11 items-center justify-center rounded-full transition-transform active:scale-90 hover:bg-[color-mix(in_srgb,var(--acc)_9%,transparent)]"
+   973→   973→          aria-label="Back to chats"
+   974→   974→        >
+   975→   975→          <ChevronLeft className="h-[24px] w-[24px]" strokeWidth={2} />
+   976→   976→        </button>
+   977→   977→        <div className="min-w-0">
+   978→   978→          <h1 className="font-bricolage text-[19px] font-extrabold leading-tight tracking-tight">Contacts</h1>
+   979→   979→          <p className="op-num" style={{ fontSize: "10px", color: "var(--muted-foreground)" }}>
+   980→   980→            {total} people
+   981→   981→          </p>
+   982→   982→        </div>
+   983→   983→      </div>
+   984→   984→
+   985→   985→      <div className="px-1 pb-2.5">
+   986→   986→        <div className="relative">
+   987→   987→          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: "var(--muted-foreground)" }} aria-hidden />
+   988→   988→          <input
+   989→   989→            value={search}
+   990→   990→            onChange={(e) => onSearch(e.target.value)}
+   991→   991→            placeholder="Search people"
+   992→   992→            aria-label="Search contacts"
+   993→   993→            className="op-input"
+   994→   994→            style={{ borderRadius: "999px", paddingLeft: "2.6rem" }}
+   995→   995→          />
+   996→   996→        </div>
+   997→   997→      </div>
+   998→   998→
+   999→   999→      {/* the directory — avatar-forward rows with sticky letter rails */}
+  1000→  1000→      <div className="scroll-slim min-h-0 flex-1 overflow-y-auto pb-1">
+  1001→  1001→        {groups.length === 0 ? (
+  1002→  1002→          <p className="px-6 py-12 text-center text-[12.5px]" style={{ color: "var(--muted-foreground)" }}>
+  1003→  1003→            No one matches “{search.trim()}”.
+  1004→  1004→          </p>
+  1005→  1005→        ) : (
+  1006→  1006→          groups.map(([letter, items]) => (
+  1007→  1007→            <section key={letter} aria-label={`Contacts starting with ${letter}`}>
+  1008→  1008→              <div
+  1009→  1009→                className="sticky top-0 z-10 flex items-center gap-2.5 px-2 py-1.5"
+  1010→  1010→                style={{ background: "color-mix(in srgb, var(--card) 95%, transparent)", backdropFilter: "none" }}
+  1011→  1011→              >
+  1012→  1012→                <span className="op-num text-[11px] font-extrabold" style={{ color: "var(--acc-deep)" }}>
+  1013→  1013→                  {letter}
+  1014→  1014→                </span>
+  1015→  1015→                <span className="op-divider flex-1" />
+  1016→  1016→                <span className="op-num" style={{ fontSize: "9px", color: "var(--muted-foreground)" }}>{items.length}</span>
+  1017→  1017→              </div>
+  1018→  1018→              <ul role="list" className="space-y-1.5">
+  1019→  1019→                {items.map((c, i) => (
+  1020→  1020→                  <motion.li
+  1021→  1021→                    key={c.userId}
+  1022→  1022→                    role="listitem"
+  1023→  1023→                    initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+  1024→  1024→                    animate={{ opacity: 1, y: 0 }}
+  1025→  1025→                    transition={
+  1026→  1026→                      reduceMotion
+  1027→  1027→                        ? { duration: 0 }
+  1028→  1028→                        : { type: "spring", stiffness: 440, damping: 32, delay: Math.min(i * 0.03, 0.3) }
+  1029→  1029→                    }
+  1030→  1030→                  >
+  1031→  1031→                    <button
+  1032→  1032→                      onClick={() => onOpenContact(c.userId)}
+  1033→  1033→                      disabled={openingUserId === c.userId}
+  1034→  1034→                      className="op-card op-press flex w-full items-center gap-3.5 p-2 text-left disabled:opacity-60"
+  1035→  1035→                      style={{ borderRadius: "1.4rem" }}
+  1036→  1036→                    >
+  1037→  1037→                      <span className="relative shrink-0">
+  1038→  1038→                        <InitialsAvatar name={c.displayName} color={c.avatarColor} size={52} />
+  1039→  1039→                        {openingUserId === c.userId && (
+  1040→  1040→                          <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/35">
+  1041→  1041→                            <Loader2 className="h-5 w-5 animate-spin text-white" />
+  1042→  1042→                          </span>
+  1043→  1043→                        )}
+  1044→  1044→                      </span>
+  1045→  1045→                      <span className="min-w-0 flex-1">
+  1046→  1046→                        <span className="font-bricolage block truncate text-[14.5px] font-bold">{titleCaseName(c.displayName)}</span>
+  1047→  1047→                        <span className="block truncate text-[12px] font-medium" style={{ color: "var(--acc-deep)" }}>{contactSubtitle(c)}</span>
+  1048→  1048→                      </span>
+  1049→  1049→                      <ChevronRight className="h-4 w-4 shrink-0" style={{ color: "var(--muted-foreground)" }} aria-hidden />
+  1050→  1050→                    </button>
+  1051→  1051→                  </motion.li>
+  1052→  1052→                ))}
+  1053→  1053→              </ul>
+  1054→  1054→            </section>
+  1055→  1055→          ))
+  1056→  1056→        )}
+  1057→  1057→      </div>
+  1058→  1058→    </div>
+  1059→  1059→  );
+  1060→  1060→}
+  1061→  1061→
+  1062→  1062→/* ============================== conversation ============================== */
+  1063→  1063→
+  1064→  1064→function ConversationView({
+  1065→  1065→  query, onBack, replyTo, onOpenActions, onSend, sending, uploadState, onCancelReply, onAttach,
+  1066→  1066→}: {
+  1067→  1067→  query: ReturnType<typeof useQuery<ThreadData>>;
+  1068→  1068→  onBack: () => void;
+  1069→  1069→  replyTo: ThreadMessage | null;
+  1070→  1070→  onOpenActions: (m: ThreadMessage) => void;
+  1071→  1071→  onSend: (text: string) => void;
+  1072→  1072→  sending: boolean;
+  1073→  1073→  uploadState: { name: string; kind: "photo" | "file" } | null;
+  1074→  1074→  onCancelReply: () => void;
+  1075→  1075→  onAttach: () => void;
+  1076→  1076→}) {
+  1077→  1077→  if (query.isLoading) return <ThreadSkeleton />;
+  1078→  1078→  if (query.error) {
+  1079→  1079→    return (
+  1080→  1080→      <div className="flex flex-1 items-center justify-center p-4">
+  1081→  1081→        <ErrorState message={query.error.message} onRetry={() => query.refetch()} />
+  1082→  1082→      </div>
+  1083→  1083→    );
+  1084→  1084→  }
+  1085→  1085→  const data = query.data;
+  1086→  1086→  if (!data) return null;
+  1087→  1087→
+  1088→  1088→  return (
+  1089→  1089→    <Thread
+  1090→  1090→      data={data}
+  1091→  1091→      onBack={onBack}
+  1092→  1092→      replyTo={replyTo}
+  1093→  1093→      onOpenActions={onOpenActions}
+  1094→  1094→      onSend={onSend}
+  1095→  1095→      sending={sending}
+  1096→  1096→      uploadState={uploadState}
+  1097→  1097→      onCancelReply={onCancelReply}
+  1098→  1098→      onAttach={onAttach}
+  1099→  1099→    />
+  1100→  1100→  );
+  1101→  1101→}
+  1102→  1102→
+  1103→  1103→function Thread({
+
+[showing lines 544-1103 of 1932; use offset=1104 with limit to continue reading]

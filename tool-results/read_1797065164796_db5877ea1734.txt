@@ -1,0 +1,539 @@
+    24→  1119→  1119→  const title = isGroup ? conv.title ?? "Conversation" : titleCaseName(conv.participants.find((p) => p.userId !== me)?.displayName ?? "Conversation");
+    25→  1120→  1120→  const other = conv.participants.find((p) => p.userId !== me);
+    26→  1121→  1121→  const messages = data.messages;
+    27→  1122→  1122→  const reduceMotion = useReducedMotion();
+    28→  1123→  1123→
+    29→  1124→  1124→  // "online now" when their latest message is under two minutes old
+    30→  1125→  1125→  const lastFromOther = [...messages].reverse().find((m) => m.senderId !== me);
+    31→  1126→  1126→  const online = !!lastFromOther && Date.now() - new Date(lastFromOther.sentAt).getTime() < 2 * 60 * 1000;
+    32→  1127→  1127→
+    33→  1128→  1128→  const scrollRef = useRef<HTMLDivElement>(null);
+    34→  1129→  1129→  const bottomRef = useRef<HTMLDivElement>(null);
+    35→  1130→  1130→  const firstRenderFor = useRef<string | null>(null);
+    36→  1131→  1131→
+    37→  1132→  1132→  useEffect(() => {
+    38→  1133→  1133→    const instant = firstRenderFor.current !== conv.id;
+    39→  1134→  1134→    firstRenderFor.current = conv.id;
+    40→  1135→  1135→    bottomRef.current?.scrollIntoView({ behavior: instant ? "auto" : "smooth", block: "end" });
+    41→  1136→  1136→  }, [conv.id, messages.length]);
+    42→  1137→  1137→
+    43→  1138→  1138→  return (
+    44→  1139→  1139→    <div className="flex min-h-0 flex-1 flex-col">
+    45→  1140→  1140→      {/* ---- header ---- */}
+    46→  1141→  1141→      <header
+    47→  1142→  1142→        className="op-glass dim-sheen flex items-center gap-2.5 px-1.5 py-1.5"
+    48→  1143→  1143→        style={{ borderRadius: "1.5rem" }}
+    49→  1144→  1144→      >
+    50→  1145→  1145→        <button
+    51→  1146→  1146→          onClick={onBack}
+    52→  1147→  1147→          className="ml-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-transform active:scale-90 hover:bg-[color-mix(in_srgb,var(--acc)_9%,transparent)]"
+    53→  1148→  1148→          aria-label="Back to chats"
+    54→  1149→  1149→        >
+    55→  1150→  1150→          <ChevronLeft className="h-[24px] w-[24px]" strokeWidth={2} />
+    56→  1151→  1151→        </button>
+    57→  1152→  1152→        {/* the active conversation's avatar — a flat tinted frame */}
+    58→  1153→  1153→        <span
+    59→  1154→  1154→          className="relative inline-flex shrink-0 items-center justify-center rounded-[15px] p-[3px]"
+    60→  1155→  1155→          style={{
+    61→  1156→  1156→            background: "color-mix(in srgb, var(--acc) 14%, var(--card))",
+    62→  1157→  1157→          }}
+    63→  1158→  1158→          aria-hidden
+    64→  1159→  1159→        >
+    65→  1160→  1160→          {isGroup ? <GroupAvatar conv={conv} size={40} /> : <InitialsAvatar name={title} color={other?.avatarColor} size={40} />}
+    66→  1161→  1161→        </span>
+    67→  1162→  1162→        <div className="min-w-0 flex-1">
+    68→  1163→  1163→          <p className="font-bricolage truncate text-[15.5px] font-bold leading-tight">{title}</p>
+    69→  1164→  1164→          {isGroup ? (
+    70→  1165→  1165→            <p className="op-num truncate" style={{ fontSize: "10.5px", color: "var(--muted-foreground)" }}>
+    71→  1166→  1166→              {conv.participants.length} members
+    72→  1167→  1167→            </p>
+    73→  1168→  1168→          ) : (
+    74→  1169→  1169→            <p className="flex items-center gap-1.5 truncate text-[11px]" style={{ color: online ? "var(--acc-deep)" : "var(--muted-foreground)" }}>
+    75→  1170→  1170→              {online && <span className="h-1.5 w-1.5 shrink-0 rounded-full animate-pulse" style={{ background: "var(--acc)" }} aria-hidden />}
+    76→  1171→  1171→              {online ? "online now" : "last seen recently"}
+    77→  1172→  1172→            </p>
+    78→  1173→  1173→          )}
+    79→  1174→  1174→        </div>
+    80→  1175→  1175→      </header>
+    81→  1176→  1176→
+    82→  1177→  1177→      {/* ---- messages ---- */}
+    83→  1178→  1178→      <div
+    84→  1179→  1179→        ref={scrollRef}
+    85→  1180→  1180→        role="log"
+    86→  1181→  1181→        aria-label="Messages"
+    87→  1182→  1182→        aria-live="polite"
+    88→  1183→  1183→        className="scroll-slim relative min-h-0 flex-1 overflow-y-auto px-2.5 py-3 sm:px-4"
+    89→  1184→  1184→      >
+    90→  1185→  1185→        {messages.length === 0 ? (
+    91→  1186→  1186→          <div className="flex h-full flex-col items-center justify-center gap-3 px-8 text-center">
+    92→  1187→  1187→            <span className="op-gem-lg">
+    93→  1188→  1188→              <MessageSquare className="h-6 w-6" strokeWidth={1.8} />
+    94→  1189→  1189→            </span>
+    95→  1190→  1190→            <p className="text-[13.5px] font-semibold">No messages yet</p>
+    96→  1191→  1191→            <p className="text-[12px]" style={{ color: "var(--muted-foreground)" }}>
+    97→  1192→  1192→              Say hello — it starts a conversation.
+    98→  1193→  1193→            </p>
+    99→  1194→  1194→          </div>
+   100→  1195→  1195→        ) : (
+   101→  1196→  1196→          messages.map((m, i) => {
+   102→  1197→  1197→            const own = m.senderId === me;
+   103→  1198→  1198→            const prev = messages[i - 1];
+   104→  1199→  1199→            const next = messages[i + 1];
+   105→  1200→  1200→            const newDay = !prev || !sameDay(new Date(prev.sentAt), new Date(m.sentAt));
+   106→  1201→  1201→            const runStart = newDay || !prev || prev.senderId !== m.senderId;
+   107→  1202→  1202→            const runEnd = !next || next.senderId !== m.senderId || !sameDay(new Date(next.sentAt), new Date(m.sentAt));
+   108→  1203→  1203→            const sender = conv.participants.find((p) => p.userId === m.senderId);
+   109→  1204→  1204→            const inFlight = m.id.startsWith("optimistic-");
+   110→  1205→  1205→
+   111→  1206→  1206→            return (
+   112→  1207→  1207→              <div key={m.id}>
+   113→  1208→  1208→                {newDay && (
+   114→  1209→  1209→                  <div className="my-3.5 flex justify-center">
+   115→  1210→  1210→                    <span
+   116→  1211→  1211→                      className="op-num px-3.5 py-1 uppercase"
+   117→  1212→  1212→                      style={{ borderRadius: "999px", fontSize: "9.5px", letterSpacing: "0.16em", color: "var(--muted-foreground)", background: "color-mix(in srgb, var(--card) 92%, transparent)", border: "1px solid var(--op-edge)", boxShadow: "var(--op-e1)", backdropFilter: "none" }}
+   118→  1213→  1213→                    >
+   119→  1214→  1214→                      {dayLabel(new Date(m.sentAt))}
+   120→  1215→  1215→                    </span>
+   121→  1216→  1216→                  </div>
+   122→  1217→  1217→                )}
+   123→  1218→  1218→                <div className={cn("flex", own ? "justify-end" : "justify-start", newDay ? "mt-0.5" : runStart ? "mt-2" : "mt-0.5")}>
+   124→  1219→  1219→                  {/* sender avatar rail — groups only, Telegram-style run indentation */}
+   125→  1220→  1220→                  {!own && isGroup && (
+   126→  1221→  1221→                    <span className="mr-2.5 flex h-8 w-8 shrink-0 items-start justify-center" aria-hidden>
+   127→  1222→  1222→                      {runStart && sender && <InitialsAvatar name={sender.displayName} color={sender.avatarColor} size={32} />}
+   128→  1223→  1223→                    </span>
+   129→  1224→  1224→                  )}
+   130→  1225→  1225→                  <div
+   131→  1226→  1226→                    className={cn(
+   132→  1227→  1227→                      "flex min-w-0 flex-col",
+   133→  1228→  1228→                      isGroup && !own ? "max-w-[78%] sm:max-w-[72%]" : "max-w-[82%] sm:max-w-[76%]",
+   134→  1229→  1229→                      own ? "items-end" : "items-start",
+   135→  1230→  1230→                    )}
+   136→  1231→  1231→                  >
+   137→  1232→  1232→                    {runStart && !own && isGroup && (
+   138→  1233→  1233→                      <p className="mb-1 truncate text-[11px] font-bold" style={{ color: sender?.avatarColor ?? "var(--acc-deep)" }}>
+   139→  1234→  1234→                        {titleCaseName(sender?.displayName ?? "Member")}
+   140→  1235→  1235→                      </p>
+   141→  1236→  1236→                    )}
+   142→  1237→  1237→                    <motion.div
+   143→  1238→  1238→                      role="button"
+   144→  1239→  1239→                      tabIndex={0}
+   145→  1240→  1240→                      aria-label={`Message from ${titleCaseName(sender?.displayName ?? "Member")}`}
+   146→  1241→  1241→                      initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.96 }}
+   147→  1242→  1242→                      animate={{ opacity: 1, y: 0, scale: 1 }}
+   148→  1243→  1243→                      transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 470, damping: 32 }}
+   149→  1244→  1244→                      onClick={() => onOpenActions(m)}
+   150→  1245→  1245→                      onKeyDown={(e) => {
+   151→  1246→  1246→                        if (e.key === "Enter" || e.key === " ") {
+   152→  1247→  1247→                          e.preventDefault();
+   153→  1248→  1248→                          onOpenActions(m);
+   154→  1249→  1249→                        }
+   155→  1250→  1250→                      }}
+   156→  1251→  1251→                      className={cn(
+   157→  1252→  1252→                        "cursor-pointer select-text px-3.5 py-2",
+   158→  1253→  1253→                        own ? "text-white" : "op-card",
+   159→  1254→  1254→                        inFlight && "opacity-80",
+   160→  1255→  1255→                      )}
+   161→  1256→  1256→                      style={
+   162→  1257→  1257→                        own
+   163→  1258→  1258→                          ? {
+   164→  1259→  1259→                              borderRadius: runEnd ? "1.2rem 1.2rem 0.45rem 1.2rem" : "1.2rem",
+   165→  1260→  1260→                              background: MINE_BUBBLE,
+   166→  1261→  1261→                              color: "#ffffff",
+   167→  1262→  1262→                            }
+   168→  1263→  1263→                          : {
+   169→  1264→  1264→                              borderRadius: runEnd ? "1.2rem 1.2rem 1.2rem 0.45rem" : "1.2rem",
+   170→  1265→  1265→                            }
+   171→  1266→  1266→                      }
+   172→  1267→  1267→                    >
+   173→  1268→  1268→                      {m.forwardedFrom && (
+   174→  1269→  1269→                        <div className="mb-1 flex items-center gap-1.5 px-0.5">
+   175→  1270→  1270→                          <Forward className="h-3 w-3 shrink-0" style={{ color: own ? "rgba(255,255,255,0.85)" : "var(--acc-deep)" }} aria-hidden />
+   176→  1271→  1271→                          <p className="truncate text-[11px] font-semibold" style={{ color: own ? "rgba(255,255,255,0.9)" : "var(--acc-deep)" }}>
+   177→  1272→  1272→                            Forwarded from {titleCaseName(m.forwardedFrom.senderName)}
+   178→  1273→  1273→                          </p>
+   179→  1274→  1274→                        </div>
+   180→  1275→  1275→                      )}
+   181→  1276→  1276→
+   182→  1277→  1277→                      {m.parent && (
+   183→  1278→  1278→                        <div className="mb-1.5 flex overflow-hidden rounded-lg" style={{ background: own ? "rgba(255,255,255,0.18)" : "var(--acc-soft)" }}>
+   184→  1279→  1279→                          <span className="w-[3px] shrink-0" style={{ background: own ? "rgba(255,255,255,0.85)" : "var(--acc)" }} aria-hidden />
+   185→  1280→  1280→                          <div className="min-w-0 max-w-[220px] px-2 py-1">
+   186→  1281→  1281→                            <p className="truncate text-[11px] font-bold" style={{ color: own ? "#ffffff" : "var(--acc-deep)" }}>
+   187→  1282→  1282→                              {titleCaseName(m.parent.senderName)}
+   188→  1283→  1283→                            </p>
+   189→  1284→  1284→                            <p className="truncate text-[11px]" style={{ color: own ? "rgba(255,255,255,0.82)" : "var(--muted-foreground)" }}>
+   190→  1285→  1285→                              {m.parent.body || (m.parent.id ? "Attachment" : "")}
+   191→  1286→  1286→                            </p>
+   192→  1287→  1287→                          </div>
+   193→  1288→  1288→                        </div>
+   194→  1289→  1289→                      )}
+   195→  1290→  1290→
+   196→  1291→  1291→                      {m.contextType === "RESULT_CARD" && m.context && <ResultCard ctx={m.context} own={own} />}
+   197→  1292→  1292→                      {m.contextType === "EVENT_CARD" && m.context && <EventCard ctx={m.context} own={own} />}
+   198→  1293→  1293→                      {m.contextType && m.contextType !== "RESULT_CARD" && m.contextType !== "EVENT_CARD" && (
+   199→  1294→  1294→                        <p
+   200→  1295→  1295→                          className="op-num mb-1 px-0.5 uppercase"
+   201→  1296→  1296→                          style={{ fontSize: "10px", letterSpacing: "0.16em", color: own ? "rgba(255,255,255,0.8)" : "var(--acc-deep)" }}
+   202→  1297→  1297→                        >
+   203→  1298→  1298→                          {m.contextType.replace("_CARD", "").toLowerCase()}
+   204→  1299→  1299→                        </p>
+   205→  1300→  1300→                      )}
+   206→  1301→  1301→
+   207→  1302→  1302→                      {m.attachment && <AttachmentView attachment={m.attachment} own={own} />}
+   208→  1303→  1303→
+   209→  1304→  1304→                      {m.body && (
+   210→  1305→  1305→                        <p className="whitespace-pre-wrap break-words px-0.5 text-[14px] leading-[1.45]">{m.body}</p>
+   211→  1306→  1306→                      )}
+   212→  1307→  1307→
+   213→  1308→  1308→                      <div className="mt-0.5 flex items-center justify-end gap-1 px-0.5">
+   214→  1309→  1309→                        <span className="op-num" style={{ fontSize: "10px", color: own ? "rgba(255,255,255,0.85)" : "var(--muted-foreground)" }}>
+   215→  1310→  1310→                          {fmtTime(m.sentAt)}
+   216→  1311→  1311→                        </span>
+   217→  1312→  1312→                        {own &&
+   218→  1313→  1313→                          (inFlight ? (
+   219→  1314→  1314→                            <Clock className="h-3.5 w-3.5" style={{ color: "rgba(255,255,255,0.85)" }} aria-label="Sending" />
+   220→  1315→  1315→                          ) : m.readAt ? (
+   221→  1316→  1316→                            <CheckCheck className="h-3.5 w-3.5" style={{ color: "#d1fae5" }} aria-label="Read" />
+   222→  1317→  1317→                          ) : (
+   223→  1318→  1318→                            <Check className="h-3.5 w-3.5" style={{ color: "rgba(255,255,255,0.85)" }} aria-label="Sent" />
+   224→  1319→  1319→                          ))}
+   225→  1320→  1320→                      </div>
+   226→  1321→  1321→                    </motion.div>
+   227→  1322→  1322→                  </div>
+   228→  1323→  1323→                </div>
+   229→  1324→  1324→              </div>
+   230→  1325→  1325→            );
+   231→  1326→  1326→          })
+   232→  1327→  1327→        )}
+   233→  1328→  1328→        <div ref={bottomRef} className="h-1" aria-hidden />
+   234→  1329→  1329→      </div>
+   235→  1330→  1330→
+   236→  1331→  1331→      {/* ---- composer — floating card ---- */}
+   237→  1332→  1332→      <Composer
+   238→  1333→  1333→        replyTo={replyTo}
+   239→  1334→  1334→        replyName={replyTo ? titleCaseName(senderNameOf(data, replyTo.senderId)) : null}
+   240→  1335→  1335→        onCancelReply={onCancelReply}
+   241→  1336→  1336→        onSend={onSend}
+   242→  1337→  1337→        sending={sending}
+   243→  1338→  1338→        uploadState={uploadState}
+   244→  1339→  1339→        onAttach={onAttach}
+   245→  1340→  1340→      />
+   246→  1341→  1341→    </div>
+   247→  1342→  1342→  );
+   248→  1343→  1343→}
+   249→  1344→  1344→
+   250→  1345→  1345→function GroupAvatar({ conv, size = 40 }: { conv: ThreadData["conversation"]; size?: number }) {
+   251→  1346→  1346→  if (conv.subject) {
+   252→  1347→  1347→    return (
+   253→  1348→  1348→      <div
+   254→  1349→  1349→        className="flex shrink-0 items-center justify-center rounded-[36%] text-white"
+   255→  1350→  1350→        style={{
+   256→  1351→  1351→          width: size,
+   257→  1352→  1352→          height: size,
+   258→  1353→  1353→          background: conv.subject.color,
+   259→  1354→  1354→        }}
+   260→  1355→  1355→        aria-hidden
+   261→  1356→  1356→      >
+   262→  1357→  1357→        <SubjectIcon icon={conv.subject.icon} style={{ width: size * 0.46, height: size * 0.46 }} />
+   263→  1358→  1358→      </div>
+   264→  1359→  1359→    );
+   265→  1360→  1360→  }
+   266→  1361→  1361→  return (
+   267→  1362→  1362→    <div
+   268→  1363→  1363→      className="flex shrink-0 items-center justify-center rounded-[36%] text-white"
+   269→  1364→  1364→      style={{
+   270→  1365→  1365→        width: size,
+   271→  1366→  1366→        height: size,
+   272→  1367→  1367→        background: "var(--acc)",
+   273→  1368→  1368→      }}
+   274→  1369→  1369→      aria-hidden
+   275→  1370→  1370→    >
+   276→  1371→  1371→      <Users style={{ width: size * 0.44, height: size * 0.44 }} strokeWidth={1.9} />
+   277→  1372→  1372→    </div>
+   278→  1373→  1373→  );
+   279→  1374→  1374→}
+   280→  1375→  1375→
+   281→  1376→  1376→function ThreadSkeleton() {
+   282→  1377→  1377→  return (
+   283→  1378→  1378→    <div className="flex flex-1 flex-col overflow-hidden gap-2" aria-hidden>
+   284→  1379→  1379→      <div className="op-glass flex items-center gap-3 px-3 py-2.5" style={{ borderRadius: "1.5rem" }}>
+   285→  1380→  1380→        <SkeletonBlock className="h-6 w-6 rounded-full" />
+   286→  1381→  1381→        <SkeletonBlock className="h-11 w-11 rounded-[36%]" />
+   287→  1382→  1382→        <div className="flex-1 space-y-2">
+   288→  1383→  1383→          <SkeletonBlock className="h-3.5 w-36" />
+   289→  1384→  1384→          <SkeletonBlock className="h-3 w-24" />
+   290→  1385→  1385→        </div>
+   291→  1386→  1386→      </div>
+   292→  1387→  1387→      <div className="flex-1 space-y-3 px-2 py-4">
+   293→  1388→  1388→        <SkeletonBlock className="mx-auto h-2.5 w-24 rounded-full" />
+   294→  1389→  1389→        <SkeletonBlock className="h-9 w-44 rounded-[1.2rem]" />
+   295→  1390→  1390→        <SkeletonBlock className="ml-auto h-12 w-56 rounded-[1.2rem]" />
+   296→  1391→  1391→        <SkeletonBlock className="h-9 w-40 rounded-[1.2rem]" />
+   297→  1392→  1392→        <SkeletonBlock className="ml-auto h-16 w-60 rounded-[1.2rem]" />
+   298→  1393→  1393→        <SkeletonBlock className="h-9 w-52 rounded-[1.2rem]" />
+   299→  1394→  1394→      </div>
+   300→  1395→  1395→      <SkeletonBlock className="h-[68px] rounded-[1.75rem]" />
+   301→  1396→  1396→    </div>
+   302→  1397→  1397→  );
+   303→  1398→  1398→}
+   304→  1399→  1399→
+   305→  1400→  1400→/* ============================== attachments ============================== */
+   306→  1401→  1401→
+   307→  1402→  1402→function AttachmentView({ attachment, own }: { attachment: Attachment; own: boolean }) {
+   308→  1403→  1403→  const isImage = attachment.mime.startsWith("image/");
+   309→  1404→  1404→  const { url, loading } = useFileUrl(attachment.id);
+   310→  1405→  1405→  const { toast } = useToast();
+   311→  1406→  1406→
+   312→  1407→  1407→  if (isImage) {
+   313→  1408→  1408→    if (loading) {
+   314→  1409→  1409→      return (
+   315→  1410→  1410→        <div className="mb-1.5 flex h-40 w-52 items-center justify-center rounded-[0.875rem]" style={{ background: own ? "rgba(255,255,255,0.22)" : "var(--acc-soft)" }}>
+   316→  1411→  1411→          <Loader2 className="h-5 w-5 animate-spin" style={{ color: own ? "#ffffff" : "var(--acc-deep)" }} aria-label="Loading photo" />
+   317→  1412→  1412→        </div>
+   318→  1413→  1413→      );
+   319→  1414→  1414→    }
+   320→  1415→  1415→    if (url) {
+   321→  1416→  1416→      return (
+   322→  1417→  1417→        <button
+   323→  1418→  1418→          type="button"
+   324→  1419→  1419→          className="mb-1.5 block"
+   325→  1420→  1420→          onClick={(e) => {
+   326→  1421→  1421→            e.stopPropagation();
+   327→  1422→  1422→            window.open(url, "_blank");
+   328→  1423→  1423→          }}
+   329→  1424→  1424→          aria-label={`Open photo ${attachment.name}`}
+   330→  1425→  1425→        >
+   331→  1426→  1426→          <img
+   332→  1427→  1427→            src={url}
+   333→  1428→  1428→            alt={attachment.name}
+   334→  1429→  1429→            className="max-h-[300px] w-auto max-w-full rounded-[0.875rem] object-cover transition-transform active:scale-[0.98]"
+   335→  1430→  1430→            style={{ boxShadow: "var(--op-e1)" }}
+   336→  1431→  1431→            draggable={false}
+   337→  1432→  1432→          />
+   338→  1433→  1433→        </button>
+   339→  1434→  1434→      );
+   340→  1435→  1435→    }
+   341→  1436→  1436→    return (
+   342→  1437→  1437→      <div className="mb-1.5 flex items-center gap-2 rounded-[0.875rem] px-3 py-2.5 text-[12.5px]" style={{ color: own ? "rgba(255,255,255,0.85)" : "var(--muted-foreground)" }}>
+   343→  1438→  1438→        Photo unavailable
+   344→  1439→  1439→      </div>
+   345→  1440→  1440→    );
+   346→  1441→  1441→  }
+   347→  1442→  1442→
+   348→  1443→  1443→  return (
+   349→  1444→  1444→    <button
+   350→  1445→  1445→      type="button"
+   351→  1446→  1446→      className="mb-1.5 flex w-full items-center gap-2.5 rounded-[0.875rem] px-2 py-2"
+   352→  1447→  1447→      style={{ background: own ? "rgba(255,255,255,0.2)" : "var(--acc-soft)" }}
+   353→  1448→  1448→      onClick={(e) => {
+   354→  1449→  1449→        e.stopPropagation();
+   355→  1450→  1450→        void downloadAttachment(attachment, () => toast({ title: "Download failed", variant: "destructive" }));
+   356→  1451→  1451→      }}
+   357→  1452→  1452→      aria-label={`Download ${attachment.name}`}
+   358→  1453→  1453→    >
+   359→  1454→  1454→      <span
+   360→  1455→  1455→        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[28%]"
+   361→  1456→  1456→        style={
+   362→  1457→  1457→          own
+   363→  1458→  1458→            ? { background: "rgba(255,255,255,0.92)", color: "var(--acc-deep)" }
+   364→  1459→  1459→            : { background: "var(--acc)", color: "#fff" }
+   365→  1460→  1460→        }
+   366→  1461→  1461→      >
+   367→  1462→  1462→        <FileText className="h-[18px] w-[18px]" strokeWidth={1.9} />
+   368→  1463→  1463→      </span>
+   369→  1464→  1464→      <span className="min-w-0 flex-1 text-left">
+   370→  1465→  1465→        <span className="block truncate text-[12.5px] font-semibold" style={{ color: own ? "#ffffff" : "var(--foreground)" }}>
+   371→  1466→  1466→          {attachment.name}
+   372→  1467→  1467→        </span>
+   373→  1468→  1468→        <span className="op-num block" style={{ fontSize: "10px", color: own ? "rgba(255,255,255,0.85)" : "var(--muted-foreground)" }}>
+   374→  1469→  1469→          {fmtSize(attachment.size)}
+   375→  1470→  1470→        </span>
+   376→  1471→  1471→      </span>
+   377→  1472→  1472→      <Download className="h-4 w-4 shrink-0" style={{ color: own ? "rgba(255,255,255,0.9)" : "var(--acc-deep)" }} aria-hidden />
+   378→  1473→  1473→    </button>
+   379→  1474→  1474→  );
+   380→  1475→  1475→}
+   381→  1476→  1476→
+   382→  1477→  1477→/* ============================== rich context cards ============================== */
+   383→  1478→  1478→
+   384→  1479→  1479→function ResultCard({ ctx, own }: { ctx: MsgContext; own: boolean }) {
+   385→  1480→  1480→  const color = ctx.color ?? "var(--acc-deep)";
+   386→  1481→  1481→  const score = typeof ctx.score === "number" ? ctx.score : null;
+   387→  1482→  1482→  const maxScore = typeof ctx.maxScore === "number" ? ctx.maxScore : null;
+   388→  1483→  1483→  return (
+   389→  1484→  1484→    <div
+   390→  1485→  1485→      className="mb-1.5 flex items-stretch overflow-hidden rounded-[0.875rem]"
+   391→  1486→  1486→      style={
+   392→  1487→  1487→        own
+   393→  1488→  1488→          ? { background: "rgba(255,255,255,0.94)", boxShadow: "var(--op-e1)" }
+   394→  1489→  1489→          : { background: "var(--background)", border: "1px solid var(--op-edge)", boxShadow: "var(--op-e1)" }
+   395→  1490→  1490→      }
+   396→  1491→  1491→    >
+   397→  1492→  1492→      <span className="w-[3px] shrink-0" style={{ background: color }} aria-hidden />
+   398→  1493→  1493→      <div className="min-w-0 flex-1 p-2.5">
+   399→  1494→  1494→        <div className="flex items-center justify-between gap-3">
+   400→  1495→  1495→          <p className="op-num truncate uppercase" style={{ fontSize: "9px", letterSpacing: "0.16em", color }}>
+   401→  1496→  1496→            {ctx.subject ?? "Result"}
+   402→  1497→  1497→          </p>
+   403→  1498→  1498→          {ctx.date && (
+   404→  1499→  1499→            <p className="op-num shrink-0" style={{ fontSize: "9px", color: "var(--muted-foreground)" }}>
+   405→  1500→  1500→              {fmtCardDate(ctx.date)}
+   406→  1501→  1501→            </p>
+   407→  1502→  1502→          )}
+   408→  1503→  1503→        </div>
+   409→  1504→  1504→        <div className="mt-0.5 flex items-baseline justify-between gap-3">
+   410→  1505→  1505→          <p className="truncate text-[13px] font-bold" style={{ color: own ? "#1f2937" : "var(--foreground)" }}>{ctx.assessment ?? "Assessment"}</p>
+   411→  1506→  1506→          {score !== null && (
+   412→  1507→  1507→            <p className="op-num shrink-0 text-[15px] font-extrabold" style={{ color }}>
+   413→  1508→  1508→              {score}
+   414→  1509→  1509→              {maxScore !== null && (
+   415→  1510→  1510→                <span className="text-[11px] font-semibold" style={{ color: "var(--muted-foreground)" }}>
+   416→  1511→  1511→                  /{maxScore}
+   417→  1512→  1512→                </span>
+   418→  1513→  1513→              )}
+   419→  1514→  1514→            </p>
+   420→  1515→  1515→          )}
+   421→  1516→  1516→        </div>
+   422→  1517→  1517→      </div>
+   423→  1518→  1518→    </div>
+   424→  1519→  1519→  );
+   425→  1520→  1520→}
+   426→  1521→  1521→
+   427→  1522→  1522→function EventCard({ ctx, own }: { ctx: MsgContext; own: boolean }) {
+   428→  1523→  1523→  return (
+   429→  1524→  1524→    <div
+   430→  1525→  1525→      className="mb-1.5 flex items-center gap-2.5 rounded-[0.875rem] p-2.5"
+   431→  1526→  1526→      style={
+   432→  1527→  1527→        own
+   433→  1528→  1528→          ? { background: "rgba(255,255,255,0.94)", boxShadow: "var(--op-e1)" }
+   434→  1529→  1529→          : { background: "var(--background)", border: "1px solid var(--op-edge)", boxShadow: "var(--op-e1)" }
+   435→  1530→  1530→      }
+   436→  1531→  1531→    >
+   437→  1532→  1532→      <span
+   438→  1533→  1533→        className="op-gem-sm"
+   439→  1534→  1534→        style={{ "--acc": "#f59e0b", "--acc-2": "#fcd34d", "--acc-deep": "#b45309" } as React.CSSProperties}
+   440→  1535→  1535→        aria-hidden
+   441→  1536→  1536→      >
+   442→  1537→  1537→        <CalendarHeart className="h-4 w-4" strokeWidth={1.8} />
+   443→  1538→  1538→      </span>
+   444→  1539→  1539→      <div className="min-w-0 flex-1">
+   445→  1540→  1540→        <p className="op-num uppercase" style={{ fontSize: "9px", letterSpacing: "0.16em", color: "#b45309" }}>
+   446→  1541→  1541→          School event
+   447→  1542→  1542→        </p>
+   448→  1543→  1543→        <p className="truncate text-[13px] font-bold" style={{ color: own ? "#1f2937" : "var(--foreground)" }}>{ctx.title ?? "Event"}</p>
+   449→  1544→  1544→      </div>
+   450→  1545→  1545→      {(ctx.date || ctx.location) && (
+   451→  1546→  1546→        <p className="op-num flex shrink-0 items-center gap-2" style={{ fontSize: "9.5px", color: "var(--muted-foreground)" }}>
+   452→  1547→  1547→          {ctx.date && (
+   453→  1548→  1548→            <span className="flex items-center gap-1">
+   454→  1549→  1549→              <CalendarDays className="h-3 w-3" strokeWidth={1.8} />
+   455→  1550→  1550→              {fmtCardDate(ctx.date)}
+   456→  1551→  1551→            </span>
+   457→  1552→  1552→          )}
+   458→  1553→  1553→          {ctx.location && (
+   459→  1554→  1554→            <span className="hidden items-center gap-1 sm:flex">
+   460→  1555→  1555→              <MapPin className="h-3 w-3" strokeWidth={1.8} />
+   461→  1556→  1556→              {ctx.location}
+   462→  1557→  1557→            </span>
+   463→  1558→  1558→          )}
+   464→  1559→  1559→        </p>
+   465→  1560→  1560→      )}
+   466→  1561→  1561→    </div>
+   467→  1562→  1562→  );
+   468→  1563→  1563→}
+   469→  1564→  1564→
+   470→  1565→  1565→/* ============================== composer ============================== */
+   471→  1566→  1566→
+   472→  1567→  1567→function Composer({
+   473→  1568→  1568→  replyTo, replyName, onCancelReply, onSend, sending, uploadState, onAttach,
+   474→  1569→  1569→}: {
+   475→  1570→  1570→  replyTo: ThreadMessage | null;
+   476→  1571→  1571→  replyName: string | null;
+   477→  1572→  1572→  onCancelReply: () => void;
+   478→  1573→  1573→  onSend: (text: string) => void;
+   479→  1574→  1574→  sending: boolean;
+   480→  1575→  1575→  uploadState: { name: string; kind: "photo" | "file" } | null;
+   481→  1576→  1576→  onAttach: () => void;
+   482→  1577→  1577→}) {
+   483→  1578→  1578→  const [text, setText] = useState("");
+   484→  1579→  1579→  const ref = useRef<HTMLTextAreaElement>(null);
+   485→  1580→  1580→  const hasText = text.trim().length > 0;
+   486→  1581→  1581→
+   487→  1582→  1582→  function resize() {
+   488→  1583→  1583→    const el = ref.current;
+   489→  1584→  1584→    if (!el) return;
+   490→  1585→  1585→    el.style.height = "auto";
+   491→  1586→  1586→    el.style.height = `${Math.min(el.scrollHeight, 110)}px`;
+   492→  1587→  1587→  }
+   493→  1588→  1588→
+   494→  1589→  1589→  function submit() {
+   495→  1590→  1590→    const trimmed = text.trim();
+   496→  1591→  1591→    if (!trimmed || sending) return;
+   497→  1592→  1592→    onSend(trimmed);
+   498→  1593→  1593→    setText("");
+   499→  1594→  1594→    requestAnimationFrame(() => {
+   500→  1595→  1595→      if (ref.current) ref.current.style.height = "auto";
+   501→  1596→  1596→    });
+   502→  1597→  1597→  }
+   503→  1598→  1598→
+   504→  1599→  1599→  return (
+   505→  1600→  1600→    <div className="mt-2">
+   506→  1601→  1601→      {replyTo && (
+   507→  1602→  1602→        <div className="mb-1.5 flex items-center gap-2.5 rounded-[1.1rem] px-3 py-1.5" style={{ background: "var(--acc-soft)" }}>
+   508→  1603→  1603→          <span className="h-8 w-[3px] shrink-0 rounded-full" style={{ background: "var(--acc)" }} aria-hidden />
+   509→  1604→  1604→          <div className="min-w-0 flex-1">
+   510→  1605→  1605→            <p className="truncate text-[11px] font-bold" style={{ color: "var(--acc-deep)" }}>{replyName}</p>
+   511→  1606→  1606→            <p className="truncate text-[11px]" style={{ color: "var(--muted-foreground)" }}>
+   512→  1607→  1607→              {messageLabel(replyTo)}
+   513→  1608→  1608→            </p>
+   514→  1609→  1609→          </div>
+   515→  1610→  1610→          <button
+   516→  1611→  1611→            onClick={onCancelReply}
+   517→  1612→  1612→            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[color-mix(in_srgb,var(--acc)_12%,transparent)]"
+   518→  1613→  1613→            aria-label="Cancel reply"
+   519→  1614→  1614→          >
+   520→  1615→  1615→            <X className="h-4 w-4" strokeWidth={2} />
+   521→  1616→  1616→          </button>
+   522→  1617→  1617→        </div>
+   523→  1618→  1618→      )}
+   524→  1619→  1619→
+   525→  1620→  1620→      {uploadState && (
+   526→  1621→  1621→        <div className="mb-1.5 flex items-center gap-2.5 rounded-[1.1rem] px-3 py-1.5" style={{ background: "var(--acc-soft)" }}>
+   527→  1622→  1622→          <Loader2 className="h-4 w-4 shrink-0 animate-spin" style={{ color: "var(--acc-deep)" }} aria-label="Uploading" />
+   528→  1623→  1623→          <div className="min-w-0 flex-1">
+   529→  1624→  1624→            <p className="truncate text-[12px] font-semibold">{uploadState.kind === "photo" ? "Sending photo" : "Sending file"}</p>
+   530→  1625→  1625→            <p className="op-num truncate" style={{ fontSize: "10px", color: "var(--muted-foreground)" }}>
+   531→  1626→  1626→              {uploadState.name}
+   532→  1627→  1627→            </p>
+   533→  1628→  1628→          </div>
+   534→  1629→  1629→        </div>
+   535→  1630→  1630→      )}
+   536→  1631→  1631→
+   537→  1632→  1632→      {/* the composer — attach button · input · send button */}
+   538→  1633→  1633→      <form
+   539→  1634→  1634→        className="op-bar flex items-end gap-1.5 p-1.5"
+   540→  1635→  1635→        style={{ borderRadius: "1.75rem" }}
+   541→  1636→  1636→        onSubmit={(e) => {
+   542→  1637→  1637→          e.preventDefault();
+   543→  1638→  1638→          submit();
+   544→  1639→  1639→        }}
+   545→  1640→  1640→      >
+   546→  1641→  1641→        <button
+   547→  1642→  1642→          type="button"
+   548→  1643→  1643→          onClick={onAttach}
+   549→  1644→  1644→          className="op-gem-sm op-press flex shrink-0 items-center justify-center"
+   550→  1645→  1645→          style={{
+   551→  1646→  1646→            width: 44,
+   552→  1647→  1647→            height: 44,
+   553→  1648→  1648→            background: "color-mix(in srgb, var(--acc) 12%, var(--card))",
+   554→  1649→  1649→            color: "var(--acc-deep)",
+   555→  1650→  1650→          }}
+   556→  1651→  1651→          aria-label="Attach photo or document"
+   557→  1652→  1652→        >
+   558→  1653→  1653→          <Plus className="h-[21px] w-[21px]" strokeWidth={2.2} />
+   559→  1654→  1654→        </button>
+   560→  1655→  1655→        <label htmlFor="chat-composer" className="sr-only">
+   561→
+   562→[showing lines 1096-1655 of 1932; use offset=1656 with limit to continue reading]

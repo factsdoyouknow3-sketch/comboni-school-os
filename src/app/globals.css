@@ -4651,3 +4651,301 @@ header .topbar-crest::before { inset: -6px; }
 
 /* —— 9.7 the archipelago labels — warm ink instead of gray —— */
 :root:not(.dark) nav[aria-label="Quick links"] .text-muted-foreground { color: #6b430a; }
+
+/* =====================================================================
+   v7.2 — TELEGRAM ACTIVE CHAT · full-screen takeover (every role)
+   The opened conversation is a fixed z-80 portal overlay: the COMBONI
+   top bar (z-30), the bottom dock (z-40) and the Top 50 FAB (z-39) all
+   stay underneath — nothing peeks or bleeds through. Doodle wallpaper
+   canvas, split floating header pills, Telegram bubbles with inline
+   meta stamps, and a slim composer with mic → send morph.
+   ===================================================================== */
+
+html.tg-chat-open { overflow: hidden; }
+
+.tg-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+  isolation: isolate;
+  will-change: transform;
+}
+
+/* ---- the doodle wallpaper canvas ---- */
+.tg-wall { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.tg-wall::before {
+  content: "";
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(92% 55% at 50% -8%, color-mix(in srgb, var(--acc) 7%, transparent), transparent 70%),
+    radial-gradient(120% 46% at 50% 108%, color-mix(in srgb, var(--acc) 6%, transparent), transparent 74%);
+}
+.tg-wall-svg { position: absolute; inset: 0; width: 100%; height: 100%; color: rgba(24, 33, 23, .05); }
+.dark .tg-wall-svg { color: rgba(255, 255, 255, .062); }
+
+/* ---- legibility scrims under the floating bars ---- */
+.tg-scrim-top {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 2; height: 118px; pointer-events: none;
+  background: linear-gradient(to bottom,
+    color-mix(in srgb, var(--background) 94%, transparent),
+    color-mix(in srgb, var(--background) 62%, transparent) 52%,
+    transparent);
+}
+.tg-scrim-bottom {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: 138px; pointer-events: none;
+  background: linear-gradient(to top,
+    var(--background) 38%,
+    color-mix(in srgb, var(--background) 68%, transparent) 74%,
+    transparent);
+}
+
+/* ---- width column shared by every floating row ---- */
+.tg-col { width: 100%; max-width: 40rem; margin-inline: auto; }
+
+/* ---- floating split header pills ---- */
+.tg-head-row {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+  display: flex; align-items: center;
+  padding: max(env(safe-area-inset-top, 0px), 6px) 10px 0;
+}
+.tg-pill {
+  display: flex; align-items: center; min-width: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.45);
+  backdrop-filter: blur(16px) saturate(1.45);
+  border: 1px solid var(--op-edge);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 12px 30px -16px rgba(15, 23, 42, .3);
+}
+.dark .tg-pill { background: color-mix(in srgb, #27231d 90%, transparent); }
+.tg-circle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 46px; height: 46px; border-radius: 999px; flex: none;
+  color: var(--foreground);
+  transition: transform .12s var(--ease-micro), background-color .13s ease;
+}
+.tg-circle:active { transform: scale(.88); }
+@media (hover: hover) { .tg-circle:hover { background: color-mix(in srgb, var(--acc) 11%, transparent); } }
+.tg-contact {
+  gap: 10px; height: 48px; padding: 0 15px 0 5px; min-width: 0; max-width: min(60vw, 330px);
+  transition: transform .12s var(--ease-micro), background-color .13s ease;
+}
+.tg-contact:active { transform: scale(.98); }
+@media (hover: hover) { .tg-contact:hover { background: color-mix(in srgb, var(--card) 88%, var(--acc) 12%); } }
+.tg-actions { gap: 2px; height: 48px; padding: 0 3px; flex: none; }
+.tg-act-btn {
+  display: grid; place-items: center; width: 42px; height: 42px; border-radius: 999px;
+  color: var(--foreground);
+  transition: background-color .12s ease, transform .12s var(--ease-micro);
+}
+.tg-act-btn:active { transform: scale(.88); }
+.tg-act-btn:disabled { opacity: .35; }
+@media (hover: hover) { .tg-act-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--acc) 11%, transparent); } }
+
+/* in-chat search pill */
+.tg-searchbar { gap: 2px; height: 48px; padding: 0 4px 0 4px; flex: 1; }
+.tg-searchbar input {
+  min-width: 0; flex: 1; background: none; border: none; outline: none;
+  font-size: 14.5px; font-weight: 500; color: var(--foreground);
+}
+.tg-searchbar input::placeholder { color: var(--muted-foreground); }
+
+/* the ⋮ overflow dropdown */
+.tg-menu {
+  position: absolute; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 58px); z-index: 30;
+  min-width: 216px; padding: 6px; border-radius: 18px;
+  background: color-mix(in srgb, var(--card) 97%, transparent);
+  border: 1px solid var(--op-edge);
+  box-shadow: 0 22px 46px -14px rgba(15, 23, 42, .38);
+  animation: tg-menu-in .16s var(--ease-micro) both;
+}
+@keyframes tg-menu-in { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
+.tg-menu button {
+  display: flex; width: 100%; align-items: center; gap: 10px; padding: 10px 12px;
+  border-radius: 12px; font-size: 13.5px; font-weight: 600; text-align: left; color: var(--foreground);
+  transition: background-color .12s ease;
+}
+@media (hover: hover) { .tg-menu button:hover { background: color-mix(in srgb, var(--acc) 10%, transparent); } }
+
+/* ---- the scrolling message feed (runs under the floating bars) ---- */
+.tg-feed {
+  position: absolute; inset: 0; z-index: 1;
+  overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.tg-feed-inner {
+  display: flex; flex-direction: column; min-height: 100%;
+  padding: calc(env(safe-area-inset-top, 0px) + 74px) 12px calc(env(safe-area-inset-bottom, 0px) + 122px);
+}
+@media (min-width: 640px) { .tg-feed-inner { padding-left: 20px; padding-right: 20px; } }
+
+/* date pill */
+.tg-datepill {
+  padding: 4px 12px; border-radius: 999px;
+  font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--muted-foreground);
+  background: color-mix(in srgb, var(--card) 86%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--op-edge);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+}
+
+/* ---- message bubbles ---- */
+.tg-bubble {
+  position: relative; min-width: 0;
+  display: flex; flex-direction: column;
+  padding: 7px 12px 8px;
+  font-size: 14.5px; line-height: 1.38;
+  cursor: pointer;
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tg-bubble-in {
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--op-edge);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+}
+.dark .tg-bubble-in { background: color-mix(in srgb, #2a2620 84%, transparent); }
+.tg-bubble-own { border-radius: 16px; background: #10895e; color: #fff; box-shadow: 0 1px 2px rgba(6, 78, 59, .18); }
+.dark .tg-bubble-own { background: #168f63; }
+.tg-tail-in { border-bottom-left-radius: 5px; }
+.tg-tail-own { border-bottom-right-radius: 5px; }
+.tg-bubble-sel { box-shadow: 0 0 0 2px var(--acc), 0 4px 12px -6px rgba(15, 23, 42, .25); }
+.tg-hit { box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 60%, transparent); }
+
+/* inline meta — time + ticks tucked into the last text line */
+.tg-text { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; min-width: 0; }
+.tg-meta-inline {
+  display: inline-block; vertical-align: bottom;
+  margin-left: 6px; padding: 1px 3px 1px 9px;
+  white-space: nowrap; line-height: 1;
+  font-size: 10.5px; font-weight: 600; letter-spacing: .01em;
+  color: var(--muted-foreground);
+}
+.tg-bubble-own .tg-meta-inline { color: rgba(255, 255, 255, .85); }
+.tg-meta-inline svg { vertical-align: -2.5px; margin-left: 3.5px; }
+.tg-meta-row {
+  display: flex; justify-content: flex-end; align-items: center;
+  padding-top: 2px; padding-right: 2px;
+  font-size: 10.5px; font-weight: 600; color: var(--muted-foreground);
+}
+.tg-bubble-own .tg-meta-row { color: rgba(255, 255, 255, .85); }
+.tg-meta-row svg { margin-left: 3px; }
+
+/* sender name / forwarded header / reply quote */
+.tg-sender { font-size: 12.5px; font-weight: 700; margin: 0 0 2px; }
+.tg-fwd {
+  display: flex; align-items: center; gap: 6px;
+  margin-bottom: 4px; font-size: 12px; font-weight: 600;
+  color: var(--acc-deep);
+}
+.tg-bubble-own .tg-fwd { color: rgba(255, 255, 255, .92); }
+.tg-fwd svg { flex: none; }
+.tg-quote {
+  display: flex; align-items: stretch; gap: 8px; width: 100%;
+  margin: 0 0 6px; padding: 5px 8px; border-radius: 10px;
+  background: color-mix(in srgb, var(--acc) 9%, transparent);
+  text-align: left; cursor: pointer;
+  transition: background-color .12s ease;
+}
+.tg-bubble-own .tg-quote { background: rgba(255, 255, 255, .16); }
+@media (hover: hover) { .tg-quote:hover { background: color-mix(in srgb, var(--acc) 16%, transparent); } }
+.tg-quote-bar { width: 3px; border-radius: 999px; flex: none; background: var(--acc); }
+.tg-bubble-own .tg-quote-bar { background: rgba(255, 255, 255, .92); }
+.tg-quote-name { display: block; font-size: 11.5px; font-weight: 700; color: var(--acc-deep); }
+.tg-bubble-own .tg-quote-name { color: #fff; }
+.tg-quote-snip {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  overflow: hidden; font-size: 12px; line-height: 1.3;
+  color: var(--muted-foreground); overflow-wrap: anywhere;
+}
+.tg-bubble-own .tg-quote-snip { color: rgba(255, 255, 255, .82); }
+
+/* the reply-to-original flash highlight */
+.tg-flash::after {
+  content: ""; position: absolute; inset: -3px; border-radius: 19px; z-index: -1;
+  background: color-mix(in srgb, var(--acc) 26%, transparent);
+  animation: tg-flash-k 1.35s ease-out forwards;
+}
+@keyframes tg-flash-k { 0% { opacity: 1; } 62% { opacity: .6; } 100% { opacity: 0; } }
+
+/* selection check circle */
+.tg-check {
+  width: 22px; height: 22px; border-radius: 999px; flex: none;
+  border: 2px solid color-mix(in srgb, var(--foreground) 32%, transparent);
+  display: grid; place-items: center; color: transparent;
+  transition: background-color .12s var(--ease-micro), border-color .12s var(--ease-micro), transform .12s var(--ease-micro);
+}
+.tg-check:active { transform: scale(.85); }
+.tg-check[data-on="true"] { background: #10895e; border-color: #10895e; color: #fff; }
+
+/* ---- bottom composer ---- */
+.tg-composer-zone {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 10;
+  padding: 0 10px max(env(safe-area-inset-bottom, 0px), 8px);
+}
+.tg-composer-stack { display: flex; flex-direction: column; gap: 6px; }
+.tg-composer { display: flex; align-items: flex-end; gap: 6px; }
+.tg-media {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--op-edge);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+}
+.tg-input-pill {
+  display: flex; align-items: flex-end; gap: 2px; flex: 1; min-width: 0;
+  border-radius: 23px; padding: 3px 3px 3px 16px;
+  background: color-mix(in srgb, var(--card) 95%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--op-edge);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, .045), 0 1px 2px rgba(15, 23, 42, .05);
+}
+.tg-input-pill textarea {
+  flex: 1; min-width: 0; resize: none; border: none; outline: none; background: none;
+  font-family: inherit; font-size: 15px; font-weight: 500; line-height: 1.4;
+  padding: 11px 0; max-height: 116px; color: var(--foreground);
+}
+.tg-input-pill textarea::placeholder { color: var(--muted-foreground); }
+.tg-clip {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; flex: none;
+  color: var(--muted-foreground);
+  transition: background-color .12s ease, color .12s ease, transform .12s var(--ease-micro);
+}
+.tg-clip:active { transform: scale(.88); }
+@media (hover: hover) { .tg-clip:hover { background: color-mix(in srgb, var(--acc) 11%, transparent); color: var(--acc-deep); } }
+.tg-send {
+  display: grid; place-items: center; width: 46px; height: 46px; border-radius: 999px; flex: none;
+  color: #fff;
+  background: linear-gradient(180deg, #12966a, #0e7f58);
+  box-shadow: 0 6px 18px -7px rgba(16, 137, 94, .6), inset 0 1px 0 rgba(255, 255, 255, .18);
+  transition: transform .12s var(--ease-micro), box-shadow .14s ease;
+}
+.tg-send:active { transform: scale(.88); }
+@media (hover: hover) { .tg-send:hover { box-shadow: 0 8px 22px -7px rgba(16, 137, 94, .7), inset 0 1px 0 rgba(255, 255, 255, .2); } }
+
+/* reply / upload strips above the composer */
+.tg-reply-strip {
+  display: flex; align-items: center; gap: 10px;
+  border-radius: 18px; padding: 6px 8px 6px 10px;
+  background: color-mix(in srgb, var(--card) 95%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--op-edge);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+}
+
+/* dark-mode contact status — keep presence legible on the dark pill */
+.dark .tg-status { color: rgba(255, 255, 255, .62) !important; }
+.dark .tg-status[data-online="true"] { color: var(--acc-deep) !important; }
+
