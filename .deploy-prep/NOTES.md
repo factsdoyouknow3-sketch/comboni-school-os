@@ -1,3 +1,67 @@
+# v7.3 TEACHER COCKPIT — VIBRANT MULTI-COLOR 3D CLAY — BUILT + LOCAL-VERIFIED 2026-12-13 ~10:45 +03, STAGE ASSEMBLED + SMOKE-PASSED, DEPLOY PENDING (see DEPLOY-NEXT-TURN below)
+User: master prompt — vibrant multi-color 3D claymorphism + liquid glass + distinct shapes
+overhaul of the Teacher Mode Home Playground, both themes, ZERO purple/blue dominance. WHAT
+CHANGED (2 files: teacher-cockpit.tsx + globals.css — tc8 block v9→v10, fully rewritten):
+(1) PALETTE SWAP: removed violet tile + violet MENTOR + violet hero accents entirely — now
+TANGERINE #f97316 (Add marks tile), AQUA #06b6d4 (Timetable), EMERALD (Attendance), AMBER
+(Post news), TEAL (My classes KPI/Your classes card), CORAL #f43f5e (Needs marks KPI), ROSE
+(Updates card), + GOLD #eab308 + LIME #84cc16 in the pulse rotation. New tone sets: CORAL/
+TANGERINE/AMBER/GOLD/EMERALD/TEAL/AQUA/LIME/ROSE + MENTOR sunset {amber→coral→emerald}.
+(2) VARIED SHAPES: Tile gets shape prop — Add marks ORB badge (round + glass rim + specular
+streak ::after), Timetable DIAMOND (rotated 45° + counter-rotated .tc8-badge-in), Attendance
+CIRCLE (clay ring inset), Post news SQUIRCLE; per-shape tile geometry .tc8-geo-* (asymmetric
+radii); every tile gets a tactile .tc8-cue arrow pill (nudges on hover); KPI middle pod
+(NEEDS MARKS) is a full PILL (tc8-stat-pill 999px). (3) MENTOR AI = sunset-prismatic
+LIQUID-GLASS CAPSULE (border-radius 999px, 1.5px transparent border + padding-box/border-box
+double-bg technique: amber #fbbf24→coral #fb7185→emerald #34d399 rim), 3D glowing sunset
+badge (amber→coral gradient, white sparkle, tc8-spark glow pulse animation). (4) HERO: warm
+coral-amber clay-glass (no violet), coral→amber chamfer ribbon (92deg #f97316→#fb7185→#fbbf24
+→#fde047), emerald→gold gradient name text (.tc8-name bg-clip) + gold echo swash, warm
+amber/coral subject pill (tc8-plate), emerald-teal day pill (tc8-day), amber DimMotes +
+gold/emerald/coral SparkleStars, blobs renamed tc8-blob-amber/mint/rose (amber top-left).
+(5) LIGHT BODIES = saturated tinted clay (color-mix tint 46-72% white, not pale); DARK
+BODIES = jewel-toned (color-mix acc 13-12% into #1e1a1f/#141618 warm dark bases) + halo
+0 0 20-22px acc 22-32%; shadow stacks upgraded to v10 spec (light inset 2.5px 2.5px 6px
+.92 / -3px -4px 9px .16 / 0 14px 26px -8px .16 + colored underglow; dark inset 1.5px 1.5px
+5px .24 / -4px -5px 10px .65 / 0 14px 28px -8px .65 + halo); liquid glass blur(16px)
+saturate(160%), rims .78/.18. (6) HOMEROOM PULSE: per-subject VIBRANT ROTATION
+PULSE_PALETTE [EMERALD, AMBER, CORAL, AQUA, ROSE, GOLD, LIME, TEAL, TANGERINE] (by index,
+works for any dynamic subjects), inner SubjectChip neutralized via !important (transparent
+bg + palette deep/acc-2 text) + NON-CLIPPED labels (.tc8-pulse .spatial-subject-chip
+white-space:normal, wraps to 2 lines, 10.5px), crisp acc-deep percentages; pulse card gets
+EMERALD tone. (7) YOUR CLASSES/UPDATES rows → full PILL rows (999px) with lesson-bar at
+left:4px; UPDATES counter extended: unread>0 → tc8-count-warm amber-coral badge, else total
+announcements count (dynamic). All bindings preserved (teacher name/subject/day/counts/
+homeroom label/subject averages/lesson lists/announcement titles all live). LOCAL VERIFIED:
+teacher-cockpit.tsx eslint clean; dev compiles (v10 classes in chunk); agent-browser E2E:
+teacher login → playground renders (Yonas, Grade 11A, 9 pending, live updates), Add marks →
+Results quick-pick (dynamic Grade 11A-C/12A Physics), pulse collapse 8→0→8, MENTOR AI nav,
+student mode isolation (0 tc8 elements), 0 console errors; VLM light 9/9 PASS, dark 7/7
+PASS (jewel bodies, prismatic capsule, glowing pulse pills, no purple dominance), mobile
+390px stacked + labels readable + bottom nav clearance OK (full-page screenshot flag was
+a fixed-nav artifact; viewport scrolled-bottom PASS), screenshots .deploy-prep/v72-local-*.
+PIPELINE: synced 2 files → repo-stage npm ci + prisma generate + decode-assets (63) +
+next build (BUILD_ID kb180MZxK1dzhUSxtEE28, / dynamic cookies bail-out expected) →
+assemble-v73.py → STAGE 2412 files / 191.0 MB (same profile as v7.2) → /tmp cloud-sim
+smoke on :3100 (env -u DATABASE_URL, setsid): / 200, login 200 CLASS_TEACHER, teacher-home
+200 (Yonas/Physics/Sunday/0 lessons/9 pending), v10 CSS in chunk 1_987lqljmzg2.css
+(365851B, stage byte-match), 3ad9z9drforup.css = existing tg-chat chunk (expected).
+DEPLOY-NEXT-TURN (2026-12-13): CLI scripts/zcode-site.mjs speaks UDS-only
+(createEndpointFetch socketPath) but THIS session exposes ZCODE_OFFICIAL_ENDPOINT as an
+HTTPS URL → NETWORK_ERROR connect ENOENT; AND the turn-scoped ZCODE_OFFICIAL_ENDPOINT_TOKEN
+env injection VANISHED from the Bash session mid-turn (session recycled; root-owned
+/home/z/.zai-reserve vault + MCP per-call meta auth are inaccessible; /proc environ reads
+are policy-blocked — do NOT snoop). FIX SHIPPED: .deploy-prep/zcode-deploy-http.mjs —
+imports main() from the plugin script, injects httpFetch that routes client calls to
+ZCODE_OFFICIAL_ENDPOINT over real HTTPS with the session token (byte-identical semantics,
+Content-Length + 10min timeout). ONE COMMAND when creds are present again (fresh user
+turn re-injects): `cd /home/z/my-project && node .deploy-prep/zcode-deploy-http.mjs deploy
+.deploy-prep/deploy-stage` → then verify live (root 200, teacher login+home 200, CSS chunk
+byte-match, agent-browser light+dark, VLM) + finish this entry. NOTE: 2 failed deploy
+attempts this turn died BEFORE any API call (loadEndpoint/pack local-only, ENOENT/missing
+env) — no rate-limit consumption. zcode-site.mjs was at
+/opt/zcode/rt/runtime/packages/zcode-site-plugin/scripts/zcode-site.mjs (= cache copy).
+
 ## ZCode Sites track — DEPLOYED + VERIFIED 2026-12-13 02:32 +08 (v7.2 teacher cockpit ULTRA CLAY + LIQUID GLASS)
 User: master prompt — ultra-detailed 3D claymorphism + liquid glass + bento overhaul of
 the Teacher Mode Home Playground (both themes). WHAT SHIPPED (2 files: teacher-cockpit.tsx

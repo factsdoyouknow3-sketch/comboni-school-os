@@ -1,0 +1,722 @@
+  5075→
+  5076→/* ╔══════════════════════════════════════════════════════════════╗
+  5077→   ║  TEACHER COCKPIT v9 — ULTRA CLAY + LIQUID GLASS BENTO        ║
+  5078→   ║  Sculpted multi-layer claymorphism (top-left specular        ║
+  5079→   ║  catchlight + bottom-right clay depth shading + ambient      ║
+  5080→   ║  underglow + ground shadow) with liquid-glass refraction    ║
+  5081→   ║  pills/bar (blur 16px saturate 150% + 135deg sheen + 1px    ║
+  5082→   ║  rim). Daylight alabaster canvas + ambient color fields;    ║
+  5083→   ║  evening obsidian-indigo with moody pools. Tactile press    ║
+  5084→   ║  physics throughout. Scoped to the teacher Home playground  ║
+  5085→   ║  ONLY — every class carries the tc8- prefix.                 ║
+  5086→   ╚══════════════════════════════════════════════════════════════╝ */
+  5087→
+  5088→/* ---- playground canvas + ambient color fields ---- */
+  5089→.tc8-canvas {
+  5090→  position: relative;
+  5091→  isolation: isolate;
+  5092→  background:
+  5093→    radial-gradient(90% 46% at 100% 0%, rgba(125, 178, 250, .14), transparent 62%),
+  5094→    linear-gradient(178deg, #eef2f7 0%, #eaeff5 55%, #e2e8f0 100%);
+  5095→}
+  5096→.dark .tc8-canvas {
+  5097→  background:
+  5098→    radial-gradient(85% 44% at 100% 0%, rgba(63, 98, 224, .09), transparent 64%),
+  5099→    linear-gradient(178deg, #0b0d14 0%, #0d1019 58%, #111522 100%);
+  5100→}
+  5101→.tc8-blob {
+  5102→  position: absolute;
+  5103→  z-index: -1;
+  5104→  border-radius: 999px;
+  5105→  pointer-events: none;
+  5106→  filter: blur(58px);
+  5107→}
+  5108→.tc8-blob-violet {
+  5109→  top: -72px; left: -84px;
+  5110→  width: 300px; height: 290px;
+  5111→  background: radial-gradient(closest-side, rgba(139, 92, 246, .3), transparent);
+  5112→}
+  5113→.tc8-blob-mint {
+  5114→  top: 320px; right: -118px;
+  5115→  width: 340px; height: 340px;
+  5116→  background:
+  5117→    radial-gradient(closest-side, rgba(45, 212, 191, .25), transparent 74%),
+  5118→    radial-gradient(closest-side at 62% 36%, rgba(251, 209, 138, .17), transparent 72%);
+  5119→}
+  5120→.tc8-blob-rose {
+  5121→  bottom: -96px; left: 26%;
+  5122→  width: 330px; height: 300px;
+  5123→  background:
+  5124→    radial-gradient(closest-side, rgba(129, 197, 255, .2), transparent 72%),
+  5125→    radial-gradient(closest-side at 40% 62%, rgba(244, 114, 182, .15), transparent 74%);
+  5126→}
+  5127→.dark .tc8-blob-violet { opacity: .48; background: radial-gradient(closest-side, rgba(139, 92, 246, .26), transparent); }
+  5128→.dark .tc8-blob-mint { opacity: .42; }
+  5129→.dark .tc8-blob-rose { opacity: .4; }
+  5130→@media (prefers-reduced-motion: no-preference) {
+  5131→  .tc8-blob { animation: tc8-drift 18s ease-in-out infinite alternate; }
+  5132→  .tc8-blob-mint { animation-delay: -6s; animation-duration: 22s; }
+  5133→  .tc8-blob-rose { animation-delay: -12s; animation-duration: 26s; }
+  5134→}
+  5135→@keyframes tc8-drift {
+  5136→  from { transform: translate3d(0, 0, 0) scale(1); }
+  5137→  to { transform: translate3d(16px, -22px, 0) scale(1.07); }
+  5138→}
+  5139→
+  5140→/* ---- shared clay card (homeroom pulse / classes / updates) ---- */
+  5141→.tc8-card {
+  5142→  position: relative;
+  5143→  border-radius: 22px;
+  5144→  border: 1px solid rgba(15, 23, 42, .07);
+  5145→  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  5146→  box-shadow:
+  5147→    inset 2px 2px 5px rgba(255, 255, 255, .85),
+  5148→    inset -3px -4px 8px rgba(15, 23, 42, .1),
+  5149→    0 12px 24px -8px rgba(15, 23, 42, .16);
+  5150→}
+  5151→.dark .tc8-card {
+  5152→  border-color: rgba(255, 255, 255, .08);
+  5153→  background: linear-gradient(180deg, #1e2230 0%, #151821 100%);
+  5154→  box-shadow:
+  5155→    inset 1.5px 1.5px 4px rgba(255, 255, 255, .16),
+  5156→    inset -4px -5px 10px rgba(0, 0, 0, .5),
+  5157→    0 14px 28px -8px rgba(0, 0, 0, .62);
+  5158→}
+  5159→
+  5160→/* ---- hero cockpit board (gradient clay-glass + chamfered accent) ---- */
+  5161→.tc8-hero {
+  5162→  position: relative;
+  5163→  overflow: hidden;
+  5164→  border-radius: 24px;
+  5165→  padding: 18px 20px;
+  5166→  border: 1px solid color-mix(in srgb, #8b5cf6 16%, #fff);
+  5167→  background:
+  5168→    linear-gradient(135deg, rgba(255, 255, 255, .45) 0%, rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, .18) 100%),
+  5169→    radial-gradient(130% 120% at 88% -10%, rgba(139, 92, 246, .16), transparent 55%),
+  5170→    radial-gradient(80% 90% at -6% 108%, rgba(94, 234, 212, .1), transparent 60%),
+  5171→    linear-gradient(180deg, #fdfcff 0%, #f6f7fb 100%);
+  5172→  box-shadow:
+  5173→    inset 2px 2px 5px rgba(255, 255, 255, .85),
+  5174→    inset -3px -4px 8px rgba(15, 23, 42, .1),
+  5175→    0 12px 24px -8px rgba(15, 23, 42, .16),
+  5176→    0 18px 44px -18px rgba(139, 92, 246, .3);
+  5177→}
+  5178→.dark .tc8-hero {
+  5179→  border-color: rgba(139, 92, 246, .26);
+  5180→  background:
+  5181→    linear-gradient(135deg, rgba(255, 255, 255, .14) 0%, rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .08) 100%),
+  5182→    radial-gradient(130% 120% at 88% -10%, rgba(139, 92, 246, .26), transparent 55%),
+  5183→    linear-gradient(180deg, #1e2230 0%, #151821 100%);
+  5184→  box-shadow:
+  5185→    inset 1.5px 1.5px 4px rgba(255, 255, 255, .22),
+  5186→    inset -4px -5px 10px rgba(0, 0, 0, .55),
+  5187→    0 14px 28px -8px rgba(0, 0, 0, .65),
+  5188→    0 24px 60px -22px rgba(139, 92, 246, .32);
+  5189→}
+  5190→.tc8-nebula {
+  5191→  position: absolute;
+  5192→  right: -14%; bottom: -34%;
+  5193→  width: 70%; height: 95%;
+  5194→  pointer-events: none;
+  5195→  background:
+  5196→    radial-gradient(52% 56% at 68% 58%, rgba(20, 184, 166, .16), transparent 70%),
+  5197→    radial-gradient(46% 52% at 38% 42%, rgba(139, 92, 246, .2), transparent 72%),
+  5198→    radial-gradient(30% 34% at 80% 24%, rgba(251, 191, 36, .1), transparent 74%);
+  5199→  filter: blur(26px);
+  5200→}
+  5201→.dark .tc8-nebula { opacity: .66; }
+  5202→/* crisp top-corner chamfered cut accent — layered HUD ribbon */
+  5203→.tc8-chamfer {
+  5204→  position: absolute;
+  5205→  top: 17px; right: -42px;
+  5206→  width: 136px; height: 22px;
+  5207→  border-radius: 6px;
+  5208→  transform: rotate(45deg);
+  5209→  pointer-events: none;
+  5210→  background: linear-gradient(92deg, #7c3aed 0%, #a855f7 32%, #d946ef 66%, #5eead4 100%);
+  5211→  box-shadow:
+  5212→    inset 0 1px 0 rgba(255, 255, 255, .55),
+  5213→    inset 0 -1px 0 rgba(255, 255, 255, .18),
+  5214→    0 5px 16px -4px rgba(139, 92, 246, .55);
+  5215→  opacity: .92;
+  5216→}
+  5217→.tc8-chamfer::after {
+  5218→  content: "";
+  5219→  position: absolute;
+  5220→  left: 6px; right: 6px; top: 27px;
+  5221→  height: 4.5px;
+  5222→  border-radius: 99px;
+  5223→  background: linear-gradient(92deg, rgba(139, 92, 246, .32), rgba(94, 234, 212, .3));
+  5224→}
+  5225→.dark .tc8-chamfer {
+  5226→  opacity: .85;
+  5227→  box-shadow:
+  5228→    inset 0 1px 0 rgba(255, 255, 255, .4),
+  5229→    inset 0 -1px 0 rgba(255, 255, 255, .14),
+  5230→    0 5px 18px -3px rgba(139, 92, 246, .5);
+  5231→}
+  5232→
+  5233→.tc8-overline {
+  5234→  display: inline-flex; align-items: center; gap: 8px;
+  5235→  font-size: 10px; font-weight: 600;
+  5236→  color: var(--muted-foreground);
+  5237→}
+  5238→.tc8-live-dot {
+  5239→  width: 7px; height: 7px; border-radius: 999px; flex: none;
+  5240→  background: var(--success);
+  5241→  box-shadow: 0 0 8px color-mix(in srgb, var(--success) 65%, transparent);
+  5242→  animation: tc8-breathe 3s ease-in-out infinite;
+  5243→}
+  5244→@keyframes tc8-breathe {
+  5245→  0%, 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--success) 12%, transparent), 0 0 8px color-mix(in srgb, var(--success) 65%, transparent); }
+  5246→  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--success) 24%, transparent), 0 0 12px color-mix(in srgb, var(--success) 85%, transparent); }
+  5247→}
+  5248→.tc8-greeting {
+  5249→  margin-top: 10px;
+  5250→  font-size: clamp(1.9rem, 5.4vw, 2.55rem);
+  5251→  font-weight: 300;
+  5252→  line-height: 1.05;
+  5253→  letter-spacing: -0.015em;
+  5254→  color: var(--foreground);
+  5255→}
+  5256→.tc8-name {
+  5257→  position: relative;
+  5258→  display: inline-block;
+  5259→  font-weight: 800;
+  5260→  color: #7c3aed;
+  5261→}
+  5262→.dark .tc8-name { color: #c4b5fd; }
+  5263→.tc8-swash {
+  5264→  position: absolute;
+  5265→  left: -1%; bottom: -0.12em;
+  5266→  width: 102%; height: 0.22em;
+  5267→  overflow: visible;
+  5268→  pointer-events: none;
+  5269→}
+  5270→.tc8-swash path {
+  5271→  fill: none;
+  5272→  stroke: currentColor;
+  5273→  stroke-width: 3;
+  5274→  stroke-linecap: round;
+  5275→  vector-effect: non-scaling-stroke;
+  5276→  opacity: .8;
+  5277→}
+  5278→.tc8-swash-echo { stroke-width: 2; opacity: .4; }
+  5279→
+  5280→/* ---- liquid-glass + clay pills (subject chip / day pill) ---- */
+  5281→.tc8-plate {
+  5282→  display: inline-flex; align-items: center; gap: 7px;
+  5283→  padding: 6px 12px 6px 10px;
+  5284→  border-radius: 12px;
+  5285→  border: 1px solid rgba(255, 255, 255, .72);
+  5286→  background:
+  5287→    linear-gradient(135deg, rgba(255, 255, 255, .45) 0%, rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, .18) 100%),
+  5288→    linear-gradient(145deg, #f2eefd 0%, #ede9fe 60%, #e4dbfd 100%);
+  5289→  backdrop-filter: blur(16px) saturate(150%);
+  5290→  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  5291→  box-shadow:
+  5292→    inset 2px 2px 5px rgba(255, 255, 255, .85),
+  5293→    inset -3px -4px 8px rgba(139, 92, 246, .16),
+  5294→    0 8px 18px -8px rgba(139, 92, 246, .45);
+  5295→  font-size: 10px; font-weight: 800;
+  5296→  letter-spacing: .16em; text-transform: uppercase;
+  5297→  color: #6d28d9;
+  5298→}
+  5299→.dark .tc8-plate {
+  5300→  border-color: rgba(255, 255, 255, .16);
+  5301→  background:
+  5302→    linear-gradient(135deg, rgba(255, 255, 255, .14) 0%, rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .08) 100%),
+  5303→    linear-gradient(145deg, rgba(139, 92, 246, .34), rgba(109, 40, 217, .2));
+  5304→  color: #d8b4fe;
+  5305→  box-shadow:
+  5306→    inset 1.5px 1.5px 4px rgba(255, 255, 255, .22),
+  5307→    inset -4px -5px 10px rgba(0, 0, 0, .45),
+  5308→    0 0 18px rgba(139, 92, 246, .3);
+  5309→}
+  5310→.tc8-day {
+  5311→  display: inline-flex; align-items: center;
+  5312→  padding: 6px 11px;
+  5313→  border-radius: 12px;
+  5314→  border: 1px solid rgba(255, 255, 255, .72);
+  5315→  background:
+  5316→    linear-gradient(135deg, rgba(255, 255, 255, .45) 0%, rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, .18) 100%),
+  5317→    linear-gradient(180deg, #ffffff, #eef2f7);
+  5318→  backdrop-filter: blur(16px) saturate(150%);
+  5319→  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  5320→  box-shadow:
+  5321→    inset 2px 2px 5px rgba(255, 255, 255, .85),
+  5322→    inset -2px -3px 6px rgba(15, 23, 42, .09),
+  5323→    0 6px 14px -8px rgba(15, 23, 42, .18);
+  5324→  font-size: 10px; font-weight: 700;
+  5325→  letter-spacing: .1em; text-transform: uppercase;
+  5326→  color: var(--muted-foreground);
+  5327→}
+  5328→.dark .tc8-day {
+  5329→  border-color: rgba(255, 255, 255, .16);
+  5330→  background:
+  5331→    linear-gradient(135deg, rgba(255, 255, 255, .14) 0%, rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .08) 100%),
+  5332→    linear-gradient(180deg, #1c202c, #171a24);
+  5333→  color: rgba(255, 255, 255, .78);
+  5334→  box-shadow:
+  5335→    inset 1.5px 1.5px 4px rgba(255, 255, 255, .14),
+  5336→    inset -3px -4px 8px rgba(0, 0, 0, .5),
+  5337→    0 6px 14px -8px rgba(0, 0, 0, .55);
+  5338→}
+  5339→.tc8-sub {
+  5340→  margin-top: 10px;
+  5341→  font-size: 13.5px; font-weight: 500;
+  5342→  line-height: 1.35;
+  5343→  color: var(--muted-foreground);
+  5344→}
+  5345→
+  5346→/* ---- tactile 3D clay icon badges (squircle, color-coded) ---- */
+  5347→.tc8-badge {
+  5348→  position: relative;
+  5349→  display: grid; place-items: center;
+  5350→  width: 42px; height: 42px;
+  5351→  border-radius: 14px;
+  5352→  color: var(--acc-deep);
+  5353→  background:
+  5354→    radial-gradient(120% 120% at 28% 22%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 46%),
+  5355→    linear-gradient(145deg, color-mix(in srgb, var(--tint, #ede9fe) 82%, #fff) 0%, var(--tint, #ede9fe) 58%, color-mix(in srgb, var(--tint, #ede9fe) 74%, var(--acc, #8b5cf6) 14%) 100%);
+  5356→  border: 1px solid color-mix(in srgb, var(--acc, #8b5cf6) 22%, #fff);
+  5357→  box-shadow:
+  5358→    inset 2px 2px 5px rgba(255, 255, 255, .85),
+  5359→    inset -3px -4px 8px color-mix(in srgb, var(--acc, #8b5cf6) 24%, transparent),
+  5360→    0 5px 12px -5px color-mix(in srgb, var(--acc, #8b5cf6) 45%, transparent),
+  5361→    0 3px 8px -3px rgba(15, 23, 42, .12);
+  5362→  transition: transform .14s cubic-bezier(.22, 1, .36, 1), box-shadow .14s ease, filter .14s ease;
+  5363→}
+  5364→.tc8-badge-sm { width: 30px; height: 30px; border-radius: 10px; }
+  5365→.dark .tc8-badge {
+  5366→  color: var(--acc-2, #c4b5fd);
+  5367→  background: linear-gradient(145deg,
+  5368→    color-mix(in srgb, var(--acc, #8b5cf6) 34%, #262b3a) 0%,
+  5369→    color-mix(in srgb, var(--acc, #8b5cf6) 20%, #1a1e29) 55%,
+  5370→    color-mix(in srgb, var(--acc-deep, #6d28d9) 26%, #12151d) 100%);
+  5371→  border-color: color-mix(in srgb, var(--acc, #8b5cf6) 32%, transparent);
+  5372→  box-shadow:
+  5373→    inset 1.5px 1.5px 4px rgba(255, 255, 255, .22),
+  5374→    inset -4px -5px 10px rgba(0, 0, 0, .5),
+  5375→    0 0 18px color-mix(in srgb, var(--acc, #8b5cf6) 28%, transparent);
+  5376→}
+  5377→@media (hover: hover) {
+  5378→  .tc8-tile:hover .tc8-badge, .tc8-lesson:hover .tc8-badge, .tc8-update:hover .tc8-badge {
+  5379→    transform: translateY(-1px) scale(1.03);
+  5380→    filter: saturate(1.12) brightness(1.04);
+  5381→  }
+  5382→}
+  5383→
+  5384→/* ---- quick-action clay tiles (bento) — sculpted press physics ---- */
+  5385→.tc8-tile {
+  5386→  position: relative;
+  5387→  display: flex; flex-direction: column;
+  5388→  align-items: flex-start; justify-content: space-between;
+  5389→  gap: 8px;
+  5390→  min-height: 102px;
+  5391→  padding: 12px;
+  5392→  border-radius: 20px;
+  5393→  border: 1px solid color-mix(in srgb, var(--acc, #8b5cf6) 14%, #fff);
+  5394→  background:
+  5395→    radial-gradient(130% 100% at 18% 0%, color-mix(in srgb, var(--tint, #ede9fe) 74%, transparent) 0%, transparent 56%),
+  5396→    linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  5397→  box-shadow:
+  5398→    inset 2px 2px 5px rgba(255, 255, 255, .85),
+  5399→    inset -3px -4px 8px rgba(15, 23, 42, .14),
+  5400→    0 12px 24px -8px rgba(15, 23, 42, .16),
+  5401→    0 14px 26px -12px color-mix(in srgb, var(--acc, #8b5cf6) 36%, transparent);
+  5402→  text-align: left;
+  5403→  transition: transform 140ms cubic-bezier(.22, 1, .36, 1), box-shadow 140ms ease, border-color 140ms ease;
+  5404→}
+  5405→.dark .tc8-tile {
+  5406→  border-color: color-mix(in srgb, var(--acc, #8b5cf6) 22%, transparent);
+  5407→  background:
+  5408→    radial-gradient(130% 100% at 18% 0%, color-mix(in srgb, var(--acc, #8b5cf6) 18%, transparent) 0%, transparent 56%),
+  5409→    linear-gradient(180deg, #1e2230 0%, #171a24 100%);
+  5410→  box-shadow:
+  5411→    inset 1.5px 1.5px 4px rgba(255, 255, 255, .22),
+  5412→    inset -4px -5px 10px rgba(0, 0, 0, .55),
+  5413→    0 14px 28px -8px rgba(0, 0, 0, .65),
+  5414→    0 10px 26px -10px color-mix(in srgb, var(--acc, #8b5cf6) 28%, transparent);
+  5415→}
+  5416→@media (hover: hover) {
+  5417→  .tc8-tile:hover {
+  5418→    transform: translateY(-3px);
+  5419→    border-color: color-mix(in srgb, var(--acc) 34%, transparent);
+  5420→    box-shadow:
+  5421→      inset 2px 2px 5px rgba(255, 255, 255, .85),
+  5422→      inset -3px -4px 8px rgba(15, 23, 42, .12),
+  5423→      0 16px 30px -10px rgba(15, 23, 42, .18),
+  5424→      0 18px 34px -12px color-mix(in srgb, var(--acc) 48%, transparent);
+  5425→  }
+  5426→  .dark .tc8-tile:hover {
+  5427→    border-color: color-mix(in srgb, var(--acc) 44%, transparent);
+  5428→    box-shadow:
+  5429→      inset 1.5px 1.5px 4px rgba(255, 255, 255, .24),
+  5430→      inset -4px -5px 10px rgba(0, 0, 0, .5),
+  5431→      0 16px 32px -12px rgba(0, 0, 0, .7),
+  5432→      0 14px 32px -10px color-mix(in srgb, var(--acc) 34%, transparent);
+  5433→  }
+  5434→}
+  5435→.tc8-tile:active {
+  5436→  transform: translateY(2px) scale(.985);
+  5437→  box-shadow:
+  5438→    inset 2px 2px 5px rgba(255, 255, 255, .85),
+  5439→    inset -3px -4px 8px rgba(15, 23, 42, .16),
+  5440→    0 6px 14px -8px rgba(15, 23, 42, .14),
+  5441→    0 8px 18px -10px color-mix(in srgb, var(--acc) 28%, transparent);
+  5442→}
+  5443→.dark .tc8-tile:active {
+  5444→  box-shadow:
+  5445→    inset 1.5px 1.5px 4px rgba(255, 255, 255, .18),
+  5446→    inset -4px -5px 10px rgba(0, 0, 0, .6),
+  5447→    0 6px 16px -8px rgba(0, 0, 0, .6),
+  5448→    0 6px 16px -8px color-mix(in srgb, var(--acc) 20%, transparent);
+  5449→}
+  5450→.tc8-tile-label {
+  5451→  font-size: 12.5px; font-weight: 800;
+  5452→  letter-spacing: -0.005em; line-height: 1.15;
+  5453→  color: var(--foreground);
+  5454→}
+  5455→.tc8-tile[data-done="true"] { border-color: rgba(16, 185, 129, .38); }
+  5456→.dark .tc8-tile[data-done="true"] { border-color: rgba(16, 185, 129, .4); }
+  5457→.tc8-done-chip {
+  5458→  position: absolute; top: 10px; right: 10px;
+  5459→  display: inline-flex; align-items: center; gap: 3px;
+  5460→  padding: 3px 7px;
+  5461→  border-radius: 999px;
+  5462→  font-size: 8px; font-weight: 800;
+  5463→  letter-spacing: .08em; text-transform: uppercase;
+  5464→  color: #047857;
+  5465→  background: #d1fae5;
+  5466→  border: 1px solid rgba(16, 185, 129, .35);
+  5467→  box-shadow:
+  5468→    inset 0 1px 0 rgba(255, 255, 255, .8),
+  5469→    0 2px 6px -2px rgba(4, 120, 87, .35);
+  5470→}
+  5471→.dark .tc8-done-chip {
+  5472→  color: #6ee7b7;
+  5473→  background: rgba(16, 185, 129, .18);
+  5474→  border-color: rgba(16, 185, 129, .38);
+  5475→  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1);
+  5476→}
+  5477→
+  5478→/* the 5th key — MENTOR AI iridescent liquid-glass + clay spotlight bar */
+  5479→.tc8-ai {
+  5480→  flex-direction: row;
+  5481→  align-items: center;
+  5482→  grid-column: 1 / -1;
+  5483→  min-height: 58px;
+  5484→  padding: 9px 12px;
+  5485→  gap: 11px;
+  5486→  border-color: rgba(255, 255, 255, .72);
+  5487→  background:
+  5488→    linear-gradient(135deg, rgba(255, 255, 255, .45) 0%, rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, .18) 100%),
+  5489→    linear-gradient(100deg, rgba(139, 92, 246, .15) 0%, rgba(217, 70, 239, .1) 52%, rgba(94, 234, 212, .1) 100%);
+  5490→  backdrop-filter: blur(16px) saturate(150%);
+  5491→  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  5492→  box-shadow:
+  5493→    inset 2px 2px 5px rgba(255, 255, 255, .85),
+  5494→    inset -3px -4px 8px rgba(15, 23, 42, .1),
+  5495→    0 12px 24px -8px rgba(15, 23, 42, .16),
+  5496→    0 16px 34px -14px rgba(139, 92, 246, .4);
+  5497→}
+  5498→.dark .tc8-ai {
+  5499→  border-color: rgba(255, 255, 255, .16);
+  5500→  background:
+  5501→    linear-gradient(135deg, rgba(255, 255, 255, .14) 0%, rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .08) 100%),
+  5502→    linear-gradient(100deg, rgba(139, 92, 246, .26) 0%, rgba(217, 70, 239, .18) 52%, rgba(94, 234, 212, .1) 100%);
+  5503→  box-shadow:
+  5504→    inset 1.5px 1.5px 4px rgba(255, 255, 255, .22),
+  5505→    inset -4px -5px 10px rgba(0, 0, 0, .5),
+  5506→    0 14px 28px -8px rgba(0, 0, 0, .65),
+  5507→    0 18px 38px -14px rgba(139, 92, 246, .42);
+  5508→}
+  5509→.tc8-ai-text {
+  5510→  font-size: 13px; font-weight: 800;
+  5511→  background: linear-gradient(92deg, var(--foreground) 30%, color-mix(in srgb, var(--acc) 72%, var(--foreground)) 78%);
+  5512→  -webkit-background-clip: text; background-clip: text;
+  5513→  -webkit-text-fill-color: transparent;
+  5514→}
+  5515→.tc8-ai-tag {
+  5516→  flex: none;
+  5517→  display: inline-flex; align-items: center;
+  5518→  padding: 3px 8px;
+  5519→  border-radius: 999px;
+  5520→  font-size: 8px; font-weight: 800;
+  5521→  letter-spacing: .14em;
+  5522→  color: #fff;
+  5523→  text-shadow: 0 1px 1px rgba(0, 0, 0, .25);
+  5524→  background: linear-gradient(120deg, var(--acc), var(--acc-2));
+  5525→  box-shadow:
+  5526→    inset 0 1px 0 rgba(255, 255, 255, .25),
+  5527→    0 3px 8px -3px color-mix(in srgb, var(--acc) 60%, transparent);
+  5528→}
+  5529→
+  5530→/* ---- compact KPI bento — three distinct color-coded clay mini-pods ---- */
+  5531→.tc8-strip {
+  5532→  display: grid;
+  5533→  grid-template-columns: repeat(3, minmax(0, 1fr));
+  5534→  gap: 10px;
+  5535→}
+  5536→.tc8-stat {
+  5537→  position: relative;
+  5538→  display: flex; align-items: center; gap: 8px;
+  5539→  min-width: 0;
+  5540→  padding: 9px 10px;
+  5541→  border-radius: 16px;
+  5542→  border: 1px solid color-mix(in srgb, var(--acc, #14b8a6) 15%, #fff);
+  5543→  background:
+  5544→    radial-gradient(120% 100% at 20% 0%, color-mix(in srgb, var(--tint, #ccfbf1) 62%, transparent) 0%, transparent 58%),
+  5545→    linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  5546→  box-shadow:
+  5547→    inset 2px 2px 5px rgba(255, 255, 255, .85),
+  5548→    inset -3px -4px 8px rgba(15, 23, 42, .11),
+  5549→    0 12px 24px -10px rgba(15, 23, 42, .14),
+  5550→    0 10px 20px -12px color-mix(in srgb, var(--acc, #14b8a6) 42%, transparent);
+  5551→}
+  5552→.dark .tc8-stat {
+  5553→  border-color: color-mix(in srgb, var(--acc, #14b8a6) 28%, transparent);
+  5554→  background:
+  5555→    radial-gradient(120% 100% at 20% 0%, color-mix(in srgb, var(--acc, #14b8a6) 15%, transparent) 0%, transparent 58%),
+  5556→    linear-gradient(180deg, #1c202c 0%, #161a24 100%);
+  5557→  box-shadow:
+  5558→    inset 1.5px 1.5px 4px rgba(255, 255, 255, .16),
+  5559→    inset -4px -5px 10px rgba(0, 0, 0, .5),
+  5560→    0 12px 24px -10px rgba(0, 0, 0, .6),
+  5561→    0 8px 20px -10px color-mix(in srgb, var(--acc, #14b8a6) 28%, transparent);
+  5562→}
+  5563→.tc8-stat-num {
+  5564→  font-family: var(--font-sora), ui-monospace, monospace;
+  5565→  font-size: 19px; font-weight: 800;
+  5566→  letter-spacing: -.02em;
+  5567→  font-variant-numeric: tabular-nums;
+  5568→  color: var(--foreground);
+  5569→}
+  5570→.tc8-stat-label {
+  5571→  display: block;
+  5572→  font-size: 8.5px; font-weight: 700;
+  5573→  letter-spacing: .1em; text-transform: uppercase;
+  5574→  line-height: 1.25;
+  5575→  color: var(--muted-foreground);
+  5576→}
+  5577→.dark .tc8-stat-label { color: rgba(255, 255, 255, .72); }
+  5578→
+  5579→/* ---- homeroom pulse fold + color-coded subject chips ---- */
+  5580→.tc8-fold {
+  5581→  color: var(--muted-foreground);
+  5582→  transition: transform .18s var(--ease-micro), color .15s ease;
+  5583→}
+  5584→.tc8-fold-open { transform: rotate(180deg); }
+  5585→.tc8-pulse {
+  5586→  display: flex; align-items: center; gap: 8px;
+  5587→  min-width: 0;
+  5588→  border-radius: 14px;
+  5589→  padding: 7px 9px;
+  5590→  border: 1px solid color-mix(in srgb, var(--acc, #64748b) 22%, #fff);
+  5591→  background: linear-gradient(180deg,
+  5592→    color-mix(in srgb, var(--acc, #64748b) 7%, #ffffff) 0%,
+  5593→    color-mix(in srgb, var(--acc, #64748b) 4%, #f8fafc) 100%);
+  5594→  box-shadow:
+  5595→    inset 1.5px 1.5px 4px rgba(255, 255, 255, .85),
+  5596→    inset -2px -3px 6px rgba(15, 23, 42, .08),
+  5597→    0 4px 10px -6px rgba(15, 23, 42, .13);
+  5598→}
+  5599→.dark .tc8-pulse {
+  5600→  border-color: color-mix(in srgb, var(--acc, #64748b) 32%, transparent);
+  5601→  background: linear-gradient(180deg,
+  5602→    color-mix(in srgb, var(--acc, #64748b) 14%, #1c202c) 0%,
+  5603→    #171a24 100%);
+  5604→  box-shadow:
+  5605→    inset 0 1px 0 rgba(255, 255, 255, .07),
+  5606→    inset -3px -4px 8px rgba(0, 0, 0, .46),
+  5607→    0 4px 12px -8px rgba(0, 0, 0, .58);
+  5608→}
+  5609→.tc8-pulse-num {
+  5610→  margin-left: auto;
+  5611→  font-size: 13px; font-weight: 800;
+  5612→  font-variant-numeric: tabular-nums;
+  5613→  color: color-mix(in srgb, var(--acc, #475569) 55%, #0f172a);
+  5614→}
+  5615→.dark .tc8-pulse-num {
+  5616→  color: color-mix(in srgb, var(--acc, #94a3b8) 42%, #f1f5f9);
+  5617→}
+  5618→/* nested subject chip — truncate long names inside compact 2-col pills */
+  5619→.tc8-pulse .spatial-subject-chip {
+  5620→  flex: 1 1 auto;
+  5621→  min-width: 0;
+  5622→  display: block;
+  5623→  overflow: hidden;
+  5624→  text-overflow: ellipsis;
+  5625→  white-space: nowrap;
+  5626→}
+  5627→.tc8-pulse .spatial-subject-chip svg { vertical-align: -2.5px; }
+  5628→
+  5629→/* ---- your classes / updates rows ---- */
+  5630→.tc8-lesson, .tc8-update {
+  5631→  position: relative;
+  5632→  display: flex; align-items: center; gap: 9px;
+  5633→  width: 100%;
+  5634→  border-radius: 14px;
+  5635→  padding: 7px 10px;
+  5636→  border: 1px solid rgba(15, 23, 42, .06);
+  5637→  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  5638→  box-shadow:
+  5639→    inset 1.5px 1.5px 4px rgba(255, 255, 255, .85),
+  5640→    inset -2px -3px 6px rgba(15, 23, 42, .07),
+  5641→    0 4px 10px -6px rgba(15, 23, 42, .13);
+  5642→  text-align: left;
+  5643→  transition: transform 140ms cubic-bezier(.22, 1, .36, 1), box-shadow 140ms ease, border-color 140ms ease;
+  5644→}
+  5645→.dark .tc8-lesson, .dark .tc8-update {
+  5646→  border-color: rgba(255, 255, 255, .07);
+  5647→  background: linear-gradient(180deg, #1c202c, #171a24);
+  5648→  box-shadow:
+  5649→    inset 0 1px 0 rgba(255, 255, 255, .07),
+  5650→    inset -3px -4px 8px rgba(0, 0, 0, .46),
+  5651→    0 4px 12px -8px rgba(0, 0, 0, .58);
+  5652→}
+  5653→@media (hover: hover) {
+  5654→  .tc8-lesson:hover, .tc8-update:hover {
+  5655→    transform: translateY(-1.5px);
+  5656→    border-color: color-mix(in srgb, var(--acc) 32%, transparent);
+  5657→    box-shadow:
+  5658→      inset 1.5px 1.5px 4px rgba(255, 255, 255, .85),
+  5659→      inset -2px -3px 6px rgba(15, 23, 42, .07),
+  5660→      0 8px 18px -8px rgba(15, 23, 42, .16),
+  5661→      0 8px 20px -8px color-mix(in srgb, var(--acc) 42%, transparent);
+  5662→  }
+  5663→  .dark .tc8-lesson:hover, .dark .tc8-update:hover {
+  5664→    border-color: color-mix(in srgb, var(--acc) 40%, transparent);
+  5665→    box-shadow:
+  5666→      inset 0 1px 0 rgba(255, 255, 255, .09),
+  5667→      inset -3px -4px 8px rgba(0, 0, 0, .42),
+  5668→      0 8px 20px -8px rgba(0, 0, 0, .6),
+  5669→      0 8px 22px -8px color-mix(in srgb, var(--acc) 28%, transparent);
+  5670→  }
+  5671→}
+  5672→.tc8-lesson:active, .tc8-update:active { transform: translateY(2px) scale(.985); }
+  5673→.tc8-lesson[data-live="true"] {
+  5674→  border-color: color-mix(in srgb, var(--acc) 38%, transparent);
+  5675→  box-shadow:
+  5676→    inset 1.5px 1.5px 4px rgba(255, 255, 255, .85),
+  5677→    inset -2px -3px 6px rgba(15, 23, 42, .07),
+  5678→    0 4px 16px -6px color-mix(in srgb, var(--acc) 55%, transparent);
+  5679→}
+  5680→.dark .tc8-lesson[data-live="true"] {
+  5681→  border-color: color-mix(in srgb, var(--acc) 46%, transparent);
+  5682→  box-shadow:
+  5683→    inset 0 1px 0 rgba(255, 255, 255, .08),
+  5684→    inset -3px -4px 8px rgba(0, 0, 0, .42),
+  5685→    0 4px 16px -6px color-mix(in srgb, var(--acc) 42%, transparent);
+  5686→}
+  5687→.tc8-lesson-bar {
+  5688→  position: absolute; left: 0; top: 8px; bottom: 8px;
+  5689→  width: 3px; border-radius: 99px;
+  5690→  background: linear-gradient(180deg, var(--acc), var(--acc-deep));
+  5691→  opacity: .8;
+  5692→}
+  5693→.tc8-live-chip {
+  5694→  flex: none;
+  5695→  display: inline-flex; align-items: center;
+  5696→  padding: 2.5px 7px;
+  5697→  border-radius: 999px;
+  5698→  font-size: 8px; font-weight: 800;
+  5699→  letter-spacing: .12em; text-transform: uppercase;
+  5700→  color: #fff;
+  5701→  background: linear-gradient(180deg, #12966a, #0e7f58);
+  5702→  box-shadow:
+  5703→    inset 0 1px 0 rgba(255, 255, 255, .2),
+  5704→    0 3px 8px -3px rgba(16, 137, 94, .55);
+  5705→}
+  5706→
+  5707→/* ---- tactile liquid-glass "full matrix" pill button ---- */
+  5708→.tc8-matrix {
+  5709→  display: inline-flex; align-items: center; gap: 5px;
+  5710→  flex: none;
+  5711→  padding: 6px 12px;
+  5712→  border-radius: 999px;
+  5713→  border: 1px solid rgba(255, 255, 255, .72);
+  5714→  font-size: 10px; font-weight: 800;
+  5715→  letter-spacing: .03em;
+  5716→  color: var(--foreground);
+  5717→  background:
+  5718→    linear-gradient(135deg, rgba(255, 255, 255, .45) 0%, rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, .18) 100%),
+  5719→    linear-gradient(180deg, #f8fafc, #eef2f7);
+  5720→  backdrop-filter: blur(16px) saturate(150%);
+  5721→  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  5722→  box-shadow:
+  5723→    inset 2px 2px 5px rgba(255, 255, 255, .85),
+  5724→    inset -2px -3px 6px rgba(15, 23, 42, .1),
+  5725→    0 6px 14px -6px rgba(15, 23, 42, .17);
+  5726→  transition: transform 140ms cubic-bezier(.22, 1, .36, 1), box-shadow 140ms ease, border-color 140ms ease;
+  5727→}
+  5728→@media (hover: hover) {
+  5729→  .tc8-matrix:hover {
+  5730→    transform: translateY(-1px);
+  5731→    border-color: rgba(139, 92, 246, .4);
+  5732→    box-shadow:
+  5733→      inset 2px 2px 5px rgba(255, 255, 255, .85),
+  5734→      inset -2px -3px 6px rgba(15, 23, 42, .1),
+  5735→      0 9px 20px -8px rgba(15, 23, 42, .2),
+  5736→      0 8px 18px -8px rgba(139, 92, 246, .35);
+  5737→  }
+  5738→  .dark .tc8-matrix:hover {
+  5739→    border-color: rgba(139, 92, 246, .5);
+  5740→    box-shadow:
+  5741→      inset 1.5px 1.5px 4px rgba(255, 255, 255, .16),
+  5742→      inset -3px -4px 8px rgba(0, 0, 0, .48),
+  5743→      0 9px 22px -8px rgba(0, 0, 0, .6),
+  5744→      0 8px 20px -8px rgba(139, 92, 246, .3);
+  5745→  }
+  5746→}
+  5747→.tc8-matrix:active { transform: translateY(2px) scale(.985); }
+  5748→.dark .tc8-matrix {
+  5749→  border-color: rgba(255, 255, 255, .16);
+  5750→  color: rgba(255, 255, 255, .92);
+  5751→  background:
+  5752→    linear-gradient(135deg, rgba(255, 255, 255, .14) 0%, rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .08) 100%),
+  5753→    linear-gradient(180deg, #1c202c, #171a24);
+  5754→  box-shadow:
+  5755→    inset 1.5px 1.5px 4px rgba(255, 255, 255, .14),
+  5756→    inset -3px -4px 8px rgba(0, 0, 0, .5),
+  5757→    0 6px 16px -8px rgba(0, 0, 0, .55);
+  5758→}
+  5759→
+  5760→/* ---- small shared bits ---- */
+  5761→.tc8-count {
+  5762→  display: inline-grid; place-items: center;
+  5763→  min-width: 20px; height: 20px; padding: 0 7px;
+  5764→  border-radius: 999px;
+  5765→  font-size: 10px; font-weight: 800;
+  5766→  font-variant-numeric: tabular-nums;
+  5767→  color: color-mix(in srgb, var(--acc-deep) 85%, var(--foreground));
+  5768→  background:
+  5769→    linear-gradient(135deg, rgba(255, 255, 255, .45) 0%, rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, .18) 100%),
+  5770→    color-mix(in srgb, var(--tint) 70%, #fff);
+  5771→  border: 1px solid color-mix(in srgb, var(--acc) 24%, transparent);
+  5772→  backdrop-filter: blur(16px) saturate(150%);
+  5773→  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  5774→  box-shadow:
+  5775→    inset 0 1px 0 rgba(255, 255, 255, .85),
+  5776→    0 2px 6px -3px color-mix(in srgb, var(--acc) 45%, transparent);
+  5777→}
+  5778→.dark .tc8-count {
+  5779→  color: var(--acc-2);
+  5780→  background:
+  5781→    linear-gradient(135deg, rgba(255, 255, 255, .14) 0%, rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .08) 100%),
+  5782→    color-mix(in srgb, var(--acc) 18%, #151821);
+  5783→  border-color: color-mix(in srgb, var(--acc) 36%, transparent);
+  5784→  box-shadow:
+  5785→    inset 0 1px 0 rgba(255, 255, 255, .1),
+  5786→    0 0 12px color-mix(in srgb, var(--acc) 24%, transparent);
+  5787→}
+  5788→.tc8-chev {
+  5789→  color: color-mix(in srgb, var(--muted-foreground) 85%, transparent);
+  5790→  transition: transform .14s cubic-bezier(.22, 1, .36, 1), color .14s ease;
+  5791→}
+  5792→.tc8-empty {
+  5793→  padding: 14px 12px;
+  5794→  border-radius: 14px;
+
+[showing lines 5075-5794 of 5821; use offset=5795 with limit to continue reading]
