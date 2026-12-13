@@ -5148,8 +5148,8 @@ html.tg-chat-open { overflow: hidden; }
   border-radius: 22px;
   border: 1px solid color-mix(in srgb, var(--acc, #94a3b8) 14%, #fff);
   background:
-    radial-gradient(120% 100% at 18% 0%, color-mix(in srgb, var(--tint, #f1f5f9) 52%, transparent) 0%, transparent 58%),
-    linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--tint, #f1f5f9) 22%, #ffffff) 100%);
+    radial-gradient(120% 100% at 18% 0%, color-mix(in srgb, var(--tint, #f1f5f9) 55%, transparent) 0%, transparent 58%),
+    linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--tint, #f1f5f9) 76%, var(--acc, #94a3b8) 24%) 100%);
   box-shadow:
     inset 2.5px 2.5px 6px rgba(255, 255, 255, .92),
     inset -3px -4px 9px rgba(15, 23, 42, .16),
@@ -5367,7 +5367,7 @@ html.tg-chat-open { overflow: hidden; }
   color: var(--muted-foreground);
 }
 
-/* ---- tactile 3D clay icon badges — orb / diamond / circle / squircle ---- */
+/* ---- tactile 3D clay icon badges — squircle / tilted diamond / circle / pill ---- */
 .tc8-badge {
   position: relative;
   display: grid; place-items: center;
@@ -5376,7 +5376,7 @@ html.tg-chat-open { overflow: hidden; }
   color: var(--acc-deep);
   background:
     radial-gradient(120% 120% at 28% 22%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 46%),
-    linear-gradient(145deg, color-mix(in srgb, var(--tint, #ffedd5) 82%, #fff) 0%, var(--tint, #ffedd5) 58%, color-mix(in srgb, var(--tint, #ffedd5) 74%, var(--acc, #f97316) 14%) 100%);
+    linear-gradient(145deg, color-mix(in srgb, var(--tint, #ffedd5) 84%, #fff) 0%, var(--tint, #ffedd5) 58%, color-mix(in srgb, var(--tint, #ffedd5) 84%, var(--acc, #f97316) 16%) 100%);
   border: 1px solid color-mix(in srgb, var(--acc, #f97316) 22%, #fff);
   box-shadow:
     inset 2.5px 2.5px 6px rgba(255, 255, 255, .92),
@@ -5399,27 +5399,21 @@ html.tg-chat-open { overflow: hidden; }
     inset -4px -5px 10px rgba(0, 0, 0, .65),
     0 0 20px color-mix(in srgb, var(--acc, #f97316) 32%, transparent);
 }
-/* orb — glossy spherical clay with glass rim + specular streak */
-.tc8-badge-orb {
-  border-radius: 999px;
-  border-color: rgba(255, 255, 255, .78);
-}
-.tc8-badge-orb::after {
-  content: "";
-  position: absolute;
-  inset: 3px 32% 52% 4px;
-  border-radius: 999px;
-  background: linear-gradient(160deg, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0));
-  pointer-events: none;
-}
-/* diamond — tilted rounded-diamond clay */
+/* squircle — softly-rounded square clay (20px radius) */
+.tc8-badge-squircle { border-radius: 20px; }
+/* diamond — tilted rounded-diamond clay (rotate-6) */
 .tc8-badge-diamond {
-  width: 34px; height: 34px;
-  margin: 7px 5px;
-  border-radius: 10px;
-  transform: rotate(45deg);
+  width: 40px; height: 40px;
+  margin: 1px 4px;
+  border-radius: 15px 7px 15px 7px;
+  transform: rotate(6deg);
 }
-.tc8-badge-diamond .tc8-badge-in { transform: rotate(-45deg); }
+.tc8-badge-diamond .tc8-badge-in { transform: rotate(-6deg); }
+/* pill — stadium-shaped clay badge */
+.tc8-badge-pill {
+  width: 48px; height: 34px;
+  border-radius: 999px;
+}
 /* circle — matte clay disc with inset clay ring */
 .tc8-badge-circle {
   border-radius: 999px;
@@ -5442,7 +5436,7 @@ html.tg-chat-open { overflow: hidden; }
     transform: translateY(-1px) scale(1.03);
     filter: saturate(1.12) brightness(1.04);
   }
-  .tc8-tile:hover .tc8-badge-diamond { transform: rotate(45deg) translateY(-1px) scale(1.03); }
+  .tc8-tile:hover .tc8-badge-diamond { transform: rotate(6deg) translateY(-1px) scale(1.03); }
 }
 
 /* ---- quick-action clay tiles — vibrant tinted bodies + varied geometry ---- */
@@ -5455,8 +5449,8 @@ html.tg-chat-open { overflow: hidden; }
   padding: 12px;
   border: 1px solid color-mix(in srgb, var(--acc, #f97316) 18%, #fff);
   background:
-    radial-gradient(130% 100% at 18% 0%, rgba(255, 255, 255, .55) 0%, transparent 52%),
-    linear-gradient(180deg, color-mix(in srgb, var(--tint, #ffedd5) 46%, #ffffff) 0%, color-mix(in srgb, var(--tint, #ffedd5) 72%, #ffffff) 100%);
+    radial-gradient(130% 100% at 18% 0%, rgba(255, 255, 255, .42) 0%, transparent 52%),
+    linear-gradient(180deg, color-mix(in srgb, var(--tint, #ffedd5) 90%, var(--acc, #f97316) 10%) 0%, color-mix(in srgb, var(--tint, #ffedd5) 58%, var(--acc, #f97316) 42%) 100%);
   box-shadow:
     inset 2.5px 2.5px 6px rgba(255, 255, 255, .92),
     inset -3px -4px 9px rgba(15, 23, 42, .16),
@@ -5477,10 +5471,10 @@ html.tg-chat-open { overflow: hidden; }
     0 12px 26px -12px color-mix(in srgb, var(--acc, #f97316) 34%, transparent);
 }
 /* varied card geometry per action — organic asymmetric corners */
-.tc8-geo-orb { border-radius: 22px; }
+.tc8-geo-squircle { border-radius: 22px; }
 .tc8-geo-diamond { border-radius: 20px 26px 20px 26px; }
 .tc8-geo-circle { border-radius: 26px 20px 20px 26px; }
-.tc8-geo-squircle { border-radius: 24px 18px 18px 24px; }
+.tc8-geo-pill { border-radius: 44px 22px 44px 22px; }
 @media (hover: hover) {
   .tc8-tile:hover {
     transform: translateY(-3px);
@@ -5569,7 +5563,7 @@ html.tg-chat-open { overflow: hidden; }
   .tc8-tile:hover .tc8-cue { transform: translateX(3px); }
 }
 
-/* the 5th key — MENTOR AI sunset-prismatic liquid-glass + clay capsule */
+/* the 5th key — MENTOR AI teal-to-amber prismatic liquid-glass + clay capsule */
 .tc8-ai {
   flex-direction: row;
   align-items: center;
@@ -5581,8 +5575,8 @@ html.tg-chat-open { overflow: hidden; }
   border: 1.5px solid transparent;
   background:
     linear-gradient(135deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, .2) 100%) padding-box,
-    linear-gradient(100deg, rgba(251, 191, 36, .26) 0%, rgba(251, 113, 133, .2) 48%, rgba(52, 211, 153, .16) 100%) padding-box,
-    linear-gradient(100deg, #fbbf24 0%, #fb7185 48%, #34d399 100%) border-box;
+    linear-gradient(100deg, rgba(251, 191, 36, .26) 0%, rgba(251, 146, 60, .2) 50%, rgba(20, 184, 166, .16) 100%) padding-box,
+    linear-gradient(100deg, #fbbf24 0%, #fb923c 50%, #14b8a6 100%) border-box;
   backdrop-filter: blur(16px) saturate(160%);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
   box-shadow:
@@ -5594,8 +5588,8 @@ html.tg-chat-open { overflow: hidden; }
 .dark .tc8-ai {
   background:
     linear-gradient(135deg, rgba(255, 255, 255, .14) 0%, rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .08) 100%) padding-box,
-    linear-gradient(100deg, rgba(251, 191, 36, .2) 0%, rgba(251, 113, 133, .16) 48%, rgba(52, 211, 153, .12) 100%) padding-box,
-    linear-gradient(100deg, #f59e0b 0%, #fb7185 48%, #34d399 100%) border-box;
+    linear-gradient(100deg, rgba(251, 191, 36, .2) 0%, rgba(251, 146, 60, .16) 50%, rgba(20, 184, 166, .12) 100%) padding-box,
+    linear-gradient(100deg, #f59e0b 0%, #fb923c 50%, #14b8a6 100%) border-box;
   box-shadow:
     inset 1.5px 1.5px 5px rgba(255, 255, 255, .24),
     inset -4px -5px 10px rgba(0, 0, 0, .6),
@@ -5667,8 +5661,8 @@ html.tg-chat-open { overflow: hidden; }
   border-radius: 18px;
   border: 1px solid color-mix(in srgb, var(--acc, #14b8a6) 18%, #fff);
   background:
-    radial-gradient(120% 100% at 20% 0%, rgba(255, 255, 255, .55) 0%, transparent 56%),
-    linear-gradient(180deg, color-mix(in srgb, var(--tint, #ccfbf1) 40%, #ffffff) 0%, color-mix(in srgb, var(--tint, #ccfbf1) 64%, #ffffff) 100%);
+    radial-gradient(120% 100% at 20% 0%, rgba(255, 255, 255, .45) 0%, transparent 56%),
+    linear-gradient(180deg, color-mix(in srgb, var(--tint, #ccfbf1) 88%, var(--acc, #14b8a6) 12%) 0%, color-mix(in srgb, var(--tint, #ccfbf1) 60%, var(--acc, #14b8a6) 40%) 100%);
   box-shadow:
     inset 2.5px 2.5px 6px rgba(255, 255, 255, .92),
     inset -3px -4px 9px rgba(15, 23, 42, .15),
@@ -5699,7 +5693,7 @@ html.tg-chat-open { overflow: hidden; }
   font-size: 8.5px; font-weight: 700;
   letter-spacing: .1em; text-transform: uppercase;
   line-height: 1.25;
-  color: var(--muted-foreground);
+  color: color-mix(in srgb, var(--acc-deep) 82%, var(--foreground));
 }
 .dark .tc8-stat-label { color: rgba(255, 255, 255, .72); }
 
@@ -5716,8 +5710,8 @@ html.tg-chat-open { overflow: hidden; }
   padding: 7px 9px;
   border: 1px solid color-mix(in srgb, var(--acc, #10b981) 24%, #fff);
   background:
-    radial-gradient(120% 100% at 20% 0%, rgba(255, 255, 255, .6) 0%, transparent 58%),
-    linear-gradient(180deg, color-mix(in srgb, var(--tint, #d1fae5) 34%, #ffffff) 0%, color-mix(in srgb, var(--tint, #d1fae5) 56%, #ffffff) 100%);
+    radial-gradient(120% 100% at 20% 0%, rgba(255, 255, 255, .5) 0%, transparent 58%),
+    linear-gradient(180deg, color-mix(in srgb, var(--tint, #d1fae5) 86%, var(--acc, #10b981) 14%) 0%, color-mix(in srgb, var(--tint, #d1fae5) 66%, var(--acc, #10b981) 34%) 100%);
   box-shadow:
     inset 2px 2px 5px rgba(255, 255, 255, .92),
     inset -2.5px -3px 7px rgba(15, 23, 42, .1),
@@ -5844,7 +5838,7 @@ html.tg-chat-open { overflow: hidden; }
     0 3px 8px -3px rgba(16, 137, 94, .55);
 }
 
-/* ---- tactile liquid-glass "full matrix" pill button ---- */
+/* ---- tactile liquid-glass "full matrix" pill button — bold amber/coral ---- */
 .tc8-matrix {
   display: inline-flex; align-items: center; gap: 5px;
   flex: none;
@@ -5853,48 +5847,49 @@ html.tg-chat-open { overflow: hidden; }
   border: 1px solid rgba(255, 255, 255, .78);
   font-size: 10px; font-weight: 800;
   letter-spacing: .03em;
-  color: var(--foreground);
+  color: #c2410c;
   background:
     linear-gradient(135deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, .2) 100%),
-    linear-gradient(180deg, #f8fafc, #eef2f7);
+    linear-gradient(180deg, #fff7ed, #ffe4d6);
   backdrop-filter: blur(16px) saturate(160%);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
   box-shadow:
     inset 2.5px 2.5px 6px rgba(255, 255, 255, .92),
-    inset -2.5px -3px 7px rgba(15, 23, 42, .1),
-    0 6px 14px -6px rgba(15, 23, 42, .17);
+    inset -2.5px -3px 7px rgba(190, 65, 14, .14),
+    0 6px 14px -6px rgba(249, 115, 22, .38);
   transition: transform 140ms cubic-bezier(.22, 1, .36, 1), box-shadow 140ms ease, border-color 140ms ease;
 }
 @media (hover: hover) {
   .tc8-matrix:hover {
     transform: translateY(-1px);
-    border-color: rgba(16, 185, 129, .45);
+    border-color: rgba(251, 146, 60, .55);
     box-shadow:
       inset 2.5px 2.5px 6px rgba(255, 255, 255, .92),
-      inset -2.5px -3px 7px rgba(15, 23, 42, .1),
-      0 9px 20px -8px rgba(15, 23, 42, .2),
-      0 8px 18px -8px rgba(16, 185, 129, .35);
+      inset -2.5px -3px 7px rgba(190, 65, 14, .12),
+      0 9px 20px -8px rgba(15, 23, 42, .18),
+      0 8px 18px -8px rgba(249, 115, 22, .45);
   }
   .dark .tc8-matrix:hover {
-    border-color: rgba(16, 185, 129, .5);
+    border-color: rgba(251, 146, 60, .5);
     box-shadow:
       inset 1.5px 1.5px 5px rgba(255, 255, 255, .16),
       inset -3px -4px 8px rgba(0, 0, 0, .48),
       0 9px 22px -8px rgba(0, 0, 0, .6),
-      0 8px 20px -8px rgba(16, 185, 129, .3);
+      0 8px 20px -8px rgba(251, 146, 60, .35);
   }
 }
 .tc8-matrix:active { transform: translateY(2px) scale(.985); }
 .dark .tc8-matrix {
   border-color: rgba(255, 255, 255, .18);
-  color: rgba(255, 255, 255, .92);
+  color: #fdba74;
   background:
     linear-gradient(135deg, rgba(255, 255, 255, .14) 0%, rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .08) 100%),
-    linear-gradient(180deg, #1c202c, #171a24);
+    linear-gradient(180deg, rgba(249, 115, 22, .24), rgba(190, 18, 60, .12));
   box-shadow:
     inset 1.5px 1.5px 5px rgba(255, 255, 255, .16),
     inset -3px -4px 8px rgba(0, 0, 0, .5),
-    0 6px 16px -8px rgba(0, 0, 0, .55);
+    0 6px 16px -8px rgba(0, 0, 0, .55),
+    0 0 14px rgba(249, 115, 22, .22);
 }
 
 /* ---- small shared bits ---- */
@@ -5907,7 +5902,7 @@ html.tg-chat-open { overflow: hidden; }
   color: color-mix(in srgb, var(--acc-deep) 85%, var(--foreground));
   background:
     linear-gradient(135deg, rgba(255, 255, 255, .45) 0%, rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, .18) 100%),
-    color-mix(in srgb, var(--tint) 70%, #fff);
+    color-mix(in srgb, var(--tint) 80%, var(--acc) 20%);
   border: 1px solid color-mix(in srgb, var(--acc) 24%, transparent);
   backdrop-filter: blur(16px) saturate(160%);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
@@ -5925,27 +5920,6 @@ html.tg-chat-open { overflow: hidden; }
     inset 0 1px 0 rgba(255, 255, 255, .1),
     0 0 12px color-mix(in srgb, var(--acc) 24%, transparent);
 }
-/* warm amber-coral counter for unread updates */
-.tc8-count-warm {
-  color: #b45309;
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, .45) 0%, rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, .18) 100%),
-    linear-gradient(145deg, #fef3c7, #ffe4e6);
-  border-color: rgba(217, 119, 6, .3);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .85),
-    0 2px 6px -3px rgba(217, 119, 6, .5);
-}
-.dark .tc8-count-warm {
-  color: #fcd34d;
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, .14) 0%, rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .08) 100%),
-    linear-gradient(145deg, rgba(245, 158, 11, .26), rgba(244, 63, 94, .16));
-  border-color: rgba(251, 191, 36, .36);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .1),
-    0 0 12px rgba(251, 191, 36, .28);
-}
 .tc8-chev {
   color: color-mix(in srgb, var(--muted-foreground) 85%, transparent);
   transition: transform .14s cubic-bezier(.22, 1, .36, 1), color .14s ease;
@@ -5955,9 +5929,11 @@ html.tg-chat-open { overflow: hidden; }
   border-radius: 14px;
   border: 1px dashed color-mix(in srgb, var(--muted-foreground) 28%, transparent);
   font-size: 10.5px; font-weight: 600;
-  color: var(--muted-foreground);
+  color: color-mix(in srgb, var(--acc-deep, #0f766e) 72%, var(--foreground));
   text-align: center;
 }
+/* deep-tinted kicker inside the clay cards for stronger contrast on saturated bodies */
+.tc8-card .control-kicker { color: color-mix(in srgb, var(--acc-deep) 78%, var(--foreground)); }
 @media (hover: hover) {
   .tc8-tile:hover .tc8-chev, .tc8-lesson:hover .tc8-chev, .tc8-update:hover .tc8-chev {
     transform: translateX(3px);

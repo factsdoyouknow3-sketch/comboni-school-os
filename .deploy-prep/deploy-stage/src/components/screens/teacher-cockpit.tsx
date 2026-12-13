@@ -20,20 +20,20 @@ type SectionResults = { section: { id: string; label: string; room: string | nul
 /* ── vibrant multi-color clay tone sets — warm coral/tangerine, golden
    amber/honey, emerald/jade, electric teal/aqua, berry/crimson, plus
    gold & lime accents for the pulse matrix. No purple dominance. ── */
-const CORAL = { "--acc": "#f43f5e", "--acc-2": "#fda4af", "--acc-deep": "#be123c", "--tint": "#ffe4e6" } as React.CSSProperties;
-const TANGERINE = { "--acc": "#f97316", "--acc-2": "#fdba74", "--acc-deep": "#c2410c", "--tint": "#ffedd5" } as React.CSSProperties;
-const AMBER = { "--acc": "#f59e0b", "--acc-2": "#fcd34d", "--acc-deep": "#b45309", "--tint": "#fef3c7" } as React.CSSProperties;
-const GOLD = { "--acc": "#eab308", "--acc-2": "#fde047", "--acc-deep": "#a16207", "--tint": "#fef9c3" } as React.CSSProperties;
-const EMERALD = { "--acc": "#10b981", "--acc-2": "#6ee7b7", "--acc-deep": "#047857", "--tint": "#d1fae5" } as React.CSSProperties;
-const TEAL = { "--acc": "#14b8a6", "--acc-2": "#5eead4", "--acc-deep": "#0f766e", "--tint": "#ccfbf1" } as React.CSSProperties;
-const AQUA = { "--acc": "#06b6d4", "--acc-2": "#67e8f9", "--acc-deep": "#0e7490", "--tint": "#cffafe" } as React.CSSProperties;
-const LIME = { "--acc": "#84cc16", "--acc-2": "#bef264", "--acc-deep": "#4d7c0f", "--tint": "#ecfccb" } as React.CSSProperties;
-const ROSE = { "--acc": "#fb7185", "--acc-2": "#fda4af", "--acc-deep": "#e11d48", "--tint": "#ffe4e6" } as React.CSSProperties;
-/* MENTOR sunset — amber → coral → emerald prismatic rim */
-const MENTOR = { "--acc": "#f59e0b", "--acc-2": "#fb7185", "--acc-deep": "#059669", "--tint": "#fff7e8" } as React.CSSProperties;
+const CORAL = { "--acc": "#f43f5e", "--acc-2": "#fda4af", "--acc-deep": "#be123c", "--tint": "#fecdd3" } as React.CSSProperties;
+const TANGERINE = { "--acc": "#f97316", "--acc-2": "#fdba74", "--acc-deep": "#c2410c", "--tint": "#fed7aa" } as React.CSSProperties;
+const AMBER = { "--acc": "#f59e0b", "--acc-2": "#fcd34d", "--acc-deep": "#b45309", "--tint": "#fde68a" } as React.CSSProperties;
+const GOLD = { "--acc": "#eab308", "--acc-2": "#fde047", "--acc-deep": "#a16207", "--tint": "#fef08a" } as React.CSSProperties;
+const EMERALD = { "--acc": "#10b981", "--acc-2": "#6ee7b7", "--acc-deep": "#047857", "--tint": "#a7f3d0" } as React.CSSProperties;
+const TEAL = { "--acc": "#14b8a6", "--acc-2": "#5eead4", "--acc-deep": "#0f766e", "--tint": "#99f6e4" } as React.CSSProperties;
+const LIME = { "--acc": "#84cc16", "--acc-2": "#bef264", "--acc-deep": "#4d7c0f", "--tint": "#d9f99d" } as React.CSSProperties;
+const ROSE = { "--acc": "#fb7185", "--acc-2": "#fda4af", "--acc-deep": "#e11d48", "--tint": "#fecdd3" } as React.CSSProperties;
+/* MENTOR sunset — golden-coral AI badge on a teal-to-amber prismatic rim */
+const MENTOR = { "--acc": "#f59e0b", "--acc-2": "#fb7185", "--acc-deep": "#059669", "--tint": "#fde68a" } as React.CSSProperties;
 
-/* vibrant per-subject rotation for the homeroom pulse matrix */
-const PULSE_PALETTE = [EMERALD, AMBER, CORAL, AQUA, ROSE, GOLD, LIME, TEAL, TANGERINE];
+/* vibrant per-subject rotation for the homeroom pulse matrix — emerald, coral,
+   amber, teal, rose, gold, lime cycling so no two adjacent chips match */
+const PULSE_PALETTE = [EMERALD, CORAL, AMBER, TEAL, ROSE, GOLD, LIME];
 
 export function TeacherCockpit() {
   const nav = useNav();
@@ -86,12 +86,12 @@ export function TeacherCockpit() {
         </div>
 
         <div role="group" aria-label="Quick actions" className="grid grid-cols-2 gap-2.5 self-start">
-          <Tile icon={PenSquare} label="Add marks" onClick={() => nav.navigate("teacher-results", { quick: 1 })} tone={TANGERINE} shape="orb" />
-          <Tile icon={CalendarClock} label="Timetable" onClick={() => nav.navigate("timetable")} tone={AQUA} shape="diamond" />
+          <Tile icon={PenSquare} label="Add marks" onClick={() => nav.navigate("teacher-results", { quick: 1 })} tone={TANGERINE} shape="squircle" />
+          <Tile icon={CalendarClock} label="Timetable" onClick={() => nav.navigate("timetable")} tone={EMERALD} shape="diamond" />
           {hasHomeroom
-            ? <Tile icon={ClipboardCheck} label="Attendance" done={attendanceSaved} onClick={() => nav.navigate("teacher-attendance")} tone={EMERALD} shape="circle" />
-            : <Tile icon={Users} label="My classes" onClick={() => nav.navigate("class-hub")} tone={EMERALD} shape="circle" />}
-          <Tile icon={Newspaper} label="Post news" onClick={() => nav.navigate("news-compose")} tone={AMBER} shape="squircle" />
+            ? <Tile icon={ClipboardCheck} label="Attendance" done={attendanceSaved} onClick={() => nav.navigate("teacher-attendance")} tone={AMBER} shape="circle" />
+            : <Tile icon={Users} label="My classes" onClick={() => nav.navigate("class-hub")} tone={AMBER} shape="circle" />}
+          <Tile icon={Newspaper} label="Post news" onClick={() => nav.navigate("news-compose")} tone={ROSE} shape="pill" />
           <button onClick={() => nav.navigate("teacher-ai")} className="tc8-tile tc8-ai" style={MENTOR} aria-label="Ask MENTOR AI">
             <span aria-hidden="true" className="tc8-badge tc8-ai-badge"><span className="tc8-badge-in"><Sparkles size={16} /></span></span>
             <span className="tc8-ai-text">Ask MENTOR AI</span>
@@ -105,7 +105,7 @@ export function TeacherCockpit() {
       <section aria-label="Key numbers" className="tc8-strip op-rise op-rise-1 grid grid-cols-3 gap-2.5">
         <Stat icon={Users} label="My classes" value={data.today.lessons.length} tone={TEAL} pod="pod" />
         <Stat icon={PenSquare} label="Needs marks" value={data.pendingResults.length} tone={CORAL} pod="pill" />
-        <Stat icon={CheckCircle2} label="Homeroom" value={homeroom?.filter((x) => x.taken).length ?? 0} tone={EMERALD} pod="pod" />
+        <Stat icon={CheckCircle2} label="Homeroom" value={homeroom?.filter((x) => x.taken).length ?? 0} tone={AMBER} pod="pod" />
       </section>
 
       {/* ── HOMEROOM PULSE (collapsible, vibrant 2-col matrix) ────────────── */}
@@ -136,7 +136,7 @@ export function TeacherCockpit() {
         <div className="tc8-card rounded-[22px] p-3.5" style={TEAL}>
           <header className="flex items-center justify-between px-0.5">
             <p className="control-kicker">Your classes</p>
-            <span className="tc8-count">{data.today.lessons.length}</span>
+            <span className="tc8-count" style={EMERALD}>{data.today.lessons.length}</span>
           </header>
           <div className="mt-2.5 grid gap-1.5">
             {data.today.lessons.length
@@ -153,12 +153,12 @@ export function TeacherCockpit() {
               : <p className="tc8-empty">No lessons today.</p>}
           </div>
         </div>
-        <div className="tc8-card rounded-[22px] p-3.5" style={ROSE}>
+        <div className="tc8-card rounded-[22px] p-3.5" style={AMBER}>
           <header className="flex items-center justify-between px-0.5">
             <p className="control-kicker">Updates</p>
             {unread > 0
-              ? <span className="tc8-count tc8-count-warm" aria-label={`${unread} unread`}>{unread}</span>
-              : totalUpdates > 0 && <span className="tc8-count" aria-label={`${totalUpdates} updates`}>{totalUpdates}</span>}
+              ? <span className="tc8-count" style={ROSE} aria-label={`${unread} unread`}>{unread}</span>
+              : totalUpdates > 0 && <span className="tc8-count" style={ROSE} aria-label={`${totalUpdates} updates`}>{totalUpdates}</span>}
           </header>
           <div className="mt-2.5 grid gap-1.5">
             {data.announcements.length
@@ -176,7 +176,7 @@ export function TeacherCockpit() {
 }
 
 /* ── tactile clay action tile — varied 3D badge shapes per action ─────── */
-function Tile({ icon: Icon, label, done, onClick, tone, shape = "squircle" }: { icon: React.ComponentType<{ size?: number }>; label: string; done?: boolean; onClick: () => void; tone: React.CSSProperties; shape?: "orb" | "diamond" | "circle" | "squircle" }) {
+function Tile({ icon: Icon, label, done, onClick, tone, shape = "squircle" }: { icon: React.ComponentType<{ size?: number }>; label: string; done?: boolean; onClick: () => void; tone: React.CSSProperties; shape?: "diamond" | "circle" | "squircle" | "pill" }) {
   return (
     <button onClick={onClick} aria-label={label} data-done={done ? "true" : undefined} className={`tc8-tile tc8-geo-${shape}`} style={tone}>
       <span aria-hidden="true" className={`tc8-badge tc8-badge-${shape}`}><span className="tc8-badge-in"><Icon size={shape === "diamond" ? 15 : 18} /></span></span>

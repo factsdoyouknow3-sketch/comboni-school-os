@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) Add marks: cream/peach; Timetable: mint green; Attendance: pale yellow; Post news: soft pink.\n2) Yes — the capsule glows from warm orange/amber on the left into teal-green on the right, no purple.\n3) Mint green (MY CLASSES), soft pink (NEEDS MARKS), pale yellow (HOMEROOM).\n4) Yes, adjacent chips alternate (mint, pink, cream, teal, etc.) with readable dark text and contrasting percentage values.\n5) Yes, the Full matrix button is a light amber/coral pill with orange text and arrow.\n6) YOUR CLASSES is pale mint green; UPDATES is pale cream/yellow.\n7) No — no dominant purple/blue area, no clipped text or glitches visible; the layout looks clean.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797149461,
+  "id": "2026121316105831db0212b140473c",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026121316105831db0212b140473c",
+  "usage": {
+    "completion_tokens": 167,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 1708,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 1875
+  }
+}
