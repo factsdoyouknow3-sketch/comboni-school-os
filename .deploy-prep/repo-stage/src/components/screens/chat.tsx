@@ -2246,6 +2246,11 @@ function AttachmentView({ attachment, own }: { attachment: Attachment; own: bool
             className="max-h-[300px] w-auto max-w-full rounded-[0.875rem] object-cover transition-transform active:scale-[0.98]"
             style={{ boxShadow: "var(--op-e1)" }}
             draggable={false}
+            onError={(e) => {
+              /* a stale attachment path degrades to a quiet hidden slot
+                 instead of the browser's broken-image glyph */
+              e.currentTarget.style.visibility = "hidden";
+            }}
           />
         </button>
       );

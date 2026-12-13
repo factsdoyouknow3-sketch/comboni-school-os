@@ -1033,7 +1033,7 @@ const createNews: ToolDef = {
     featured: z.boolean().optional(),
   }),
   run: async (args, ctx) => {
-    let cover = "/school/campus-01.jpg";
+    let cover = "/school/gallery-1.jpg";
     try {
       const files = (await readdir(path.join(process.cwd(), "public", "school"))).filter((f) => /\.(jpg|jpeg|png|webp)$/i.test(f));
       if (files.length) cover = `/school/${files[Math.floor(Math.random() * files.length)]}`;

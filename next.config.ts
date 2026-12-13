@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  /* The floating Next.js dev-tools "N" badge (bottom-left) collides with
+     the mobile bottom navigation dock in the dev preview. It is dev-only
+     chrome, so hide it for a clean preview; error overlays still work. */
+  devIndicators: false,
   /* LUMEN director AI parses PDF/DOCX on the server — keep these as
      external runtime requires instead of bundling them. */
   serverExternalPackages: ["pdf-parse", "mammoth"],

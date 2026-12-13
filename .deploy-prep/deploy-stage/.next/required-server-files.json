@@ -72,9 +72,7 @@
       "unoptimized": false,
       "customCacheHandler": false
     },
-    "devIndicators": {
-      "position": "bottom-left"
-    },
+    "devIndicators": false,
     "onDemandEntries": {
       "maxInactiveAge": 60000,
       "pagesBufferLength": 5
@@ -349,13 +347,11 @@
     ],
     "outputFileTracingIncludes": {
       "/api/**": [
-        "./db/custom.db",
         "./node_modules/@prisma/client/runtime/**",
         "./node_modules/pdf-parse/**",
         "./node_modules/mammoth/**"
       ],
       "/**": [
-        "./db/custom.db",
         "./node_modules/@prisma/client/runtime/**",
         "./node_modules/pdf-parse/**",
         "./node_modules/mammoth/**"

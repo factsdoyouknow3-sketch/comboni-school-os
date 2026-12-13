@@ -637,6 +637,12 @@ function CardImg({ src, alt, className }: { src: string; alt: string; className?
       draggable={false}
       decoding="async"
       onLoad={() => setLoaded(true)}
+      onError={(e) => {
+        const el = e.currentTarget;
+        if (el.dataset.fallbackApplied) return;
+        el.dataset.fallbackApplied = "1";
+        el.src = "/school/gallery-1.jpg";
+      }}
       className={className}
       style={{ opacity: loaded ? 1 : 0, transition: "opacity .35s ease", background: "var(--surface-flat)" }}
     />

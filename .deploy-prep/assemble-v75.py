@@ -12,7 +12,7 @@ per-subject pulse pills):
     *.map / *.d.ts / *.nft.json — matching the live stage layout)
   · node_modules from the union of the Turbopack NFT traces (mammoth +
     pdf-parse INCLUDED — the live profile requires them)
-  · the @prisma/client-cdaf3085a11616f2 shim as a TINY REAL DIR
+  · the @prisma/client-2c3a283f134fdcb6 shim as a TINY REAL DIR
     (default.js + package.json) — never a full copy, never a symlink
   · the proven root server.js + start.sh (backed up from the live stage)
 """
@@ -25,7 +25,7 @@ import sys
 RS = "repo-stage"
 STAGE = "deploy-stage"
 STRIP_EXT = (".map", ".d.ts", ".d.mts", ".d.cts")
-SHIM = "client-cdaf3085a11616f2"
+SHIM = "client-2c3a283f134fdcb6"
 NEXT_TOP = [
     "BUILD_ID", "app-path-routes-manifest.json", "build-manifest.json",
     "package.json", "prerender-manifest.json", "required-server-files.json",

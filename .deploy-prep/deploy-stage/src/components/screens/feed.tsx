@@ -626,6 +626,12 @@ function BlurUpImg({ src, alt }: { src: string; alt: string }) {
         draggable={false}
         decoding="async"
         onLoad={() => setLoaded(true)}
+        onError={(e) => {
+          const el = e.currentTarget;
+          if (el.dataset.fallbackApplied) return;
+          el.dataset.fallbackApplied = "1";
+          el.src = "/school/gallery-1.jpg";
+        }}
         className="h-full w-full select-none object-cover transition-opacity duration-500"
         style={{ opacity: loaded ? 1 : 0 }}
       />

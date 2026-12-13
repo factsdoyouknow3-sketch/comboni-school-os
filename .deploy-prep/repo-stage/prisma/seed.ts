@@ -663,7 +663,7 @@ async function main() {
   // ---------- gallery albums ----------
   const albums = [
     { title: "Sports Day 2026", description: "Houses clash on the field — sprints, relays and the long jump under a perfect Hawassa sky.", category: "SPORTS", cover: 12, photos: [12, 22, 30, 37, 43, 2, 26], featured: true, date: "2026-03-14" },
-    { title: "Graduation 2026", description: "The Class of 2026 — gowns, tears, hymns and the walk across the stage.", category: "GRADUATION", cover: 52, photos: [52, 53, 54, 55, 56, 57, 1, 4], featured: true, date: "2026-07-04" },
+    { title: "Graduation 2026", description: "The Class of 2026 — gowns, tears, hymns and the walk across the stage.", category: "GRADUATION", cover: 52, photos: [52, 53, 54, 55, 56, 18, 1, 4], featured: true, date: "2026-07-04" },
     { title: "Regional Science Fair", description: "Science Club at Hawassa University — filtration prototypes and solar dehydrators.", category: "ACADEMIC", cover: 7, photos: [7, 8, 16, 21, 34], featured: false, date: "2026-09-17" },
     { title: "Feast of St. Daniel Comboni", description: "One community, one table — the patronal feast in the chapel and on the lawn.", category: "FAITH", cover: 39, photos: [39, 40, 41, 48], featured: true, date: "2025-10-10" },
     { title: "Lake Hawassa Study Trip", description: "Geography and Biology fieldwork on the rift-valley lake shore.", category: "TRIPS", cover: 10, photos: [10, 13, 17, 24, 33, 51], featured: false, date: "2026-04-22" },

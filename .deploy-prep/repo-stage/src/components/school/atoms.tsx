@@ -5,6 +5,38 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+// ---------- safe image with guaranteed fallback ----------
+// DB-driven photo paths can go stale (asset removed/renamed). SafeImg swaps
+// in a guaranteed-present public photo instead of showing the browser's
+// broken-image glyph, so zero broken image icons ever appear.
+export const FALLBACK_PHOTO = "/school/gallery-1.jpg";
+export function SafeImg({ src, alt, className, style, draggable, width, height, loading, decoding, onErrorHide }: {
+  src: string; alt: string; className?: string; style?: React.CSSProperties;
+  draggable?: boolean; width?: number; height?: number; loading?: "lazy" | "eager";
+  decoding?: "async" | "sync" | "auto"; onErrorHide?: boolean;
+}) {
+  return (
+    <img
+      src={src || FALLBACK_PHOTO}
+      alt={alt}
+      width={width}
+      height={height}
+      loading={loading}
+      decoding={decoding}
+      className={className}
+      style={style}
+      draggable={draggable}
+      onError={(e) => {
+        const el = e.currentTarget;
+        if (onErrorHide) { el.style.visibility = "hidden"; return; }
+        if (el.dataset.fallbackApplied) return;
+        el.dataset.fallbackApplied = "1";
+        el.src = FALLBACK_PHOTO;
+      }}
+    />
+  );
+}
+
 // ---------- subject icons (custom-feeling, one icon family) ----------
 const SUBJECT_ICONS: Record<string, LucideIcon> = {
   Sigma, Atom, FlaskConical, Dna, BookOpen, Scale, Globe2, Landmark, TrendingUp,

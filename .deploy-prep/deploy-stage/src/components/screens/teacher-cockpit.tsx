@@ -138,8 +138,8 @@ export function TeacherCockpit() {
                 {section.subjects.slice(0, 8).map((s, i) => { const avg = s.classAverage; return (
                   <div key={s.assignmentId} className="tc8-pulse" style={PULSE_PALETTE[i % PULSE_PALETTE.length]}>
                     <span aria-hidden="true" className="tc8-badge tc8-badge-pulse"><span className="tc8-badge-in"><SubjectIcon icon={s.subject.icon} className="h-3.5 w-3.5" /></span></span>
-                    <span className="tc8-pulse-name">{s.subject.name}</span>
-                    <strong className="tc8-pulse-num">{avg == null ? "—" : `${avg}%`}</strong>
+                    <span className="tc8-pulse-namewrap"><span className="tc8-pulse-name">{s.subject.name}</span></span>
+                    <strong className="tc8-pulse-num">{avg == null ? "—" : `${Math.round(avg)}%`}</strong>
                     <span aria-hidden="true" className="tc8-pulse-track"><span className="tc8-pulse-fill" style={{ width: avg == null ? "0%" : `${Math.max(0, Math.min(100, avg))}%` }} /></span>
                   </div>); })}
               </div>
@@ -181,7 +181,7 @@ export function TeacherCockpit() {
             {data.announcements.length
               ? data.announcements.slice(0, 5).map((n) => <button key={n.id} onClick={() => nav.navigate("notifications")} className="tc8-update">
                 <span aria-hidden="true" className="control-unread-dot" />
-                <span className="truncate text-[10.5px] font-semibold">{n.title}</span>
+                <span className="min-w-0 flex-1 truncate text-[10.5px] font-semibold">{n.title}</span>
                 <ArrowRight aria-hidden="true" size={13} className="tc8-chev ml-auto shrink-0" />
               </button>)
               : <p className="tc8-empty">Nothing new.</p>}

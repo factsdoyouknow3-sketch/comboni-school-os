@@ -9,7 +9,7 @@ import {
   Check, ChevronLeft, ChevronRight, Images, Loader2, Plus, RotateCcw, Sparkles, X,
 } from "lucide-react";
 import { api, getClientSessionToken } from "@/lib/store";
-import { CrestMark, EmptyState, ErrorState } from "@/components/school/atoms";
+import { CrestMark, EmptyState, ErrorState, SafeImg } from "@/components/school/atoms";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -300,7 +300,7 @@ function AlbumCard({ album, index, onOpenAlbum, onPopPhoto }: {
           aria-label={count > 0 ? `Open photograph 1 of ${count} — ${album.title}` : `Open collection ${album.title}`}
           className="block h-full w-full p-0"
         >
-          <img
+          <SafeImg
             src={cover}
             alt={photoAlt(album, 0)}
             loading="lazy"
@@ -412,7 +412,7 @@ function AlbumViewer({ album, onClose, onOpenPhoto }: {
                 className="block aspect-[4/3] w-full overflow-hidden rounded-xl border p-0"
                 style={{ borderColor: "var(--op-edge)", boxShadow: "var(--op-e1)" }}
               >
-                <img
+                <SafeImg
                   src={src}
                   alt={photoAlt(album, i)}
                   loading="lazy"

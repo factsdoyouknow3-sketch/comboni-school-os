@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { api, useNav } from "@/lib/store";
 import {
-  ErrorState, SkeletonBlock, SubjectIcon, fmtClock, titleCaseName,
+  ErrorState, SafeImg, SkeletonBlock, SubjectIcon, fmtClock, titleCaseName,
 } from "@/components/school/atoms";
 import { cn } from "@/lib/utils";
 import type { LessonSlot } from "@/lib/compute";
@@ -727,7 +727,7 @@ function DiscoverStrip({ album, notice, onOpenGallery, onOpenNews }: {
           style={{ borderRadius: "1.4rem" }}
         >
         <span className="pr-gal-frame-v8 relative block overflow-hidden rounded-[1.4rem]">
-          <img src={cover} alt="School life" className="h-[7.25rem] w-full object-cover" draggable={false} />
+          <SafeImg src={cover} alt="School life" className="h-[7.25rem] w-full object-cover" draggable={false} />
           <span
             aria-hidden
             className="pr-gal-veil-v8 absolute inset-0"
