@@ -1,3 +1,58 @@
+
+
+## v7.6 (v3-clay-bento + FULL IMAGE FIX) SCULPTED CLAY BENTO COCKPIT + ALL-BROKEN-IMAGES FIX — DEPLOYED + LIVE-VERIFIED 2026-12-14 ~00:04 +08 (function v44, deployment 2132144449850081280)
+Supersedes v7.5. User's refined master prompt: strictly-above-HOMEROOM-PULSE upgrade to the four
+bento sections + fix EVERY broken/unloaded image app-wide, then redeploy and hand back the live link.
+WHAT CHANGED (2 source files: teacher-cockpit.tsx + globals.css — tc8 block reworked):
+(1) HERO: ivory-alabaster (light) / deep forest-emerald (dark) cockpit; emerald+gold wave-ribbon
+sweeps along right/bottom-right (viewBox 480x240, 4 bezier layers); GOLD CROWN EMBLEM badge
+top-right (38px squircle, luminous gold, 1px rim + ring) replacing the old coral chamfer ribbon;
+crisp black/white "Hello," + bold warm-gold name + gold swash underline; warm gold-amber PHYSICS
+pill + ivory-gold(SUNDAY light)/deep-emerald(SUNDAY dark) day pill with CalendarDays icon;
+dark sidebar vars warmed (#141619 -> #171411 family) to kill the last cool bleed.
+(2) 2x2 TILES: three variants tc8-tile-gold (cream-champagne/ivory-gold, gold-rimmed squircle /
+circle badges), tc8-tile-jade (deep emerald-jade, white icon), tc8-tile-mint (bright mint light /
+deep emerald dark, deep-emerald badge white icon); every tile gains a SUBTITLE ("Manage marks" /
+"View schedule" / "Track attendance" / "Share updates"), a sweeping bottom WAVE accent (fill +
+echo stroke), and a right-side circular GO-BUTTON (gold-dark disc on cream tiles, dark-emerald
+disc on green tiles, 1px specular rims, hover nudge). Attendance/My-classes conditional + done
+chip + click handlers preserved verbatim. Shapes: squircle/diamond/pill/circle.
+(3) MENTOR AI: full-width capsule moved OUT of the tile grid (its own <button> row): light =
+warm ivory-gold banner, dark = deep emerald-jade with emerald+gold wave strokes; gold-rimmed
+deep-emerald AI orb (tc8-spark pulse) + THREE four-point SparkleStars; vertical gold divider bar
+(2.5px, glow); title "Ask MENTOR AI" + subtitle "Your smart assistant"; gold go-circle.
+(4) KPI STRIP: Stat(lines) now renders stacked two-line labels (MY/CLASSES, NEEDS/MARKS, single
+HOMEROOM); tones EMERALD/CORAL/AMBER; light body mix 84/16 -> 52/48 (vibrant), dark body acc mix
+21%/13% into warm base (deep ruby-crimson / emerald-teal / golden-amber); 22px tabular numbers.
+BOUNDARY: pulse/classes/updates JSX byte-identical (verified via sed-diff vs repo-stage); only
+tc8-* classes above the pulse line touched.
+IMAGE FIXES (the live deployment 404'd every /school/* asset — the repo-stage mirror had silently
+dropped public/school): (a) public/school (58 files, 14MB) re-added to the repo-stage mirror —
+COMBONI OS crest + all 56 gallery photos now 200 live; (b) /downloads/comboni-school-os-src.zip
+regenerated from current source (17.8MB, 409 entries) so the login "Download source" link serves
+fresh bytes incl. today's upgrade; (c) the seeded FileAsset uploads were missing their byte
+payloads (uploads/ dir wiped while DB rows remained) — scripts/restore-uploads.ts rebuilds all
+13 (gallery jpgs copied from public/school, qa-photos from school photos, test-photo.png via
+hand-rolled zlib PNG encoder, intake-roster.pdf as hand-rolled valid PDF, test-teacher.docx as
+hand-rolled STORE zip, txt/csv payloads); uploads/ now ships in the package AND start.sh seeds
+$WIN/uploads/ at boot so /api/files/[id] serves 200 on the cloud. LIVE AUDIT: 49 distinct
+DB-referenced image paths → 0 broken; cockpit page imgs 2/2 loaded 0 broken.
+VLM GATES: local r1 light 9 → r2 light 8.5 (false-positive 'collision' disproved by DOM geometry
+126-141px clearance) → r3 FINAL light 10.5/11; local dark r1 7 → r2 9.5 → r3 10.4/11. LIVE
+FINAL GATE: SHIP verdict — light 10/11 (only deduction = external Z.ai watermark), dark 10/11
+(hero wave contrast slightly lower in dark, non-blocking). Zero purple/blue dominance, zero
+clipping, zero broken images.
+PIPELINE: sync 2 files + public/school + downloads zip + uploads → repo-stage (node_modules
+copied from main project, .env + db snapshot added) → npx next build → assemble-v76.py (MIRROR_DIRS
++= uploads; prisma shim hash AUTO-DETECTED from the built ssr chunk — the @prisma externalized
+require hash changed 2c3a283f134fdcb6 -> cdaf3085a11616f2 after client regen; assemble now greps
+.next/server/chunks/ssr/*.js so this never breaks again; unpacked limit corrected to 400MB per
+platform contract) → /tmp/cloud-sim smoke on :3100 via bash start.sh (root 200, all assets 200,
+teacher login+home 200, file api 200 image/jpeg, tc8-crown/tile-gold/tile-jade/tile-mint/
+ai-divider/go markers present in chunk 2t-ns_yt853n1.css) → deployed 2410 files / 242.2MB unpacked
+/ 112MB package, function v44 live in ~11s → live-verified (assets sweep, auth'd teacher home,
+file api, browser E2E both modes 0 broken imgs).
+LIVE LINK: https://comboni-school-mtg7.zai-ai.site
 # v7.5 (v3-spec-final + glass fix) TEACHER COCKPIT — BLUEPRINT-EXACT MULTI-COLOR CLAY — DEPLOYED + LIVE-VERIFIED 2026-12-13 ~18:27 +08 (function v40, deployment 2132059631703457792)
 Supersedes the staged v7.3 assembly (its color/shape assignments did not match the user's
 final blueprint). User posted a refined master prompt with a strict per-card color + shape

@@ -2,7 +2,7 @@
 # ZCode Sites start.sh — Comboni School OS (Next.js standalone).
 # Runs in the foreground on 0.0.0.0:3000. Dependencies ship in ./node_modules.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")"
+cd "$(dirname "$BASH_SOURCE")"
 
 export NODE_ENV=production
 export PORT="${PORT:-3000}"
@@ -26,6 +26,19 @@ if [ -n "$WIN" ] && [ -f db/custom.db ]; then
   if [ ! -f "$WIN/custom.db" ]; then
     timeout 25 cp db/custom.db "$WIN/custom.db" 2>/dev/null || WIN=""
   fi
+fi
+# Seed the uploaded FileAsset byte payloads alongside the db copy so
+# /api/files/[id] serves the seeded attachments (src/lib/upload-dir.ts
+# resolves $COMBONI_DB_DIR/uploads under VERCEL).
+if [ -n "$WIN" ] && [ -d uploads ]; then
+  mkdir -p "$WIN/uploads"
+  for f in uploads/*; do
+    [ -f "$f" ] || continue
+    base="$(basename "$f")"
+    if [ ! -f "$WIN/uploads/$base" ]; then
+      timeout 10 cp "$f" "$WIN/uploads/$base" 2>/dev/null || true
+    fi
+  done
 fi
 # The app reads COMBONI_DB_DIR and uses that copy directly — zero filesystem
 # work inside request handling (src/lib/db.ts).
