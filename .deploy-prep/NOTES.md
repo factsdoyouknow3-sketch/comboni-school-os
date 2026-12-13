@@ -1,4 +1,4 @@
-# v7.4 TEACHER COCKPIT — BLUEPRINT-EXACT MULTI-COLOR CLAY — BUILT + LOCAL-VERIFIED 2026-12-13 ~11:20 +03, STAGE ASSEMBLED + SMOKE-PASSED, DEPLOY PENDING CREDS (see DEPLOY-V7.4 below)
+# v7.5 (v3-spec-final + glass fix) TEACHER COCKPIT — BLUEPRINT-EXACT MULTI-COLOR CLAY — DEPLOYED + LIVE-VERIFIED 2026-12-13 ~18:27 +08 (function v40, deployment 2132059631703457792)
 Supersedes the staged v7.3 assembly (its color/shape assignments did not match the user's
 final blueprint). User posted a refined master prompt with a strict per-card color + shape
 blueprint; this v7.4 aligns to it EXACTLY (2 files: teacher-cockpit.tsx + globals.css):
@@ -46,15 +46,26 @@ renames rgba(255,255,255,.92)→#ffffffeb), 6x blur(16px)saturate(160%) tc8 rule
 NOTE smoke gotcha (again): plain `node server.js` lacks VERCEL/COMBONI_DB_DIR → prisma
 DATABASE_URL error; MUST run via `bash start.sh` (start.sh probes /dev/shm/comboni and
 exports VERCEL=1 COMBONI_DB_DIR) — kill stale :3100 via ss -tlnp grep pid BEFORE restart.
-DEPLOY-V7.4 (pending): same blocker as v7.3 — ZCODE_OFFICIAL_ENDPOINT + _TOKEN absent from
-Bash env this turn (printenv shows none; plugin list = Vercel/Canva/GitHub only; /home/z/
-.zai-reserve root-only; no UDS sockets; /proc environ policy-blocked). Stage is READY:
-`cd /home/z/my-project && node .deploy-prep/zcode-deploy-http.mjs deploy .deploy-prep/deploy-stage`
-→ verify live https://comboni-school-mtg7.zai-ai.site (root 200, teacher login+home 200,
-CSS chunk 2lmdc77ka0e7e.css byte-match, agent-browser light+dark, VLM) → finish this entry.
-A one-time cron retry was scheduled for ~11:25 +03 (2026-12-13) to re-attempt with fresh
-turn creds. If that also fails: tell the user the site update is fully built+staged and
-ask them to send any new message (fresh turn) to retry the one-command deploy.
+DEPLOY-V7.4 (DONE 2026-12-13 ~18:26 +08, fresh-session creds): deployed via
+`node skills/site-deploy/scripts/zcode-site.mjs deploy .deploy-prep/deploy-stage` (this session
+had working Sites creds; the zcode-deploy-http.mjs shim was NOT needed). Deployment
+2132059631703457791, function v40, 2412 files / 191,047,600 bytes unpacked, site live in ~12s.
+LIVE-VERIFIED: root 200 (BUILD_ID Tzwrzzs8PuzprOf-moaK5 matches stage); teacher login+home 200
+(Mr. Yonas Girma / Physics / Grade 11A, attendance 11A = 52 students); cockpit CSS chunk
+1y-szm8h0a9sm.css (366283B) BYTE-MATCHES stage (NOTE: chunk hash differs from the
+2lmdc77ka0e7e.css recorded pre-assembly — the stage was re-assembled after; 1y-szm8h0a9sm.css is
+the authoritative stage file, verified byte-identical live↔stage); v7.4 markers present live:
+tc8-geo-{diamond,circle,squircle,pill} + rotate(6deg) + #fb923c, tc8-badge-orb ABSENT (0),
+tc8-count-warm ABSENT (0); student/admin role sweeps all 200 (home/attendance/progress/
+timetable/subjects/report-card/news/events/gallery/top50/notifications/chat/admin-dashboard);
+demo-accounts API no longer leaks a stale password field. Redeploy reset $DATA_DIR → the
+transient "health-check-probe-delete-me" announcement + its notifications from the earlier
+02:32-deployment smoke test are gone (fresh DB from packaged 12.7MB custom.db, 12 announcements,
+0 probes).
+v7.5 CONTENT NOTE: rebuilt fresh via assemble-v75.py from current source; BUILD_ID Tzwrzzs8PuzprOf-moaK5; chunk 1y-szm8h0a9sm.css
+byte-verified live with 12 unprefixed + 6 webkit-prefixed blur(18px)saturate(165%) glass declarations; live agent-browser QA light/dark
+PASS (glass computes blur(18px) saturate(1.65) on .tc8-plate/.tc8-day/.tc8-ai; hero clay shadow inset 3px 3px 7px rgba(255,255,255,0.92)
+exact; VLM confirms no purple/blue dominance in both themes; zero console errors; navigation verified).
 
 ## v7.3 (SUPERSEDED — do NOT deploy the old assembly; kept for history) — staged+smoked but never deployed, color/shape assignments replaced by v7.4 above
 # v7.3 TEACHER COCKPIT — VIBRANT MULTI-COLOR 3D CLAY — BUILT + LOCAL-VERIFIED 2026-12-13 ~10:45 +03, STAGE ASSEMBLED + SMOKE-PASSED, DEPLOY PENDING (see DEPLOY-NEXT-TURN below)
@@ -1018,3 +1029,98 @@ The watcher committed af41461 + left uncommitted edits in
 .deploy-prep/repo-stage (page.tsx, auth-gate.tsx, db.ts, upload-dir.ts,
 next-env.d.ts modified; bun.lock deleted; package-lock.json added). Review
 them file-by-file before running the GitHub batch push.
+
+# v7.6 (re-stated Master Spec alignment) TEACHER COCKPIT — UNIFORM BRONZE-GOLD AI BANNER + GAUGE/WAVES/GRAIN + PULSE PROGRESS BARS — DEPLOYED + LIVE-CERTIFIED 2026-12-13 ~20:11 +08 (function v41, deployment 2132085409841180672)
+User re-sent the COMPLETE MASTER ENGINEERING PROMPT (4 sections) with deltas vs v7.5. Aligned
+EXACTLY (same 2 files: teacher-cockpit.tsx + globals.css):
+(1) MENTOR AI BANNER → UNIFORM warm bronze-gold capsule (single-hue ramp #fcd34d→#f59e0b→#b45309
+light / #b45309→#92400e→#78350f dark; prismatic teal-to-amber border-box REMOVED; MENTOR tone =
+{acc #d97706, acc-2 #fbbf24, deep #92400e, tint #fde68a}); title solid #451a03 light / #fde68a dark;
+sculpted "AI" text badge (tc8-badge-squircle + tc8-ai-badge font-sora 12.5px white + tc8-spark glow);
+redundant tc8-ai-tag pill REMOVED (zero subtitle clutter); built-in wave texture via .tc8-ai-waves
+clip span (border-radius inherit + overflow hidden) + 2 bezier paths (y~32/46, strokes .45/.26 light,
+.38/.22 dark); badge/chev position:relative to paint above waves.
+(2) HERO: sweeping curved wave layers (.tc8-waves SVG 480x200: 2 filled + 2 stroked beziers, amber/
+coral/emerald, dark boosts) + BEVELED CONCENTRIC RING GAUGE (.tc8-gauge 78px bottom-right, 58px
+<480px: faint outer ring + bright rotated arc border-top/right + dashed coral tick ring (48s spin)
++ glossy clay core with emerald ring; light .5/.85/.55/.5 opacities, dark .5/.95/.6/.55 + #fbbf24
+arc) + micro-grain (.tc8-hero::after,.tc8-tile::after radial-gradient dot grid 3.5px, brown .05
+light / white .05 dark) + light body warmed to champagne-gold (#fffdf4→#f6efe1, amber border
+rgba(217,119,6,.2), amber underglow) + dark bronze rim rgba(251,191,36,.24) + amber bottom glow.
+(3) DIAGONAL GLOSSY STREAKS (exact spec gradient 135deg .52/.10/0/.20): .tc8-badge light + dark
+(.18/.04/0/.08), .tc8-tile (.46/.10/0/.16; dark .13/.03/0/.06), .tc8-stat (.44/.09/0/.15), .tc8-pulse
+(.40/.09/0/.14), .tc8-ai badge; replaced all radial top-light layers.
+(4) ACTION TILE REMAP per re-stated spec: Add marks RUBY #e11d48 (new RUBY tone, replaces
+TANGERINE which was deleted), Timetable EMERALD, Attendance AMBER, Post news TEAL (was ROSE);
+NEEDS MARKS KPI → RUBY. Adjacency verified distinct (ruby/emerald/amber/teal grid + bronze banner).
+(5) HOMEROOM PULSE → anti-collision flex row per spec (justify-content:space-between, gap 12px,
+name flex 1 min-width 0 with -webkit-line-clamp 2 + overflow-wrap:anywhere on phones, pct
+flex:0 0 auto tabular-nums) + GLOSSY ICON BADGE (.tc8-badge-pulse 26px) replacing SubjectChip +
+SLEEK BOTTOM PROGRESS BAR (.tc8-pulse-track 3.5px + .tc8-pulse-fill width=clamp(classAverage)
+accent-gradient + glow; dark acc→acc-2) + <480px media query (gap 8px, name 10px anywhere-wrap,
+badge 24px, pct 12px, track inset 8px). Old .tc8-pulse .spatial-subject-chip overrides DELETED.
+(6) Full matrix pill → glossy BRONZE-GOLD (#92400e on #fffbeb→#fde68a; dark #fcd34d on amber/bronze
+glass; hover #fbbf24 rim) + padding 8px 13px (touch target). (7) .tc8-stat padding 9px 12px.
+(8) LIGHT CANVAS warmed: #eef2f7/#eaeff5/#e2e8f0 (cool slate — VLM "lavender-grey void") →
+#f8f3ea/#f4eee1/#ece4d4 warm ivory. (9) .tc8-empty → warm tinted clay pill (tint 26% + streak +
+acc-tinted dashed border; dark acc 8%). (10) pb-8 → pb-32 (spec 128px bottom clearance).
+LOCAL VERIFIED: eslint 0 hits in teacher-cockpit (1405 project errors all pre-existing other
+files); dev 200 clean; agent-browser E2E: login → cockpit (Hello Yonas / PHYSICS / SUNDAY /
+Grade 11A 75.7-77.6%) → Add marks → Pick class → back home; 0 console/page errors; tile label
+baselines measured identical (18px offset ×4); bottom clearance measured 159px at max scroll
+(pb-32 + shell); VLM loop: light 5→9→10.9, dark 8.3→9.5→10.7-10.8 ("Ship it"); Isolation
+sub-agent audit PASS (tc8-* only in 2 files; StudentHome/DirectorAi/GuardianHome untouched;
+no bare selectors; no dead CSS) + Dynamic Data sub-agent audit PASS (15 bindings live, 0
+hardcoded). KNOWN NON-ISSUES: full-page screenshots flatten fixed nav at scroll=0 (false
+"clipping"); "Made in Z.ai" badge = platform chrome (paid hide); teacher-results/attendance
+invalidate legacy ["teacher-home"] key (other tabs' files — out of isolation scope; cockpit
+self-heals via 15s refetch + refetchOnWindowFocus).
+PIPELINE: synced 2 files → repo-stage rm .next + npx next build (25.5s compile, BUILD_ID
+Fl8CiZgBSLd0LGAS0uz_A) → assemble-v75.py (bootstrap /tmp/server.js+start.sh re-backed-up from
+live deploy-stage) → 2412 files / 191.1 MB → smoke :3100 via bash start.sh (root 200, login 200
+CLASS_TEACHER, teacher-home 200 Yonas/Physics/Sunday/0/9/3, section-results 200 Grade 11A 8
+subjects) → chunk 2-_xy20so9clh.css 369669B all v7.6 markers present (tc8-ai-waves, tc8-gauge-core,
+tc8-wv-c, tc8-pulse-track/fill, #e11d48, #f8f3ea, #b45309, tc8-badge-pulse, tc8-gauge-spin),
+tc8-ai-tag + spatial-subject-chip-in-tc8 ABSENT.
+DEPLOY-V7.6 (DONE 2026-12-13 20:09-20:11 +08): node skills/site-deploy/scripts/zcode-site.mjs
+deploy .deploy-prep/deploy-stage → deployment 2132085409841180672, function v41, package
+71222194B packed / 191060189B unpacked / 2412 files, live in ~9s.
+LIVE-VERIFIED https://comboni-school-mtg7.zai-ai.site : root 200; login 200; teacher-home
+200 (Mr. Yonas Girma/Physics/Sunday/9 pending/3 announcements); cockpit chunk 2-_xy20so9clh.css
+BYTE-MATCH live↔stage (369669B); .tc8-plate backdropFilter computes blur(18px) saturate(1.65)
+LIVE; gauge+waves+AI-badge+8 pulse bars+tracks all render LIVE; VLM live certification:
+(a) hero gauge/waves PASS both modes, (b) 4 distinct tiles PASS, (c) uniform bronze-gold AI
+PASS, (d) KPI pods PASS, (e) pulse 11/10 PASS (all 8 subjects, no collisions, proportional
+bars), (f) YOUR CLASSES + UPDATES 11/10 PASS — "Certification complete. Ship it."
+
+# v7.7 (new-master-spec: de-clutter + anti-collision) TEACHER COCKPIT — DEPLOYED + LIVE-VERIFIED 2026-12-13 ~21:35 +08 (function v42, deployment 2132107106745221120)
+New master spec round (2 files, same isolation): (1) HERO bull's-eye gauge REMOVED completely (TSX span
++ all .tc8-gauge*/@keyframes tc8-gauge-spin/media CSS deleted) — hero keeps indicator/greeting+swash/
+subject+day pills/tagline/waves/nebula/chamfer; greeting weight 300→600. (2) BENTO tiles: trailing '>' cue
+circle REMOVED (TSX span + .tc8-cue CSS + hover/reduced-motion refs) + leftover wrapper span cleaned; tile
+= badge top + label bottom, clean. (3) HOMEROOM PULSE: .tc8-pulse-name now word-break:normal +
+overflow-wrap:normal (media-query anywhere→normal) — Range-rect test: 0 mid-word splits on all 8 subjects
+incl. Civics & Ethical Education/Mathematics. (4) YOUR CLASSES/UPDATES empty state: dashed box → sculpted
+clay pill (border-radius 999px, solid border, clay insets both modes). (5) KPI .tc8-stat-label line-height
+1.32 + min-height 23px — all 3 pods now pixel-identical (numY 550/lblY 573/lblH 23/badgeY 558/podH 66).
+(6) .tc8-canvas font-smoothing antialiased/grayscale; .tc8-sub contrast mix 64/36 toward foreground.
+AUDIT SQUAD (all PASS): SA-1 isolation (git: only 2 allowed files; teacher-home.tsx untouched; 13/13 dynamic
+bindings; 0 hardcoded; 0 purple/blue — #94a3b8 fallbacks dead-code only) · SA-2 texture 9/9 (badge gloss
+exact 135deg recipe, clay shadow triplets exact, 5 backdrop-filter 0 webkit in source, press physics 140ms,
+tabular-nums ×3, AI banner single-hue bronze, gauge/cue zero, 4 badge shapes + 4 geo, empty pill no dashed)
+· SA-3 typography 7/7 (word-break normal ×8, 8px gaps, perfect 2x2 grid x16/200, pb-32 + 160px clearance,
+concise copy, no truncation, focus-visible) · SA-4 visual judge LIGHT 10/10 + DARK 10/10 zero verified
+defects — 26 VLM claims geometrically disproven as hallucinations; "N bubble" = Next.js DEV-mode devtools
+badge (nextjs-portal shadow-DOM, absent in production — confirmed on live screenshots).
+PIPELINE: synced 2 files → repo-stage (node_modules SLINKED to main — was cleaned post-v7.6; rm .next +
+next build, BUILD_ID dFTnn7iA7hxuc4XZ4Av74) → assemble-v75.py (2337 files / 208.3MB) → GOTCHA: prisma
+external hash CHANGED to @prisma/client-2c3a283f134fdcb6 (bun install regenerated client) — patched stage
+shim via dynamic hash scan of built chunks (new-shim created, stale cdaf3085 deleted); FUTURE assemble
+scripts must auto-detect hash, do NOT hardcode. Smoke :3100 (root 200, login 200, teacher-home 200 Yonas/
+Physics/Sunday/0/9/3, section-results 200 Grade 11A×8) → chunk 2mh5273_o0cjo.css 367629B: gauge 0, cue 0,
+wb:normal ×2, empty 999px no-dashed, 20 paired webkit→unprefixed 0 solo (safe autoprefix pattern, same as
+live v7.6). DEPLOY v42: 78.4MB packed / 208.3MB unpacked / 2342 files, live ~10s.
+LIVE-VERIFIED https://comboni-school-mtg7.zai-ai.site : root 200 BUILD_ID match; login/teacher-home/
+section-results 200 (dynamic data intact); CSS chunk BYTE-MATCH live↔stage; VLM live certification
+LIGHT 9.5/10 + DARK 9.5/10 — all 7 items PASS both modes (only note: "Made in Z.ai" platform badge near
+nav = platform chrome, hide requires paid plan, error 3608).

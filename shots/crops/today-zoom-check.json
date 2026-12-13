@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**1) Exact full word:** **Today**\n\nReading what's visible letter by letter: the badge covers the start, and what remains clearly shows \"**…day**\" (d-a-y, plus the tail of the \"o\"). Combined with the home icon context, the label is \"Today\" — the visible portion confirms the ending exactly as \"day,\" not \"away,\" \"play,\" etc. (no letters before the \"d\" other than the obscured \"To\").\n\n**2) Clipping/obscuring:** Yes. The circular \"**N**\" notification badge (dark circle, lower-left) overlaps and fully hides the \"**T**\" and part of the \"**o**\" of \"Today.\" The visible letters \"day\" themselves are not clipped — they render cleanly over the green pill. In both light and dark mode the occlusion is identical.\n\n**3) Icon above the label:** A **house/home icon** — an outlined house shape with a peaked roof and a small door/notch at the bottom center, drawn in white rounded strokes. It's partially covered on its lower-left by the same \"N\" badge.",
+        "reasoning_content": "\"Today\" — visible \"…day\", \"T\", \"o\" obscured by \"N\" notification badge. Icon: house/home.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797167815,
+  "id": "2026121321164955b9b3a2b8cb4a91",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026121321164955b9b3a2b8cb4a91",
+  "usage": {
+    "completion_tokens": 261,
+    "completion_tokens_details": {
+      "reasoning_tokens": 29
+    },
+    "prompt_tokens": 502,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 763
+  }
+}

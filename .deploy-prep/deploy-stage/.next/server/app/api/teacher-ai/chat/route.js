@@ -1,11 +1,11 @@
 var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/api/teacher-ai/chat/route.js")
-R.c("server/chunks/[root-of-the-server]__114con5f1stwq._.js")
-R.c("server/chunks/_deploy-prep_repo-stage_1ubusrc82kmq-._.js")
-R.c("server/chunks/[root-of-the-server]__1e0d2s91lxo_o._.js")
-R.c("server/chunks/[root-of-the-server]__0xord9jhlgz7t._.js")
-R.c("server/chunks/_deploy-prep_repo-stage_1b06ah5gi328e._.js")
+R.c("server/chunks/[root-of-the-server]__0fqajin1_q0no._.js")
+R.c("server/chunks/_16iinvjass4d1._.js")
+R.c("server/chunks/[root-of-the-server]__0kf-6av9-5emc._.js")
+R.c("server/chunks/[root-of-the-server]__189cpoqm8jved._.js")
+R.c("server/chunks/_1ovbm-78a2nqb._.js")
 R.c("server/chunks/[root-of-the-server]__03a35k34lomm6._.js")
 R.c("server/chunks/_deploy-prep_repo-stage_src_lib_compute_ts_02kgg3_6kaqpl._.js")
 R.c("server/chunks/10h0__next-internal_server_app_api_teacher-ai_chat_route_actions_mjs_1uff15k02adje._.js")
-R.m(16727)
-module.exports=R.m(16727).exports
+R.m(85013)
+module.exports=R.m(85013).exports
