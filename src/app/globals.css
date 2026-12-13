@@ -5074,12 +5074,14 @@ html.tg-chat-open { overflow: hidden; }
 
 
 /* ╔══════════════════════════════════════════════════════════════╗
-   ║  TEACHER COCKPIT v10 — VIBRANT MULTI-COLOR 3D CLAY BENTO   ║
+   ║  TEACHER COCKPIT v11 — VIBRANT MULTI-COLOR 3D CLAY BENTO   ║
    ║  Puffy sculpted claymorphism: top-left specular catchlight   ║
-   ║  (inset 2.5px 2.5px 6px .92 / dark 1.5px 1.5px 5px .24) +   ║
-   ║  bottom-right clay depth + hue-matched underglow + crisp    ║
-   ║  ground shadow, fused with liquid-glass refraction (blur    ║
-   ║  16px saturate 160% + 135° sheen + 1px refracting rim).    ║
+   ║  (inset 3px 3px 7px .92 / dark 2px 2px 6px .28) + bottom-   ║
+   ║  right clay depth (light inset -4px -5px 10px .18 / dark    ║
+   ║  inset -5px -6px 12px .72) + crisp ground shadow (light    ║
+   ║  0 14px 26px -8px .18 / dark 0 16px 32px -10px .75) +      ║
+   ║  hue-matched underglow, fused with liquid-glass refraction  ║
+   ║  (blur 18px saturate 165% + 125° sheen + 1px rim .80/.20).  ║
    ║  Palette: warm coral/tangerine, golden amber/honey, emerald/ ║
    ║  jade, electric teal/aqua, berry/crimson — zero purple or   ║
    ║  blue dominance. Varied shapes + tactile press physics.    ║
@@ -5151,9 +5153,9 @@ html.tg-chat-open { overflow: hidden; }
     radial-gradient(120% 100% at 18% 0%, color-mix(in srgb, var(--tint, #f1f5f9) 55%, transparent) 0%, transparent 58%),
     linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--tint, #f1f5f9) 76%, var(--acc, #94a3b8) 24%) 100%);
   box-shadow:
-    inset 2.5px 2.5px 6px rgba(255, 255, 255, .92),
-    inset -3px -4px 9px rgba(15, 23, 42, .16),
-    0 14px 26px -8px rgba(15, 23, 42, .16),
+    inset 3px 3px 7px rgba(255, 255, 255, .92),
+    inset -4px -5px 10px rgba(15, 23, 42, .18),
+    0 14px 26px -8px rgba(15, 23, 42, .18),
     0 10px 26px -14px color-mix(in srgb, var(--acc, #94a3b8) 34%, transparent);
 }
 .dark .tc8-card {
@@ -5162,9 +5164,9 @@ html.tg-chat-open { overflow: hidden; }
     radial-gradient(120% 100% at 18% 0%, color-mix(in srgb, var(--acc, #14b8a6) 13%, transparent) 0%, transparent 58%),
     linear-gradient(180deg, color-mix(in srgb, var(--acc, #14b8a6) 9%, #1d202b) 0%, color-mix(in srgb, var(--acc, #14b8a6) 5%, #14161e) 100%);
   box-shadow:
-    inset 1.5px 1.5px 5px rgba(255, 255, 255, .24),
-    inset -4px -5px 10px rgba(0, 0, 0, .65),
-    0 14px 28px -8px rgba(0, 0, 0, .65),
+    inset 2px 2px 6px rgba(255, 255, 255, .28),
+    inset -5px -6px 12px rgba(0, 0, 0, .72),
+    0 16px 32px -10px rgba(0, 0, 0, .75),
     0 0 22px color-mix(in srgb, var(--acc, #14b8a6) 14%, transparent);
 }
 
@@ -5176,30 +5178,30 @@ html.tg-chat-open { overflow: hidden; }
   padding: 18px 20px;
   border: 1px solid color-mix(in srgb, #fb7185 18%, #fff);
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, .2) 100%),
+    linear-gradient(125deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .08) 48%, rgba(255, 255, 255, .22) 100%),
     radial-gradient(130% 120% at 88% -10%, rgba(251, 113, 133, .16), transparent 55%),
     radial-gradient(90% 90% at -8% 110%, rgba(16, 185, 129, .12), transparent 60%),
     radial-gradient(60% 60% at 50% 130%, rgba(245, 158, 11, .09), transparent 64%),
     linear-gradient(180deg, #fffdf9 0%, #f7f5f0 100%);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
   box-shadow:
-    inset 2.5px 2.5px 6px rgba(255, 255, 255, .92),
-    inset -3px -4px 9px rgba(15, 23, 42, .14),
-    0 14px 26px -8px rgba(15, 23, 42, .16),
+    inset 3px 3px 7px rgba(255, 255, 255, .92),
+    inset -4px -5px 10px rgba(15, 23, 42, .18),
+    0 14px 26px -8px rgba(15, 23, 42, .18),
     0 20px 44px -18px rgba(249, 115, 22, .3);
 }
 .dark .tc8-hero {
   border-color: rgba(251, 113, 133, .26);
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, .14) 0%, rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .08) 100%),
+    linear-gradient(125deg, rgba(255, 255, 255, .18) 0%, rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .1) 100%),
     radial-gradient(130% 120% at 88% -10%, rgba(251, 113, 133, .22), transparent 55%),
     radial-gradient(90% 90% at -8% 110%, rgba(16, 185, 129, .14), transparent 60%),
     linear-gradient(180deg, #221c22 0%, #17141b 100%);
   box-shadow:
-    inset 1.5px 1.5px 5px rgba(255, 255, 255, .24),
-    inset -4px -5px 10px rgba(0, 0, 0, .65),
-    0 14px 28px -8px rgba(0, 0, 0, .65),
+    inset 2px 2px 6px rgba(255, 255, 255, .28),
+    inset -5px -6px 12px rgba(0, 0, 0, .72),
+    0 16px 32px -10px rgba(0, 0, 0, .75),
     0 24px 60px -22px rgba(249, 115, 22, .3);
 }
 .tc8-nebula {
@@ -5306,58 +5308,58 @@ html.tg-chat-open { overflow: hidden; }
   display: inline-flex; align-items: center; gap: 7px;
   padding: 6px 12px 6px 10px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, .78);
+  border: 1px solid rgba(255, 255, 255, .8);
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, .2) 100%),
+    linear-gradient(125deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .08) 48%, rgba(255, 255, 255, .22) 100%),
     linear-gradient(145deg, #fff7ed 0%, #ffedd5 58%, #ffe4e6 100%);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
   box-shadow:
-    inset 2.5px 2.5px 6px rgba(255, 255, 255, .92),
-    inset -3px -4px 9px rgba(190, 65, 14, .18),
+    inset 3px 3px 7px rgba(255, 255, 255, .92),
+    inset -4px -5px 10px rgba(190, 65, 14, .18),
     0 8px 18px -8px rgba(249, 115, 22, .48);
   font-size: 10px; font-weight: 800;
   letter-spacing: .16em; text-transform: uppercase;
   color: #c2410c;
 }
 .dark .tc8-plate {
-  border-color: rgba(255, 255, 255, .18);
+  border-color: rgba(255, 255, 255, .2);
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, .14) 0%, rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .08) 100%),
+    linear-gradient(125deg, rgba(255, 255, 255, .18) 0%, rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .1) 100%),
     linear-gradient(145deg, rgba(249, 115, 22, .3), rgba(190, 18, 60, .18));
   color: #fdba74;
   box-shadow:
-    inset 1.5px 1.5px 5px rgba(255, 255, 255, .24),
-    inset -4px -5px 10px rgba(0, 0, 0, .5),
+    inset 2px 2px 6px rgba(255, 255, 255, .28),
+    inset -5px -6px 12px rgba(0, 0, 0, .62),
     0 0 18px rgba(249, 115, 22, .3);
 }
 .tc8-day {
   display: inline-flex; align-items: center;
   padding: 6px 11px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, .78);
+  border: 1px solid rgba(255, 255, 255, .8);
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, .2) 100%),
+    linear-gradient(125deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .08) 48%, rgba(255, 255, 255, .22) 100%),
     linear-gradient(180deg, #ecfdf5, #d1fae5);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
   box-shadow:
-    inset 2.5px 2.5px 6px rgba(255, 255, 255, .92),
-    inset -3px -4px 9px rgba(15, 118, 110, .16),
+    inset 3px 3px 7px rgba(255, 255, 255, .92),
+    inset -4px -5px 10px rgba(15, 118, 110, .18),
     0 8px 18px -8px rgba(16, 185, 129, .42);
   font-size: 10px; font-weight: 700;
   letter-spacing: .1em; text-transform: uppercase;
   color: #0f766e;
 }
 .dark .tc8-day {
-  border-color: rgba(255, 255, 255, .18);
+  border-color: rgba(255, 255, 255, .2);
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, .14) 0%, rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .08) 100%),
+    linear-gradient(125deg, rgba(255, 255, 255, .18) 0%, rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .1) 100%),
     linear-gradient(180deg, rgba(16, 185, 129, .22), rgba(13, 148, 136, .12));
   color: #6ee7b7;
   box-shadow:
-    inset 1.5px 1.5px 5px rgba(255, 255, 255, .24),
-    inset -4px -5px 10px rgba(0, 0, 0, .5),
+    inset 2px 2px 6px rgba(255, 255, 255, .28),
+    inset -5px -6px 12px rgba(0, 0, 0, .62),
     0 0 18px rgba(16, 185, 129, .26);
 }
 .tc8-sub {
@@ -5379,8 +5381,8 @@ html.tg-chat-open { overflow: hidden; }
     linear-gradient(145deg, color-mix(in srgb, var(--tint, #ffedd5) 84%, #fff) 0%, var(--tint, #ffedd5) 58%, color-mix(in srgb, var(--tint, #ffedd5) 84%, var(--acc, #f97316) 16%) 100%);
   border: 1px solid color-mix(in srgb, var(--acc, #f97316) 22%, #fff);
   box-shadow:
-    inset 2.5px 2.5px 6px rgba(255, 255, 255, .92),
-    inset -3px -4px 9px color-mix(in srgb, var(--acc, #f97316) 26%, transparent),
+    inset 3px 3px 7px rgba(255, 255, 255, .92),
+    inset -4px -5px 10px color-mix(in srgb, var(--acc, #f97316) 26%, transparent),
     0 6px 14px -6px color-mix(in srgb, var(--acc, #f97316) 48%, transparent),
     0 3px 8px -3px rgba(15, 23, 42, .12);
   transition: transform .14s cubic-bezier(.22, 1, .36, 1), box-shadow .14s ease, filter .14s ease;
@@ -5395,8 +5397,8 @@ html.tg-chat-open { overflow: hidden; }
     color-mix(in srgb, var(--acc-deep, #c2410c) 26%, #12151d) 100%);
   border-color: color-mix(in srgb, var(--acc, #f97316) 32%, transparent);
   box-shadow:
-    inset 1.5px 1.5px 5px rgba(255, 255, 255, .24),
-    inset -4px -5px 10px rgba(0, 0, 0, .65),
+    inset 2px 2px 6px rgba(255, 255, 255, .28),
+    inset -5px -6px 12px rgba(0, 0, 0, .72),
     0 0 20px color-mix(in srgb, var(--acc, #f97316) 32%, transparent);
 }
 /* squircle — softly-rounded square clay (20px radius) */
@@ -5418,16 +5420,16 @@ html.tg-chat-open { overflow: hidden; }
 .tc8-badge-circle {
   border-radius: 999px;
   box-shadow:
-    inset 2.5px 2.5px 6px rgba(255, 255, 255, .92),
-    inset -3px -4px 9px color-mix(in srgb, var(--acc, #10b981) 26%, transparent),
+    inset 3px 3px 7px rgba(255, 255, 255, .92),
+    inset -4px -5px 10px color-mix(in srgb, var(--acc, #10b981) 26%, transparent),
     inset 0 0 0 2.5px color-mix(in srgb, var(--acc, #10b981) 14%, transparent),
     0 6px 14px -6px color-mix(in srgb, var(--acc, #10b981) 48%, transparent),
     0 3px 8px -3px rgba(15, 23, 42, .12);
 }
 .dark .tc8-badge-circle {
   box-shadow:
-    inset 1.5px 1.5px 5px rgba(255, 255, 255, .24),
-    inset -4px -5px 10px rgba(0, 0, 0, .65),
+    inset 2px 2px 6px rgba(255, 255, 255, .28),
+    inset -5px -6px 12px rgba(0, 0, 0, .72),
     inset 0 0 0 2px color-mix(in srgb, var(--acc, #10b981) 24%, transparent),
     0 0 20px color-mix(in srgb, var(--acc, #10b981) 32%, transparent);
 }
@@ -5452,9 +5454,9 @@ html.tg-chat-open { overflow: hidden; }
     radial-gradient(130% 100% at 18% 0%, rgba(255, 255, 255, .42) 0%, transparent 52%),
     linear-gradient(180deg, color-mix(in srgb, var(--tint, #ffedd5) 90%, var(--acc, #f97316) 10%) 0%, color-mix(in srgb, var(--tint, #ffedd5) 58%, var(--acc, #f97316) 42%) 100%);
   box-shadow:
-    inset 2.5px 2.5px 6px rgba(255, 255, 255, .92),
-    inset -3px -4px 9px rgba(15, 23, 42, .16),
-    0 14px 26px -8px rgba(15, 23, 42, .16),
+    inset 3px 3px 7px rgba(255, 255, 255, .92),
+    inset -4px -5px 10px rgba(15, 23, 42, .18),
+    0 14px 26px -8px rgba(15, 23, 42, .18),
     0 12px 28px -12px color-mix(in srgb, var(--acc, #f97316) 44%, transparent);
   text-align: left;
   transition: transform 140ms cubic-bezier(.22, 1, .36, 1), box-shadow 140ms ease, border-color 140ms ease;
@@ -5465,9 +5467,9 @@ html.tg-chat-open { overflow: hidden; }
     radial-gradient(130% 100% at 18% 0%, color-mix(in srgb, var(--acc, #f97316) 20%, transparent) 0%, transparent 56%),
     linear-gradient(180deg, color-mix(in srgb, var(--acc, #f97316) 13%, #1e1a1f) 0%, color-mix(in srgb, var(--acc, #f97316) 7%, #141218) 100%);
   box-shadow:
-    inset 1.5px 1.5px 5px rgba(255, 255, 255, .24),
-    inset -4px -5px 10px rgba(0, 0, 0, .65),
-    0 14px 28px -8px rgba(0, 0, 0, .65),
+    inset 2px 2px 6px rgba(255, 255, 255, .28),
+    inset -5px -6px 12px rgba(0, 0, 0, .72),
+    0 16px 32px -10px rgba(0, 0, 0, .75),
     0 12px 26px -12px color-mix(in srgb, var(--acc, #f97316) 34%, transparent);
 }
 /* varied card geometry per action — organic asymmetric corners */
@@ -5480,33 +5482,33 @@ html.tg-chat-open { overflow: hidden; }
     transform: translateY(-3px);
     border-color: color-mix(in srgb, var(--acc) 34%, transparent);
     box-shadow:
-      inset 2.5px 2.5px 6px rgba(255, 255, 255, .92),
-      inset -3px -4px 9px rgba(15, 23, 42, .12),
+      inset 3px 3px 7px rgba(255, 255, 255, .92),
+      inset -4px -5px 10px rgba(15, 23, 42, .14),
       0 16px 30px -10px rgba(15, 23, 42, .18),
       0 18px 34px -12px color-mix(in srgb, var(--acc) 52%, transparent);
   }
   .dark .tc8-tile:hover {
     border-color: color-mix(in srgb, var(--acc) 44%, transparent);
     box-shadow:
-      inset 1.5px 1.5px 5px rgba(255, 255, 255, .24),
-      inset -4px -5px 10px rgba(0, 0, 0, .5),
+      inset 2px 2px 6px rgba(255, 255, 255, .28),
+      inset -5px -6px 12px rgba(0, 0, 0, .62),
       0 16px 32px -12px rgba(0, 0, 0, .7),
       0 14px 32px -10px color-mix(in srgb, var(--acc) 38%, transparent);
   }
 }
 .tc8-tile:active {
-  transform: translateY(2px) scale(.985);
+  transform: translateY(2px) scale(.98);
   box-shadow:
-    inset 2.5px 2.5px 6px rgba(255, 255, 255, .92),
-    inset -3px -4px 9px rgba(15, 23, 42, .16),
+    inset 3px 3px 7px rgba(255, 255, 255, .92),
+    inset -4px -5px 10px rgba(15, 23, 42, .18),
     0 6px 14px -8px rgba(15, 23, 42, .14),
     0 8px 18px -10px color-mix(in srgb, var(--acc) 30%, transparent);
 }
 .dark .tc8-tile:active {
   box-shadow:
-    inset 1.5px 1.5px 5px rgba(255, 255, 255, .18),
-    inset -4px -5px 10px rgba(0, 0, 0, .6),
-    0 6px 16px -8px rgba(0, 0, 0, .6),
+    inset 2px 2px 6px rgba(255, 255, 255, .22),
+    inset -5px -6px 12px rgba(0, 0, 0, .68),
+    0 6px 16px -8px rgba(0, 0, 0, .68),
     0 6px 16px -8px color-mix(in srgb, var(--acc) 22%, transparent);
 }
 .tc8-tile-label {
@@ -5574,26 +5576,26 @@ html.tg-chat-open { overflow: hidden; }
   border-radius: 999px;
   border: 1.5px solid transparent;
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, .2) 100%) padding-box,
+    linear-gradient(125deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .08) 48%, rgba(255, 255, 255, .22) 100%) padding-box,
     linear-gradient(100deg, rgba(251, 191, 36, .26) 0%, rgba(251, 146, 60, .2) 50%, rgba(20, 184, 166, .16) 100%) padding-box,
     linear-gradient(100deg, #fbbf24 0%, #fb923c 50%, #14b8a6 100%) border-box;
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
   box-shadow:
-    inset 2.5px 2.5px 6px rgba(255, 255, 255, .92),
-    inset -3px -4px 9px rgba(15, 23, 42, .12),
-    0 14px 26px -8px rgba(15, 23, 42, .16),
+    inset 3px 3px 7px rgba(255, 255, 255, .92),
+    inset -4px -5px 10px rgba(15, 23, 42, .14),
+    0 14px 26px -8px rgba(15, 23, 42, .18),
     0 16px 36px -14px rgba(249, 115, 22, .42);
 }
 .dark .tc8-ai {
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, .14) 0%, rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .08) 100%) padding-box,
+    linear-gradient(125deg, rgba(255, 255, 255, .18) 0%, rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .1) 100%) padding-box,
     linear-gradient(100deg, rgba(251, 191, 36, .2) 0%, rgba(251, 146, 60, .16) 50%, rgba(20, 184, 166, .12) 100%) padding-box,
     linear-gradient(100deg, #f59e0b 0%, #fb923c 50%, #14b8a6 100%) border-box;
   box-shadow:
-    inset 1.5px 1.5px 5px rgba(255, 255, 255, .24),
-    inset -4px -5px 10px rgba(0, 0, 0, .6),
-    0 14px 28px -8px rgba(0, 0, 0, .65),
+    inset 2px 2px 6px rgba(255, 255, 255, .28),
+    inset -5px -6px 12px rgba(0, 0, 0, .68),
+    0 16px 32px -10px rgba(0, 0, 0, .75),
     0 18px 38px -14px rgba(251, 113, 133, .4);
 }
 /* detailed 3D glowing sunset icon button */
@@ -5664,9 +5666,9 @@ html.tg-chat-open { overflow: hidden; }
     radial-gradient(120% 100% at 20% 0%, rgba(255, 255, 255, .45) 0%, transparent 56%),
     linear-gradient(180deg, color-mix(in srgb, var(--tint, #ccfbf1) 88%, var(--acc, #14b8a6) 12%) 0%, color-mix(in srgb, var(--tint, #ccfbf1) 60%, var(--acc, #14b8a6) 40%) 100%);
   box-shadow:
-    inset 2.5px 2.5px 6px rgba(255, 255, 255, .92),
-    inset -3px -4px 9px rgba(15, 23, 42, .15),
-    0 12px 24px -10px rgba(15, 23, 42, .15),
+    inset 3px 3px 7px rgba(255, 255, 255, .92),
+    inset -4px -5px 10px rgba(15, 23, 42, .18),
+    0 12px 24px -10px rgba(15, 23, 42, .18),
     0 10px 22px -12px color-mix(in srgb, var(--acc, #14b8a6) 46%, transparent);
 }
 .tc8-stat-pill { border-radius: 999px; padding: 9px 13px; }
@@ -5676,9 +5678,9 @@ html.tg-chat-open { overflow: hidden; }
     radial-gradient(120% 100% at 20% 0%, color-mix(in srgb, var(--acc, #14b8a6) 16%, transparent) 0%, transparent 58%),
     linear-gradient(180deg, color-mix(in srgb, var(--acc, #14b8a6) 12%, #1d202b) 0%, color-mix(in srgb, var(--acc, #14b8a6) 6%, #14161e) 100%);
   box-shadow:
-    inset 1.5px 1.5px 5px rgba(255, 255, 255, .24),
-    inset -4px -5px 10px rgba(0, 0, 0, .65),
-    0 12px 24px -10px rgba(0, 0, 0, .6),
+    inset 2px 2px 6px rgba(255, 255, 255, .28),
+    inset -5px -6px 12px rgba(0, 0, 0, .72),
+    0 14px 28px -10px rgba(0, 0, 0, .7),
     0 0 20px color-mix(in srgb, var(--acc, #14b8a6) 22%, transparent);
 }
 .tc8-stat-num {
@@ -5713,9 +5715,9 @@ html.tg-chat-open { overflow: hidden; }
     radial-gradient(120% 100% at 20% 0%, rgba(255, 255, 255, .5) 0%, transparent 58%),
     linear-gradient(180deg, color-mix(in srgb, var(--tint, #d1fae5) 86%, var(--acc, #10b981) 14%) 0%, color-mix(in srgb, var(--tint, #d1fae5) 66%, var(--acc, #10b981) 34%) 100%);
   box-shadow:
-    inset 2px 2px 5px rgba(255, 255, 255, .92),
-    inset -2.5px -3px 7px rgba(15, 23, 42, .1),
-    0 5px 12px -7px rgba(15, 23, 42, .14),
+    inset 2.5px 2.5px 6px rgba(255, 255, 255, .92),
+    inset -3px -4px 9px rgba(15, 23, 42, .12),
+    0 5px 12px -7px rgba(15, 23, 42, .16),
     0 6px 14px -9px color-mix(in srgb, var(--acc, #10b981) 42%, transparent);
 }
 .dark .tc8-pulse {
@@ -5724,9 +5726,9 @@ html.tg-chat-open { overflow: hidden; }
     radial-gradient(120% 100% at 20% 0%, color-mix(in srgb, var(--acc, #10b981) 15%, transparent) 0%, transparent 58%),
     linear-gradient(180deg, color-mix(in srgb, var(--acc, #10b981) 12%, #1c202c) 0%, #171a24 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .08),
-    inset -3px -4px 8px rgba(0, 0, 0, .5),
-    0 4px 12px -8px rgba(0, 0, 0, .58),
+    inset 1.5px 1.5px 4px rgba(255, 255, 255, .2),
+    inset -4px -5px 10px rgba(0, 0, 0, .62),
+    0 4px 12px -8px rgba(0, 0, 0, .68),
     0 0 14px color-mix(in srgb, var(--acc, #10b981) 16%, transparent);
 }
 .tc8-pulse-num {
@@ -5768,9 +5770,9 @@ html.tg-chat-open { overflow: hidden; }
     radial-gradient(120% 140% at 16% 0%, rgba(255, 255, 255, .9) 0%, transparent 56%),
     linear-gradient(180deg, #ffffff 0%, #f6f8fb 100%);
   box-shadow:
-    inset 2px 2px 5px rgba(255, 255, 255, .92),
-    inset -2.5px -3px 7px rgba(15, 23, 42, .09),
-    0 5px 12px -7px rgba(15, 23, 42, .14);
+    inset 2.5px 2.5px 6px rgba(255, 255, 255, .92),
+    inset -3px -4px 9px rgba(15, 23, 42, .12),
+    0 5px 12px -7px rgba(15, 23, 42, .16);
   text-align: left;
   transition: transform 140ms cubic-bezier(.22, 1, .36, 1), box-shadow 140ms ease, border-color 140ms ease;
 }
@@ -5780,42 +5782,42 @@ html.tg-chat-open { overflow: hidden; }
     radial-gradient(120% 140% at 16% 0%, color-mix(in srgb, var(--acc, #14b8a6) 9%, transparent) 0%, transparent 58%),
     linear-gradient(180deg, #1c202c, #171a24);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .08),
-    inset -3px -4px 8px rgba(0, 0, 0, .46),
-    0 4px 12px -8px rgba(0, 0, 0, .58);
+    inset 1.5px 1.5px 4px rgba(255, 255, 255, .2),
+    inset -4px -5px 10px rgba(0, 0, 0, .58),
+    0 4px 12px -8px rgba(0, 0, 0, .68);
 }
 @media (hover: hover) {
   .tc8-lesson:hover, .tc8-update:hover {
     transform: translateY(-1.5px);
     border-color: color-mix(in srgb, var(--acc) 32%, transparent);
     box-shadow:
-      inset 2px 2px 5px rgba(255, 255, 255, .92),
-      inset -2.5px -3px 7px rgba(15, 23, 42, .09),
-      0 8px 18px -8px rgba(15, 23, 42, .16),
+      inset 2.5px 2.5px 6px rgba(255, 255, 255, .92),
+      inset -3px -4px 9px rgba(15, 23, 42, .1),
+      0 8px 18px -8px rgba(15, 23, 42, .18),
       0 8px 20px -8px color-mix(in srgb, var(--acc) 42%, transparent);
   }
   .dark .tc8-lesson:hover, .dark .tc8-update:hover {
     border-color: color-mix(in srgb, var(--acc) 40%, transparent);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, .09),
-      inset -3px -4px 8px rgba(0, 0, 0, .42),
-      0 8px 20px -8px rgba(0, 0, 0, .6),
+      inset 1.5px 1.5px 4px rgba(255, 255, 255, .22),
+      inset -4px -5px 10px rgba(0, 0, 0, .56),
+      0 8px 20px -8px rgba(0, 0, 0, .7),
       0 8px 22px -8px color-mix(in srgb, var(--acc) 28%, transparent);
   }
 }
-.tc8-lesson:active, .tc8-update:active { transform: translateY(2px) scale(.985); }
+.tc8-lesson:active, .tc8-update:active { transform: translateY(2px) scale(.98); }
 .tc8-lesson[data-live="true"] {
   border-color: color-mix(in srgb, var(--acc) 38%, transparent);
   box-shadow:
-    inset 2px 2px 5px rgba(255, 255, 255, .92),
-    inset -2.5px -3px 7px rgba(15, 23, 42, .09),
+    inset 2.5px 2.5px 6px rgba(255, 255, 255, .92),
+    inset -3px -4px 9px rgba(15, 23, 42, .12),
     0 4px 16px -6px color-mix(in srgb, var(--acc) 55%, transparent);
 }
 .dark .tc8-lesson[data-live="true"] {
   border-color: color-mix(in srgb, var(--acc) 46%, transparent);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .08),
-    inset -3px -4px 8px rgba(0, 0, 0, .42),
+    inset 1.5px 1.5px 4px rgba(255, 255, 255, .2),
+    inset -4px -5px 10px rgba(0, 0, 0, .56),
     0 4px 16px -6px color-mix(in srgb, var(--acc) 42%, transparent);
 }
 .tc8-lesson-bar {
@@ -5844,18 +5846,18 @@ html.tg-chat-open { overflow: hidden; }
   flex: none;
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, .78);
+  border: 1px solid rgba(255, 255, 255, .8);
   font-size: 10px; font-weight: 800;
   letter-spacing: .03em;
   color: #c2410c;
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, .2) 100%),
+    linear-gradient(125deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .08) 48%, rgba(255, 255, 255, .22) 100%),
     linear-gradient(180deg, #fff7ed, #ffe4d6);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
   box-shadow:
-    inset 2.5px 2.5px 6px rgba(255, 255, 255, .92),
-    inset -2.5px -3px 7px rgba(190, 65, 14, .14),
+    inset 3px 3px 7px rgba(255, 255, 255, .92),
+    inset -4px -5px 10px rgba(190, 65, 14, .16),
     0 6px 14px -6px rgba(249, 115, 22, .38);
   transition: transform 140ms cubic-bezier(.22, 1, .36, 1), box-shadow 140ms ease, border-color 140ms ease;
 }
@@ -5864,31 +5866,31 @@ html.tg-chat-open { overflow: hidden; }
     transform: translateY(-1px);
     border-color: rgba(251, 146, 60, .55);
     box-shadow:
-      inset 2.5px 2.5px 6px rgba(255, 255, 255, .92),
-      inset -2.5px -3px 7px rgba(190, 65, 14, .12),
+      inset 3px 3px 7px rgba(255, 255, 255, .92),
+      inset -4px -5px 10px rgba(190, 65, 14, .14),
       0 9px 20px -8px rgba(15, 23, 42, .18),
       0 8px 18px -8px rgba(249, 115, 22, .45);
   }
   .dark .tc8-matrix:hover {
     border-color: rgba(251, 146, 60, .5);
     box-shadow:
-      inset 1.5px 1.5px 5px rgba(255, 255, 255, .16),
-      inset -3px -4px 8px rgba(0, 0, 0, .48),
-      0 9px 22px -8px rgba(0, 0, 0, .6),
+      inset 2px 2px 6px rgba(255, 255, 255, .24),
+      inset -4px -5px 10px rgba(0, 0, 0, .6),
+      0 9px 22px -8px rgba(0, 0, 0, .7),
       0 8px 20px -8px rgba(251, 146, 60, .35);
   }
 }
-.tc8-matrix:active { transform: translateY(2px) scale(.985); }
+.tc8-matrix:active { transform: translateY(2px) scale(.98); }
 .dark .tc8-matrix {
-  border-color: rgba(255, 255, 255, .18);
+  border-color: rgba(255, 255, 255, .2);
   color: #fdba74;
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, .14) 0%, rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .08) 100%),
+    linear-gradient(125deg, rgba(255, 255, 255, .18) 0%, rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .1) 100%),
     linear-gradient(180deg, rgba(249, 115, 22, .24), rgba(190, 18, 60, .12));
   box-shadow:
-    inset 1.5px 1.5px 5px rgba(255, 255, 255, .16),
-    inset -3px -4px 8px rgba(0, 0, 0, .5),
-    0 6px 16px -8px rgba(0, 0, 0, .55),
+    inset 2px 2px 6px rgba(255, 255, 255, .22),
+    inset -4px -5px 10px rgba(0, 0, 0, .62),
+    0 6px 16px -8px rgba(0, 0, 0, .65),
     0 0 14px rgba(249, 115, 22, .22);
 }
 
@@ -5901,11 +5903,11 @@ html.tg-chat-open { overflow: hidden; }
   font-variant-numeric: tabular-nums;
   color: color-mix(in srgb, var(--acc-deep) 85%, var(--foreground));
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, .45) 0%, rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, .18) 100%),
+    linear-gradient(125deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .08) 48%, rgba(255, 255, 255, .22) 100%),
     color-mix(in srgb, var(--tint) 80%, var(--acc) 20%);
   border: 1px solid color-mix(in srgb, var(--acc) 24%, transparent);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .85),
     0 2px 6px -3px color-mix(in srgb, var(--acc) 45%, transparent);
@@ -5913,7 +5915,7 @@ html.tg-chat-open { overflow: hidden; }
 .dark .tc8-count {
   color: var(--acc-2);
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, .14) 0%, rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .08) 100%),
+    linear-gradient(125deg, rgba(255, 255, 255, .18) 0%, rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .1) 100%),
     color-mix(in srgb, var(--acc) 18%, #151821);
   border-color: color-mix(in srgb, var(--acc) 36%, transparent);
   box-shadow:
