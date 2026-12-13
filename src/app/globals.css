@@ -2461,7 +2461,6 @@ tbody tr td { border-top: 1px solid var(--border); }
 .op-bar {
   background: color-mix(in srgb, var(--card) 76%, transparent);
   backdrop-filter: blur(18px) saturate(1.55);
-  -webkit-backdrop-filter: blur(18px) saturate(1.55);
   border: 1px solid color-mix(in srgb, var(--op-edge) 78%, transparent);
   border-radius: 1.35rem;
   box-shadow:
@@ -2483,7 +2482,6 @@ tbody tr td { border-top: 1px solid var(--border); }
 .op-sheet {
   background: color-mix(in srgb, var(--card) 94%, transparent);
   backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
   border: 1px solid color-mix(in srgb, var(--op-edge) 85%, transparent);
   border-bottom: none;
   border-radius: 1.35rem 1.35rem 0 0;
@@ -2492,7 +2490,6 @@ tbody tr td { border-top: 1px solid var(--border); }
 .op-glass {
   background: color-mix(in srgb, var(--card) 82%, transparent);
   backdrop-filter: blur(16px) saturate(1.45);
-  -webkit-backdrop-filter: blur(16px) saturate(1.45);
   border: 1px solid color-mix(in srgb, var(--op-edge) 82%, transparent);
   box-shadow: var(--op-e2);
   border-radius: 1.25rem;
@@ -2817,7 +2814,6 @@ tbody tr td { border-top: 1px solid var(--border); }
 .spatial-topbar {
   background: color-mix(in srgb, var(--card) 68%, transparent) !important;
   backdrop-filter: blur(18px) saturate(1.5) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(1.5) !important;
   border-bottom: 1px solid color-mix(in srgb, var(--op-edge) 68%, transparent) !important;
   box-shadow: 0 12px 32px -18px rgba(26, 24, 17, .3);
 }
@@ -2828,7 +2824,6 @@ tbody tr td { border-top: 1px solid var(--border); }
 .spatial-sidebar {
   background: color-mix(in srgb, var(--sidebar) 82%, transparent) !important;
   backdrop-filter: blur(22px) saturate(1.4) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(1.4) !important;
   border-right: 1px solid color-mix(in srgb, var(--sidebar-border) 72%, transparent) !important;
 }
 .dark .spatial-sidebar { background: color-mix(in srgb, var(--sidebar) 76%, transparent) !important; }
@@ -4394,7 +4389,6 @@ header .topbar-crest::before { inset: -6px; }
     radial-gradient(140% 100% at 100% 0%, rgba(212, 175, 55, .18) 0%, rgba(212, 175, 55, 0) 55%),
     radial-gradient(120% 130% at 0% 100%, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 60%),
     linear-gradient(165deg, rgba(255, 255, 255, .78) 0%, rgba(255, 253, 246, .62) 52%, rgba(253, 249, 238, .52) 100%);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
   backdrop-filter: blur(18px) saturate(1.5);
   border: 1px solid rgba(212, 175, 55, .35);
   box-shadow:
@@ -4490,7 +4484,6 @@ header .topbar-crest::before { inset: -6px; }
   padding: 5px 10px;
   border-radius: 999px;
   background: linear-gradient(180deg, rgba(15, 23, 42, .6) 0%, rgba(15, 23, 42, .7) 100%);
-  -webkit-backdrop-filter: blur(16px) saturate(1.45);
   backdrop-filter: blur(16px) saturate(1.45);
   border: 1px solid rgba(255, 255, 255, .16);
   box-shadow:
@@ -4825,7 +4818,6 @@ html.tg-chat-open { overflow: hidden; }
   display: flex; align-items: center; min-width: 0;
   border-radius: 999px;
   background: color-mix(in srgb, var(--card) 92%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(1.45);
   backdrop-filter: blur(16px) saturate(1.45);
   border: 1px solid var(--op-edge);
   box-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 12px 30px -16px rgba(15, 23, 42, .3);
@@ -4911,7 +4903,6 @@ html.tg-chat-open { overflow: hidden; }
   font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
   color: var(--muted-foreground);
   background: color-mix(in srgb, var(--card) 86%, transparent);
-  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   border: 1px solid var(--op-edge);
   box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
@@ -4930,7 +4921,6 @@ html.tg-chat-open { overflow: hidden; }
 .tg-bubble-in {
   border-radius: 16px;
   background: color-mix(in srgb, var(--card) 88%, transparent);
-  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   border: 1px solid var(--op-edge);
   color: var(--foreground);
@@ -5020,7 +5010,6 @@ html.tg-chat-open { overflow: hidden; }
 .tg-media {
   color: var(--foreground);
   background: color-mix(in srgb, var(--card) 92%, transparent);
-  -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   border: 1px solid var(--op-edge);
   box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
@@ -5029,7 +5018,6 @@ html.tg-chat-open { overflow: hidden; }
   display: flex; align-items: flex-end; gap: 2px; flex: 1; min-width: 0;
   border-radius: 23px; padding: 3px 3px 3px 16px;
   background: color-mix(in srgb, var(--card) 95%, transparent);
-  -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   border: 1px solid var(--op-edge);
   box-shadow: inset 0 1px 2px rgba(15, 23, 42, .045), 0 1px 2px rgba(15, 23, 42, .05);
@@ -5062,7 +5050,6 @@ html.tg-chat-open { overflow: hidden; }
   display: flex; align-items: center; gap: 10px;
   border-radius: 18px; padding: 6px 8px 6px 10px;
   background: color-mix(in srgb, var(--card) 95%, transparent);
-  -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   border: 1px solid var(--op-edge);
   box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
@@ -5101,7 +5088,7 @@ html.tg-chat-open { overflow: hidden; }
   background:
     radial-gradient(85% 44% at 100% 0%, rgba(251, 113, 133, .09), transparent 64%),
     radial-gradient(52% 26% at 0% 18%, rgba(245, 158, 11, .05), transparent 60%),
-    linear-gradient(178deg, #0b0d14 0%, #0d1019 58%, #111522 100%);
+    linear-gradient(178deg, #0f0d0a 0%, #110e0b 58%, #151109 100%);
 }
 .tc8-blob {
   position: absolute;
@@ -5162,7 +5149,7 @@ html.tg-chat-open { overflow: hidden; }
   border-color: color-mix(in srgb, var(--acc, #94a3b8) 26%, transparent);
   background:
     radial-gradient(120% 100% at 18% 0%, color-mix(in srgb, var(--acc, #14b8a6) 13%, transparent) 0%, transparent 58%),
-    linear-gradient(180deg, color-mix(in srgb, var(--acc, #14b8a6) 9%, #1d202b) 0%, color-mix(in srgb, var(--acc, #14b8a6) 5%, #14161e) 100%);
+    linear-gradient(180deg, color-mix(in srgb, var(--acc, #14b8a6) 9%, #221e18) 0%, color-mix(in srgb, var(--acc, #14b8a6) 5%, #171310) 100%);
   box-shadow:
     inset 2px 2px 6px rgba(255, 255, 255, .28),
     inset -5px -6px 12px rgba(0, 0, 0, .72),
@@ -5184,7 +5171,6 @@ html.tg-chat-open { overflow: hidden; }
     radial-gradient(60% 60% at 50% 130%, rgba(245, 158, 11, .09), transparent 64%),
     linear-gradient(180deg, #fffdf9 0%, #f7f5f0 100%);
   backdrop-filter: blur(18px) saturate(165%);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
   box-shadow:
     inset 3px 3px 7px rgba(255, 255, 255, .92),
     inset -4px -5px 10px rgba(15, 23, 42, .18),
@@ -5197,7 +5183,7 @@ html.tg-chat-open { overflow: hidden; }
     linear-gradient(125deg, rgba(255, 255, 255, .18) 0%, rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .1) 100%),
     radial-gradient(130% 120% at 88% -10%, rgba(251, 113, 133, .22), transparent 55%),
     radial-gradient(90% 90% at -8% 110%, rgba(16, 185, 129, .14), transparent 60%),
-    linear-gradient(180deg, #221c22 0%, #17141b 100%);
+    linear-gradient(180deg, #241d17 0%, #181411 100%);
   box-shadow:
     inset 2px 2px 6px rgba(255, 255, 255, .28),
     inset -5px -6px 12px rgba(0, 0, 0, .72),
@@ -5313,7 +5299,6 @@ html.tg-chat-open { overflow: hidden; }
     linear-gradient(125deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .08) 48%, rgba(255, 255, 255, .22) 100%),
     linear-gradient(145deg, #fff7ed 0%, #ffedd5 58%, #ffe4e6 100%);
   backdrop-filter: blur(18px) saturate(165%);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
   box-shadow:
     inset 3px 3px 7px rgba(255, 255, 255, .92),
     inset -4px -5px 10px rgba(190, 65, 14, .18),
@@ -5342,7 +5327,6 @@ html.tg-chat-open { overflow: hidden; }
     linear-gradient(125deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .08) 48%, rgba(255, 255, 255, .22) 100%),
     linear-gradient(180deg, #ecfdf5, #d1fae5);
   backdrop-filter: blur(18px) saturate(165%);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
   box-shadow:
     inset 3px 3px 7px rgba(255, 255, 255, .92),
     inset -4px -5px 10px rgba(15, 118, 110, .18),
@@ -5393,8 +5377,8 @@ html.tg-chat-open { overflow: hidden; }
   color: var(--acc-2, #fdba74);
   background: linear-gradient(145deg,
     color-mix(in srgb, var(--acc, #f97316) 36%, #241f26) 0%,
-    color-mix(in srgb, var(--acc, #f97316) 20%, #191722) 55%,
-    color-mix(in srgb, var(--acc-deep, #c2410c) 26%, #12151d) 100%);
+    color-mix(in srgb, var(--acc, #f97316) 20%, #201c16) 55%,
+    color-mix(in srgb, var(--acc-deep, #c2410c) 26%, #16120d) 100%);
   border-color: color-mix(in srgb, var(--acc, #f97316) 32%, transparent);
   box-shadow:
     inset 2px 2px 6px rgba(255, 255, 255, .28),
@@ -5544,7 +5528,7 @@ html.tg-chat-open { overflow: hidden; }
   display: inline-grid; place-items: center;
   width: 24px; height: 24px;
   border-radius: 999px;
-  color: color-mix(in srgb, var(--acc, #f97316) 72%, #0f172a);
+  color: color-mix(in srgb, var(--acc, #f97316) 72%, #241d14);
   background: linear-gradient(180deg, #ffffff, color-mix(in srgb, var(--tint, #ffedd5) 62%, #ffffff));
   border: 1px solid color-mix(in srgb, var(--acc, #f97316) 22%, #fff);
   box-shadow:
@@ -5580,7 +5564,6 @@ html.tg-chat-open { overflow: hidden; }
     linear-gradient(100deg, rgba(251, 191, 36, .26) 0%, rgba(251, 146, 60, .2) 50%, rgba(20, 184, 166, .16) 100%) padding-box,
     linear-gradient(100deg, #fbbf24 0%, #fb923c 50%, #14b8a6 100%) border-box;
   backdrop-filter: blur(18px) saturate(165%);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
   box-shadow:
     inset 3px 3px 7px rgba(255, 255, 255, .92),
     inset -4px -5px 10px rgba(15, 23, 42, .14),
@@ -5676,7 +5659,7 @@ html.tg-chat-open { overflow: hidden; }
   border-color: color-mix(in srgb, var(--acc, #14b8a6) 28%, transparent);
   background:
     radial-gradient(120% 100% at 20% 0%, color-mix(in srgb, var(--acc, #14b8a6) 16%, transparent) 0%, transparent 58%),
-    linear-gradient(180deg, color-mix(in srgb, var(--acc, #14b8a6) 12%, #1d202b) 0%, color-mix(in srgb, var(--acc, #14b8a6) 6%, #14161e) 100%);
+    linear-gradient(180deg, color-mix(in srgb, var(--acc, #14b8a6) 12%, #221e18) 0%, color-mix(in srgb, var(--acc, #14b8a6) 6%, #171310) 100%);
   box-shadow:
     inset 2px 2px 6px rgba(255, 255, 255, .28),
     inset -5px -6px 12px rgba(0, 0, 0, .72),
@@ -5724,7 +5707,7 @@ html.tg-chat-open { overflow: hidden; }
   border-color: color-mix(in srgb, var(--acc, #10b981) 34%, transparent);
   background:
     radial-gradient(120% 100% at 20% 0%, color-mix(in srgb, var(--acc, #10b981) 15%, transparent) 0%, transparent 58%),
-    linear-gradient(180deg, color-mix(in srgb, var(--acc, #10b981) 12%, #1c202c) 0%, #171a24 100%);
+    linear-gradient(180deg, color-mix(in srgb, var(--acc, #10b981) 12%, #201d18) 0%, #191512 100%);
   box-shadow:
     inset 1.5px 1.5px 4px rgba(255, 255, 255, .2),
     inset -4px -5px 10px rgba(0, 0, 0, .62),
@@ -5751,7 +5734,7 @@ html.tg-chat-open { overflow: hidden; }
   gap: 5px;
   font-size: 10.5px;
   background: transparent !important;
-  color: color-mix(in srgb, var(--acc-deep, #047857) 88%, #0f172a) !important;
+  color: color-mix(in srgb, var(--acc-deep, #047857) 88%, #241d14) !important;
 }
 .dark .tc8-pulse .spatial-subject-chip {
   color: color-mix(in srgb, var(--acc-2, #6ee7b7) 76%, #f8fafc) !important;
@@ -5780,7 +5763,7 @@ html.tg-chat-open { overflow: hidden; }
   border-color: rgba(255, 255, 255, .07);
   background:
     radial-gradient(120% 140% at 16% 0%, color-mix(in srgb, var(--acc, #14b8a6) 9%, transparent) 0%, transparent 58%),
-    linear-gradient(180deg, #1c202c, #171a24);
+    linear-gradient(180deg, #201d18, #191512);
   box-shadow:
     inset 1.5px 1.5px 4px rgba(255, 255, 255, .2),
     inset -4px -5px 10px rgba(0, 0, 0, .58),
@@ -5854,7 +5837,6 @@ html.tg-chat-open { overflow: hidden; }
     linear-gradient(125deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .08) 48%, rgba(255, 255, 255, .22) 100%),
     linear-gradient(180deg, #fff7ed, #ffe4d6);
   backdrop-filter: blur(18px) saturate(165%);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
   box-shadow:
     inset 3px 3px 7px rgba(255, 255, 255, .92),
     inset -4px -5px 10px rgba(190, 65, 14, .16),
@@ -5907,7 +5889,6 @@ html.tg-chat-open { overflow: hidden; }
     color-mix(in srgb, var(--tint) 80%, var(--acc) 20%);
   border: 1px solid color-mix(in srgb, var(--acc) 24%, transparent);
   backdrop-filter: blur(18px) saturate(165%);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .85),
     0 2px 6px -3px color-mix(in srgb, var(--acc) 45%, transparent);
@@ -5916,7 +5897,7 @@ html.tg-chat-open { overflow: hidden; }
   color: var(--acc-2);
   background:
     linear-gradient(125deg, rgba(255, 255, 255, .18) 0%, rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .1) 100%),
-    color-mix(in srgb, var(--acc) 18%, #151821);
+    color-mix(in srgb, var(--acc) 18%, #1b1712);
   border-color: color-mix(in srgb, var(--acc) 36%, transparent);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .1),
