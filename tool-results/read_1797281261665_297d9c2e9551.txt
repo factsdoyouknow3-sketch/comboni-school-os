@@ -1,0 +1,849 @@
+     1→#!/usr/bin/env node
+     2→// zcode-site：ZCode Sites 的命令行客户端（技术方案 4.2、4.3、5.3）。
+     3→// deploy 的输入是 Agent 准备好的 stage 目录，打包与契约检查、以及本地命令 check 在 stage.mjs；其余只和云端交互，不探测项目。
+     4→// 命令、参数、输出和错误码的完整说明只写在 HELP 里（`zcode-site help`），site-deploy skill 引用它，不再重复。
+     5→//
+     6→// 输出契约：成功时 stdout 输出 JSON，退出码 0；deploy 过程中每个阶段和每条日志各输出一行 JSON（--quiet 只输出终态）。
+     7→// 失败时 stderr 输出一行 {"error":{code,message,hint}}，退出码 1=参数或本地文件错误、2=未登录、3=超出额度或限额、4=部署失败或服务端错误。
+     8→//
+     9→// 鉴权（技术方案 5.8）：CLI 不持有任何登录凭证。请求发给 ZCode agent 侧的官方命令端点，端点按
+    10→// session token 认出会话，补上 ZCode 身份头和 X-ZCode-App-Version 后转发给 zcode-server。
+    11→// 端点地址和 token 由 ZCode 注入当前会话的 Bash，在普通终端里运行会按未登录退出：
+    12→//   ZCODE_OFFICIAL_ENDPOINT        端点地址（macOS / Linux 是 UDS 路径，Windows 是命名管道；
+    13→//                                  以 http:// 或 https:// 开头时是 HTTP(S) 基地址，直接用 fetch 请求，供 Z.ai 沙箱等环境使用）
+    14→//   ZCODE_OFFICIAL_ENDPOINT_TOKEN  本会话的 token
+    15→
+    16→import { realpathSync } from "node:fs";
+    17→import { request as httpRequest } from "node:http";
+    18→import { readFile, rm, writeFile } from "node:fs/promises";
+    19→import { basename, join } from "node:path";
+    20→import { pathToFileURL } from "node:url";
+    21→import { parseArgs } from "node:util";
+    22→
+    23→import { apiError, CliError, localError } from "./errors.mjs";
+    24→import { checkStage, packStage } from "./stage.mjs";
+    25→
+    26→const BINDING_FILE = ".zcode-site.json";
+    27→const POLL_INTERVAL_MS = 2000;
+    28→// 服务端兜底清理会把 publishing / verifying 超 10 分钟的部署置为 failed，这里多等一点再放弃。
+    29→const POLL_TIMEOUT_MS = 15 * 60 * 1000;
+    30→const UPLOAD_ATTEMPTS = 3;
+    31→const IN_FLIGHT = new Set(["preparing", "uploading", "publishing", "verifying"]);
+    32→const RESUMABLE = new Set(["preparing", "uploading"]);
+    33→// 统计在服务端 5 秒内没算完时返回 computing，后台继续算；按契约每 3 秒再读，最多约 1 分钟。
+    34→const ANALYTICS_RANGES = ["24h", "7d", "30d"];
+    35→const ANALYTICS_RETRY_MS = 3000;
+    36→const ANALYTICS_ATTEMPTS = 20;
+    37→
+    38→// ---------- 鉴权与 API ----------
+    39→
+    40→const ENDPOINT_ORIGIN = "http://zcode-official-endpoint";
+    41→// 端点自己产生的错误经这个响应头说明类型；network 表示端点连不上 zcode-server。
+    42→const ENDPOINT_ERROR_HEADER = "x-zcode-official-endpoint-error";
+    43→
+    44→function loadEndpoint(env) {
+    45→  const address = env.ZCODE_OFFICIAL_ENDPOINT?.trim();
+    46→  const token = env.ZCODE_OFFICIAL_ENDPOINT_TOKEN?.trim();
+    47→  if (!address || !token) {
+    48→    throw new CliError(
+    49→      "UNAUTHENTICATED",
+    50→      "Sites credentials are not available",
+    51→      "Run zcode-site from a session that provides Sites credentials (in ZCode, the Sites plugin must be enabled); ask the user to sign in again or start a new session, then retry.",
+    52→      2,
+    53→    );
+    54→  }
+    55→  return { address, token };
+    56→}
+    57→
+    58→// 经 UDS / 命名管道发 HTTP 请求，返回标准 Response，和 fetch 同形状（测试注入 fetchImpl 替换它）。
+    59→// 端点是 http(s) 地址时改用全局 fetch，把 url 里的路径和 query 接到端点基地址后面；
+    60→// Buffer 请求体由 fetch 按长度带 Content-Length，不会变成 chunked（服务端要求它等于 artifactSize）。
+    61→export function createEndpointFetch(address) {
+    62→  if (/^https?:\/\//i.test(address)) {
+    63→    const base = address.replace(/\/+$/, "");
+    64→    return (url, init = {}) => {
+    65→      const { pathname, search } = new URL(url);
+    66→      return fetch(base + pathname + search, init);
+    67→    };
+    68→  }
+    69→  return (url, init = {}) =>
+    70→    new Promise((resolve, reject) => {
+    71→      const { pathname, search } = new URL(url);
+    72→      const headers = { ...init.headers };
+    73→      if (init.body !== undefined) headers["Content-Length"] = String(Buffer.byteLength(init.body));
+    74→      const req = httpRequest(
+    75→        { socketPath: address, path: pathname + search, method: init.method ?? "GET", headers },
+    76→        (res) => {
+    77→          const chunks = [];
+    78→          res.on("data", (chunk) => chunks.push(chunk));
+    79→          res.on("error", reject);
+    80→          res.on("aborted", () =>
+    81→            reject(new Error("the connection was closed before the response ended")),
+    82→          );
+    83→          res.on("end", () => {
+    84→            if (!res.complete)
+    85→              return reject(new Error("the connection was closed before the response ended"));
+    86→            const responseHeaders = new Headers();
+    87→            for (const [name, value] of Object.entries(res.headers)) {
+    88→              if (value !== undefined)
+    89→                responseHeaders.set(name, Array.isArray(value) ? value.join(", ") : value);
+    90→            }
+    91→            const status = res.statusCode ?? 502;
+    92→            const nullBody = status === 204 || status === 205 || status === 304;
+    93→            resolve(
+    94→              new Response(nullBody ? null : Buffer.concat(chunks), {
+    95→                status,
+    96→                headers: responseHeaders,
+    97→              }),
+    98→            );
+    99→          });
+   100→        },
+   101→      );
+   102→      req.on("error", reject);
+   103→      req.end(init.body);
+   104→    });
+   105→}
+   106→
+   107→function createClient(endpoint, fetchImpl) {
+   108→  // body 是 JSON 对象；Buffer 原样作为请求体发送（产物包），按长度带上 Content-Length。
+   109→  async function call(method, path, body) {
+   110→    const headers = { Authorization: `Bearer ${endpoint.token}` };
+   111→    const raw = Buffer.isBuffer(body);
+   112→    if (body !== undefined) headers["Content-Type"] = raw ? "application/gzip" : "application/json";
+   113→    let res;
+   114→    try {
+   115→      res = await fetchImpl(ENDPOINT_ORIGIN + path, {
+   116→        method,
+   117→        headers,
+   118→        body: body === undefined || raw ? body : JSON.stringify(body),
+   119→      });
+   120→    } catch (err) {
+   121→      throw new CliError(
+   122→        "NETWORK_ERROR",
+   123→        `Cannot reach the Sites API: ${err.message}`,
+   124→        "Check the network connection to ZCode and retry.",
+   125→        4,
+   126→      );
+   127→    }
+   128→    if (res.headers.get(ENDPOINT_ERROR_HEADER) === "network") {
+   129→      throw new CliError(
+   130→        "NETWORK_ERROR",
+   131→        "ZCode cannot reach the Sites API",
+   132→        "Check the network connection and retry.",
+   133→        4,
+   134→      );
+   135→    }
+   136→    const text = await res.text();
+   137→    let parsed;
+   138→    try {
+   139→      parsed = text ? JSON.parse(text) : undefined;
+   140→    } catch {
+   141→      parsed = undefined;
+   142→    }
+   143→    if (!res.ok || parsed?.code !== 0) throw apiError(res.status, parsed);
+   144→    return parsed.data;
+   145→  }
+   146→  return {
+   147→    listSites: (cursor) =>
+   148→      call(
+   149→        "GET",
+   150→        `/api/v1/sites?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
+   151→      ),
+   152→    // domainPrefix 不传时服务端按 name 规范化（openapi createSite）。
+   153→    createSite: (name, domainPrefix) =>
+   154→      call("POST", "/api/v1/sites", domainPrefix === undefined ? { name } : { name, domainPrefix }),
+   155→    getSite: (id) => call("GET", `/api/v1/sites/${id}`),
+   156→    updateSite: (id, patch) => call("PATCH", `/api/v1/sites/${id}`, patch),
+   157→    createDeployment: (siteId, artifactSize) =>
+   158→      call("POST", `/api/v1/sites/${siteId}/deployments`, { artifactSize }),
+   159→    getDeployment: (siteId, id) => call("GET", `/api/v1/sites/${siteId}/deployments/${id}`),
+   160→    uploadPackage: (siteId, id, body) =>
+   161→      call("PUT", `/api/v1/sites/${siteId}/deployments/${id}/package`, body),
+   162→    logs: (siteId, id, offset) =>
+   163→      call("GET", `/api/v1/sites/${siteId}/deployments/${id}/logs?offset=${offset}`),
+   164→    usage: () => call("GET", "/api/v1/sites/usage"),
+   165→    analytics: (siteId, range) =>
+   166→      call("GET", `/api/v1/sites/${siteId}/analytics?range=${encodeURIComponent(range)}`),
+   167→    deleteSite: (id) => call("DELETE", `/api/v1/sites/${id}`),
+   168→  };
+   169→}
+   170→
+   171→// ---------- 站点绑定（技术方案 4.3） ----------
+   172→
+   173→async function readBinding(cwd) {
+   174→  let text;
+   175→  try {
+   176→    text = await readFile(join(cwd, BINDING_FILE), "utf8");
+   177→  } catch (err) {
+   178→    if (err.code === "ENOENT") return undefined;
+   179→    throw err;
+   180→  }
+   181→  try {
+   182→    const b = JSON.parse(text);
+   183→    if (typeof b.siteId === "string" && b.siteId) return b;
+   184→  } catch {
+   185→    // 落到下面统一报错
+   186→  }
+   187→  throw localError(
+   188→    "INVALID_BINDING",
+   189→    `${BINDING_FILE} is not valid`,
+   190→    `Fix or delete ${BINDING_FILE}, or pass --site <id>.`,
+   191→  );
+   192→}
+   193→
+   194→async function writeBinding(cwd, site) {
+   195→  await writeFile(
+   196→    join(cwd, BINDING_FILE),
+   197→    `${JSON.stringify({ siteId: site.id, domainLabel: site.domainLabel }, null, 2)}\n`,
+   198→  );
+   199→}
+   200→
+   201→async function allSites(client) {
+   202→  const items = [];
+   203→  let cursor;
+   204→  do {
+   205→    const page = await client.listSites(cursor);
+   206→    items.push(...page.items);
+   207→    cursor = page.nextCursor;
+   208→  } while (cursor);
+   209→  return items;
+   210→}
+   211→
+   212→function candidates(sites) {
+   213→  return sites.map((s) => ({ id: s.id, name: s.name, url: s.url, status: s.status }));
+   214→}
+   215→
+   216→// resolveSite 的规则：--site > 绑定文件 > 账户下没有站点时（只限 deploy）新建；已有站点时报错并给出候选，不按名字匹配，也不自动新建。
+   217→async function resolveSite(ctx, { allowCreate }) {
+   218→  const { client, cwd, opts } = ctx;
+   219→  if (opts.site) return { site: await client.getSite(opts.site), bound: false };
+   220→  const binding = await readBinding(cwd);
+   221→  if (binding) return { site: await client.getSite(binding.siteId), bound: true };
+   222→  if (allowCreate && opts.new)
+   223→    return {
+   224→      site: await client.createSite(siteName(ctx), opts.prefix),
+   225→      bound: false,
+   226→      created: true,
+   227→    };
+   228→  const sites = await allSites(client);
+   229→  if (allowCreate && sites.length === 0)
+   230→    return {
+   231→      site: await client.createSite(siteName(ctx), opts.prefix),
+   232→      bound: false,
+   233→      created: true,
+   234→    };
+   235→  throw new CliError(
+   236→    "SITE_NOT_SELECTED",
+   237→    sites.length ? "This project is not linked to a site" : "You have no sites yet",
+   238→    allowCreate
+   239→      ? "Ask the user which site to update, then retry with --site <id>, or with --new to create a new site."
+   240→      : "Pass --site <id>, or deploy first.",
+   241→    1,
+   242→    { candidates: candidates(sites) },
+   243→  );
+   244→}
+   245→
+   246→function siteName(ctx) {
+   247→  return (ctx.opts.name ?? basename(ctx.cwd)).trim() || "site";
+   248→}
+   249→
+   250→// normalizePrefix 与服务端 site.NormalizePrefix 同一规则（技术方案 5.4），只用来提前告诉 Agent 实际会得到的前缀；
+   251→// 发给服务端的仍是原值，以服务端规范化的结果为准。
+   252→export function normalizePrefix(prefix) {
+   253→  let s = prefix
+   254→    .toLowerCase()
+   255→    .replace(/[^a-z0-9]+/g, "-")
+   256→    .replace(/^-+|-+$/g, "");
+   257→  if (s.length > 30) s = s.slice(0, 30).replace(/-+$/, "");
+   258→  return s.length < 4 ? "site" : s;
+   259→}
+   260→
+   261→// --prefix 只在本次新建站点时生效；不合规时提示规范化结果，但不拦截，交给服务端兜底。
+   262→// 前缀（没有 --prefix 时是名称）没有通过服务端机审时，服务端换成 site，按返回的 domainLabel 提示（契约 0.15.0）。
+   263→function prefixNotice(opts, created, site) {
+   264→  if (!created)
+   265→    return opts.prefix === undefined
+   266→      ? undefined
+   267→      : "--prefix is ignored: the site already exists. Change its domain with `zcode-site prefix <prefix>`.";
+   268→  const expected = normalizePrefix(opts.prefix ?? site.name);
+   269→  if (expected !== "site" && !site.domainLabel.startsWith(`${expected}-`))
+   270→    return `The domain prefix ${JSON.stringify(expected)} did not pass content review, so the server used "site": the domain is ${site.url}. Change it with \`zcode-site prefix <prefix>\`.`;
+   271→  if (opts.prefix === undefined) return undefined;
+   272→  const normalized = expected;
+   273→  if (normalized === opts.prefix) return undefined;
+   274→  return normalized === "site"
+   275→    ? `--prefix ${JSON.stringify(opts.prefix)} has fewer than 4 usable [a-z0-9-] characters; the server falls back to "site".`
+   276→    : `--prefix ${JSON.stringify(opts.prefix)} is normalized to ${JSON.stringify(normalized)}.`;
+   277→}
+   278→
+   279→// ---------- deploy ----------
+   280→
+   281→async function deploy(ctx, stageDir) {
+   282→  const { client, out, opts } = ctx;
+   283→  if (!stageDir)
+   284→    throw localError(
+   285→      "MISSING_STAGE",
+   286→      "Missing stage directory",
+   287→      "Usage: zcode-site deploy <stage-dir> [--new | --site <id>]",
+   288→    );
+   289→  if (opts.site && opts.new)
+   290→    throw localError(
+   291→      "INVALID_ARGS",
+   292→      "--site and --new cannot be used together",
+   293→      "Pass only one of them.",
+   294→    );
+   295→  // 先打包再选站点：契约检查不过时不建站、不建部署。
+   296→  const packed = await packStage(stageDir, {
+   297→    cwd: ctx.cwd,
+   298→    allowForeignBinaries: opts["allow-foreign-binaries"],
+   299→  });
+   300→  if (packed.error)
+   301→    throw localError(packed.error, packed.message, "Pass the stage directory that holds start.sh.");
+   302→  if (packed.problems)
+   303→    throw new CliError(
+   304→      "PACKAGE_CHECK_FAILED",
+   305→      `The stage does not meet the package contract:\n${packed.problems.map((p) => `  - ${p}`).join("\n")}`,
+   306→      "Fix every listed problem in the stage (see the site-deploy skill references), then deploy again.",
+   307→      1,
+   308→      { problems: packed.problems },
+   309→    );
+   310→  out.event({ event: "packed", ...packed.result });
+   311→  for (const message of packed.warnings) out.event({ event: "warning", message });
+   312→
+   313→  const { site, bound, created } = await resolveSite(ctx, { allowCreate: true });
+   314→  if (!bound) await writeBinding(ctx.cwd, site);
+   315→  if (created) out.event({ event: "site_created", siteId: site.id, url: site.url });
+   316→  // 已绑定时 --new 不生效：首次部署统一带 --new，后续部署即使误带也只会更新已绑定的站点，不会重复建站。
+   317→  if (bound && opts.new)
+   318→    out.event({
+   319→      event: "warning",
+   320→      message: `--new is ignored: this project is linked to site ${site.id} (${BINDING_FILE}).`,
+   321→    });
+   322→  const notice = prefixNotice(opts, created, site);
+   323→  if (notice) out.event({ event: "warning", message: notice });
+   324→
+   325→  const deployment = await startDeployment(client, site.id, packed.body.length);
+   326→  out.event({
+   327→    event: "deployment_started",
+   328→    siteId: site.id,
+   329→    deploymentId: deployment.id,
+   330→    resumed: deployment.resumed,
+   331→  });
+   332→
+   333→  await uploadPackage(ctx, site.id, deployment.id, packed.body);
+   334→
+   335→  const final = await watch(ctx, site.id, deployment.id);
+   336→  const result = {
+   337→    siteId: site.id,
+   338→    deploymentId: final.id,
+   339→    status: final.status,
+   340→    url: site.url,
+   341→    failure: final.failure,
+   342→  };
+   343→  if (final.status !== "success") {
+   344→    throw new CliError(
+   345→      final.failure?.code ?? "DEPLOYMENT_FAILED",
+   346→      `Deployment failed at ${final.failure?.stage ?? "unknown"}: ${final.failure?.message ?? final.status}`,
+   347→      deployHint(final.failure?.code),
+   348→      4,
+   349→      result,
+   350→    );
+   351→  }
+   352→  return result;
+   353→}
+   354→
+   355→// 同一用户同时只能有一个进行中的部署。3610 指向本站点、且还没开始发布时，多半是上一次请求成功了但响应丢了，直接续传（技术方案 5.3）。
+   356→async function startDeployment(client, siteId, size) {
+   357→  try {
+   358→    return { ...(await client.createDeployment(siteId, size)), resumed: false };
+   359→  } catch (err) {
+   360→    const p = err.data?.inProgress;
+   361→    if (err.code === 3610 && p && p.siteId === siteId && RESUMABLE.has(p.status)) {
+   362→      const d = await client.getDeployment(siteId, p.deploymentId);
+   363→      if (d.artifactSize === size) return { ...d, resumed: true };
+   364→    }
+   365→    if (err.code === 3610 && p)
+   366→      err.hint = `Deployment ${p.deploymentId} of site ${p.siteId} is ${p.status}. Wait for it to finish, then retry.`;
+   367→    throw err;
+   368→  }
+   369→}
+   370→
+   371→// 包经 zcode-server 转发给控制面，由控制面写 OSS 并进入 publishing（openapi uploadPackage），CLI 不直接访问 OSS。
+   372→// 断网或 3604（传输中断、长度不符）时用同一个请求整包重传；3603 说明上一次其实已经传完、只是响应丢了，直接进入轮询。
+   373→async function uploadPackage(ctx, siteId, deploymentId, body) {
+   374→  const { client, out } = ctx;
+   375→  for (let attempt = 1; ; attempt++) {
+   376→    out.event({ event: "uploading", attempt, bytes: body.length });
+   377→    try {
+   378→      return await client.uploadPackage(siteId, deploymentId, body);
+   379→    } catch (err) {
+   380→      if (err.code === 3603) {
+   381→        const d = await client.getDeployment(siteId, deploymentId);
+   382→        if (!RESUMABLE.has(d.status)) return d;
+   383→        throw err;
+   384→      }
+   385→      const retryable = err.code === 3604 || err.code === "NETWORK_ERROR";
+   386→      if (!retryable || attempt >= UPLOAD_ATTEMPTS) throw err;
+   387→    }
+   388→  }
+   389→}
+   390→
+   391→async function watch(ctx, siteId, deploymentId) {
+   392→  const { client, out, sleep, now } = ctx;
+   393→  const deadline = now() + POLL_TIMEOUT_MS;
+   394→  let offset = 0;
+   395→  let lastStatus;
+   396→  const drainLogs = async () => {
+   397→    const logs = await client.logs(siteId, deploymentId, offset);
+   398→    for (const e of logs.entries)
+   399→      out.event({ event: "log", stage: e.stage, level: e.level, message: e.message, ts: e.ts });
+   400→    offset = logs.nextOffset;
+   401→  };
+   402→  for (;;) {
+   403→    const d = await client.getDeployment(siteId, deploymentId);
+   404→    // 先读状态再读日志：状态已到终态时，这一轮读到的日志一定是全部。
+   405→    await drainLogs();
+   406→    if (d.status !== lastStatus) {
+   407→      out.event({ event: "status", status: d.status });
+   408→      lastStatus = d.status;
+   409→    }
+   410→    if (!IN_FLIGHT.has(d.status)) return d;
+   411→    if (now() > deadline) {
+   412→      throw new CliError(
+   413→        "WATCH_TIMEOUT",
+   414→        "Timed out waiting for the deployment to finish",
+   415→        `It is still ${d.status}; check later with \`zcode-site status --site ${siteId}\`.`,
+   416→        4,
+   417→        { siteId, deploymentId },
+   418→      );
+   419→    }
+   420→    await sleep(POLL_INTERVAL_MS);
+   421→  }
+   422→}
+   423→
+   424→function deployHint(code) {
+   425→  switch (code) {
+   426→    case "PACKAGE_INVALID":
+   427→      return "Fix the stage as described in the message (see the site-deploy skill's packaging reference) and deploy again.";
+   428→    case "WARMUP_FAILED":
+   429→      return "start.sh did not answer GET / on 0.0.0.0:3000 with a status below 500 in time. Read `zcode-site logs <deploymentId>`, run `zcode-site check <stage-dir>`, fix it and deploy again.";
+   430→    case "UPLOAD_TIMEOUT":
+   431→      return "The upload did not finish in time. Run `zcode-site deploy` again.";
+   432→    default:
+   433→      return "Run `zcode-site logs <deploymentId>` for details, then retry. The previous live version keeps serving.";
+   434→  }
+   435→}
+   436→
+   437→// ---------- 其他命令 ----------
+   438→
+   439→function summarize(site) {
+   440→  return {
+   441→    id: site.id,
+   442→    name: site.name,
+   443→    url: site.url,
+   444→    status: site.status,
+   445→    ...(site.offlineReason && { offlineReason: site.offlineReason }),
+   446→    region: site.region,
+   447→    badgeHidden: site.badgeHidden,
+   448→    badgeVisible: site.badgeVisible,
+   449→    multiInstance: site.multiInstance,
+   450→    currentDeployment: site.currentDeployment && pickDeployment(site.currentDeployment),
+   451→    latestDeployment: site.latestDeployment && pickDeployment(site.latestDeployment),
+   452→  };
+   453→}
+   454→
+   455→function pickDeployment(d) {
+   456→  return {
+   457→    id: d.id,
+   458→    status: d.status,
+   459→    createdAt: d.createdAt,
+   460→    finishedAt: d.finishedAt,
+   461→    failure: d.failure,
+   462→  };
+   463→}
+   464→
+   465→async function logsCommand(ctx, deploymentId) {
+   466→  if (!deploymentId)
+   467→    throw localError(
+   468→      "MISSING_DEPLOYMENT",
+   469→      "Missing deployment id",
+   470→      "Usage: zcode-site logs <deploymentId> [--site <id>] [--offset <n>]",
+   471→    );
+   472→  const { site } = await resolveSite(ctx, { allowCreate: false });
+   473→  const offset = ctx.opts.offset === undefined ? 0 : Number(ctx.opts.offset);
+   474→  if (!Number.isInteger(offset) || offset < 0)
+   475→    throw localError(
+   476→      "INVALID_ARGS",
+   477→      "--offset must be a non-negative integer",
+   478→      "Pass the nextOffset from the previous call.",
+   479→    );
+   480→  return ctx.client.logs(site.id, deploymentId, offset);
+   481→}
+   482→
+   483→async function setStatus(ctx, status) {
+   484→  const { site } = await resolveSite(ctx, { allowCreate: false });
+   485→  return summarize(await ctx.client.updateSite(site.id, { status }));
+   486→}
+   487→
+   488→async function setBadge(ctx, action) {
+   489→  if (action !== "hide" && action !== "show")
+   490→    throw localError(
+   491→      "INVALID_ARGS",
+   492→      "Expected hide or show",
+   493→      "Usage: zcode-site badge hide|show [--site <id>]",
+   494→    );
+   495→  const { site } = await resolveSite(ctx, { allowCreate: false });
+   496→  return summarize(await ctx.client.updateSite(site.id, { badgeHidden: action === "hide" }));
+   497→}
+   498→
+   499→// 实例模式（契约 Site.multiInstance）：single 是默认，所有请求进同一个实例；multi 让请求分到多个实例。
+   500→async function setInstance(ctx, mode) {
+   501→  if (mode !== "single" && mode !== "multi")
+   502→    throw localError(
+   503→      "INVALID_ARGS",
+   504→      "Expected single or multi",
+   505→      "Usage: zcode-site instance single|multi [--site <id>]",
+   506→    );
+   507→  const { site } = await resolveSite(ctx, { allowCreate: false });
+   508→  return summarize(await ctx.client.updateSite(site.id, { multiInstance: mode === "multi" }));
+   509→}
+   510→
+   511→async function rename(ctx, name) {
+   512→  if (!name?.trim())
+   513→    throw localError(
+   514→      "MISSING_NAME",
+   515→      "Missing site name",
+   516→      "Usage: zcode-site rename [--site <id>] <name>",
+   517→    );
+   518→  const { site } = await resolveSite(ctx, { allowCreate: false });
+   519→  return summarize(await ctx.client.updateSite(site.id, { name: name.trim() }));
+   520→}
+   521→
+   522→async function analyticsCommand(ctx) {
+   523→  const range = ctx.opts.range ?? "7d";
+   524→  if (!ANALYTICS_RANGES.includes(range))
+   525→    throw localError(
+   526→      "INVALID_ARGS",
+   527→      "--range must be 24h, 7d or 30d",
+   528→      "Usage: zcode-site analytics [--site <id>] [--range 24h|7d|30d]",
+   529→    );
+   530→  const { site } = await resolveSite(ctx, { allowCreate: false });
+   531→  for (let attempt = 1; ; attempt++) {
+   532→    const result = await ctx.client.analytics(site.id, range);
+   533→    if (result.status !== "computing") return { siteId: site.id, url: site.url, ...result };
+   534→    if (attempt >= ANALYTICS_ATTEMPTS)
+   535→      throw new CliError(
+   536→        "ANALYTICS_PENDING",
+   537→        "The analytics are still being computed",
+   538→        "Run the same command again in a minute.",
+   539→        4,
+   540→        { siteId: site.id, range },
+   541→      );
+   542→    await ctx.sleep(ANALYTICS_RETRY_MS);
+   543→  }
+   544→}
+   545→
+   546→// 改域名前缀：服务端规范化后生成新的 {前缀}-{4 位随机}，旧地址立即失效，统计从零开始（契约 updateSite）。
+   547→// 改前缀时服务端不兜底：规范化后不足 4 位直接报错，这里提前拦截，省一次请求。
+   548→async function changePrefix(ctx, prefix) {
+   549→  if (!prefix?.trim())
+   550→    throw localError(
+   551→      "MISSING_PREFIX",
+   552→      "Missing domain prefix",
+   553→      "Usage: zcode-site prefix <prefix> [--site <id>]",
+   554→    );
+   555→  const normalized = normalizePrefix(prefix);
+   556→  if (normalized === "site" && !/^site$/i.test(prefix.trim()))
+   557→    throw localError(
+   558→      "INVALID_ARGS",
+   559→      "The prefix has fewer than 4 usable characters",
+   560→      "Use 4-30 lowercase letters, digits and -.",
+   561→    );
+   562→  const { site, bound } = await resolveSite(ctx, { allowCreate: false });
+   563→  const updated = await ctx.client.updateSite(site.id, { domainPrefix: prefix.trim() });
+   564→  if (bound) await writeBinding(ctx.cwd, updated);
+   565→  return { ...summarize(updated), previousUrl: site.url };
+   566→}
+   567→
+   568→// 删除不可恢复，只接受显式的 --site，不按绑定文件猜目标；删掉的是本项目绑定的站点时一并删除绑定文件。
+   569→async function deleteCommand(ctx) {
+   570→  const id = ctx.opts.site;
+   571→  if (!id)
+   572→    throw localError(
+   573→      "MISSING_SITE",
+   574→      "delete needs --site <id>",
+   575→      "Confirm with the user which site to delete, then pass --site <id>.",
+   576→    );
+   577→  await ctx.client.deleteSite(id);
+   578→  let unlinked = false;
+   579→  const binding = await readBinding(ctx.cwd).catch(() => undefined);
+   580→  if (binding?.siteId === id) {
+   581→    await rm(join(ctx.cwd, BINDING_FILE), { force: true });
+   582→    unlinked = true;
+   583→  }
+   584→  return { siteId: id, deleted: true, unlinked };
+   585→}
+   586→
+   587→const HELP = `zcode-site: deploy and manage ZCode Sites. Run it from the project root.
+   588→
+   589→Output
+   590→  stdout: JSON, one object per line. deploy prints progress events first; the last line is the result.
+   591→  stderr on failure: one line {"error":{"code","message","hint","data"?}}. Follow hint.
+   592→
+   593→Exit codes
+   594→  0  success
+   595→  1  bad arguments, a local file or stage problem, or SITE_NOT_SELECTED
+   596→  2  Sites credentials missing or rejected (not signed in, sign-in expired, or no credentials in this session)
+   597→  3  quota, rate or size limit, or another deployment in progress
+   598→  4  the deployment failed, or a server error
+   599→
+   600→Local command (no sign-in, nothing is uploaded)
+   601→  check <stage-dir> [--port <n>]
+   602→      Run "bash start.sh" in the stage with PORT (default 13000) and a temporary DATA_DIR, wait
+   603→      up to 90 s for GET / below 500, then stop it.
+   604→      Result: {status: "live", httpStatus, log} - the site should answer 200.
+   605→              {status: "skipped", reason} - the stage can't run on this machine (Linux binaries on
+   606→              macOS/Windows, or no bash); run the app from its normal local environment instead.
+   607→      START_FAILED: data {reason, httpStatus?, log}.
+   608→
+   609→Site commands
+   610→  deploy <stage-dir> [--new | --site <id>] [--name <name>] [--prefix <prefix>]
+   611→         [--allow-foreign-binaries] [--quiet]
+   612→      Pack the stage directory (its root becomes /app) and publish it. Packing runs first and
+   613→      checks the package contract: root start.sh with LF line endings, size, file count, path
+   614→      depth, reserved /.__zcode/, broken symlinks, .env files, dependencies present, and every
+   615→      native binary linux x86-64. It skips .git, .DS_Store, __pycache__ and .zcode-site.json.
+   616→      PACKAGE_CHECK_FAILED (exit 1): data.problems lists everything to fix; nothing was created
+   617→      or uploaded. Fix all of them, then deploy again.
+   618→      --allow-foreign-binaries: accept non-linux binaries; only after confirming each listed file
+   619→                is never loaded at runtime (e.g. prebuilt binaries for other platforms next to
+   620→                the linux-x64 one).
+   621→      Target site: --site <id>, else the site in .zcode-site.json, else with --new a new site.
+   622→      A new site is linked by writing .zcode-site.json; keep it and don't put it in the stage.
+   623→      --new is ignored (with a warning) when the project is already linked.
+   624→      Without --new or --site on an unlinked project: SITE_NOT_SELECTED if the account has sites,
+   625→      data.candidates [{id, name, url, status}]; ask the user, never pick one yourself.
+   626→      --name    display name of a new site, any language (default: directory name). A name that
+   627→                fails the server's content review gets 3611 and nothing is created.
+   628→      --prefix  domain prefix of a new site: 4-30 chars, lowercase a-z 0-9 and -. The domain is
+   629→                {prefix}-{4 random chars}. The server lowercases it, turns other characters into
+   630→                -, cuts it to 30 and falls back to "site" below 4 or when the prefix fails content
+   631→                review; a warning event says so.
+   632→                Ignored for an existing site; change its domain with \`prefix\`.
+   633→      --quiet   print only the result.
+   634→      Events: {event: "packed", packageBytes, unpackedBytes, files, linuxBinaries}, then
+   635→              {event: "site_created" | "warning" | "deployment_started" | "uploading" | "log" | "status", ...}
+   636→      Result: {siteId, deploymentId, status: "success", url}
+   637→      Failure (exit 4): code is the failed stage reason, data has {siteId, deploymentId, failure}.
+   638→        PACKAGE_INVALID  server preflight rejected the package; message names the file.
+   639→        WARMUP_FAILED    GET / got no answer below 500 within 90 s; read logs, run check.
+   640→        UPLOAD_TIMEOUT   deploy again.
+   641→        PUBLISH_FAILED, PUBLISH_TIMEOUT, INTERNAL  platform side; retry later.
+   642→      The previous live version keeps serving after a failed deployment.
+   643→  status [--site <id>]
+   644→      Result: {id, name, url, status, offlineReason?, region, badgeHidden, badgeVisible, multiInstance,
+   645→      currentDeployment, latestDeployment} (deployments: {id, status, createdAt, finishedAt, failure}).
+   646→      status: pending = never deployed successfully, the URL shows nothing yet; online = the URL
+   647→              serves currentDeployment; offline = taken offline. offlineReason review_rejected means
+   648→              content review rejected the live version and took the site offline: online gets 3612,
+   649→              change the content and deploy again. A redeploy keeps the site online
+   650→              on the old version. Deployment progress is latestDeployment.status: preparing,
+   651→              uploading, publishing or verifying means still running (it ends within about 10
+   652→              minutes) - wait and check again, don't redeploy.
+   653→  logs <deploymentId> [--site <id>] [--offset <n>]
+   654→      Result: {entries: [{stage, level, message, ts}], nextOffset}; pass nextOffset to read on.
+   655→  offline [--site <id>]   take the site offline; domain and records are kept. Result: as status.
+   656→  online [--site <id>]    bring it back; a site never deployed successfully stays pending, and one whose
+   657→          live version was rejected by content review gets 3612. Result: as status.
+   658→  rename [--site <id>] <name>   change the display name only; 3611 if it fails content review.
+   659→          Result: as status.
+   660→  badge hide|show [--site <id>]   hide or show the "ZCode" badge on the site. Only paid plans can
+   661→          hide it (usage.badgeRemovable); free plans get 3608. badgeHidden is the user's choice,
+   662→          badgeVisible whether the badge actually shows. Result: as status.
+   663→  instance single|multi [--site <id>]   single (default): all requests go to one instance, so
+   664→          memory and $DATA_DIR are shared by every request; at most 200 in flight, more get 429.
+   665→          multi: requests spread over several instances, nothing in memory or $DATA_DIR is shared;
+   666→          for stateless sites with heavy traffic. Takes effect without a redeploy (another region
+   667→          within 30 s). Result: as status (multiInstance).
+   668→  prefix <prefix> [--site <id>]   change the domain to {prefix}-{4 new random chars}. The prefix is
+   669→          normalized like --prefix but never falls back: fewer than 4 usable characters is an error,
+   670→          and a prefix that fails content review gets 3614. The old address stops working at once
+   671→          (no redirect) and may go to another site; visit analytics start over. Confirm with the
+   672→          user first. Updates .zcode-site.json. Result: as status, plus previousUrl.
+   673→  delete --site <id>   permanently delete the site: its address returns 404 at once and it can't
+   674→          be restored; this month's traffic and requests are not refunded. Needs an explicit
+   675→          --site; confirm with the user first. 3610 while a deployment is in progress. Removes
+   676→          .zcode-site.json when it points to this site.
+   677→          Result: {siteId, deleted: true, unlinked}.
+   678→  analytics [--site <id>] [--range 24h|7d|30d]   visit analytics (default 7d), from browsers that
+   679→          ran the page; bots excluded, a few minutes of delay. Waits up to about a minute while
+   680→          the server computes them (ANALYTICS_PENDING after that, retry later); 3613 = retry later.
+   681→          Result: {siteId, url, status: "ready", range, generatedAt, partial, summary: {pv, uv,
+   682→          avgDurationSeconds, bounceRate}, series: [{start, pv, uv}], pages, referrers, devices,
+   683→          regions: [{key, pv, share}]}. summary and the lists are null when there were no visits;
+   684→          a referrer key "" is direct or unknown. Counting restarts when the prefix changes.
+   685→  list    Result: {sites: [{id, name, url, status}]}
+   686→  usage   Account traffic, requests and storage against the plan; canDeploy and exceededReasons.
+   687→  help    this text.
+   688→
+   689→Commands without --site use the site in .zcode-site.json. Numeric error codes come from the Sites
+   690→API (e.g. 3605 quota exceeded, 3610 another deployment in progress); their hint says what to do.`;
+   691→
+   692→// ---------- 入口 ----------
+   693→
+   694→export async function main(
+   695→  argv,
+   696→  {
+   697→    env = process.env,
+   698→    cwd = process.cwd(),
+   699→    fetchImpl,
+   700→    stdout = process.stdout,
+   701→    stderr = process.stderr,
+   702→    sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
+   703→    now = Date.now,
+   704→  } = {},
+   705→) {
+   706→  let parsed;
+   707→  try {
+   708→    parsed = parseArgs({
+   709→      args: argv,
+   710→      allowPositionals: true,
+   711→      options: {
+   712→        site: { type: "string" },
+   713→        new: { type: "boolean" },
+   714→        name: { type: "string" },
+   715→        prefix: { type: "string" },
+   716→        offset: { type: "string" },
+   717→        range: { type: "string" },
+   718→        port: { type: "string" },
+   719→        "allow-foreign-binaries": { type: "boolean" },
+   720→        quiet: { type: "boolean" },
+   721→        help: { type: "boolean", short: "h" },
+   722→      },
+   723→    });
+   724→  } catch (err) {
+   725→    return fail(stderr, localError("INVALID_ARGS", err.message, "Run `zcode-site help`."));
+   726→  }
+   727→  const [command, ...args] = parsed.positionals;
+   728→  if (!command || command === "help" || parsed.values.help) {
+   729→    stdout.write(`${HELP}\n`);
+   730→    return command || parsed.values.help ? 0 : 1;
+   731→  }
+   732→  if (command === "check") {
+   733→    try {
+   734→      const result = await check(cwd, args, parsed.values);
+   735→      stdout.write(`${JSON.stringify(result)}\n`);
+   736→      return 0;
+   737→    } catch (err) {
+   738→      return fail(stderr, err instanceof CliError ? err : internalError(err));
+   739→    }
+   740→  }
+   741→  const quiet = parsed.values.quiet;
+   742→  const out = { event: (e) => quiet || stdout.write(`${JSON.stringify(e)}\n`) };
+   743→  try {
+   744→    const endpoint = loadEndpoint(env);
+   745→    const client = createClient(endpoint, fetchImpl ?? createEndpointFetch(endpoint.address));
+   746→    const ctx = { client, cwd, opts: parsed.values, out, sleep, now };
+   747→    let result;
+   748→    switch (command) {
+   749→      case "deploy":
+   750→        result = await deploy(ctx, args[0]);
+   751→        break;
+   752→      case "status":
+   753→        result = summarize((await resolveSite(ctx, { allowCreate: false })).site);
+   754→        break;
+   755→      case "logs":
+   756→        result = await logsCommand(ctx, args[0]);
+   757→        break;
+   758→      case "offline":
+   759→        result = await setStatus(ctx, "offline");
+   760→        break;
+   761→      case "online":
+   762→        result = await setStatus(ctx, "online");
+   763→        break;
+   764→      case "usage":
+   765→        result = await client.usage();
+   766→        break;
+   767→      case "list":
+   768→        result = { sites: candidates(await allSites(client)) };
+   769→        break;
+   770→      case "rename":
+   771→        result = await rename(ctx, args.join(" "));
+   772→        break;
+   773→      case "badge":
+   774→        result = await setBadge(ctx, args[0]);
+   775→        break;
+   776→      case "instance":
+   777→        result = await setInstance(ctx, args[0]);
+   778→        break;
+   779→      case "analytics":
+   780→        result = await analyticsCommand(ctx);
+   781→        break;
+   782→      case "prefix":
+   783→        result = await changePrefix(ctx, args.join(" "));
+   784→        break;
+   785→      case "delete":
+   786→        result = await deleteCommand(ctx);
+   787→        break;
+   788→      default:
+   789→        throw localError(
+   790→          "UNKNOWN_COMMAND",
+   791→          `Unknown command: ${command}`,
+   792→          "Run `zcode-site help`.",
+   793→        );
+   794→    }
+   795→    stdout.write(`${JSON.stringify(result)}\n`);
+   796→    return 0;
+   797→  } catch (err) {
+   798→    return fail(stderr, err instanceof CliError ? err : internalError(err));
+   799→  }
+   800→}
+   801→
+   802→function internalError(err) {
+   803→  return new CliError(
+   804→    "INTERNAL",
+   805→    err.message,
+   806→    "This is a bug in zcode-site; report it with the command you ran.",
+   807→    4,
+   808→  );
+   809→}
+   810→
+   811→async function check(cwd, [stageDir], opts) {
+   812→  if (!stageDir)
+   813→    throw localError(
+   814→      "INVALID_ARGS",
+   815→      "Missing stage directory",
+   816→      "Usage: zcode-site check <stage-dir> [--port <n>]",
+   817→    );
+   818→  const port = opts.port === undefined ? undefined : Number(opts.port);
+   819→  if (port !== undefined && (!Number.isInteger(port) || port < 1 || port > 65535))
+   820→    throw localError("INVALID_ARGS", "--port must be a port number", "Pass e.g. --port 13000.");
+   821→  const checked = await checkStage(stageDir, { cwd, ...(port ? { port } : {}) });
+   822→  if (checked.error)
+   823→    throw localError(
+   824→      checked.error,
+   825→      checked.message,
+   826→      "Pass the stage directory that holds start.sh.",
+   827→    );
+   828→  if (checked.failed)
+   829→    throw new CliError(
+   830→      "START_FAILED",
+   831→      checked.failed.reason,
+   832→      "Read data.log and the site-deploy skill's troubleshooting reference, fix the stage, then check again.",
+   833→      1,
+   834→      checked.failed,
+   835→    );
+   836→  return checked.result;
+   837→}
+   838→
+   839→function fail(stderr, err) {
+   840→  const error = { code: err.code, message: err.message, hint: err.hint };
+   841→  if (err.data !== undefined) error.data = err.data;
+   842→  stderr.write(`${JSON.stringify({ error })}\n`);
+   843→  return err.exitCode;
+   844→}
+   845→
+   846→if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+   847→  process.exitCode = await main(process.argv.slice(2));
+   848→}
+   849→

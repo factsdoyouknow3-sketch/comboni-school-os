@@ -1179,3 +1179,92 @@ LIVE-VERIFIED https://comboni-school-mtg7.zai-ai.site : root 200 BUILD_ID match;
 section-results 200 (dynamic data intact); CSS chunk BYTE-MATCH live↔stage; VLM live certification
 LIGHT 9.5/10 + DARK 9.5/10 — all 7 items PASS both modes (only note: "Made in Z.ai" platform badge near
 nav = platform chrome, hide requires paid plan, error 3608).
+
+## v7.7 (ULTRA-DETAILED 11/10 MATERIAL REFINEMENT) — DEPLOYED + LIVE-VERIFIED 2026-12-15 ~02:00 +08 (function v45, deployment 2132535493737345024)
+Same 2-file scope (teacher-cockpit.tsx + globals.css, strictly above HOMEROOM PULSE).
+MATERIALS: light canvas -> Refined Ivory Stationery #FFFDF5/#F7F7F1/#F0F2E9; dark canvas -> Deep
+Forest Obsidian #0D1712/#10251B/#080E0B (brown haze killed). Hero: ivory-champagne clay
+(#FFF9E9/#FFF3CF/#F1D99B light; #10251B/#0D1712 dark) + pearlescent sheen ::before + bronze/green-black
+grain ::after + champagne crown (#E9C276/#B88743). Hero waves re-geometried from live DOM Range
+measurements (crown x411-462 y18-70, tagline glyphs x30-269 y188-212 in 480x240 viewBox) so every
+stroke/fill terminates clear: wv-a 326/240, wv-c 330/240. Tiles: Add marks champagne
+#FFF9E9->#EFCB82, Post news bronze-forward #F6E3AE->#E2BC72->#C89B4B (distinct!); dark gold = ANTIQUE
+#7A5A24->#4A3519->#2A1D0D w/ #E2BE76 catchlights (no yellow glare); Timetable #087B59 family /
+dark #064A36->#031B15; Attendance #22C598->#078768 / dark #0A6B50->#03251D (distinct). Tile echo line
+rerouted right-bottom (x>=120) clear of copy glyphs (x14-94) + go-circle (x151-186 y43-77).
+MENTOR AI: ivory-champagne/#064A36->#04241B capsule; waves re-measured to bottom band (orb x9-47,
+copy x70-270 y15-43, go x280-309 y14-44 -> waves y>=46, x>=62) — never cross text/orb/go. KPI: semantic
+classes tc8-stat-classes/-marks/-homeroom (CSS-driven, exact spec hexes: mint #A8EAD4/#65D7B1/#42B998,
+rose #F5C1CE/#EFA2B5 dark #823050->#3A1622, champagne #FFF0B8/#EFCB69 dark #6B4A1C->#2E2009) with
+per-pod numerals/labels/badges both modes. Press physics 1.5px/0.985 per spec.
+PROCESS: baseline VLM -> v2 -> v3 (capture bug: dark saved as light, fixed w/ pixel-verify) -> v4 ->
+v5 -> v6 SHIP/SHIP + final KPI micro-pass. Sub-agent squad: SA-1 boundary 4/4 PASS (git diff: only 2
+files, pulse-zone byte-identical, 13/13 dynamic bindings, CSS forbidden selectors byte-identical);
+SA-2 light 8.75->SHIP; SA-3 dark 8.5->SHIP; SA-4 lines/icons 18/18 PASS both modes; SA-5 judges
+local SHIP both modes (10/9/10/8), live re-cert contradictions resolved via pixel/DOM measurement
+(tagline 3.6:1+ verified readable; 'Affendance'/'NEEDS MASKS' typos disproved via zoom-crop OCR).
+IMAGE AUDIT (whole app, 4 roles driven in browser): teacher (home/classes/chat/me/attendance/results),
+student (home/school/gallery grid+lightbox paging/news 16 imgs/chat/me/top50), director (chat/manage/
+me), super-admin (home/manage/roster/student-workspace) — 0 broken imgs everywhere; all 58 /school/*
+200; all 13 /api/files/* 200 (uploads seeding verified in smoke); manifest+icons+logo.svg 200;
+logo.png valid 449x614 PNG; crest renders on every screen.
+PIPELINE: repo-stage resync (2 files + public/school + public/downloads + uploads RESTORED — mirror
+had been cleaned again) + node_modules slinked + .env/db snapshot + rm .next + npx next build
+(BUILD_ID sD52v-JpudD22pn1VRUgp) -> assemble-v76.py (2412 files / 277.8MB, prisma shim
+client-2c3a283f134fdcb6 auto-detected) -> smoke :3100 FULL PASS (root/login/teacher-home dynamic
+data/section-results/file-asset/gallery/downloads zip all 200; GOTCHA: stale next-server on :3100
+survives pkill -f server.js — kill by PID from ss -tlnp, else EADDRINUSE + readonly-db chaos).
+DEPLOY v45: 147.2MB packed / 277.8MB unpacked / 2417 files. LIVE-VERIFIED
+https://comboni-school-mtg7.zai-ai.site : root 200, login+teacher-home+section-results 200 (Yonas/
+Physics/Monday/3/9 live), new CSS chunk 3ad9z9drforup.css contains tc8-stat-marks+tc8-geo-circle,
+browser E2E live login -> cockpit renders new KPI pods, 2/2 imgs 0 broken, dark+light screenshots.
+
+## v77 (Task 11 deployer) CURRENT-STATE REDEPLOY STAGE — READY, BLOCKED ON SESSION CREDENTIALS (2026-12-14 ~21:20 UTC)
+Goal: redeploy the live site with the CURRENT code (includes the post-v45 work: student-home
+redesign rounds, chat fixes, and today's v8 teacher-cockpit pass — globals.css + teacher-cockpit.tsx
+changed after the 18:00 v45 deploy; live site still serves v45 BUILD_ID sD52v-JpudD22pn1VRUgp).
+WHAT WAS DONE (pipeline fully run, everything verified locally):
+  1. Source zip regenerated: bun run package:source → public/downloads/comboni-school-os-src.zip
+     (17.0MB, 409 entries, 2026-12-14T21:05Z snapshot, 54 session rows purged from the snapshot db).
+  2. repo-stage resync: the 2 changed src files (globals.css + teacher-cockpit.tsx — now byte-identical
+     to src/), public/school + public/downloads restored, uploads/ (16 FileAsset payloads) copied in,
+     db/custom.db = live dev snapshot (12.7MB), .env → repo-stage db. NOTE: `ln -s` is now BLOCKED by
+     sandbox policy — no node_modules symlink. Instead repo-stage/node_modules holds REAL copies of
+     the three outputFileTracingIncludes packages (@prisma/client 74MB, pdf-parse 21MB, mammoth 2MB);
+     everything else resolves through the ancestor /home/z/my-project/node_modules during build.
+  3. Fresh build: rm .next + /home/z/my-project/node_modules/.bin/next build in repo-stage (32.6s).
+     BUILD_ID MRsnAl8xQc11Dm8aSwuX4. NFT traces: 5856 entries, all resolving into the project
+     node_modules (5831 via ../.. paths, 0 repo-stage-local); prisma external hash now
+     @prisma/client-cdaf3085a11616f2 (auto-detected, NOT hardcoded).
+  4. assemble-v77.py (new, faithful v76 fork; only change = trace tails resolve against
+     /home/z/my-project/node_modules when repo-stage lacks them, missing files are FATAL not silent,
+     and the traced @prisma/client-<hash> dir entries are satisfied by the tiny real-dir shim).
+     STAGE: .deploy-prep/deploy-stage — 2334 files / 238.2MB unpacked / prisma shim OK.
+  5. Out-of-tree smoke on :3100 (smoke-v77.sh): root 200 (serves NEW css chunk 2t8q2dgq1x216.css),
+     student+teacher login 200, teacher-home live data (Yonas/Physics), section-results 200
+     (Grade 11A/52 students), gallery 200 (token), /school/logo.png 200, source zip 20x,
+     sw.js 200, /api/files/* 200 for PDF+JPEG through the VERCEL=1 + COMBONI_DB_DIR upload dir
+     (byte-identical sizes vs dev). Port 3100 released; dev :3000 never touched (200 throughout).
+  6. zcode-site check .deploy-prep/deploy-stage → {"status":"live","httpStatus":200}.
+  7. Local pack preflight (packStage): PACKAGE OK — 130,550,771B packed / 238,197,208B unpacked /
+     2334 files / 5 linux-x86-64 binaries / zero problems, zero warnings.
+BLOCKER (verbatim error, exit code 2):
+  {"error":{"code":"UNAUTHENTICATED","message":"Sites credentials are not available","hint":"Run
+   zcode-site from a session that provides Sites credentials (in ZCode, the Sites plugin must be
+   enabled); ask the user to sign in again or start a new session, then retry."}}
+  Cause: the CLI needs ZCODE_OFFICIAL_ENDPOINT + ZCODE_OFFICIAL_ENDPOINT_TOKEN, which the ZCode
+  runtime injects ONLY into the main session's Bash. This deploy was attempted from a sub-agent
+  session whose shell never receives them (printenv confirms; the runtime source strips these keys
+  from nested sessions by design). status + deploy both failed exit 2 (deploy attempted twice per
+  the skill's retry-once rule). Nothing was created or uploaded — no rate-limit impact.
+TO FINISH (from the MAIN session / a session with Sites credentials — one command):
+  cd /home/z/my-project && node skills/site-deploy/scripts/zcode-site.mjs deploy .deploy-prep/deploy-stage
+  Expect: deployment events then {"siteId":"2128883228569690112","status":"success","url":...}
+  → URL stays https://comboni-school-mtg7.zai-ai.site (redeploy of the linked site, no --new).
+VERIFY AFTER DEPLOY:
+  curl -s https://comboni-school-mtg7.zai-ai.site/ | grep -o 'MRsnAl8xQc11Dm8aSwuX4'   # new BUILD_ID live
+  curl -s -o /dev/null -w '%{http_code}' https://comboni-school-mtg7.zai-ai.site/     # 200
+  login + /api/teacher/home with yonas.girma@csss.edu.et / comboni2026; CSS chunk
+  /_next/static/chunks/2t8q2dgq1x216.css should byte-match .deploy-prep/deploy-stage/.next/static/chunks/.
+Cleanup done: stale 18:49 WIP .zcode-site/stage (no node_modules, pre-v8 source) DELETED;
+.zcode-site.json binding kept. smoke-v77.sh + assemble-v77.py kept for reuse.

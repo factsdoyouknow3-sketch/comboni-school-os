@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Atom, CalendarClock, CalendarDays, Check, CheckCircle2, ChevronDown, ClipboardCheck, Crown, Newspaper, PenSquare, Users } from "lucide-react";
+import { ArrowRight, Atom, CalendarClock, CalendarDays, Check, CheckCircle2, ChevronDown, ClipboardCheck, Newspaper, PenSquare, Users } from "lucide-react";
 import { DimMotes, SparkleStar } from "@/components/spatial/dimension";
 import { api, useNav } from "@/lib/store";
 import { ErrorState, SubjectIcon } from "@/components/school/atoms";
@@ -59,16 +59,15 @@ export function TeacherCockpit() {
 
       {/* ── HERO COCKPIT + QUICK-ACTION BENTO ─────────────────────────────── */}
       <motion.section initial={reduce ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="grid gap-3 lg:grid-cols-[.94fr_1.06fr]">
-        {/* teacher cockpit — deep forest-emerald clay with emerald+gold wave ribbons */}
+        {/* teacher cockpit — ivory-champagne / deep forest-emerald clay, right-edge emerald+gold wave ribbons */}
         <div className="tc8-hero relative flex flex-col justify-center">
           <svg aria-hidden="true" className="tc8-waves" viewBox="0 0 480 240" preserveAspectRatio="none">
-            <path className="tc8-wv-a" d="M480 58 C 432 86 398 128 360 158 C 320 190 252 208 198 240 L 480 240 Z" />
-            <path className="tc8-wv-b" d="M480 118 C 442 142 414 172 388 196 C 366 216 344 230 328 240 L 480 240 Z" />
-            <path className="tc8-wv-c" d="M480 42 C 428 70 394 116 356 148 C 314 182 246 200 188 236" />
-            <path className="tc8-wv-d" d="M480 104 C 446 126 420 156 396 182 C 374 206 356 222 344 238" />
+            <path className="tc8-wv-a" d="M480 74 C 452 100 424 132 398 160 C 372 190 344 210 326 240 L 480 240 Z" />
+            <path className="tc8-wv-b" d="M480 108 C 462 132 446 158 428 182 C 414 200 402 220 394 238 L 480 240 Z" />
+            <path className="tc8-wv-c" d="M480 86 C 452 112 426 144 400 172 C 374 196 350 218 330 240" />
+            <path className="tc8-wv-d" d="M480 122 C 464 144 448 168 430 192 C 414 210 404 226 396 238" />
           </svg>
-          <span aria-hidden="true" className="tc8-crown"><Crown size={17} strokeWidth={2.1} /></span>
-          <DimMotes count={5} color="rgba(245, 158, 11, .55)" />
+          <DimMotes count={5} color="rgba(217, 170, 85, .5)" />
           <div className="relative">
             <p className="tc8-overline font-mono uppercase tracking-[0.2em]">
               <span aria-hidden="true" className="tc8-live-dot" />
@@ -100,15 +99,15 @@ export function TeacherCockpit() {
       <button onClick={() => nav.navigate("teacher-ai")} className="tc8-ai" aria-label="Ask MENTOR AI">
         <span aria-hidden="true" className="tc8-ai-waves">
           <svg viewBox="0 0 320 58" preserveAspectRatio="none">
-            <path d="M0 32 C 60 12 130 44 190 24 S 290 4 320 18" />
-            <path d="M0 46 C 70 30 140 56 210 42 S 300 24 320 34" />
+            <path d="M62 52 C 112 48 164 55 214 49 S 272 49 320 53" />
+            <path d="M68 56 C 118 52 170 58 222 53 S 282 53 320 56" />
           </svg>
         </span>
         <span aria-hidden="true" className="tc8-badge tc8-badge-squircle tc8-ai-badge">
           <span className="tc8-badge-in">AI</span>
-          <SparkleStar size={12} color="#fde047" className="-top-2 -right-2" delay={0.2} />
-          <SparkleStar size={9} color="#6ee7b7" className="-bottom-1.5 -left-2.5" delay={1.4} />
-          <SparkleStar size={6} color="#fbbf24" className="-top-1 right-[70%]" delay={2.2} />
+          <SparkleStar size={12} color="#E2BE76" className="-top-2 -right-2" delay={0.2} />
+          <SparkleStar size={9} color="#75E8C5" className="-bottom-1.5 -left-2.5" delay={1.4} />
+          <SparkleStar size={6} color="#D4AF6C" className="-top-1 right-[70%]" delay={2.2} />
         </span>
         <span aria-hidden="true" className="tc8-ai-divider" />
         <span className="tc8-ai-copy">
@@ -120,9 +119,9 @@ export function TeacherCockpit() {
 
       {/* ── COMPACT KPI STRIP — three distinct sculpted clay pods ─────────── */}
       <section aria-label="Key numbers" className="tc8-strip op-rise op-rise-1 grid grid-cols-3 gap-2.5">
-        <Stat icon={Users} lines={["My", "Classes"]} value={data.today.lessons.length} tone={EMERALD} pod="pod" />
-        <Stat icon={PenSquare} lines={["Needs", "Marks"]} value={data.pendingResults.length} tone={CORAL} pod="pill" />
-        <Stat icon={CheckCircle2} lines={["Homeroom"]} value={homeroom?.filter((x) => x.taken).length ?? 0} tone={AMBER} pod="pod" />
+        <Stat icon={Users} lines={["My", "Classes"]} value={data.today.lessons.length} toneClass="tc8-stat-classes" pod="pod" />
+        <Stat icon={PenSquare} lines={["Needs", "Marks"]} value={data.pendingResults.length} toneClass="tc8-stat-marks" pod="pill" />
+        <Stat icon={CheckCircle2} lines={["Homeroom"]} value={homeroom?.filter((x) => x.taken).length ?? 0} toneClass="tc8-stat-homeroom" pod="pod" />
       </section>
 
       {/* ── HOMEROOM PULSE (collapsible, vibrant 2-col matrix) ────────────── */}
@@ -200,12 +199,17 @@ export function TeacherCockpit() {
 
 /* ── tactile clay action tile — asymmetric pill-wave card + go-circle ──── */
 function Tile({ icon: Icon, label, sub, done, onClick, variant, shape = "squircle" }: { icon: React.ComponentType<{ size?: number }>; label: string; sub: string; done?: boolean; onClick: () => void; variant: "gold" | "jade" | "mint"; shape?: "diamond" | "circle" | "squircle" | "pill" }) {
+  /* subtle per-shape surface character — the Post-news circle sweeps a
+     slightly higher arc so its champagne surface reads distinct from Add-marks */
+  const waveFill = shape === "circle"
+    ? "M0 76 C 42 56 92 84 134 62 S 186 42 200 48 L 200 120 L 0 120 Z"
+    : "M0 84 C 44 60 92 92 136 68 S 186 44 200 52 L 200 120 L 0 120 Z";
   return (
     <button onClick={onClick} aria-label={label} data-done={done ? "true" : undefined} className={`tc8-tile tc8-tile-${variant} tc8-geo-${shape}`}>
       <span aria-hidden="true" className="tc8-tile-wave">
         <svg viewBox="0 0 200 120" preserveAspectRatio="none">
-          <path d="M0 84 C 44 60 92 92 136 68 S 186 44 200 52 L 200 120 L 0 120 Z" />
-          <path className="tc8-tile-wave-echo" d="M24 104 C 68 84 116 108 160 88 S 192 74 200 78" />
+          <path d={waveFill} />
+          <path className="tc8-tile-wave-echo" d="M120 108 C 142 101 164 112 180 104 S 194 100 200 102" />
         </svg>
       </span>
       <span aria-hidden="true" className={`tc8-badge tc8-badge-${shape}`}><span className="tc8-badge-in"><Icon size={shape === "diamond" ? 15 : 18} /></span></span>
@@ -220,9 +224,9 @@ function Tile({ icon: Icon, label, sub, done, onClick, variant, shape = "squircl
 }
 
 /* ── sleek KPI stat cell — distinct sculpted clay pod shapes ────────────── */
-function Stat({ icon: Icon, lines, value, tone, pod = "pod" }: { icon: React.ComponentType<{ size?: number }>; lines: string[]; value: number; tone: React.CSSProperties; pod?: "pod" | "pill" }) {
+function Stat({ icon: Icon, lines, value, toneClass, pod = "pod" }: { icon: React.ComponentType<{ size?: number }>; lines: string[]; value: number; toneClass: string; pod?: "pod" | "pill" }) {
   return (
-    <div className={`tc8-stat tc8-stat-${pod}`} style={tone}>
+    <div className={`tc8-stat tc8-stat-${pod} ${toneClass}`}>
       <span aria-hidden="true" className="tc8-badge tc8-badge-sm"><span className="tc8-badge-in"><Icon size={14} /></span></span>
       <span className="min-w-0">
         <strong className="tc8-stat-num block leading-none">{value}</strong>

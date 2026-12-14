@@ -1,0 +1,1221 @@
+     1→
+     2→
+     3→## v7.6 (v3-clay-bento + FULL IMAGE FIX) SCULPTED CLAY BENTO COCKPIT + ALL-BROKEN-IMAGES FIX — DEPLOYED + LIVE-VERIFIED 2026-12-14 ~00:04 +08 (function v44, deployment 2132144449850081280)
+     4→Supersedes v7.5. User's refined master prompt: strictly-above-HOMEROOM-PULSE upgrade to the four
+     5→bento sections + fix EVERY broken/unloaded image app-wide, then redeploy and hand back the live link.
+     6→WHAT CHANGED (2 source files: teacher-cockpit.tsx + globals.css — tc8 block reworked):
+     7→(1) HERO: ivory-alabaster (light) / deep forest-emerald (dark) cockpit; emerald+gold wave-ribbon
+     8→sweeps along right/bottom-right (viewBox 480x240, 4 bezier layers); GOLD CROWN EMBLEM badge
+     9→top-right (38px squircle, luminous gold, 1px rim + ring) replacing the old coral chamfer ribbon;
+    10→crisp black/white "Hello," + bold warm-gold name + gold swash underline; warm gold-amber PHYSICS
+    11→pill + ivory-gold(SUNDAY light)/deep-emerald(SUNDAY dark) day pill with CalendarDays icon;
+    12→dark sidebar vars warmed (#141619 -> #171411 family) to kill the last cool bleed.
+    13→(2) 2x2 TILES: three variants tc8-tile-gold (cream-champagne/ivory-gold, gold-rimmed squircle /
+    14→circle badges), tc8-tile-jade (deep emerald-jade, white icon), tc8-tile-mint (bright mint light /
+    15→deep emerald dark, deep-emerald badge white icon); every tile gains a SUBTITLE ("Manage marks" /
+    16→"View schedule" / "Track attendance" / "Share updates"), a sweeping bottom WAVE accent (fill +
+    17→echo stroke), and a right-side circular GO-BUTTON (gold-dark disc on cream tiles, dark-emerald
+    18→disc on green tiles, 1px specular rims, hover nudge). Attendance/My-classes conditional + done
+    19→chip + click handlers preserved verbatim. Shapes: squircle/diamond/pill/circle.
+    20→(3) MENTOR AI: full-width capsule moved OUT of the tile grid (its own <button> row): light =
+    21→warm ivory-gold banner, dark = deep emerald-jade with emerald+gold wave strokes; gold-rimmed
+    22→deep-emerald AI orb (tc8-spark pulse) + THREE four-point SparkleStars; vertical gold divider bar
+    23→(2.5px, glow); title "Ask MENTOR AI" + subtitle "Your smart assistant"; gold go-circle.
+    24→(4) KPI STRIP: Stat(lines) now renders stacked two-line labels (MY/CLASSES, NEEDS/MARKS, single
+    25→HOMEROOM); tones EMERALD/CORAL/AMBER; light body mix 84/16 -> 52/48 (vibrant), dark body acc mix
+    26→21%/13% into warm base (deep ruby-crimson / emerald-teal / golden-amber); 22px tabular numbers.
+    27→BOUNDARY: pulse/classes/updates JSX byte-identical (verified via sed-diff vs repo-stage); only
+    28→tc8-* classes above the pulse line touched.
+    29→IMAGE FIXES (the live deployment 404'd every /school/* asset — the repo-stage mirror had silently
+    30→dropped public/school): (a) public/school (58 files, 14MB) re-added to the repo-stage mirror —
+    31→COMBONI OS crest + all 56 gallery photos now 200 live; (b) /downloads/comboni-school-os-src.zip
+    32→regenerated from current source (17.8MB, 409 entries) so the login "Download source" link serves
+    33→fresh bytes incl. today's upgrade; (c) the seeded FileAsset uploads were missing their byte
+    34→payloads (uploads/ dir wiped while DB rows remained) — scripts/restore-uploads.ts rebuilds all
+    35→13 (gallery jpgs copied from public/school, qa-photos from school photos, test-photo.png via
+    36→hand-rolled zlib PNG encoder, intake-roster.pdf as hand-rolled valid PDF, test-teacher.docx as
+    37→hand-rolled STORE zip, txt/csv payloads); uploads/ now ships in the package AND start.sh seeds
+    38→$WIN/uploads/ at boot so /api/files/[id] serves 200 on the cloud. LIVE AUDIT: 49 distinct
+    39→DB-referenced image paths → 0 broken; cockpit page imgs 2/2 loaded 0 broken.
+    40→VLM GATES: local r1 light 9 → r2 light 8.5 (false-positive 'collision' disproved by DOM geometry
+    41→126-141px clearance) → r3 FINAL light 10.5/11; local dark r1 7 → r2 9.5 → r3 10.4/11. LIVE
+    42→FINAL GATE: SHIP verdict — light 10/11 (only deduction = external Z.ai watermark), dark 10/11
+    43→(hero wave contrast slightly lower in dark, non-blocking). Zero purple/blue dominance, zero
+    44→clipping, zero broken images.
+    45→PIPELINE: sync 2 files + public/school + downloads zip + uploads → repo-stage (node_modules
+    46→copied from main project, .env + db snapshot added) → npx next build → assemble-v76.py (MIRROR_DIRS
+    47→+= uploads; prisma shim hash AUTO-DETECTED from the built ssr chunk — the @prisma externalized
+    48→require hash changed 2c3a283f134fdcb6 -> cdaf3085a11616f2 after client regen; assemble now greps
+    49→.next/server/chunks/ssr/*.js so this never breaks again; unpacked limit corrected to 400MB per
+    50→platform contract) → /tmp/cloud-sim smoke on :3100 via bash start.sh (root 200, all assets 200,
+    51→teacher login+home 200, file api 200 image/jpeg, tc8-crown/tile-gold/tile-jade/tile-mint/
+    52→ai-divider/go markers present in chunk 2t-ns_yt853n1.css) → deployed 2410 files / 242.2MB unpacked
+    53→/ 112MB package, function v44 live in ~11s → live-verified (assets sweep, auth'd teacher home,
+    54→file api, browser E2E both modes 0 broken imgs).
+    55→LIVE LINK: https://comboni-school-mtg7.zai-ai.site
+    56→# v7.5 (v3-spec-final + glass fix) TEACHER COCKPIT — BLUEPRINT-EXACT MULTI-COLOR CLAY — DEPLOYED + LIVE-VERIFIED 2026-12-13 ~18:27 +08 (function v40, deployment 2132059631703457792)
+    57→Supersedes the staged v7.3 assembly (its color/shape assignments did not match the user's
+    58→final blueprint). User posted a refined master prompt with a strict per-card color + shape
+    59→blueprint; this v7.4 aligns to it EXACTLY (2 files: teacher-cockpit.tsx + globals.css):
+    60→(1) ACTION TILES re-mapped: Add marks = CORAL-TANGERINE + SQUIRCLE badge (20px) + geo 22px;
+    61→Timetable = EMERALD-JADE + tilted rounded-diamond badge (rotate-6, 40px, radius 15/7/15/7,
+    62→icon counter-rotated -6deg) + geo 20/26/20/26; Attendance = SUNNY AMBER-GOLD + circular clay
+    63→badge (999px + inset clay ring) + geo 26/20/20/26 (fallback "My classes" tile same AMBER/
+    64→circle); Post news = RUBY-ROSE + STADIUM PILL badge (48x34, 999px) + geo 44/22/44/22.
+    65→Removed tc8-badge-orb + tc8-geo-orb + AQUA tone entirely (no cyan/blue anywhere). Tile prop
+    66→type now "diamond"|"circle"|"squircle"|"pill". (2) MENTOR AI banner rim re-graded to
+    67→TEAL-TO-AMBER: border-box linear-gradient(100deg,#fbbf24 0%,#fb923c 50%,#14b8a6 100%)
+    68→(both themes; padding-box tints amber .26/.2 → orange → teal .16/.12), AI tag stays
+    69→golden-coral (MENTOR tone acc amber #f59e0b / acc-2 rose #fb7185), glowing sunset icon
+    70→badge unchanged (amber→orange→rose + tc8-spark pulse). (3) KPI PODS: MY CLASSES teal pod,
+    71→NEEDS MARKS fiery coral-red pill pod, HOMEROOM warm amber-gold pod (was emerald — fixed).
+    72→Stat label now deep-tinted color-mix(acc-deep 82%, foreground) for contrast on saturated
+    73→bodies (dark override unchanged). (4) PULSE CYCLE = exactly [EMERALD, CORAL, AMBER, TEAL,
+    74→ROSE, GOLD, LIME] (7-tone cycle, no aqua) — 8 chips verify: E,C,A,T,R,G,L,E with no
+    75→adjacent repeats horizontally or vertically. (5) COUNT PILLS: YOUR CLASSES emerald count
+    76→pill (style={EMERALD} on tc8-count); UPDATES card re-toned warm AMBER with RUBY-ROSE count
+    77→pill for BOTH unread and total (tc8-count-warm class + its CSS REMOVED). Full-matrix pill
+    78→re-styled bold AMBER/CORAL clay-glass (light #fff7ed→#ffe4d6 body, #c2410c text, coral
+    79→hover glow; dark amber/coral glass body, #fdba74 text). (6) SATURATION PASS (user demanded
+    80→"not washed-out pale"): all tints upgraded 50→200 range (fecdd3/fed7aa/fde68a/fef08a/
+    81→a7f3d0/99f6e4/d9f99d) + light bodies now mix tint WITH ACC (not white): tiles
+    82→mix(tint 90/10 acc → 58/42 acc), KPI pods 88/12 → 60/40, pulse chips 86/14 → 66/34,
+    83→cards white → mix(tint 76%, acc 24%); badges end-stop mix(tint 84%, acc 16%); count pill
+    84→mix(tint 80%, acc 20%); scoped .tc8-card .control-kicker deep-tinted + .tc8-empty
+    85→acc-deep-tinted for contrast. VLM-verified: light = "all four tiles saturated vivid
+    86→(orange, green, yellow, pink), text readable, no clipping"; dark = "rich dark jewel-toned
+    87→clay, amber-to-teal rim, no purple/blue dominance". LOCAL VERIFIED: eslint clean; agent-
+    88→browser light+dark+mobile 390px (stacks cleanly, vivid, 3D), dynamic data intact (Hello
+    89→Yonas, Physics, Sunday, 0 lessons/9 pending/3 announcements, Grade 11A 8 subjects 75.7%-
+    90→77.6%), pulse collapse toggle open→closed→open, Add marks tile → Results quick-pick
+    91→(dynamic Grade 11A-C/12A Physics), isolation confirmed (tc8-* only in teacher-cockpit.tsx
+    92→+ globals.css; TeacherCockpit only rendered in teacher shell). Screenshots
+    93→.deploy-prep/v72-local-light.png / v72-local-dark.png / v72-local-mobile-light.png.
+    94→PIPELINE: synced 2 files → repo-stage npx next build (fresh, clean) → assemble-v73.py →
+    95→STAGE 2412 files / 191.0 MB → /tmp/cloud-sim smoke via bash start.sh PORT=3100 (env -u
+    96→DATABASE_URL): root 200, login 200 CLASS_TEACHER Yonas, teacher-home 200 (Physics/Sunday/
+    97→0 lessons/9 pending/3 announcements), section-results 200 Grade 11A/8 subjects, cockpit
+    98→chunk 2lmdc77ka0e7e.css 365863B contains tc8-badge-pill + tc8-badge-squircle + rotate(6deg)
+    99→+ tc8-geo-pill + #fb923c, tc8-count-warm ABSENT (correct), clay shadows present (minifier
+   100→renames rgba(255,255,255,.92)→#ffffffeb), 6x blur(16px)saturate(160%) tc8 rules intact.
+   101→NOTE smoke gotcha (again): plain `node server.js` lacks VERCEL/COMBONI_DB_DIR → prisma
+   102→DATABASE_URL error; MUST run via `bash start.sh` (start.sh probes /dev/shm/comboni and
+   103→exports VERCEL=1 COMBONI_DB_DIR) — kill stale :3100 via ss -tlnp grep pid BEFORE restart.
+   104→DEPLOY-V7.4 (DONE 2026-12-13 ~18:26 +08, fresh-session creds): deployed via
+   105→`node skills/site-deploy/scripts/zcode-site.mjs deploy .deploy-prep/deploy-stage` (this session
+   106→had working Sites creds; the zcode-deploy-http.mjs shim was NOT needed). Deployment
+   107→2132059631703457791, function v40, 2412 files / 191,047,600 bytes unpacked, site live in ~12s.
+   108→LIVE-VERIFIED: root 200 (BUILD_ID Tzwrzzs8PuzprOf-moaK5 matches stage); teacher login+home 200
+   109→(Mr. Yonas Girma / Physics / Grade 11A, attendance 11A = 52 students); cockpit CSS chunk
+   110→1y-szm8h0a9sm.css (366283B) BYTE-MATCHES stage (NOTE: chunk hash differs from the
+   111→2lmdc77ka0e7e.css recorded pre-assembly — the stage was re-assembled after; 1y-szm8h0a9sm.css is
+   112→the authoritative stage file, verified byte-identical live↔stage); v7.4 markers present live:
+   113→tc8-geo-{diamond,circle,squircle,pill} + rotate(6deg) + #fb923c, tc8-badge-orb ABSENT (0),
+   114→tc8-count-warm ABSENT (0); student/admin role sweeps all 200 (home/attendance/progress/
+   115→timetable/subjects/report-card/news/events/gallery/top50/notifications/chat/admin-dashboard);
+   116→demo-accounts API no longer leaks a stale password field. Redeploy reset $DATA_DIR → the
+   117→transient "health-check-probe-delete-me" announcement + its notifications from the earlier
+   118→02:32-deployment smoke test are gone (fresh DB from packaged 12.7MB custom.db, 12 announcements,
+   119→0 probes).
+   120→v7.5 CONTENT NOTE: rebuilt fresh via assemble-v75.py from current source; BUILD_ID Tzwrzzs8PuzprOf-moaK5; chunk 1y-szm8h0a9sm.css
+   121→byte-verified live with 12 unprefixed + 6 webkit-prefixed blur(18px)saturate(165%) glass declarations; live agent-browser QA light/dark
+   122→PASS (glass computes blur(18px) saturate(1.65) on .tc8-plate/.tc8-day/.tc8-ai; hero clay shadow inset 3px 3px 7px rgba(255,255,255,0.92)
+   123→exact; VLM confirms no purple/blue dominance in both themes; zero console errors; navigation verified).
+   124→
+   125→## v7.3 (SUPERSEDED — do NOT deploy the old assembly; kept for history) — staged+smoked but never deployed, color/shape assignments replaced by v7.4 above
+   126→# v7.3 TEACHER COCKPIT — VIBRANT MULTI-COLOR 3D CLAY — BUILT + LOCAL-VERIFIED 2026-12-13 ~10:45 +03, STAGE ASSEMBLED + SMOKE-PASSED, DEPLOY PENDING (see DEPLOY-NEXT-TURN below)
+   127→User: master prompt — vibrant multi-color 3D claymorphism + liquid glass + distinct shapes
+   128→overhaul of the Teacher Mode Home Playground, both themes, ZERO purple/blue dominance. WHAT
+   129→CHANGED (2 files: teacher-cockpit.tsx + globals.css — tc8 block v9→v10, fully rewritten):
+   130→(1) PALETTE SWAP: removed violet tile + violet MENTOR + violet hero accents entirely — now
+   131→TANGERINE #f97316 (Add marks tile), AQUA #06b6d4 (Timetable), EMERALD (Attendance), AMBER
+   132→(Post news), TEAL (My classes KPI/Your classes card), CORAL #f43f5e (Needs marks KPI), ROSE
+   133→(Updates card), + GOLD #eab308 + LIME #84cc16 in the pulse rotation. New tone sets: CORAL/
+   134→TANGERINE/AMBER/GOLD/EMERALD/TEAL/AQUA/LIME/ROSE + MENTOR sunset {amber→coral→emerald}.
+   135→(2) VARIED SHAPES: Tile gets shape prop — Add marks ORB badge (round + glass rim + specular
+   136→streak ::after), Timetable DIAMOND (rotated 45° + counter-rotated .tc8-badge-in), Attendance
+   137→CIRCLE (clay ring inset), Post news SQUIRCLE; per-shape tile geometry .tc8-geo-* (asymmetric
+   138→radii); every tile gets a tactile .tc8-cue arrow pill (nudges on hover); KPI middle pod
+   139→(NEEDS MARKS) is a full PILL (tc8-stat-pill 999px). (3) MENTOR AI = sunset-prismatic
+   140→LIQUID-GLASS CAPSULE (border-radius 999px, 1.5px transparent border + padding-box/border-box
+   141→double-bg technique: amber #fbbf24→coral #fb7185→emerald #34d399 rim), 3D glowing sunset
+   142→badge (amber→coral gradient, white sparkle, tc8-spark glow pulse animation). (4) HERO: warm
+   143→coral-amber clay-glass (no violet), coral→amber chamfer ribbon (92deg #f97316→#fb7185→#fbbf24
+   144→→#fde047), emerald→gold gradient name text (.tc8-name bg-clip) + gold echo swash, warm
+   145→amber/coral subject pill (tc8-plate), emerald-teal day pill (tc8-day), amber DimMotes +
+   146→gold/emerald/coral SparkleStars, blobs renamed tc8-blob-amber/mint/rose (amber top-left).
+   147→(5) LIGHT BODIES = saturated tinted clay (color-mix tint 46-72% white, not pale); DARK
+   148→BODIES = jewel-toned (color-mix acc 13-12% into #1e1a1f/#141618 warm dark bases) + halo
+   149→0 0 20-22px acc 22-32%; shadow stacks upgraded to v10 spec (light inset 2.5px 2.5px 6px
+   150→.92 / -3px -4px 9px .16 / 0 14px 26px -8px .16 + colored underglow; dark inset 1.5px 1.5px
+   151→5px .24 / -4px -5px 10px .65 / 0 14px 28px -8px .65 + halo); liquid glass blur(16px)
+   152→saturate(160%), rims .78/.18. (6) HOMEROOM PULSE: per-subject VIBRANT ROTATION
+   153→PULSE_PALETTE [EMERALD, AMBER, CORAL, AQUA, ROSE, GOLD, LIME, TEAL, TANGERINE] (by index,
+   154→works for any dynamic subjects), inner SubjectChip neutralized via !important (transparent
+   155→bg + palette deep/acc-2 text) + NON-CLIPPED labels (.tc8-pulse .spatial-subject-chip
+   156→white-space:normal, wraps to 2 lines, 10.5px), crisp acc-deep percentages; pulse card gets
+   157→EMERALD tone. (7) YOUR CLASSES/UPDATES rows → full PILL rows (999px) with lesson-bar at
+   158→left:4px; UPDATES counter extended: unread>0 → tc8-count-warm amber-coral badge, else total
+   159→announcements count (dynamic). All bindings preserved (teacher name/subject/day/counts/
+   160→homeroom label/subject averages/lesson lists/announcement titles all live). LOCAL VERIFIED:
+   161→teacher-cockpit.tsx eslint clean; dev compiles (v10 classes in chunk); agent-browser E2E:
+   162→teacher login → playground renders (Yonas, Grade 11A, 9 pending, live updates), Add marks →
+   163→Results quick-pick (dynamic Grade 11A-C/12A Physics), pulse collapse 8→0→8, MENTOR AI nav,
+   164→student mode isolation (0 tc8 elements), 0 console errors; VLM light 9/9 PASS, dark 7/7
+   165→PASS (jewel bodies, prismatic capsule, glowing pulse pills, no purple dominance), mobile
+   166→390px stacked + labels readable + bottom nav clearance OK (full-page screenshot flag was
+   167→a fixed-nav artifact; viewport scrolled-bottom PASS), screenshots .deploy-prep/v72-local-*.
+   168→PIPELINE: synced 2 files → repo-stage npm ci + prisma generate + decode-assets (63) +
+   169→next build (BUILD_ID kb180MZxK1dzhUSxtEE28, / dynamic cookies bail-out expected) →
+   170→assemble-v73.py → STAGE 2412 files / 191.0 MB (same profile as v7.2) → /tmp cloud-sim
+   171→smoke on :3100 (env -u DATABASE_URL, setsid): / 200, login 200 CLASS_TEACHER, teacher-home
+   172→200 (Yonas/Physics/Sunday/0 lessons/9 pending), v10 CSS in chunk 1_987lqljmzg2.css
+   173→(365851B, stage byte-match), 3ad9z9drforup.css = existing tg-chat chunk (expected).
+   174→DEPLOY-NEXT-TURN (2026-12-13): CLI scripts/zcode-site.mjs speaks UDS-only
+   175→(createEndpointFetch socketPath) but THIS session exposes ZCODE_OFFICIAL_ENDPOINT as an
+   176→HTTPS URL → NETWORK_ERROR connect ENOENT; AND the turn-scoped ZCODE_OFFICIAL_ENDPOINT_TOKEN
+   177→env injection VANISHED from the Bash session mid-turn (session recycled; root-owned
+   178→/home/z/.zai-reserve vault + MCP per-call meta auth are inaccessible; /proc environ reads
+   179→are policy-blocked — do NOT snoop). FIX SHIPPED: .deploy-prep/zcode-deploy-http.mjs —
+   180→imports main() from the plugin script, injects httpFetch that routes client calls to
+   181→ZCODE_OFFICIAL_ENDPOINT over real HTTPS with the session token (byte-identical semantics,
+   182→Content-Length + 10min timeout). ONE COMMAND when creds are present again (fresh user
+   183→turn re-injects): `cd /home/z/my-project && node .deploy-prep/zcode-deploy-http.mjs deploy
+   184→.deploy-prep/deploy-stage` → then verify live (root 200, teacher login+home 200, CSS chunk
+   185→byte-match, agent-browser light+dark, VLM) + finish this entry. NOTE: 2 failed deploy
+   186→attempts this turn died BEFORE any API call (loadEndpoint/pack local-only, ENOENT/missing
+   187→env) — no rate-limit consumption. zcode-site.mjs was at
+   188→/opt/zcode/rt/runtime/packages/zcode-site-plugin/scripts/zcode-site.mjs (= cache copy).
+   189→
+   190→## ZCode Sites track — DEPLOYED + VERIFIED 2026-12-13 02:32 +08 (v7.2 teacher cockpit ULTRA CLAY + LIQUID GLASS)
+   191→User: master prompt — ultra-detailed 3D claymorphism + liquid glass + bento overhaul of
+   192→the Teacher Mode Home Playground (both themes). WHAT SHIPPED (2 files: teacher-cockpit.tsx
+   193→+ globals.css — tc8 CSS block fully rewritten to v9): (1) ambient color-field canvas
+   194→(tc8-canvas: light #EEF2F7→#E2E8F0 / dark #0B0D14→#111522 + 3 drifting blurred blobs
+   195→tc8-blob violet/mint-amber/sky-rose, z-index -1, isolation on root); (2) hero upgraded to
+   196→gradient clay-glass (135deg sheen layer) + NEW tc8-chamfer diagonal HUD ribbon top-right
+   197→(violet→magenta→teal, layered echo stripe) + glowing live dot; (3) subject/day pills +
+   198→Full-matrix button + count badges = liquid glass (blur 16px saturate 150%, 135deg sheen
+   199→.45/.06/.18 light .14/.02/.08 dark, 1px rim .72/.16 — tc8-plate/tc8-day/tc8-matrix/
+   200→tc8-count; control-small-button swapped for tc8-matrix on this screen only); (4) KPI
+   201→strip → THREE separate color-coded clay mini-pods (tc8-stat own border/tint/underglow,
+   202→grid-cols-3 gap-2.5; removed the old divider bar); (5) MENTOR AI bar = iridescent
+   203→liquid-glass + clay (backdrop-filter over ambient canvas); (6) homeroom pulse chips now
+   204→2-column at ALL widths (grid-cols-2), per-subject color-coding via --acc = s.subject.color
+   205→(color-mix derives tint/border/number), long names ellipsized via scoped
+   206→.tc8-pulse .spatial-subject-chip display:block + text-overflow rule (SubjectChip component
+   207→NOT modified); (7) full spec shadow stacks everywhere (light inset 2px 2px 5px .85 /
+   208→inset -3px -4px 8px .14 / 0 12px 24px -8px .16 + colored underglow; dark inset 1.5px
+   209→1.5px 4px .22 / inset -4px -5px 10px .55 / 0 14px 28px -8px .65) and press physics
+   210→(140ms cubic-bezier(.22,1,.36,1), active translateY(2px) scale(.985)). PIPELINE: synced 2
+   211→files → repo-stage npm ci + prisma generate + decode-assets + next build (fresh traces,
+   212→same prisma hash client-cdaf3085a11616f2) → assemble-v71.py (NEW — v70 pattern + live dev
+   213→db 12.7MB refresh + mammoth/pdf-parse INCLUDED per live profile) → STAGE 2412 files /
+   214→191.0MB → /tmp smoke test GOTCHA: stale next-server on :3100 from an earlier smoke run
+   215→survived pkill (cmdline "node server.js" doesn't match) — kill via ss -tlnp grep pid →
+   216→fresh server verified (login/teacher-home/section-results 200, v9 CSS in chunk) → deploy
+   217→(function v39, deployment 2131819487360479232) → LIVE VERIFIED: root 200; teacher login +
+   218→home API 200 (Yonas/Physics/9 pending); CSS chunk 1o98bj-2s2puw.css byte-matches stage
+   219→with tc8-canvas/chamfer/matrix/blob; agent-browser live DOM: hero+chamfer+3 blobs+3 pods+
+   220→8 pulse chips+matrix+aiBar all present; VLM QA on live light+dark screenshots: 8/9 PASS
+   221→(the 1 flag = content scrolling under the floating glass bottom nav — standard app-shell
+   222→behavior on every tab, shell already pads pb-[110px] for end-of-scroll clearance, out of
+   223→scope). Student mode untouched (teacher token gets 403 on /api/student/home as expected).
+   224→Screenshots: .deploy-prep/v72-live-light.png / v72-live-dark.png / v72-pulse-*.png.
+   225→# v7.4 STUDENT LIGHT HOME — LAST REVERT + SMOKED GLASS GALLERY BAR + CRYSTALLINE NEWS — DEPLOYED + LIVE-VERIFIED 2026-12-12 (function v37, deployment 2131779914970595328)
+   226→User: "Modify ONLY three specific elements … leaving all other elements,
+   227→layout, icons, text, and claymorphic buttons completely untouched" (ref
+   228→screenshot 7a411370.jpg = the v7.3 light home). CHANGED (exactly 1 path,
+   229→src/app/globals.css only — light-mode Student Home): (1) LAST card
+   230→REVERTED teal → original deep lavender glass matching the AVERAGE slab:
+   231→9.5 block restored to pre-v7.3 lavender body (#fdfcff→#f6effd→#eee1fb +
+   232→violet radials) + 2px violet rims + added white gloss radial + violet
+   233→ambient glow 0 0 36px -12px; .text-muted-foreground #0f766e → #6d28d9;
+   234→NEW .op-num #5b21b6 (deep violet numeral matching AVERAGE's dim-holo);
+   235→base .pr-gem-magenta-v7 (only used by StudentHome) reverted to original
+   236→magenta-purple gloss #f5c2ff→#d946ef→#a21caf→#86198f (dark .dark override
+   237→untouched). (2) GALLERY caption bar v9 liquid-white → high-contrast dark
+   238→smoked glass: rgba(15,23,42,.6→.7) slate-obsidian gradient, blur(16px)
+   239→saturate(1.45), crisp glowing 1px top specular white rim (inset 0 1px
+   240→rgba(255,255,255,.95) + 18px white glow), deep ambient drop; .text-white
+   241→luminous white glow text; chip → golden-lit glass pill (#ffe9ad text,
+   242→#fcd34d svg icon, champagne borders). (3) NEWS card frosted upgrade:
+   243→blur(18px) saturate(1.5), richer 3-layer translucent gradient + champagne
+   244→radial + white gloss, NEW ::before multi-layered crystalline rim (1px
+   245→iridescent champagne ring via mask-composite: white→#fde68a→gold→white
+   246→gradient + drop-shadow 0 0 6px rgba(253,230,138,.45)), ambient gold glow
+   247→shadow, border .35; label #a1741e → #8a6315, title #443f38 → #2e2a22,
+   248→chip → crystalline champagne pill #6d510f. PRISTINE (untouched): news gem
+   249→gold clay button, Top 50 FAB, hero, ring, FREE DAY, AVERAGE, Due tile,
+   250→archipelago gems, dock, dark mode + News page + School page (all rules
+   251→:root:not(.dark) scoped; classes grep-verified exclusive to
+   252→student-home.tsx). VERIFIED LOCAL: agent-browser light home (lavender
+   253→LAST + purple medal + violet numeral; dark smoked bar + gold badge +
+   254→white title + pixel-confirmed 1px white rim; frosted news + ring +
+   255→Top 50) + dark home byte-same (plain caption, charcoal news, dark violet
+   256→LAST) + News page + School page clean; lint = 27k pre-existing
+   257→project-wide warnings untouched (CSS-only change). PIPELINE (v7.3
+   258→runbook): cp 1 file → repo-stage → prisma generate → next build BUILD_ID
+   259→IhQpxgc0Ft0eZIA9nR37u (first ring pass too faint per VLM — strengthened
+   260→ring stops +0.2-0.25 alpha & glow 4px/.3→6px/.45, border .28→.35,
+   261→gallery rim .9→.95 + glow 16px/.16→18px/.22; rebuilt BUILD_ID
+   262→lOMs6mQ7zmsBDvItmCZyz) → GOTCHA: repo-stage/db vanished (was never a
+   263→real repo-stage dir in git; assemble silently skips missing db — ALWAYS
+   264→mkdir deploy-stage/db + git show da5100c:db/custom.db (md5 76c2383a
+   265→clean 31 msgs; NOT da5100c:.deploy-prep/deploy-stage/db/custom.db which
+   266→is a different 66b19025 file)) → assemble-v70.py (2229 files 166.0MB) →
+   267→cloud-sim smoke (env -u DATABASE_URL PORT=3124: / 200, login 200,
+   268→student/home 200, /dev/shm/comboni writable-copy OK) → zcode-site deploy
+   269→→ first deploy v36 2131778979133292544 (byte-match but ring faint),
+   270→strengthened + redeploy v37 2131779914970595328. VERIFIED LIVE: both CSS
+   271→chunks BYTE-MATCH stage (2z2sqvzm37d50.css + 3ad9z9drforup.css); live
+   272→agent-browser E2E student light home: lavender LAST + purple medal +
+   273→purple metrics, smoked glass gallery bar + gold badge + white title,
+   274→frosted news + crystalline ring (pixel-scan confirmed: champagne
+   275→(237,221,173) hairline + white (255,255,254) specular line at the edge)
+   276→+ floating Top 50 + 0 page errors; live dark home: dark violet LAST,
+   277→plain gallery caption, charcoal news card — untouched. db ships clean v6.9
+   278→(76c2383a).
+   279→# v7.3 STUDENT LIGHT HOME GLASS REFINEMENT — DEPLOYED + LIVE-VERIFIED 2026-12-12 (function v35, deployment 2131759747313987584)
+   280→User: "Student Mode — Light Mode Home View UI Refinement" — strict scope:
+   281→Student Mode + Light Mode + Home tab ONLY; no dark-mode / teacher /
+   282→director / News / School bleed-over. CHANGED (exactly 2 paths): (1)
+   283→src/app/globals.css — v8 GOLDLIGHT block de-golded: gallery frame 2px
+   284→#eda80c → 1px rgba(255,255,255,.55) hairline + neutral ambient shadow
+   285→(borderless dark-mode aesthetic); veil warm gold dusk → neutral dusk;
+   286→peek + op-deck plates golden → neutral frosted; NEW .pr-gal-cap-v9
+   287→liquid-glass caption strip (blur(12px) saturate(1.5), frosted white
+   288→gradient, hairline border, inset top specular, ambient shadow; .text-white
+   289→child gets legibility shadow) wired in student-home.tsx caption row;
+   290→gallery chip → translucent glass pill; news card golden slab → frosted
+   291→glass (blur(10px), neutral-white translucent gradient, 1px champagne
+   292→rgba(212,175,55,.25) hairline, layered elevation shadows); news gem →
+   293→champagne glass crystal; label #92400e → #a1741e; title → #443f38; chip →
+   294→minimal champagne glass pill; disc bloom gold → ivory + champagne whisper.
+   295→(2) LAST card de-duplication: pr-card-lavender-v7 light override lavender
+   296→→ teal/cyan (e8faf7 washes, 2px rgba(13,148,136,.45) rim, teal shadow),
+   297→.text-muted-foreground #6d28d9 → #0f766e (/20 + LAST label); base
+   298→.pr-gem-magenta-v7 (light-mode magenta gloss, only used by StudentHome)
+   299→→ teal gradient a7f3e5→115e59 — metric identity now violet Average ·
+   300→teal Last · peach Due. NEW v9.0 AIRLIGHT block (all :root:not(.dark)):
+   301→hero ::after morning-light specular + name halo (pr-amb-breathe 8s,
+   302→reduced-motion guarded), capsule ::after top-left light whisper, avg slab
+   303→extra white radial behind the numeral, step tiles 115deg white sheen layer.
+   304→GOTCHA avoided: base lavender card rule (4296) left alone — v6.9 override
+   305→wins in light, .dark rule wins in dark; dark untouched everywhere.
+   306→VERIFIED LOCAL: lint clean for student-home.tsx (27k pre-existing
+   307→project-wide warnings untouched); agent-browser local Student light home
+   308→(glass caption strip, borderless gallery, frosted news, teal LAST) +
+   309→dark home byte-same-appearance + News page + Teacher cockpit untouched.
+   310→PIPELINE (v7.2 runbook, no surprises this run): cp 2 files → repo-stage
+   311→(node_modules intact 61748 files, npm ci SKIPPED) → prisma generate →
+   312→next build BUILD_ID kAU2hDQdRfPsgjJdxK7aR → recover /tmp/server.js+
+   313→start.sh from .deploy-prep/deploy-stage (live stage) → assemble-v70.py
+   314→(2229 files 166.0MB, 2360 trace nm files, 1536 mammoth/pdf-parse dropped)
+   315→→ cp clean da5100c db (31 msgs; working-tree db has 41 QA — do NOT ship)
+   316→→ cloud-sim smoke (rm -rf /dev/shm|/data|/tmp/comboni; env -u
+   317→DATABASE_URL PORT=3124 setsid bash start.sh: / 200, home chunk
+   318→35j208jaib2z0.css referenced, login POST role:STUDENT name+code → 200,
+   319→student/home authed 200, /dev/shm/comboni/custom.db writable-copy OK;
+   320→killed by pid) → zcode-site deploy .deploy-prep/deploy-stage →
+   321→2131759747313987584 function v35. VERIFIED LIVE: / 200; chunk
+   322→35j208jaib2z0.css sha256 eecbba59e6fec2be BYTE-MATCH stage, contains
+   323→pr-gal-cap-v9; live agent-browser E2E student: light home shows teal LAST
+   324→18.5/20 + glass gallery caption + frosted news card, dark home unchanged
+   325→(dark violet LAST), 0 page errors. db live stays clean 31.
+   326→# v7.2 BOTTOM-ANCHORED CHAT FLOW — DEPLOYED + LIVE-VERIFIED 2026-12-12 (function v34, deployment 2131748781830602752)
+   327→User: "keep all existing fixed elements intact … update ONLY the vertical
+   328→anchoring and placement of messages … so they sit lower and closer to the
+   329→writing/chat box" (bottom-anchored message flow, 8-12px gap above composer,
+   330→overflow-safe, all 3 modes). CHANGED (exactly 2 paths): (1)
+   331→src/components/screens/chat.tsx ActiveChatSurface — composerEl/composerH
+   332→state + ResizeObserver on .tg-composer-zone publishing --tg-cz-h on the
+   333→overlay (covers reply strip / upload strip / textarea growth), overlayStyle
+   334→(height:vvH + --tg-cz-h) applied to all 3 overlay returns, scroll-to-bottom
+   335→effect now also fires on composerH change; (2) globals.css — .tg-feed
+   336→min-height:0; .tg-feed-inner justify-content:flex-end + ::before spacer
+   337→(flex:1 0 0; collapses to 0 on overflow so top messages stay reachable —
+   338→belt-and-suspenders for old engines), bottom padding
+   339→calc(var(--tg-cz-h,59px) + 10px) replacing static safe-area+122px;
+   340→.tg-scrim-bottom now tracks --tg-cz-h (solid behind composer, fade completes
+   341→INSIDE the 10px gap so the newest bubble stays fully legible — first
+   342→attempt washed the bubble bottom ~15px, fixed by tightening fade to
+   343→cz-h+1/+6/+12). NOTHING else changed: header pills, bubbles, reply/forward/
+   344→copy/delete actions, composer, inbox all byte-identical behavior. VERIFIED
+   345→LOCAL (agent-browser): gap exactly 10px all 3 modes (Student/Teacher/
+   346→Director, czVar 59px), send → new bubble at gap 10 + auto-scroll, 25-msg
+   347→overflow thread → auto-scroll bottom + scrollTop:0 reaches first message
+   348→(spacer collapses, justify reported as flow-end), keyboard sim (vv.height
+   349→600) → overlay 600 + gap 11 + re-scroll, scrim re-check after fix,
+   350→probe msgs cleaned from dev db (26 deleted via Prisma). PIPELINE: sync 2
+   351→files → repo-stage (npm ci — node_modules was wiped again; prisma generate;
+   352→decode-assets 63; next build BUILD_ID F-ZiXQoUY_sI8as-sp8nz) →
+   353→assemble-v70.py (GOTCHA repeat: /tmp/server.js+start.sh wiped by env
+   354→restore — recovered BOTH from git 97624e1 deploy-stage into /tmp BEFORE
+   355→assemble; stage rebuilt 2229 files 166.0MB — smaller than v7.1's 232.1MB
+   356→count, same trace-union profile) → cp clean v6.9 db (git da5100c, 31
+   357→messages — NOT git HEAD db which carries 41 w/ QA fixtures) → cloud-sim
+   358→smoke (rm -rf /dev/shm/comboni /data/comboni /tmp/comboni; env -u
+   359→DATABASE_URL PORT=3124 setsid bash start.sh; / 200, login 200, chat 200,
+   360→thread 200, POST message → writable copy OK; killed by ss -ltnp pid) →
+   361→zcode-site deploy → 2131748781830602752 function v34. VERIFIED LIVE:
+   362→/ 200; 12/12 home-referenced chunks BYTE-MATCH stage (GOTCHA repeat:
+   363→/_next/ URL refs map to stage .next/ path — do NOT join literally); live
+   364→agent-browser E2E student: chat → Mr. Alemayehu thread gap 10px czVar 59px
+   365→justify flow-end scrolled-bottom; director live: gap 10px + last bubble
+   366→correct; 0 page errors. Live db stays clean 31 (no live sends this run —
+   367→send path proven in cloud-sim + local).
+   368→# v7.1 TELEGRAM ACTIVE CHAT — DEPLOYED + LIVE-VERIFIED 2026-12-12 ~15:40 +03 (function v33, deployment 2131736528116940800)
+   369→User: "Update the deployed z ai web pwa and give me the link." v7.1 (the
+   370→full-screen Telegram active-chat takeover for Student/Teacher/Director,
+   371→built + locally verified earlier the same day — see entry below) is now LIVE
+   372→at https://comboni-school-mtg7.zai-ai.site. DEPLOY PIPELINE GOTCHAS THIS RUN:
+   373→(1) env restore had wiped repo-stage node_modules + /tmp/server.js+start.sh —
+   374→recovered start.sh+server.js from git 97624e1 deploy-stage; (2) CRITICAL FIX:
+   375→`rsync --delete src/` from my-project had OVERWRITTEN the deploy-critical
+   376→serverless adaptations — src/lib/db.ts (COMBONI_DB_DIR /tmp-copy logic —
+   377→without it every db route 500s in the cloud, no .env ships) and
+   378→src/lib/upload-dir.ts (writable uploads) + the uploads + files/[id] routes
+   379→that import it — restored all 4 from the live v6.9 deploy-stage (git 97624e1)
+   380→into my-project/src FIRST, so dev == deploy (they no-op in dev: adaptation
+   381→only activates under VERCEL=1, which start.sh sets). Current page.tsx/
+   382→auth-gate.tsx (cloud-resilience versions, dynamic /) kept — dev-proven.
+   383→(3) rsync --delete scripts/ again wiped decode-assets.mjs — restored from
+   384→git. (4) STALE-WRITABLE-DB TRAP in smoke tests: start.sh only copies
+   385→db/custom.db to the writable dir if absent; a previous boot's copy (with QA
+   386→messages) made the stage serve WRONG data — before any stage smoke test rm -rf
+   387→/dev/shm/comboni /data/comboni /tmp/comboni. (5) SHELL DATABASE_URL LEAK:
+   388→the sandbox shell exports DATABASE_URL=file:/home/z/my-project/db/custom.db —
+   389→`setsid bash start.sh` inherits it and the stage silently reads the DEV db,
+   390→masking the missing-serverless-db.ts failure; ALWAYS boot smoke tests with
+   391→`env -u DATABASE_URL PORT=3124 bash start.sh`. (6) chunk byte-check paths:
+   392→HTML refs /_next/... map to stage disk .next/... PIPELINE EXECUTED: sync
+   393→src+db(git v6.9 clean db: 31 messages, 0 QA msgs) → npm ci → prisma generate
+   394→→ decode-assets (63) → next build (BUILD_ID j4OzM8lrxp2x77AitmGGZ; / becomes
+   395→dynamic ƒ — cookies() bail-out caught by page.tsx try/catch, expected) →
+   396→assemble-v70.py (2233 files, 232.1MB, prisma shim tiny-real-dir, mammoth/
+   397→pdf-parse dropped) → /tmp cloud-sim smoke (env -u DATABASE_URL: / 200, login
+   398→200, chat 200 clean, thread messages 200, composer send → /dev/shm/comboni/
+   399→custom.db write OK) → zcode-site deploy → 2131736528116940800. VERIFIED LIVE:
+   400→/ 200; login student+teacher+director all 200 (chat API 200 each — same
+   401→ActiveChatView across all 3 modes); 12/12 home-referenced chunks BYTE-MATCH
+   402→stage incl. new tg CSS 39601bokfdohb.css + 3ad9z9drforup.css; agent-browser
+   403→live E2E: STUDENT ACCESS → Dagim → Messages 5 → open "Mr. Alemayehu Bekele"
+   404→→ full Telegram takeover (back pill, MA contact pill + last seen recently,
+   405→search + ⋮, green own bubbles w/ inline stamps + ✓✓, date pill, composer
+   406→pill + paperclip + mic→send morph) → typed + sent "Hello Mr. Alemayehu —
+   407→the new chat is live!" → appeared in feed + persisted (live API lastMessage
+   408→matches); 0 page errors; VLM live check PASS (header pills, bubbles, meta,
+   409→composer; mic icon = correct empty-input state). db ships clean v6.9 (the
+   410→QA critic messages were dev-only).
+   411→
+   412→# v7.1 TELEGRAM ACTIVE CHAT — BUILT + LOCAL-VERIFIED 2026-12-12 ~13:30 +03, NOT YET DEPLOYED
+   413→User task: refactor the opened-conversation view (Student/Teacher/Director) into a
+   414→full-screen Telegram-style chat. WHAT CHANGED (vs live v6.9, exactly 2 paths):
+   415→(1) src/components/screens/chat.tsx — the conversation view (ConversationView/
+   416→Thread/Composer) was replaced by ActiveChatPortal: a fixed z-80 createPortal
+   417→takeover (slides in/out from the right) with split floating header pills (back
+   418→circle + contact pill + search/⋮ pill), doodle-wallpaper SVG pattern, Telegram
+   419→bubbles (own #10895e light / #168f63 dark, 16px radius, 5px tail on run-end,
+   420→inline time+ticks in the last text line, 3px same-sender / 12px sender-change
+   421→gaps), group sender names inside bubbles + bottom-anchored avatar rail, date
+   422→pills, in-chat search (counter + match rings + jump/flash), Telegram composer
+   423→(media btn + pill input with paperclip + mic→send circle), Chat info sheet,
+   424→⋮ role menus (student: Top 50 · staff: New announcement), role-labeled attach
+   425→sheet (Homework/Homework review/Circular), multi-select mode (batch copy/
+   426→forward/delete), reply-quote jump+flash, long-press/right-click action sheet
+   427→(Reply/Copy/Forward/Select/Delete), Escape layering (menu→search→selection→
+   428→back, sheets own their Escape), visualViewport keyboard handling (composer
+   429→stays above keyboard, feed auto-scrolls). SheetShell z 60/70→90/95 (above
+   430→overlay 80; Toaster 100 still above). (2) src/app/globals.css +~205 lines of
+   431→tg-* styles (append-only). Chat list / inbox / contacts UNTOUCHED. Fixtures
+   432→sent during local QA live in the dev db (a few student test messages —
+   433→harmless). VERIFIED LOCALLY (agent-browser E2E all 3 roles + dark + desktop
+   434→1280 + edge cases: empty chat, contacts directory, long-word wrap, rapid
+   435→open/close, textarea growth, Shift+Enter, right-click menu; VLM visual passes;
+   436→lint chat.tsx clean). LIVE SITE: still v6.9 rollback (function v32) — deploy
+   437→of v7.1 needs the full repo-stage pipeline when requested.
+   438→
+   439→# Comboni School OS — Deployment Runbook
+   440→
+   441→## ROLLBACK — v7.0 NEWSROOM FULLY REVERTED, LIVE 2026-12-12 04:35 +08 (function v32, deployment 2131487966535643136)
+   442→User: "Remove all the new change that is related to the news — all the news
+   443→section upgrade, go back to what it was before, all the director mode,
+   444→student mode, upload area." EVERY v7.0 news-upgrade change was reverted to
+   445→the exact pre-upgrade v6.9 Solar Vivid state (git baseline da5100c = "Deploy
+   446→PRISM v6.9", deployment 2129144602999214080). REVERTED IN SOURCE (all v7.0
+   447→changes vs da5100c were exactly 13 paths): schema.prisma (-Student.
+   448→canUploadNews, -NewsArticle.illustrated), src/app/globals.css (-1532 nr-*
+   449→newsroom lines), src/components/screens/news-room.tsx (DELETED, 940 lines),
+   450→feed.tsx (restored — v7.0 had gutted it into a news-room wrapper),
+   451→news-compose.tsx (restored old composer: Headline 0/60 + Story 0/140 +
+   452→Photographs 0/5 + More options — NO word counters, NO main/detailed fields),
+   453→shell.tsx (-clay News drawer button), src/lib/auth.ts, api/news + api/admin/
+   454→news routes, scripts/seed-news.mjs (DELETED), public/downloads docx report
+   455→(DELETED, now 404 live), canonical src zip restored to the v6.9 build
+   456→(17,798,001B), db/custom.db restored from git (8 news articles, v6.9
+   457→permissions — no teacher has canPostNews). LOCAL: bun run db:generate after
+   458→schema revert (V7 client would SELECT dropped columns), dev server restarted,
+   459→lint noise = pre-existing v6.9 (all in .deploy-prep mirrors, src/ clean).
+   460→PIPELINE: rsync reverted src/prisma/scripts/downloads/db → repo-stage
+   461→(GOTCHA: rsync --delete on scripts/ wiped repo-stage-only decode-assets.mjs
+   462→— restored from git HEAD; seed-news.mjs stayed out) → npm ci → npx prisma
+   463→generate → npm run decode-assets (63 assets) → npx next build (fresh v6.9
+   464→traces; fresh build emits the SAME prisma hash client-cdaf3085a11616f2 as
+   465→the original v6.9 stage) → rm -rf deploy-stage + git checkout da5100c --
+   466→.deploy-prep/deploy-stage (byte-exact original v6.9 stage: .next runtime +
+   467→src + db + 3 v6.9 zips + server.js/start.sh) → NEW assemble-v69-rollback.py
+   468→(node_modules ONLY from the fresh trace union INTO the git-restored stage —
+   469→v6.9 INCLUDES mammoth/pdf-parse per next.config outputFileTracingIncludes;
+   470→pruned @prisma/engines 36MB CLI-only dead weight the original lacked;
+   471→tiny-real-dir prisma shim) → STAGE 2493 files / 213.9MB unpacked (original
+   472→v6.9: 2227 / 198.5MB — same profile). /tmp SMOKE TEST (setsid GOTCHA: plain
+   473→nohup test server gets reaped between Bash calls — use setsid): / 200,
+   474→login 200, /api/news 200 = 8 v6.9 articles (v6.9 field set, no illustrated),
+   475→student-home 200, chunks = 18unj7cmqqzh2.css + 30h4u2mqe0dup.css, 0 nr-
+   476→rules anywhere. DEPLOY: zcode-site.mjs deploy → deployment 2131487966535643136,
+   477→function version 32, 109.6MB packed / 213.9MB unpacked / 2493 files, health
+   478→check passed. VERIFIED LIVE: / 200; 2/2 CSS + 10/10 JS home-referenced
+   479→chunks BYTE-MATCH stage (v7.0 newsroom chunk 3ypghm_8k2aku.css GONE from
+   480→live); login 200; /api/news = 8 articles ("Five Hawks in the National
+   481→Sky"…); agent-browser live E2E: student dashboard = v6.9 layout, News nav →
+   482→OLD feed ("NEWS · COMBONI SCHOOL", "1/8 · Story 1 of 8", old article
+   483→headings, 0 nr- classes, 0 console errors); teacher mode = v6.9 ("Hello,
+   484→Yonas", "Post news — school feed" → old permission gate "News posting is
+   485→off for this account" — correct, no teacher had canPostNews in v6.9 db);
+   486→NO News button anywhere in teacher/director modes (clay drawer button gone);
+   487→director mode = v6.9 (Command/LUMEN, Pulse, …). Upload-area form verified on
+   488→local dev (same source) with a temporary canPostNews flip (reverted after):
+   489→old composer renders — Headline 0/60, Story 0/140, Photographs 0/5, More
+   490→options, Send; screenshot .deploy-prep/v69-rollback-compose.png. Downloads:
+   491→zip 200/206 = v6.9 source; v7.0 report docx = 404. NOTE (clock): sandbox
+   492→clock drifted to 2026-12-12 during this session; deploy timestamps above
+   493→use the site's own log timestamps.
+   494→
+   495→## Status — SERVER RESTORED + LIVE v7.0 RECONFIRMED 2026-12-05 20:44 +08
+   496→User: "Server is down so fix that and update the z.ai web." The :3000 dev
+   497→server had been killed by another environment reset; the keep-alive cron
+   498→restarted it at 20:38 +08 (bun run dev, next-server v16.5.0). RECHECKED
+   499→LOCAL: / 200 (title intact); POST /api/auth/login 200 (Dagim demo);
+   500→/api/student/home 200 (5,062B, all sections); /api/news 200 (17,908B →
+   501→12 articles + 6 categories; response key is `articles`, NOT `news`).
+   502→RECHECKED LIVE z.ai (comboni-school-mtg7.zai-ai.site): / 200; home-referenced
+   503→chunks vs deploy-stage = 12/12 BYTE-MATCH (2 CSS incl. newsroom
+   504→3ypghm_8k2aku.css + 10 JS) — live is exactly the v30/v31 refined v7.0 build,
+   505→NO redeploy needed; downloads zip 206 + docx 200 (44,618B). agent-browser
+   506→live E2E: STUDENT ACCESS → Dagim login → News room — header "News & Updates",
+   507→12 story dots, 3 cards in DOM (center + peeking neighbors), active photo
+   508→variant, 4 thumbs, gallery counter "1 / 5", 20 laurel-leaf SVG ellipses,
+   509→trophy+laurel seals ×2, 3 megaphone sound waves, Create btn present,
+   510→"Newer story" DISABLED at index 0 (chronological left-boundary lock);
+   511→light AND dark themes rendered; 0 page/console errors; VLM dark 3/3
+   512→(sculpted 3D claymorphic gold-on-dark, trophy+laurels, layout correct).
+   513→Screenshots: .deploy-prep/live-v70-light-recheck.png + live-v70-dark-recheck.png.
+   514→
+   515→## ZCode Sites track — DEPLOYED + VERIFIED 2026-12-05 20:26 +08 (v7.0 NEWSROOM spec-pass refinements)
+   516→User: full News & Updates overhaul spec (re-sent, refined wording). v7.0 The
+   517→Newsroom was already live (18:54 +08); this pass closed every remaining gap
+   518→between the refined spec letter and the build. WHAT SHIPPED (2 files:
+   519→src/components/screens/news-room.tsx + src/app/globals.css; new CSS block
+   520→"7.12 — v7.0 SPEC-PASS REFINEMENTS" at globals.css EOF): (1) §1 light room
+   521→now carries its own warm alabaster-ivory #F6F4EE floor (gradient
+   522→#F8F6F1→#F6F4EE→#F1EEE5) + a warm brushed-gold ribbon layer rgba(229,184,75,
+   523→.13-.15) beside the champagne-cream/sage sweeps; dark floor deepened to
+   524→spec-exact obsidian #070709→#0B0B0F→#0E0E12 with a champagne-ivory #EAE1CE
+   525→sheen layer rgba(234,225,206,.07) and metallic-gold sweep edges
+   526→rgba(181,124,24,.62)/rgba(229,184,75,.46) (#B57C18/#E5B84B families);
+   527→(2) §2 molded organic contour rim — .nr-face::after inset 7px ring with
+   528→asymmetric wave radii 30/21/27/22 | 21/28/22/30px, champagne-gold 46%
+   529→(light)/24% (dark); (3) §2 ORNATE CORNER SEAL — TrophyLaurel component
+   530→(3D gold 44px clay cup + Trophy icon, gloss bevel, gold-glow ring) flanked
+   531→by two hand-drawn SVG golden laurel sprigs (5 two-tone leaves #E5B84B/
+   532→#D49B2A + #B57C18 stem each, right one mirrored), absolute bottom-right
+   533→z-5 over the photo/illus curve, drop-shadow + sway animation, rendered on
+   534→featured || ACADEMIC || ACHIEVEMENT || AWARD cards inside both face frames
+   535→(overflow-hidden keeps it in-card; pointer-events none); (4) §1 megaphone
+   536→SOUND WAVES — two pulsing arcs (.nr-mega-wave: 7x15 + 6x11 px, right-side
+   537→border-radius arcs, #C88A14 light/#F6C343 dark, nr-wave-pulse 2.2s
+   538→staggered) beside the header + empty-room megaphones; (5) §3 Variant B
+   539→still-life upgraded: ADMISSIONS + school-news fallback now render a
+   540→SCULPTED cream folded newspaper (.nr-paper 88x106, gradient #FBF7EC→
+   541→#E9E2CC, folded-corner flap clip-path, embossed "NEWS" word with
+   542→text-shadow bevel, 4 dark headline lines, nr-paper-float animation)
+   543→beside the glossy gold bell clay + sparkle motion accent; illus zone got
+   544→the curved wave divider (::after twin of the photo curve) + recessed
+   545→stage vault (inset shadows); (6) §2 gold rule + pills gained glow/bevels.
+   546→Carousel behavior untouched (verified again: drag changes articles, photo
+   547→taps never hijack, elastic bounce at index 0 anchors, neighbors peek L/R).
+   548→PIPELINE: cp 2 files → repo-stage → npx next build (OK) → python3
+   549→assemble-v70.py (2136 files, 119.6MB) → cp downloads → /tmp smoke test
+   550→PORT=3124 COMBONI_DB_DIR (GOTCHA: stale server still holds :3123 from a
+   551→previous session — use another port or kill it) → deploy. DEPLOYS: v30 =
+   552→2129189519929540608 (20:21 +08, 95.7MB/2140 files) + v31 =
+   553→2129190654857871360 (20:26 +08, static-only: canonical
+   554→comboni-school-os-src.zip regenerated = refined source, 17,795,616B,
+   555→408 entries; SETUP.md date-stamped 2026-12-05; 3-diff audit vs old zip =
+   556→globals.css + news-room.tsx + db session rows only). VERIFIED LIVE v30:
+   557→12/12 home-referenced _next chunks cmp-match stage (base CSS
+   558→18unj7cmqqzh2 unchanged since v6.7 + NEW newsroom CSS chunk
+   559→3ypghm_8k2aku.css replacing 2epvk6wzwedez.css — chunk GOTCHA: live
+   560→_next/static/chunks/X maps to stage .next/static/chunks/X, NOT
+   561→.next/chunks/X); login 200; newsroom E2E: ornPresent + 20 laurel-leaf
+   562→ellipses, 2 sound waves, "1 / 12" + 12 dots, Create btn (canUploadNews
+   563→student), illus curve + recessed stage, paper/bell/sparkle composition,
+   564→Blackboard (#121816 slate, chalk chips, author badge, illus fills board
+   565→194/196px, grain + inner line, 5 paras), gallery arrows/thumbs switch
+   566→photo in-card (1→2→4→5/5) while card stays story 2, dots jump, left-drag
+   567→advances, right-drag at index 0 rubber-bands back (counter stays 1/12,
+   568→"Newer story" disabled); VLM dark 4/4 PASS (obsidian + gold/emerald
+   569→ribbons, trophy+laurels, sound waves, clean card) + light 4/4 PASS
+   570→(ivory floor, trophy+laurels, waves, badges/gold headline/thumbs); 0
+   571→page/console errors. VERIFIED LIVE v31: home 200, E2E light room renders
+   572→(orn + waves + 1/12 + dots + curve), zip 206 range + 200 HEAD +
+   573→byte-identical 17,795,616B, docx 206. DOWNLOAD:
+   574→https://comboni-school-mtg7.zai-ai.site/downloads/comboni-school-os-src.zip
+   575→(new) + Update-the-z.ai-Web_BusinessProfessional_2026-12-05.docx.
+   576→
+   577→## ZCode Sites track — REDEPLOYED + VERIFIED 2026-12-05 19:45 +08 (report docx published to downloads)
+   578→User: "Update the z.ai web" + fast-write Business Professional document
+   579→(topic: Update the z.ai web). v7.0 The Newsroom was already deployed +
+   580→verified (18:54 +08 entry below), so this pass produced the release report
+   581→document and published it to the live site. DELIVERABLE: .deploy-prep/
+   582→gen-update-report.py (python-docx, per user's explicit library requirement)
+   583→→ public/downloads/Update-the-z.ai-Web_BusinessProfessional_2026-12-05.docx
+   584→(44,618B; A4 3-section doc: full-page cover wrapper table 15638tw exact rows /
+   585→Contents page w/ roman-i footer + real TOC field 'TOC \o "1-2" \h \z \u' with
+   586→cached entries + updateFields-on-open + italic refresh hint / body arabic
+   587→start-1 w/ running header + centered PAGE fields; 6 H1 + 6 H2, 4 data tables
+   588→(forest-green headers, cantSplit+tblHeader, alt ivory rows), 1,165 words;
+   589→verified: python-docx reopen + soffice→pdf→pdftoppm renders + VLM QA —
+   590→COVER 6/6 PASS, CONTENTS 6/6 PASS, both body pages PASS; two-pass TOC page
+   591→numbering via pdftotext heading map, bodyPage = pdfPage - 2). GOTCHAS FIXED
+   592→(python-docx add_section CLONES the body sectPr into the previous section):
+   593→(a) sec3 carried a duplicate w:pgNumType (stale lowerRoman clone + new
+   594→decimal) — strip existing before inserting; (b) sec3 w:footerReference was a
+   595→cloned r:id pointing at the roman footer part (body pages would show i/ii)
+   596→— strip footerReference THEN is_linked_to_previous=False to mint a new part.
+   597→DEPLOY (static-only, no code change — same v7.0 build): cp docx →
+   598→deploy-stage/public/downloads/ → node skills/site-deploy/scripts/
+   599→zcode-site.mjs deploy .deploy-prep/deploy-stage → deployment 2129179491600199680,
+   600→function version 29, 95.7MB packed / 173.0MB unpacked / 2,140 files, health
+   601→check passed. VERIFIED LIVE: / 200; NEW docx URL 200 44,618B cmp-identical;
+   602→17/17 live-referenced _next assets byte-match stage (grep GOTCHA: RSC flight
+   603→data chunk refs end with backslash-escaped quotes — '...css\' — strip the
+   604→trailing backslash or paths look "missing in stage"; 28 raw refs dedupe to
+   605→17); zip range 206; agent-browser live golden path: home → STUDENT ACCESS →
+   606→Dagim login → News room renders — header "News & Updates" + subtitle +
+   607→Create button visible (canUploadNews student), story 1 of 12 "Dagim Takes
+   608→the School Chess Crown" w/ LATEST + Achievement + 5 Dec 2026, "Newer story"
+   609→DISABLED at index 0 (strict chronological left-boundary lock intact), 12
+   610→story dots, 0 page errors (screenshot .deploy-prep/live-report-check.png).
+   611→NOTE: /api/news via bare curl = 401 (session-gated — expected unauthenticated;
+   612→authenticated E2E above is the real check); /login is not a route (404).
+   613→No new source zip — no code change, canonical zip stays v7.0. DOWNLOAD:
+   614→https://comboni-school-mtg7.zai-ai.site/downloads/Update-the-z.ai-Web_BusinessProfessional_2026-12-05.docx
+   615→
+   616→## ZCode Sites track — DEPLOYED + VERIFIED 2026-12-05 18:54 +08 (v7.0 THE NEWSROOM)
+   617→SITE: https://comboni-school-mtg7.zai-ai.site (site 2128883228569690112)
+   618→DEPLOYMENT 2129167339560660992 (function version 28, 95.6MB packed / 172.9MB
+   619→unpacked / 2139 files): PRISM v7.0 "The Newsroom" — the full News & Updates
+   620→upgrade per the user's detailed spec. WHAT SHIPPED: (1) Student News section
+   621→rebuilt as a luxury-academic lounge (dark "Luxury Obsidian & Brushed Gold" /
+   622→light "Ivory Paper, Deep Forest & Warm Gold") in a new v7.0 CSS block at
+   623→globals.css EOF (~1250 lines, base=light + .dark overrides; verify via
+   624→.nr-* rule values like #F6C343/#161E1B, not comments); (2) header "News &
+   625→Updates" (gold Updates) + subtitle + vertical gold pill bar + 3D gold
+   626→megaphone + Create button (permission-gated); (3) cards — Variant A photo-
+   627→led (hero photo + curved transition + up-to-4 thumb strip + "+N" tile +
+   628→compact gallery bar with arrows and live "1 / 5" counter; taps switch the
+   629→photo in-card, never hijack the carousel) and Variant B illustrated (3D
+   630→clay still-life per category: trophy/laurel, cap+books+microscope,
+   631→newspaper+bell, church, users, megaphone; floating motes; theme-aware);
+   632→uniform geometry both variants; date/Latest/category pills; gold-emphasis
+   633→headlines; thin gold rule; Read More + pin mark; (4) strict chronological
+   634→3D carousel (latest = index 0 at far left, NO card left of it initially,
+   635→elastic rubber-band lock at 0 — 0.16 resistance factor, snapTo clamps,
+   636→mounted set excludes i<0; neighbors translateX/rotateY/scale/translateZ
+   637→with opacity falloff; drag + rail arrows + wheel + arrow keys + story
+   638→dots); (5) Blackboard "See More" full view (portal modal; #161E1B slate
+   639→in light framed by wooden+brass gradient, #121816 in dark; chalk white
+   640→#F4F6F4 title/body, chalk yellow #F7D560 chips, chalk gray #B8C2BC
+   641→author badge; dust grain + dashed inner chalk line; big main photo + 4
+   642→thumbs + counter + arrows, or the clay illustration; full story scroll);
+   643→(6) upload system: NewsArticle.illustrated + Student.canUploadNews added
+   644→(schema + db push), POST /api/admin/news now enforces word limits
+   645→(12/35/220) + accepts illustrated + allows students w/ canUploadNews;
+   646→GET /api/news includes author {displayName, role}; composer rewritten
+   647→(word-counters + progress bar, main-image slot + up to 4 supporting
+   648→w/ promote-to-main + remove, category chips, Pin toggle, Illustrated
+   649→toggle, author badge, publish → returns to the room); (7) 3D
+   650→claymorphic "News & Updates · School Feed" button in the ☰ console
+   651→drawer for Teacher AND Director modes (spec-exact clay shadows both
+   652→themes, gold megaphone badge w/ emerald stud, press-down compressed
+   653→shadow) opening the SAME room; old news-coverflow.tsx deleted, feed.tsx
+   654→now a thin wrapper over news-room.tsx. SEED: scripts/seed-news.mjs (11
+   655→stories: 7 photo-led 1-5 imgs + 4 illustrated, 150-220 word bodies,
+   656→authors across director/teacher/student/admin; demo student
+   657→ST-2026-0007 granted canUploadNews; TC-0001 granted canPostNews) — run
+   658→with `bun scripts/seed-news.mjs` after db push. E2E proven live: student
+   659→published "Dagim Takes the School Chess Crown" (illustrated) from the
+   660→composer → appeared at index 0 w/ Latest badge → 12 stories on the
+   661→live API. REBUILD PIPELINE (env restores keep wiping node_modules in
+   662→both stages): sync changed files → repo-stage → npm ci → npx prisma
+   663→generate → npm run decode-assets → cp db → npx next build → python3
+   664→assemble-v70.py (NEW: builds deploy-stage from the NFT trace union
+   665→under .next/standalone/.deploy-prep/repo-stage/.next/server/**, drops
+   666→mammoth+pdf-parse, strips .map/.d.ts/.nft.json, tiny REAL @prisma
+   667→client-cdaf3085a11616f2 shim dir, reuses proven root server.js+start.sh
+   668→from /tmp backups) → cp public/downloads/*.zip into stage → test at
+   669→/tmp PORT=3123 COMBONI_DB_DIR → node skills/site-deploy/scripts/
+   670→zcode-site.mjs deploy .deploy-prep/deploy-stage. VERIFIED LIVE: / 200;
+   671→12/12 chunks cmp-match stage (base CSS 18unj7cmqqzh2 same since v6.7 +
+   672→NEW newsroom CSS chunk 2epvk6wzwedez.css + new JS chunk 3j837lt5_ly_x);
+   673→login 200; /api/news 200 (12 articles, authors TEACHER/STUDENT/
+   674→SUPER_ADMIN/DIRECTOR, illustrated flag); all 3 /downloads zips 206
+   675→(canonical regenerated = v7.0 source, 17,813,944B); agent-browser
+   676→live: light room (Latest badge, gold words, 4 thumbs + "1 / 5", Read
+   677→More, rail + dots), Blackboard (student author badge, clay illus),
+   678→dark room VLM 5/5 PASS (obsidian + champagne-gold cards + thumbs +
+   679→counter + megaphone + gold emphasis + luxury feel). Local dev :3000 =
+   680→same source, v6.9 home + v7.0 news coexist (pr block untouched).
+   681→
+   682→## ZCode Sites track — RE-VERIFIED + DEV SERVER RESTORED 2026-12-05 18:05 +08 (user: "server down, update z.ai web too")
+   683→1) DEV SERVER: environment had again killed :3000 (port dead, no process).
+   684→Re-ran the setsid recovery line from project root:
+   685→  setsid nohup bun run dev </dev/null >/dev/null 2>&1 &
+   686→Boot ~50s (npm install-scripts phase then Ready), GET / 200. Login → student
+   687→home renders v6.9 daylight in agent-browser: hero rim computed #d99006/#edb80a
+   688→1px-top, avg slab 2px rgba(124,58,237,.52) + glow, step tiles 2px rims, 31
+   689→v7/v8 elements. DARK toggle = v6.7 byte-values (1px rgba(146,64,14,.55) hero,
+   690→1px rgba(109,40,217,.45) avg) — dark untouched. 0 console errors, dev.log clean
+   691→(only prisma queries). VLM light screenshot: all 3 checks PASS (bold borders +
+   692→saturated fills, crisp typography, no dull leftovers).
+   693→2) LIVE == v6.9, NO REDEPLOY NEEDED: user asked to "update the z.ai web with
+   694→the above changes" but v6.9 Solar Vivid was already deployed + verified (see
+   695→record below). Re-verified now: / 200; both live CSS chunks (18unj7cmqqzh2 +
+   696→30h4u2mqe0dup) cmp-match deploy-stage byte-exact; all 10 live-referenced JS
+   697→chunks cmp-match; v6.9 markers present in live chunk (#d99006 x1, #5b21b6 x2,
+   698→#6d28d9 x10); login 200; /api/student/home 200 (5062B, fullName/attendance/
+   699→average live data); all 3 /downloads/*.zip 206. Nothing to push.
+   700→
+   701→## ZCode Sites track — DEPLOYED + VERIFIED 2026-12-05 17:24 +08 (v6.9 solar vivid)
+   702→SITE: https://comboni-school-mtg7.zai-ai.site (site 2128883228569690112)
+   703→DEPLOYMENT 2129144602999214080 (function version 27, 105.7MB packed / 198.5MB
+   704→unpacked / 2227 files): PRISM v6.9 "Solar Vivid" — Student Home DAYLIGHT
+   705→pass, per user request "Redesign the student mode home area for daylight
+   706→use ... Replace muted tones with rich, high contrast colors ... bold
+   707→borders and dynamic fills to match the energy of the dark theme". All
+   708→rules scoped :root:not(.dark) in a new v6.9 block at globals.css EOF
+   709→(comments get MINIFIED OUT — verify via rule values like #d99006, not
+   710→"SOLAR VIVID"). LIGHT changes: hero brighter ivory + golden radial wash
+   711→+ 1.5px #d99006 rim + amber bloom; greeting word → sepia #713f12; grade
+   712→ink #92400e (via --acc-deep on hero); ring bolder bezel (#b0760e track
+   713→rgba(180,83,9,.3)) + 1.5px rim + glow, ATTEND/% → #92400e; capsule warm
+   714→cream + 1.5px #e5a30a rim, clock/room/whisper → walnut #7c4a08, status
+   715→chips → bold amber keys (weight 800); AVERAGE rich violet dynamic fill
+   716→(3 radial washes) + 2px violet rim #7c3aed52 + hotter magenta→violet
+   717→rim-glow (::before inset -2px/padding 2px rides the border) + Average
+   718→label + %/RECENT 5 → #6d28d9 (NOTE: op-rail-sub carries its own gray —
+   719→needs explicit .pr-avg-v7 .op-rail-sub override) + numeral #5b21b6 +
+   720→bars stronger gloss/glow; LAST tile rich lavender + 2px violet rim;
+   721→DAYS/DUE tile warm peach + 2px orange-rose rim, ink #9a3412; Top 50
+   722→hotter gold; archipelago labels → #6b430a. NO text/data/icon changes
+   723→(CSS-only). DARK: byte-exact v6.7 preserved (verified computed: 1px
+   724→borders, dark grads, default gray ink). Pre-update v6.8 source preserved
+   725→at .deploy-prep/src-snapshots/comboni-school-os-src-v6.8-pre-solar.zip;
+   726→canonical public/downloads/comboni-school-os-src.zip regenerated = v6.9
+   727→(17,798,001B). REBUILD (env restore had wiped node_modules in BOTH
+   728→stages — full v6.7 recipe): sync globals.css → repo-stage npm ci →
+   729→decode-assets (58+5) → cp db → prisma generate → next build → fresh
+   730→assemble (mirror → deploy-stage + .next/static + start.sh + prisma shim
+   731→client-cdaf3085a11616f2 real dir + strip map/d.ts + drop pdf-parse/
+   732→mammoth, 198M) → /tmp test PORT=3123 VERCEL=1 COMBONI_DB_DIR=/tmp/comboni
+   733→preseeded (login+home+zip 206/200/200) → deploy. Verified live: / 200 +
+   734→NEW CSS chunk 30h4u2mqe0dup.css (both chunks cmp-match stage byte-exact),
+   735→login 200, student home 200 (5062B), zip 206, agent-browser live light:
+   736→hero rim #edb80a/#d99006 + avg 2px rgba(124,58,237,.52) + ink #6d28d9
+   737→confirmed; dark live = v6.7 values exact; VLM live: "rich saturated
+   738→colors / crisp readable typography / bold borders making cards pop ✓"
+   739→(noted overlaps = intended offset-ring + detached-capsule design).
+   740→
+   741→## DEV SERVER RECOVERY LESSON (2026-12-05 17:10 +08)
+   742→Environment restore killed the :3000 dev server (no process, no dev.log).
+   743→Plain `nohup bun run dev &` from a tool shell DIES silently when the shell
+   744→call ends (sandbox reaps the process group). FIX that survives across
+   745→calls, from the project root:
+   746→  setsid nohup bun run dev </dev/null >/dev/null 2>&1 &
+   747→(the dev script itself tees dev.log). Verified: boot ~300ms, GET / 200,
+   748→login 200, student home 200 w/ live prisma data, v6.8 goldlight + dark
+   749→parity + theme toggle OK in agent-browser, 0 console errors. NOTE: the
+   750→old keep-alive/supervisor cron jobs (559927, 561000/561003/561261/561264)
+   751→were wiped by the restore too — if :3000 is down again, just re-run the
+   752→setsid line; do NOT recreate deployment-watcher crons (see lesson 4 below).
+   753→
+   754→## ZCode Sites track — RE-VERIFIED 2026-12-05 16:55 +08 (user asked "update the z.ai web" — no redeploy needed)
+   755→Live site still serves the latest local v6.8 state: / 200, both live CSS
+   756→chunks (base 18unj7cmqqzh2 + v8 415w7hdqmzzvc) cmp-match deploy-stage
+   757→byte-exact, all 10 live-referenced JS chunks cmp-match, login (student)
+   758→200 + /api/student/home 200 w/ live data, all 3 /downloads/*.zip 206-range
+   759→OK. Main/repo-stage/deploy-stage trees identical on design files
+   760→(student-home.tsx + globals.css md5-equal; remaining src diffs are the
+   761→known serverless adaptations: boot-debug/diag, db.ts, page.tsx,
+   762→auth-gate.tsx, uploads/files routes, upload-dir.ts). Live agent-browser:
+   763→light mode shows v6.8 goldlight news card (dual radial gold washes over
+   764→cream→honey gradient, 2px #e79c0b border, amber slab shadow + bloom) +
+   765→2px gold gallery frame; dark mode keeps exact v6.7 slate card
+   766→(v8 rules correctly :root:not(.dark) scoped); VLM light screenshot:
+   767→bold bright gold slab + gold-edged frames, no defects (peek-photo edge =
+   768→intentional pr-gal-peek-v8). Conclusion: deployed site == latest local
+   769→state; nothing to push.
+   770→
+   771→## ZCode Sites track — DEPLOYED + VERIFIED 2026-12-05 10:11 +08 (v6.8 goldlight updates strip)
+   772→SITE: https://comboni-school-mtg7.zai-ai.site (site 2128883228569690112)
+   773→DEPLOYMENT 2129035945368178688 (function version 26, 105.7MB packed / 198.4MB unpacked /
+   774→2227 files): PRISM v6.8 "Goldlight" — Student Home DiscoverStrip (the new-updates
+   775→section: gallery card + news card) restyled in LIGHT MODE ONLY, per user request
+   776→"make that area's colorings in white mode more bold, more lights, more attractive".
+   777→All rules scoped `:root:not(.dark) .pr-*-v8` so dark mode keeps its exact v6.7 look
+   778→(verified live: dark card bg + veil rgba(15,17,21,.45) unchanged). Changes: news card →
+   779→bold sun-drenched golden slab (dual radial gold washes over cream→honey gradient,
+   780→2px #e79c0b border, amber slab shadow + colored bloom, brighter 40%-wide sheen sweep);
+   781→news gem → supersaturated glossy gold crystal; NEWS label → deep amber #92400e;
+   782→headline → bronze ink #7c2d12; category chip → solid gold pill (white text); gallery
+   783→card → 2px gold frame + amber under-glow, warm golden-dusk veil gradient (replaces
+   784→flat neutral shade), brighter gold Gallery chip, gold-edged peek photo; deck plates →
+   785→golden; section gets ambient gold bloom. No text/label/icon/data changes. Files
+   786→changed (2): student-home.tsx + globals.css (v6.8 block at EOF, after v6.7 block).
+   787→Canonical zip regenerated from MAIN tree (full-res photos, 17MB — NOT from
+   788→repo-stage, whose decoded assets are 420px downscales): public/downloads/
+   789→comboni-school-os-src.zip = v6.8 source; before/after-redesign pair untouched
+   790→(pre-v6.8 source preserved in both canonical-old copies + after-redesign zip).
+   791→Rebuild: sync 2 files → repo-stage decode-assets + prisma generate + next build →
+   792→fresh assemble (standalone mirror → deploy-stage + .next/static + start.sh +
+   793→prisma shim + strip maps/d.ts + drop pdf-parse/mammoth + add 3 zips) → /tmp test
+   794→on PORT=3123 (GOTCHA: a stale v6.7-era next-server was still bound to 3123 and
+   795→answered with login:500 — kill pid, confirm `ss -tlnp` empty, THEN start) →
+   796→deploy. Verified live: / 200, login 200, student home API 200, v6.8 rules in
+   797→served CSS chunk 415w7hdqmzzvc.css (chunk 18unj7cmqqzh2.css = base, no v8),
+   798→/downloads/comboni-school-os-src.zip 200 @ 17,796,656 bytes, live agent-browser:
+   799→light golden card + gold frame geometry OK, dark parity OK; VLM confirms bold
+   800→bright gold surfaces, no defects.
+   801→
+   802→State: EXECUTING (2026-12-05). PRIMARY TRACK = ZCode Sites deploy
+   803→(site-deploy skill) — the user explicitly demanded "deploy the website and
+   804→give me the link"; ZCode Sites is the only fully autonomous path (GitHub
+   805→fork attempts x3 returned approval wrappers that never completed; repo
+   806→creation is 403-blocked). GITHUB TRACK (deferred, still valid): if the user
+   807→creates `factsdoyouknow3-sketch/comboni-school-os` (Public + README), or a
+   808→Spoon-Knife fork appears, run the original runbook below (adapt REPO in
+   809→sweep-verify.mjs + raw URLs to the actual repo name first).
+   810→
+   811→## ZCode Sites track — DEPLOYED + VERIFIED 2026-12-05 09:38 +08 (v6.7 ivory relief)
+   812→SITE: https://comboni-school-mtg7.zai-ai.site (site 2128883228569690112)
+   813→DEPLOYMENT 2129027467110703104 (function version 25, 105.7MB packed /
+   814→198.4MB unpacked / 2227 files): PRISM v6.7 "Ivory Relief" Student Home
+   815→redesign — hero reshaped to one 28px ivory super-ellipse with two
+   816→translucent SVG ribbon waves (bottom-left thick-at-corner + broader right
+   817→diagonal arcing behind the gauge), gold top rim + 0 12px 28px
+   818→rgba(180,130,40,.14) shadow, crest + sparkles + rays/floor removed; date
+   819→pill → embossed metallic-gold 999px capsule w/ chevron; name → bronze-gold
+   820→gradient text (drop-shadow relief); attendance → sculpted 3D bezel SVG
+   821→(halo arcs, recessed well, glossy amber arc, top specular); what's-next
+   822→strip → DETACHED 14px-below stadium capsule (32px) w/ amber squircle +
+   823→chevron action key; AVERAGE → 26px lilac slab w/ violet-pink rim glow
+   824→(::before mask-composite), purple bottom-right wave, violet jelly gem,
+   825→5 glossy capsule bars (plum/amber/steel/sage/orchid), RECENT 5 chevron;
+   826→LAST → 24px lavender + magenta gem + Chemistry chevron; DAYS → 24px peach
+   827→+ ruby gem; top50-fab → 999px metallic-gold pill. Full dark-mode parity.
+   828→Files changed (2): student-home.tsx + globals.css (v6.7 block at EOF).
+   829→GOTCHA fixed: .dark override of a background-clip:text class must
+   830→re-declare -webkit-background-clip/background-clip AFTER its background
+   831→shorthand (the shorthand resets clip to border-box → dark name rendered
+   832→as a solid gold bar). NEW: public/downloads/ now ships 3 zips (canonical
+   833→= after, plus -before-/-after-student-home-redesign named copies, each
+   834→17MB, valid full-source snapshots; before-zip student-home md5
+   835→a6faeab58994fbcd5adccd73adf0e243 verified byte-exact post-download).
+   836→Rebuild (FULL — stage node_modules had been wiped by an env restore):
+   837→sync 2 files → repo-stage npm ci → decode-assets → cp db → prisma
+   838→generate → next build → fresh assemble: rm -rf deploy-stage; cp -a
+   839→repo-stage/.next/standalone/.deploy-prep/repo-stage/. deploy-stage/ (the
+   840→tracing-root mirror IS the stage: server.js + .next/{server,node_modules}
+   841→+ traced node_modules + src/public/db all inside it) + cp .next/static →
+   842→deploy-stage/.next/static + restore start.sh → prisma shim
+   843→(.next/node_modules/@prisma/client-cdaf3085a11616f2 symlink → tiny real
+   844→dir: default.js + package.json only) → strip *.map/*.d.ts → drop
+   845→pdf-parse+mammoth → add zips → /tmp test (PORT=3123 via start.sh, VERCEL=1
+   846→auto) → deploy. Verified live: / 200 + NEW CSS chunk 2zqhl21rl2eud.css
+   847→(old 1u2acztw21wzu retired) with v6.7 rules; login + student home + teacher
+   848→home 200; all 3 /downloads/*.zip 206-range + full GET valid; live agent-
+   849→browser geometry = local (hero 358x214, capsule 14px below, 5 bars, top50
+   850→pill) in light AND dark; VLM confirms all v6.7 surfaces + name gradient
+   851→text readable. Bottom-dock overlap = pre-existing design (unchanged).
+   852→
+   853→## ZCode Sites track — DEPLOYED + VERIFIED 2026-12-05 07:21 (v6.6 one-pill header)
+   854→SITE: https://comboni-school-mtg7.zai-ai.site (site 2128883228569690112)
+   855→
+   856→RE-VERIFIED 07:33 (user asked "update the z.ai web" — no redeploy needed):
+   857→local trees (main src + repo-stage + deploy-stage) all carry the same v6.6
+   858→state, live site byte-identical (CSS chunk 1u2acztw21wzu.css cmp-match, all
+   859→10 live-referenced JS chunks cmp-match stage), login + student home API +
+   860→PWA assets 200, agent-browser geometry re-confirmed on BOTH interfaces:
+   861→student pill 181×40 y=8 + search 256×40 y=8 (6px gap, one 40px rail, DD
+   862→badge inside pill), teacher identical (MY badge), mobile 390px pill 162×40,
+   863→VLM screenshot check: single left pill (crest + COMBONI OS wordmark +
+   864→account badge) + same-height search bar w/ Ctrl K chip on both roles.
+   865→Conclusion: deployed site == latest local state; nothing to push.
+   866→DEPLOYMENT 2128993083897237504 (51.6MB packed / 139.3MB unpacked / 2224 files):
+   867→redesigned global header — ONE left-aligned brand pill enclosing crest +
+   868→COMBONI OS wordmark + account avatar (hairline divider between brand and
+   869→account), 40px height rail shared with the adjacent search bar (moved to
+   870→sit right of the pill on desktop, rounded-full + Ctrl K chip), all action
+   871→keys (console ☰, search, theme, bell) on the same 40px pill rail; ≤359px
+   872→pass shrinks pill + keys to a matched 36px rail (PRISM v6.6 in
+   873→globals.css, replaces the v6.5 grid block). Same header for every role —
+   874→student/teacher/director/guardian. Changes: shell.tsx (topbar block +
+   875→ThemeToggle), global-search.tsx (variant prop: desktop|mobile|all, triggers
+   876→restyled), globals.css (v6.6 block). Rebuild: minimal-diff from v23 stage —
+   877→sync 3 files → build in repo-stage → swap .next/server + .next/static +
+   878→manifests + server.js (shim hash client-cdaf3085a11616f2 UNCHANGED) →
+   879→strip map/d.ts → /tmp test (PORT=3123, VERCEL=1, COMBONI_DB_DIR pre-seeded
+   880→with db copy — the /tmp/comboni dir MUST exist + contain custom.db before
+   881→boot or every db query 500s) → deploy. Verified live: / 200 + new CSS
+   882→chunk 1u2acztw21wzu.css; v6.6 rules in served CSS; login + student home
+   883→200; agent-browser live geometry = local (desktop pill 181×40 y=8, search
+   884→256×40 y=8 adjacent 6px gap; mobile 390px all keys 40px single rail).
+   885→NOTE: auth header for API curl tests is x-session-token, NOT Bearer.
+   886→
+   887→## ZCode Sites track — superseded (v6.5, 2026-12-05 06:51, deployment 2128985575614926848)
+   888→SITE: https://comboni-school-mtg7.zai-ai.site (site 2128883228569690112)
+   889→DEPLOYMENT 2128985575614926848 (function version 23, 51.6MB packed / 139MB
+   890→unpacked / 2224 files): adds PRISM v6.5 topbar breathing room — MY badge
+   891→shrunk (34/30→32/26px), crest 26→22px shrink-0, brand text responsive
+   892→12.5/13.5/15px nowrap, fixed grid gutters, ≤359px ultra-narrow safeguard
+   893→(Fold/iPhone SE). Applied uniformly to student/teacher/director modes.
+   894→Rebuild procedure used (minimal-diff from known-good stage): sync 3 changed
+   895→src files → next build in repo-stage → replace ONLY stage .next/server +
+   896→.next/static + manifests + server.js (keep stage .next/node_modules with
+   897→tiny real shim client-cdaf3085a11616f2 — hash unchanged — and keep root
+   898→node_modules) → strip *.map/*.d.ts → test from /tmp (PORT=3123) → deploy.
+   899→Verified live: / 200 + HTML references new CSS chunk 1fzdaj7az6am4.css
+   900→(old 00j8tst26qxsj.css retired); v6.5 topbar rules in served CSS; login
+   901→(student+teacher) 200; student/teacher home APIs live data; PWA
+   902→manifest+sw+icons 200; agent-browser live geometry = local (badge→crest
+   903→50px, brand→search 10px @390px); Daylight ink still static (anim none,
+   904→bg none); Evening untouched. SW is network-first — no stale-cache risk.
+   905→
+   906→## Previous deployment 2026-12-05 05:36 (superseded by v23, kept for history)
+   907→SITE: https://comboni-school-mtg7.zai-ai.site (site 2128883228569690112)
+   908→DEPLOYMENT 2128966467749601280 (function version 22, 51.6MB packed / 139MB
+   909→unpacked / 2224 files): Daylight-Ink styling pass + full PWA support.
+   910→Verified live: GET / 200; login returns token; /api/student/home live data;
+   911→manifest.webmanifest + sw.js + 4 icon files 200 (correct MIME types);
+   912→service worker REGISTERED + ACTIVE on the live domain; offline reload serves
+   913→the app shell; Daylight = static ink (anim none, bg none), Evening = holo
+   914→shimmer (pr-holo 4.6s). Stage lives at .deploy-prep/deploy-stage (rebuilt
+   915→from repo-stage with: npm ci → decode-assets → prisma generate → next
+   916→build (NO VERCEL env) → copy mirror tree .next/standalone/.deploy-prep/
+   917→repo-stage → + .next/static + start.sh + db/custom.db → prisma shim symlink
+   918→→ tiny real dir → strip *.map/*.d.ts → drop pdf-parse+mammoth). PWA install:
+   919→Chrome/Android "Install app", iOS Share→Add to Home Screen, desktop install
+   920→icon. Login: dagim.darimo@student.csss.edu.et / comboni2026.
+   921→
+   922→## OLD STATUS 2026-12-05 02:05 (RESOLVED — kept for context)
+   923→SITE: https://comboni-school-mtg7.zai-ai.site (site 2128883228569690112).
+   924→GET / = 200 (static shell since build 7). ALL API routes = bare 500/0-byte
+   925→instant = UNCAUGHT IMPORT-TIME CRASH (platform eats it; / is static so it
+   926→survives). Local builds are 100% healthy.
+   927→Diag v3 (live deployment 2128907227974524928) PROVED in the cloud:
+   928→cwd=/app, VERCEL=1, COMBONI_DB_DIR=/data/comboni (start.sh bounded probes
+   929→WORKED, /data IS writable, db copied), engine-dlopen OK, node v24.22.
+   930→So the crash is in constructing/loading the real route chain, not fs/env.
+   931→Diag v4 (BUILT + staged at .deploy-prep/deploy-stage, NOT yet deployed —
+   932→quota 3002): guarded-requires the REAL compiled route chunks
+   933→(.next/server/app/api/auth/login/route.js etc.) + constructs a real
+   934→PrismaClient → will print the EXACT cloud error. Deploy it (quota slots
+   935→free as earlier failures age), read /api/diag, fix per its output, verify
+   936→login (dagim.darimo@student.csss.edu.et / comboni2026), then remove the
+   937→probe build if desired. bun.lock STILL renamed bun.lock.hidden. Cron
+   938→"Comboni site-fix deployer" (562747, 10 min) continues autonomously and
+   939→self-deletes on success.
+   940→
+   941→## Post-restore repairs (2026-12-04)
+   942→An environment restore dropped gitignored-but-manifested files (they were
+   943→never git-tracked): `repo-stage/src/app/api/uploads/route.ts` (recreated
+   944→from the main project version + upload-dir serverless adaptation,
+   945→typechecked clean), `repo-stage/next-env.d.ts` (canonical), and
+   946→`repo-stage/.env.example` (new). All three are now force-added to git so
+   947→future restores keep them. batch-11.json byte count updated (2070→2043).
+   948→Re-verified: root 16/16, batches 275/275, 291 unique repo paths.
+   949→
+   950→## Concurrency lock
+   951→Before executing, check /home/z/my-project/.deploy-prep/DEPLOY_LOCK: if it
+   952→exists and was modified <45 min ago, another run is in progress — stop.
+   953→Otherwise write the current timestamp into it. Delete it when done
+   954→(success OR failure).
+   955→
+   956→## Target
+   957→- GitHub repo: `factsdoyouknow3-sketch/comboni-school-os` (PUBLIC — raw URL
+   958→  verification requires public). User creates it at github.com/new with:
+   959→  name `comboni-school-os`, Public, **check "Add a README file"** (needed so
+   960→  `main` exists — push_files cannot create the first commit).
+   961→- Vercel: user imports at vercel.com/new (zero config — `vercel.json` +
+   962→  `vercel-build` npm script are preconfigured). Vercel MCP is read-only.
+   963→
+   964→## Why the repo is text-only (deployment architecture)
+   965→The GitHub MCP can only transfer UTF-8 text. Therefore:
+   966→- School photos (crest + 57 campus photos) → `assets-b64/school/*.b64`
+   967→  (folded base64, 420px q58, 1.16MB) → decoded at build by
+   968→  `scripts/decode-assets.mjs` (first step of `vercel-build`).
+   969→- `db/custom.db` is NOT pushed — the build regenerates + seeds it
+   970→  (`prisma db push` + 5 seed scripts).
+   971→- `bun.lock` / `package-lock.json` NOT pushed — Vercel uses `npm install`.
+   972→- Serverless adaptation: `src/lib/db.ts` copies the bundled SQLite db to
+   973→  writable `/tmp/comboni/custom.db` on first request (skipped during build
+   974→  via NEXT_PHASE check). Uploads go to `/tmp/comboni/uploads` via
+   975→  `src/lib/upload-dir.ts`.
+   976→- All of this was validated end-to-end TWICE: decode → generate → db push →
+   977→  seeds → next build → production boot with VERCEL=1 → /api read + login
+   978→  write through the /tmp copy. Both `npm run vercel-build` runs passed.
+   979→
+   980→## Execution steps (once the user creates the repo)
+   981→1. Confirm repo exists: `get_file_contents(factsdoyouknow3-sketch,
+   982→   comboni-school-os, README.md)`.
+   983→2. Push the 16 root files from `root-files.json` to `main` with ONE
+   984→   `push_files` call (read each local file; message "Deploy Comboni School
+   985→   OS — root configuration"). Root files are all small (max 3.7KB).
+   986→3. Create branches `batch-01` … `batch-25` from `main` (`create_branch`).
+   987→4. Launch 25 subagents (general-purpose, parallel waves of ~8) — see the
+   988→   subagent prompt template below. Each: push its manifest files to its
+   989→   branch, then byte-verify each file via raw.githubusercontent curl+cmp,
+   990→   retry failures (re-read + re-push that file, max 3 attempts).
+   991→5. After all subagents: `bun .deploy-prep/sweep-verify.mjs batch-NN` for
+   992→   each branch (authoritative check). Fix any persistent failures with
+   993→   targeted re-pushes.
+   994→6. Merge sequentially: `create_pull_request(head=batch-NN, base=main)` +
+   995→   `merge_pull_request(pullNumber, squash)` for NN = 01…25.
+   996→7. `bun .deploy-prep/sweep-verify.mjs main` → must print ALL EXACT
+   997→   (300 files: 16 root + 284 batch, 25 batches).
+   998→8. Tell user to import on Vercel: https://vercel.com/new → select
+   999→   comboni-school-os → Deploy (no env vars, no settings). After deploy,
+  1000→   verify via VERCEL_MCP_LIST_DEPLOYMENTS / GET_RUNTIME_LOGS.
+  1001→   (AI chat routes need ZAI API keys in Vercel env vars to work; everything
+  1002→   else works out of the box. Cold-start note: serverless writes reset to
+  1003→   the seeded snapshot per instance.)
+  1004→
+  1005→## Subagent prompt template (batch-NN)
+  1006→```
+  1007→Task ID: batch-NN. You are pushing files to GitHub via the push_files tool.
+  1008→Owner: factsdoyouknow3-sketch  Repo: comboni-school-os  Branch: batch-NN
+  1009→Manifest: /home/z/my-project/.deploy-prep/batches/batch-NN.json (array of
+  1010→{local, repo, bytes}).
+  1011→
+  1012→Steps:
+  1013→1. Read the manifest. For EVERY entry: use the Read tool on `local`
+  1014→   (if the file has more than 2000 lines, read again with offset until you
+  1015→   have the complete file).
+  1016→2. Make ONE push_files call with ALL files. content must be the EXACT file
+  1017→   content: strip the "line-number →" prefixes from the Read output,
+  1018→   preserve every blank line, every space, and the trailing newline.
+  1019→   NEVER abbreviate, summarize or elide content — copy it byte for byte.
+  1020→   Message: "Deploy Comboni School OS — batch NN (N files)".
+  1021→3. Verify EVERY file from bash:
+  1022→   curl -sf "https://raw.githubusercontent.com/factsdoyouknow3-sketch/comboni-school-os/refs/heads/batch-NN/<URL-encoded repo path>" | cmp -s - <local path> && echo "PASS <repo>" || echo "FAIL <repo>"
+  1023→   (URL-encode brackets in paths: [id] → %5Bid%5D, [userId] → %5BuserId%5D)
+  1024→4. For each FAIL: re-Read that file completely, re-push ONLY that file
+  1025→   (push_files, one file, message "fix: <repo path>"), re-verify. Max 3
+  1026→   attempts per file.
+  1027→5. Report ONLY: "batch-NN: X/Y files PASS" plus the repo paths of any file
+  1028→   still failing after 3 attempts. Do not paste file contents in your report.
+  1029→```
+  1030→
+  1031→## Batches
+  1032→25 batches (batch-01 … batch-25), 284 files, 4.4MB text total + 16 root
+  1033→files pushed separately. Batch manifests: `.deploy-prep/batches/*.json`
+  1034→(regenerated 2026-12-05 after the PWA additions — they exactly mirror the
+  1035→repo-stage tree minus exclusions). The 63 b64 assets (58 school photos +
+  1036→5 PWA icons) decode to public/school + public/icons at build time.
+  1037→
+  1038→## Key facts
+  1039→- Demo login (seeded): dagim.darimo@student.csss.edu.et / comboni2026
+  1040→- Seed produces: 445 users, 412 students, 28 teachers, 8 news, 8 albums,
+  1041→  3210 daily attendance rows, 8 conversations.
+  1042→- The dev server on :3000 (live project) is untouched by all of this.
+  1043→- The staging tree at `.deploy-prep/repo-stage` has node_modules/.next/db
+  1044→  leftovers from validation runs — manifests exclude them automatically.
+  1045→
+  1046→## ZCode Sites deployment — LIVE (Dec 5)
+  1047→The user wanted a link without manual steps; GitHub repo creation is blocked
+  1048→(403) and the Vercel MCP is read-only, so the app was deployed to ZCode
+  1049→Sites instead: https://comboni-school-mtg7.zai-ai.site (site id
+  1050→2128883228569690112, display name "Comboni School OS"). Login works,
+  1051→verified end-to-end (student home API returns live seeded data).
+  1052→
+  1053→### Hard-won lessons (KEEP for redeployments)
+  1054→1. **Packer realpath-cycle guard**: the ZCode packer follows symlinks but
+  1055→   skips dirs whose realpath was already visited. Turbopack standalone
+  1056→   emits `.next/node_modules/@prisma/client-2c3a283f134fdcb6` as a SYMLINK
+  1057→   to `node_modules/@prisma/client`; `.next` sorts before `node_modules`,
+  1058→   so the target is visited first and the REAL `@prisma/client` is skipped
+  1059→   from the package -> every db route 500s in the cloud but works locally
+  1060→   (the parent project's node_modules masked it). FIX: replace the shim
+  1061→   symlink with a tiny REAL dir containing just `default.js` +
+  1062→   `package.json` of @prisma/client (NOT a full copy — a full copy bloats
+  1063→   the package and the instance swap then fails, leaving a stale version
+  1064→   live). Also: never test a stage from inside the project tree — copy it
+  1065→   to /tmp first (parent-node_modules masking invalidates local tests).
+  1066→2. **Slim the stage**: strip `*.map`, `*.d.ts`/`.d.mts`/`.d.cts`, drop
+  1067→   pdf-parse/mammoth (one admin route degrades gracefully). Target <200MB
+  1068→   unpacked.
+  1069→3. **Rate limit**: 10 deployments/hour INCLUDING rejected attempts — do
+  1070→   not retry in a loop; wait ~25 min of silence.
+  1071→4. **No cron watchers**: the "Comboni deploy auto-resume" watcher (deleted,
+  1072→   job 562595) raced this work for hours — deploying, rewriting start.sh,
+  1073→   committing (af41461). Never create scheduled agent turns for this
+  1074→   project again.
+  1075→5. Boot-debug diagnostics route: GET /api/boot-debug returns env + prisma
+  1076→   file listings + a live db probe as JSON. Keep it until the Vercel
+  1077→   deployment replaces this one.
+  1078→6. The keep-alive/supervisor crons from earlier sessions (jobs 559927,
+  1079→   561000/561003/561261/561264) only manage the local dev server on :3000
+  1080→   — leave them alone.
+  1081→
+  1082→### Rogue changes needing review before the Vercel push
+  1083→The watcher committed af41461 + left uncommitted edits in
+  1084→.deploy-prep/repo-stage (page.tsx, auth-gate.tsx, db.ts, upload-dir.ts,
+  1085→next-env.d.ts modified; bun.lock deleted; package-lock.json added). Review
+  1086→them file-by-file before running the GitHub batch push.
+  1087→
+  1088→# v7.6 (re-stated Master Spec alignment) TEACHER COCKPIT — UNIFORM BRONZE-GOLD AI BANNER + GAUGE/WAVES/GRAIN + PULSE PROGRESS BARS — DEPLOYED + LIVE-CERTIFIED 2026-12-13 ~20:11 +08 (function v41, deployment 2132085409841180672)
+  1089→User re-sent the COMPLETE MASTER ENGINEERING PROMPT (4 sections) with deltas vs v7.5. Aligned
+  1090→EXACTLY (same 2 files: teacher-cockpit.tsx + globals.css):
+  1091→(1) MENTOR AI BANNER → UNIFORM warm bronze-gold capsule (single-hue ramp #fcd34d→#f59e0b→#b45309
+  1092→light / #b45309→#92400e→#78350f dark; prismatic teal-to-amber border-box REMOVED; MENTOR tone =
+  1093→{acc #d97706, acc-2 #fbbf24, deep #92400e, tint #fde68a}); title solid #451a03 light / #fde68a dark;
+  1094→sculpted "AI" text badge (tc8-badge-squircle + tc8-ai-badge font-sora 12.5px white + tc8-spark glow);
+  1095→redundant tc8-ai-tag pill REMOVED (zero subtitle clutter); built-in wave texture via .tc8-ai-waves
+  1096→clip span (border-radius inherit + overflow hidden) + 2 bezier paths (y~32/46, strokes .45/.26 light,
+  1097→.38/.22 dark); badge/chev position:relative to paint above waves.
+  1098→(2) HERO: sweeping curved wave layers (.tc8-waves SVG 480x200: 2 filled + 2 stroked beziers, amber/
+  1099→coral/emerald, dark boosts) + BEVELED CONCENTRIC RING GAUGE (.tc8-gauge 78px bottom-right, 58px
+  1100→<480px: faint outer ring + bright rotated arc border-top/right + dashed coral tick ring (48s spin)
+  1101→+ glossy clay core with emerald ring; light .5/.85/.55/.5 opacities, dark .5/.95/.6/.55 + #fbbf24
+  1102→arc) + micro-grain (.tc8-hero::after,.tc8-tile::after radial-gradient dot grid 3.5px, brown .05
+  1103→light / white .05 dark) + light body warmed to champagne-gold (#fffdf4→#f6efe1, amber border
+  1104→rgba(217,119,6,.2), amber underglow) + dark bronze rim rgba(251,191,36,.24) + amber bottom glow.
+  1105→(3) DIAGONAL GLOSSY STREAKS (exact spec gradient 135deg .52/.10/0/.20): .tc8-badge light + dark
+  1106→(.18/.04/0/.08), .tc8-tile (.46/.10/0/.16; dark .13/.03/0/.06), .tc8-stat (.44/.09/0/.15), .tc8-pulse
+  1107→(.40/.09/0/.14), .tc8-ai badge; replaced all radial top-light layers.
+  1108→(4) ACTION TILE REMAP per re-stated spec: Add marks RUBY #e11d48 (new RUBY tone, replaces
+  1109→TANGERINE which was deleted), Timetable EMERALD, Attendance AMBER, Post news TEAL (was ROSE);
+  1110→NEEDS MARKS KPI → RUBY. Adjacency verified distinct (ruby/emerald/amber/teal grid + bronze banner).
+  1111→(5) HOMEROOM PULSE → anti-collision flex row per spec (justify-content:space-between, gap 12px,
+  1112→name flex 1 min-width 0 with -webkit-line-clamp 2 + overflow-wrap:anywhere on phones, pct
+  1113→flex:0 0 auto tabular-nums) + GLOSSY ICON BADGE (.tc8-badge-pulse 26px) replacing SubjectChip +
+  1114→SLEEK BOTTOM PROGRESS BAR (.tc8-pulse-track 3.5px + .tc8-pulse-fill width=clamp(classAverage)
+  1115→accent-gradient + glow; dark acc→acc-2) + <480px media query (gap 8px, name 10px anywhere-wrap,
+  1116→badge 24px, pct 12px, track inset 8px). Old .tc8-pulse .spatial-subject-chip overrides DELETED.
+  1117→(6) Full matrix pill → glossy BRONZE-GOLD (#92400e on #fffbeb→#fde68a; dark #fcd34d on amber/bronze
+  1118→glass; hover #fbbf24 rim) + padding 8px 13px (touch target). (7) .tc8-stat padding 9px 12px.
+  1119→(8) LIGHT CANVAS warmed: #eef2f7/#eaeff5/#e2e8f0 (cool slate — VLM "lavender-grey void") →
+  1120→#f8f3ea/#f4eee1/#ece4d4 warm ivory. (9) .tc8-empty → warm tinted clay pill (tint 26% + streak +
+  1121→acc-tinted dashed border; dark acc 8%). (10) pb-8 → pb-32 (spec 128px bottom clearance).
+  1122→LOCAL VERIFIED: eslint 0 hits in teacher-cockpit (1405 project errors all pre-existing other
+  1123→files); dev 200 clean; agent-browser E2E: login → cockpit (Hello Yonas / PHYSICS / SUNDAY /
+  1124→Grade 11A 75.7-77.6%) → Add marks → Pick class → back home; 0 console/page errors; tile label
+  1125→baselines measured identical (18px offset ×4); bottom clearance measured 159px at max scroll
+  1126→(pb-32 + shell); VLM loop: light 5→9→10.9, dark 8.3→9.5→10.7-10.8 ("Ship it"); Isolation
+  1127→sub-agent audit PASS (tc8-* only in 2 files; StudentHome/DirectorAi/GuardianHome untouched;
+  1128→no bare selectors; no dead CSS) + Dynamic Data sub-agent audit PASS (15 bindings live, 0
+  1129→hardcoded). KNOWN NON-ISSUES: full-page screenshots flatten fixed nav at scroll=0 (false
+  1130→"clipping"); "Made in Z.ai" badge = platform chrome (paid hide); teacher-results/attendance
+  1131→invalidate legacy ["teacher-home"] key (other tabs' files — out of isolation scope; cockpit
+  1132→self-heals via 15s refetch + refetchOnWindowFocus).
+  1133→PIPELINE: synced 2 files → repo-stage rm .next + npx next build (25.5s compile, BUILD_ID
+  1134→Fl8CiZgBSLd0LGAS0uz_A) → assemble-v75.py (bootstrap /tmp/server.js+start.sh re-backed-up from
+  1135→live deploy-stage) → 2412 files / 191.1 MB → smoke :3100 via bash start.sh (root 200, login 200
+  1136→CLASS_TEACHER, teacher-home 200 Yonas/Physics/Sunday/0/9/3, section-results 200 Grade 11A 8
+  1137→subjects) → chunk 2-_xy20so9clh.css 369669B all v7.6 markers present (tc8-ai-waves, tc8-gauge-core,
+  1138→tc8-wv-c, tc8-pulse-track/fill, #e11d48, #f8f3ea, #b45309, tc8-badge-pulse, tc8-gauge-spin),
+  1139→tc8-ai-tag + spatial-subject-chip-in-tc8 ABSENT.
+  1140→DEPLOY-V7.6 (DONE 2026-12-13 20:09-20:11 +08): node skills/site-deploy/scripts/zcode-site.mjs
+  1141→deploy .deploy-prep/deploy-stage → deployment 2132085409841180672, function v41, package
+  1142→71222194B packed / 191060189B unpacked / 2412 files, live in ~9s.
+  1143→LIVE-VERIFIED https://comboni-school-mtg7.zai-ai.site : root 200; login 200; teacher-home
+  1144→200 (Mr. Yonas Girma/Physics/Sunday/9 pending/3 announcements); cockpit chunk 2-_xy20so9clh.css
+  1145→BYTE-MATCH live↔stage (369669B); .tc8-plate backdropFilter computes blur(18px) saturate(1.65)
+  1146→LIVE; gauge+waves+AI-badge+8 pulse bars+tracks all render LIVE; VLM live certification:
+  1147→(a) hero gauge/waves PASS both modes, (b) 4 distinct tiles PASS, (c) uniform bronze-gold AI
+  1148→PASS, (d) KPI pods PASS, (e) pulse 11/10 PASS (all 8 subjects, no collisions, proportional
+  1149→bars), (f) YOUR CLASSES + UPDATES 11/10 PASS — "Certification complete. Ship it."
+  1150→
+  1151→# v7.7 (new-master-spec: de-clutter + anti-collision) TEACHER COCKPIT — DEPLOYED + LIVE-VERIFIED 2026-12-13 ~21:35 +08 (function v42, deployment 2132107106745221120)
+  1152→New master spec round (2 files, same isolation): (1) HERO bull's-eye gauge REMOVED completely (TSX span
+  1153→+ all .tc8-gauge*/@keyframes tc8-gauge-spin/media CSS deleted) — hero keeps indicator/greeting+swash/
+  1154→subject+day pills/tagline/waves/nebula/chamfer; greeting weight 300→600. (2) BENTO tiles: trailing '>' cue
+  1155→circle REMOVED (TSX span + .tc8-cue CSS + hover/reduced-motion refs) + leftover wrapper span cleaned; tile
+  1156→= badge top + label bottom, clean. (3) HOMEROOM PULSE: .tc8-pulse-name now word-break:normal +
+  1157→overflow-wrap:normal (media-query anywhere→normal) — Range-rect test: 0 mid-word splits on all 8 subjects
+  1158→incl. Civics & Ethical Education/Mathematics. (4) YOUR CLASSES/UPDATES empty state: dashed box → sculpted
+  1159→clay pill (border-radius 999px, solid border, clay insets both modes). (5) KPI .tc8-stat-label line-height
+  1160→1.32 + min-height 23px — all 3 pods now pixel-identical (numY 550/lblY 573/lblH 23/badgeY 558/podH 66).
+  1161→(6) .tc8-canvas font-smoothing antialiased/grayscale; .tc8-sub contrast mix 64/36 toward foreground.
+  1162→AUDIT SQUAD (all PASS): SA-1 isolation (git: only 2 allowed files; teacher-home.tsx untouched; 13/13 dynamic
+  1163→bindings; 0 hardcoded; 0 purple/blue — #94a3b8 fallbacks dead-code only) · SA-2 texture 9/9 (badge gloss
+  1164→exact 135deg recipe, clay shadow triplets exact, 5 backdrop-filter 0 webkit in source, press physics 140ms,
+  1165→tabular-nums ×3, AI banner single-hue bronze, gauge/cue zero, 4 badge shapes + 4 geo, empty pill no dashed)
+  1166→· SA-3 typography 7/7 (word-break normal ×8, 8px gaps, perfect 2x2 grid x16/200, pb-32 + 160px clearance,
+  1167→concise copy, no truncation, focus-visible) · SA-4 visual judge LIGHT 10/10 + DARK 10/10 zero verified
+  1168→defects — 26 VLM claims geometrically disproven as hallucinations; "N bubble" = Next.js DEV-mode devtools
+  1169→badge (nextjs-portal shadow-DOM, absent in production — confirmed on live screenshots).
+  1170→PIPELINE: synced 2 files → repo-stage (node_modules SLINKED to main — was cleaned post-v7.6; rm .next +
+  1171→next build, BUILD_ID dFTnn7iA7hxuc4XZ4Av74) → assemble-v75.py (2337 files / 208.3MB) → GOTCHA: prisma
+  1172→external hash CHANGED to @prisma/client-2c3a283f134fdcb6 (bun install regenerated client) — patched stage
+  1173→shim via dynamic hash scan of built chunks (new-shim created, stale cdaf3085 deleted); FUTURE assemble
+  1174→scripts must auto-detect hash, do NOT hardcode. Smoke :3100 (root 200, login 200, teacher-home 200 Yonas/
+  1175→Physics/Sunday/0/9/3, section-results 200 Grade 11A×8) → chunk 2mh5273_o0cjo.css 367629B: gauge 0, cue 0,
+  1176→wb:normal ×2, empty 999px no-dashed, 20 paired webkit→unprefixed 0 solo (safe autoprefix pattern, same as
+  1177→live v7.6). DEPLOY v42: 78.4MB packed / 208.3MB unpacked / 2342 files, live ~10s.
+  1178→LIVE-VERIFIED https://comboni-school-mtg7.zai-ai.site : root 200 BUILD_ID match; login/teacher-home/
+  1179→section-results 200 (dynamic data intact); CSS chunk BYTE-MATCH live↔stage; VLM live certification
+  1180→LIGHT 9.5/10 + DARK 9.5/10 — all 7 items PASS both modes (only note: "Made in Z.ai" platform badge near
+  1181→nav = platform chrome, hide requires paid plan, error 3608).
+  1182→
+  1183→## v7.7 (ULTRA-DETAILED 11/10 MATERIAL REFINEMENT) — DEPLOYED + LIVE-VERIFIED 2026-12-15 ~02:00 +08 (function v45, deployment 2132535493737345024)
+  1184→Same 2-file scope (teacher-cockpit.tsx + globals.css, strictly above HOMEROOM PULSE).
+  1185→MATERIALS: light canvas -> Refined Ivory Stationery #FFFDF5/#F7F7F1/#F0F2E9; dark canvas -> Deep
+  1186→Forest Obsidian #0D1712/#10251B/#080E0B (brown haze killed). Hero: ivory-champagne clay
+  1187→(#FFF9E9/#FFF3CF/#F1D99B light; #10251B/#0D1712 dark) + pearlescent sheen ::before + bronze/green-black
+  1188→grain ::after + champagne crown (#E9C276/#B88743). Hero waves re-geometried from live DOM Range
+  1189→measurements (crown x411-462 y18-70, tagline glyphs x30-269 y188-212 in 480x240 viewBox) so every
+  1190→stroke/fill terminates clear: wv-a 326/240, wv-c 330/240. Tiles: Add marks champagne
+  1191→#FFF9E9->#EFCB82, Post news bronze-forward #F6E3AE->#E2BC72->#C89B4B (distinct!); dark gold = ANTIQUE
+  1192→#7A5A24->#4A3519->#2A1D0D w/ #E2BE76 catchlights (no yellow glare); Timetable #087B59 family /
+  1193→dark #064A36->#031B15; Attendance #22C598->#078768 / dark #0A6B50->#03251D (distinct). Tile echo line
+  1194→rerouted right-bottom (x>=120) clear of copy glyphs (x14-94) + go-circle (x151-186 y43-77).
+  1195→MENTOR AI: ivory-champagne/#064A36->#04241B capsule; waves re-measured to bottom band (orb x9-47,
+  1196→copy x70-270 y15-43, go x280-309 y14-44 -> waves y>=46, x>=62) — never cross text/orb/go. KPI: semantic
+  1197→classes tc8-stat-classes/-marks/-homeroom (CSS-driven, exact spec hexes: mint #A8EAD4/#65D7B1/#42B998,
+  1198→rose #F5C1CE/#EFA2B5 dark #823050->#3A1622, champagne #FFF0B8/#EFCB69 dark #6B4A1C->#2E2009) with
+  1199→per-pod numerals/labels/badges both modes. Press physics 1.5px/0.985 per spec.
+  1200→PROCESS: baseline VLM -> v2 -> v3 (capture bug: dark saved as light, fixed w/ pixel-verify) -> v4 ->
+  1201→v5 -> v6 SHIP/SHIP + final KPI micro-pass. Sub-agent squad: SA-1 boundary 4/4 PASS (git diff: only 2
+  1202→files, pulse-zone byte-identical, 13/13 dynamic bindings, CSS forbidden selectors byte-identical);
+  1203→SA-2 light 8.75->SHIP; SA-3 dark 8.5->SHIP; SA-4 lines/icons 18/18 PASS both modes; SA-5 judges
+  1204→local SHIP both modes (10/9/10/8), live re-cert contradictions resolved via pixel/DOM measurement
+  1205→(tagline 3.6:1+ verified readable; 'Affendance'/'NEEDS MASKS' typos disproved via zoom-crop OCR).
+  1206→IMAGE AUDIT (whole app, 4 roles driven in browser): teacher (home/classes/chat/me/attendance/results),
+  1207→student (home/school/gallery grid+lightbox paging/news 16 imgs/chat/me/top50), director (chat/manage/
+  1208→me), super-admin (home/manage/roster/student-workspace) — 0 broken imgs everywhere; all 58 /school/*
+  1209→200; all 13 /api/files/* 200 (uploads seeding verified in smoke); manifest+icons+logo.svg 200;
+  1210→logo.png valid 449x614 PNG; crest renders on every screen.
+  1211→PIPELINE: repo-stage resync (2 files + public/school + public/downloads + uploads RESTORED — mirror
+  1212→had been cleaned again) + node_modules slinked + .env/db snapshot + rm .next + npx next build
+  1213→(BUILD_ID sD52v-JpudD22pn1VRUgp) -> assemble-v76.py (2412 files / 277.8MB, prisma shim
+  1214→client-2c3a283f134fdcb6 auto-detected) -> smoke :3100 FULL PASS (root/login/teacher-home dynamic
+  1215→data/section-results/file-asset/gallery/downloads zip all 200; GOTCHA: stale next-server on :3100
+  1216→survives pkill -f server.js — kill by PID from ss -tlnp, else EADDRINUSE + readonly-db chaos).
+  1217→DEPLOY v45: 147.2MB packed / 277.8MB unpacked / 2417 files. LIVE-VERIFIED
+  1218→https://comboni-school-mtg7.zai-ai.site : root 200, login+teacher-home+section-results 200 (Yonas/
+  1219→Physics/Monday/3/9 live), new CSS chunk 3ad9z9drforup.css contains tc8-stat-marks+tc8-geo-circle,
+  1220→browser E2E live login -> cockpit renders new KPI pods, 2/2 imgs 0 broken, dark+light screenshots.
+  1221→
