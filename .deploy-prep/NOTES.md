@@ -1268,3 +1268,20 @@ VERIFY AFTER DEPLOY:
   /_next/static/chunks/2t8q2dgq1x216.css should byte-match .deploy-prep/deploy-stage/.next/static/chunks/.
 Cleanup done: stale 18:49 WIP .zcode-site/stage (no node_modules, pre-v8 source) DELETED;
 .zcode-site.json binding kept. smoke-v77.sh + assemble-v77.py kept for reuse.
+
+## v78 (main-session redeploy) BRIGHT VIVID v8 LIVE — DEPLOYED + LIVE-VERIFIED 2026-12-15 05:33 +03
+User: "The z.ai web not updated with new changes update it fast." Cause: the v8 stage (crown removed +
+crisp-edge clay) had been fully built/smoke-tested by the v77 pipeline but its deploy ran from a sub-agent
+session without Sites credentials. FIX: redeployed the SAME verified stage (.deploy-prep/deploy-stage,
+BUILD_ID MRsnAl8xQc11Dm8aSwuX4) from the MAIN session — credentials resolved fine.
+DEPLOY: zcode-site deploy .deploy-prep/deploy-stage → deployment 2132589814478962688, function v46,
+status success, URL unchanged https://comboni-school-mtg7.zai-ai.site (site 2128883228569690112).
+LIVE-VERIFIED: HTTP 200; BUILD_ID MRsnAl8xQc11Dm8aSwuX4 in HTML (old v45 id 0 matches);
+login + /api/teacher/home 200 (Yonas/Physics/Monday live data); main CSS chunk 2t8q2dgq1x216.css
+(384,520B) BYTE-IDENTICAL to stage, tc8-crown ABSENT, tc8-stat-marks/tc8-tile-gold PRESENT;
+/school/logo.png /logo.svg /manifest.webmanifest /sw.js /icons/* /downloads zip all 200.
+BROWSER E2E (live, both modes + 390px mobile): light VLM 6/6 (no crown, radiant champagne hero, vivid
+tiles, mint-rose-gold KPI pods, zero broken imgs, bright+attractive); dark VLM 7/7 (no crown in hero,
+lit emerald hero w/ gold catchlights, Timetable≠Attendance distinct+glowing, metallic gold tiles,
+legible KPI numerals, crisp typography, vibrant not murky); mobile clean stack, no breakage;
+0 console errors, 0 page errors. Dev :3000 untouched throughout.
