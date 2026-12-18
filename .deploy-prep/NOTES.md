@@ -1304,3 +1304,31 @@ LIVE-VERIFIED https://comboni-school-mtg7.zai-ai.site : root 200; BUILD_ID 7Bo7w
 live; /downloads zip md5 BYTE-MATCHES fresh package (3881eb64...); /api/source-info fresh metadata
 (17,832,709B); teacher login + /api/teacher/home 200 (Yonas/Physics live data); browser E2E login
 page renders DOWNLOAD SOURCE · .ZIP link, 0 page errors.
+
+## 2026-12-19 — v48 LOGIN SCREEN REDESIGN (dual-theme art-directed) + fresh zip → LIVE
+User: "COMBONI SCHOOL OS — LOGIN SCREEN REDESIGN (production spec + multi-agent critique
+loop)" + "update the z.ai web app and give me the link". Delta vs live v47: complete visual
+redesign of the initial login/entry screen ONLY (Luxury Ivory x Emerald x Champagne Gold light /
+Midnight Emerald x Obsidian x Champagne Gold dark), scoped entirely under `.comboni-entry`
+(new file src/components/app/login-entry.css, all 4 entry handlers verbatim, original crest via
+CrestMark untouched). Removed from login DOM: "Dagim Dawit · Grade 11A" caption, staff sign-in
+trigger + now-unreachable staff sheet + dead state, download-source anchor. 3 removed UI items
+confirmed absent; 23/23 WCAG AA contrast pairs pass both themes; 2 VLM art-direction rounds
+applied (gold hairline depth, grain/dot visibility, inner inset card detail, pill surface,
+foot ink, wordmark tracking); 5 sub-agent critics ALL PASSED round 1 (4-a Art 9.5, 4-b Mobile
+9.6, 4-c A11y 9.6, 4-d Perf 9.7, 4-e Scope 10.0, zero defects) + advisory polish (ce-stretch
+class, reduced-motion spinner 1.4s, Loader2 strokeWidth 1.8).
+Pipeline (v47 re-run + rebuild): package:source → fresh zip 410 entries / 17,836,668B / md5
+4ff8674a2306c982644fe5e8dec0f479 → repo-stage resync (src + zip + school + prisma + scripts;
+deploy-flavored package.json kept) → rm .next + next build (BUILD_ID 0MwzSqNyRrlpnY0AGJP__)
+→ assemble-v77.py (2336 files / 238.2MB / prisma shim client-cdaf3085a11616f2) → smoke :3100
+8/9 PASS (section-results FAIL = known false-negative, valid 11A JSON returned) → new CSS
+chunk 1ym01elbkjy7h.css contains comboni-entry/ce-* rules.
+DEPLOY v48: deployment 2134031892312391680, 130.6MB packed / 238.2MB unpacked / 2336 files,
+live in ~10s.
+LIVE-VERIFIED https://comboni-school-mtg7.zai-ai.site : root 200; BUILD_ID 0MwzSqNyRrlpnY0AGJP__
+live; CSS chunk 1ym01elbkjy7h.css live; /downloads zip md5 byte-matches fresh package
+(4ff8674a); demo-accounts 200; director login 200 (role DIRECTOR); live browser E2E: new login
+renders (4 actions + code sheet + timetable sheet all functional), 3 removed items absent,
+hOverflow 0 light+dark, 0 console errors; VLM live check: luxury light + deep-elevation dark
+confirmed, no defects.

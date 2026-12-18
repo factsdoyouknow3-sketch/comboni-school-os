@@ -1,0 +1,577 @@
+/* ============================================================
+   COMBONI SCHOOL OS — ENTRY CANVAS (initial login screen only)
+   Art direction:
+     Light : Luxury Ivory x Emerald x Champagne Gold  (~70/22/8)
+     Dark  : Midnight Emerald x Obsidian x Champagne Gold
+   Scope : every rule is namespaced under .comboni-entry —
+           zero global leaks. Dark mode hooks the existing
+           .dark class set by next-themes on <html>.
+   Rules : zero dependencies · zero raster images ·
+           zero backdrop-filter · no animation loops
+   ============================================================ */
+
+/* ---------- 1 · Design tokens (scoped, spec-exact) ---------- */
+.comboni-entry {
+  /* LIGHT — Luxury Ivory x Emerald x Champagne Gold */
+  --bg-canvas: #F7F6F0;
+  --bg-secondary: #F0EFE7;
+  --surface-elevated: #FFFFFF;
+  --surface-soft: #F8F7F1;
+  --emerald-primary: #087B5B;
+  --emerald-deep: #07513D;
+  --emerald-dark: #064B39;
+  --emerald-light: #E5F3EC;
+  --gold-champagne: #C69A45;
+  --gold-soft: #E8D4A8;
+  --gold-pale: #F5EBD6;
+  --text-primary: #202720;
+  --text-secondary: #77796F;
+  --text-muted: #9A9A8F;
+  --border-subtle: #E7E3D7;
+  --border-gold: rgba(198, 154, 69, 0.42);
+  --border-emerald: rgba(8, 123, 91, 0.20);
+
+  /* AA-safe inks derived from the same palette (>= 4.5:1 on ivory) */
+  --ce-gold-ink: #7A5C24;       /* champagne tone for TEXT, light mode */
+  --ce-secondary-ink: #5D5F55;  /* tracked labels, light mode */
+  --ce-muted-ink: #6E7065;      /* quiet micro-captions, light mode */
+  --ce-gold-line: #B3893C;      /* deeper champagne for hairlines on ivory */
+  --ce-focus: #087B5B;
+
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  color: var(--text-primary);
+  font-family: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  background:
+    radial-gradient(120% 64% at 50% -12%, rgba(8, 123, 91, 0.05), transparent 62%),
+    linear-gradient(180deg, var(--bg-canvas) 0%, var(--bg-secondary) 100%);
+}
+
+/* DARK — Midnight Emerald x Obsidian x Champagne Gold (independently art-directed) */
+.dark .comboni-entry {
+  --bg-canvas: #101713;
+  --bg-secondary: #151F19;
+  --surface-elevated: #1C2921;
+  --surface-elevated-2: #202D25;
+  --emerald-deep: #064B39;
+  --emerald-primary: #087B5B;
+  --emerald-accent: #19A77A;
+  --emerald-muted: #294D3C;
+  --gold-champagne: #D2AD68;
+  --gold-muted: #A98950;
+  --gold-soft: #E7D1A0;
+  --text-primary: #F4F3EB;
+  --text-secondary: #A5B0A6;
+  --text-muted: #77847A;
+  --border-subtle: #34443A;
+  --border-gold: rgba(210, 173, 104, 0.35);
+  --border-emerald: rgba(25, 167, 122, 0.28);
+
+  --ce-gold-ink: #D2AD68;
+  --ce-secondary-ink: #A5B0A6;
+  --ce-muted-ink: #8D9A90;
+  --ce-gold-line: rgba(210, 173, 104, 0.55);
+  --ce-focus: #19A77A;
+
+  background:
+    radial-gradient(120% 55% at 50% -14%, rgba(6, 75, 57, 0.52), transparent 64%),
+    linear-gradient(180deg, var(--bg-canvas) 0%, var(--bg-secondary) 100%);
+}
+
+/* ---------- 2 · Programmatic background layer (non-interactive) ---------- */
+.ce-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* radial ambient highlight behind crest + primary CTA */
+.ce-amb {
+  position: absolute;
+  left: 50%;
+  top: 3%;
+  width: min(560px, 150vw);
+  aspect-ratio: 1 / 1;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(8, 123, 91, 0.07), transparent 72%);
+}
+.ce-amb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side at 64% 60%, rgba(198, 154, 69, 0.05), transparent 64%);
+}
+.dark .ce-amb {
+  background: radial-gradient(closest-side, rgba(6, 75, 57, 0.5), transparent 74%);
+}
+.dark .ce-amb::after {
+  background: radial-gradient(closest-side at 64% 60%, rgba(25, 167, 122, 0.055), transparent 64%);
+}
+
+/* sweeping corner curves — anchored top-right + bottom-left,
+   vertical center stays calm and clean */
+.ce-curve {
+  position: absolute;
+  width: clamp(280px, 68vw, 470px);
+  height: auto;
+  display: block;
+}
+.ce-curve--tr { top: -36px; right: -46px; }
+.ce-curve--bl { bottom: -36px; left: -46px; transform: rotate(180deg); }
+
+/* translucent emerald forms */
+.ce-fill-a { fill: var(--emerald-primary); opacity: 0.07; }
+.ce-fill-b { fill: var(--emerald-deep); opacity: 0.05; }
+.dark .ce-fill-a { fill: var(--emerald-deep); opacity: 0.4; }
+.dark .ce-fill-b { fill: var(--emerald-primary); opacity: 0.15; }
+
+/* champagne-gold contour lines (0.75–1px, low opacity) */
+.ce-line-g1 { fill: none; stroke: var(--gold-champagne); stroke-width: 1; stroke-linecap: round; opacity: 0.45; }
+.ce-line-g2 { fill: none; stroke: var(--gold-champagne); stroke-width: 0.75; stroke-linecap: round; opacity: 0.32; }
+.ce-line-e1 { fill: none; stroke: var(--emerald-primary); stroke-width: 1; stroke-linecap: round; opacity: 0.16; }
+.dark .ce-line-g1 { stroke: var(--gold-champagne); opacity: 0.42; }
+.dark .ce-line-g2 { stroke: var(--gold-champagne); opacity: 0.3; }
+.dark .ce-line-e1 { stroke: var(--emerald-muted); opacity: 0.34; }
+
+/* restrained dot-matrix, tucked into the two diagonal corners */
+.ce-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(32, 39, 32, 0.52) 0.8px, transparent 0.9px);
+  background-size: 21px 21px;
+  -webkit-mask-image:
+    radial-gradient(circle at 100% 0%, #000 0%, transparent 34%),
+    radial-gradient(circle at 0% 100%, #000 0%, transparent 34%);
+  mask-image:
+    radial-gradient(circle at 100% 0%, #000 0%, transparent 34%),
+    radial-gradient(circle at 0% 100%, #000 0%, transparent 34%);
+  opacity: 0.22;
+}
+.dark .ce-dots {
+  background-image: radial-gradient(rgba(210, 173, 104, 0.5) 0.8px, transparent 0.9px);
+  opacity: 0.14;
+}
+
+/* ultra-fine tactile paper grain (inline SVG feTurbulence data-URI) */
+.ce-grain {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='176' height='176'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='176' height='176' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 176px 176px;
+  opacity: 0.04;
+}
+.dark .ce-grain { opacity: 0.05; }
+
+/* ---------- 3 · Safe-centering scroll shell + 420px column ---------- */
+.ce-scroll {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior-y: none;
+}
+.ce-column {
+  width: 100%;
+  max-width: 420px;
+  margin: auto; /* optical vertical centering; collapses cleanly on short screens */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding:
+    max(env(safe-area-inset-top), 24px) 24px
+    max(env(safe-area-inset-bottom), 24px);
+}
+
+/* ---------- 4 · Crest & wordmark branding ---------- */
+.ce-eyebrow {
+  margin: 0 0 18px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  padding-left: 0.28em; /* optically recenters tracked caps */
+  text-transform: uppercase;
+  color: var(--ce-secondary-ink);
+}
+
+.ce-crest-frame {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 15px;
+  border-radius: 22px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 1px 2px rgba(32, 39, 32, 0.05),
+    0 12px 30px -14px rgba(32, 39, 32, 0.2);
+}
+.ce-crest-frame::before {
+  /* champagne inner ring */
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 18px;
+  border: 1px solid var(--border-gold);
+  pointer-events: none;
+}
+.dark .ce-crest-frame {
+  background: linear-gradient(180deg, var(--surface-elevated) 0%, var(--bg-secondary) 100%);
+  border-color: var(--border-gold);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 16px 40px -18px rgba(3, 17, 12, 0.9),
+    0 0 46px rgba(8, 92, 66, 0.16); /* restrained emerald back-glow */
+}
+
+.ce-wordmark {
+  margin: 22px 0 0;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-optical-sizing: auto;
+  font-size: clamp(2.05rem, 8vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.12em;
+  padding-left: 0.12em; /* optically recenters tracked caps */
+  color: var(--emerald-deep);
+}
+.dark .ce-wordmark { color: var(--text-primary); }
+
+.ce-subtitle-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 13px;
+}
+.ce-subtitle-row::before,
+.ce-subtitle-row::after {
+  /* thin flanking champagne hairlines */
+  content: "";
+  width: 26px;
+  height: 1px;
+  flex: none;
+}
+.ce-subtitle-row::before { background: linear-gradient(90deg, transparent, var(--ce-gold-line)); }
+.ce-subtitle-row::after { background: linear-gradient(90deg, var(--ce-gold-line), transparent); }
+.ce-subtitle {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  padding-left: 0.3em;
+  text-transform: uppercase;
+  color: var(--ce-gold-ink);
+}
+.dark .ce-subtitle { color: var(--gold-champagne); }
+
+/* ---------- 5 · Primary action — Student Access ---------- */
+.ce-cta {
+  margin-top: 30px;
+  width: 100%;
+  min-height: 60px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px 0 22px;
+  border-radius: 17px;
+  border: 1px solid rgba(198, 154, 69, 0.5);
+  background: linear-gradient(180deg, #0A8261 0%, #07513D 100%);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 10px 24px -10px rgba(6, 75, 57, 0.55),
+    0 2px 6px -2px rgba(6, 75, 57, 0.28);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ce-cta svg { width: 20px; height: 20px; }
+.ce-cta .ce-arrow { width: 18px; height: 18px; color: rgba(255, 255, 255, 0.92); }
+.ce-cta-label { text-align: left; }
+.ce-cta:hover {
+  filter: brightness(1.045);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 14px 30px -10px rgba(6, 75, 57, 0.6),
+    0 3px 8px -2px rgba(6, 75, 57, 0.3);
+}
+.ce-cta:active {
+  transform: translateY(1.5px); /* tactile press depth */
+  filter: brightness(0.985);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 4px 10px -6px rgba(6, 75, 57, 0.5);
+}
+.ce-cta:disabled { opacity: 0.72; cursor: default; transform: none; }
+
+.dark .ce-cta {
+  background: linear-gradient(180deg, #0E6B4F 0%, #064733 100%);
+  border-color: rgba(210, 173, 104, 0.38);
+  color: var(--text-primary);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 14px 30px -14px rgba(2, 16, 11, 0.7),
+    0 0 34px -8px rgba(8, 123, 91, 0.28);
+}
+.dark .ce-cta .ce-arrow { color: var(--gold-champagne); } /* champagne arrow, dark mode */
+.dark .ce-cta:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 16px 34px -14px rgba(2, 16, 11, 0.75),
+    0 0 38px -8px rgba(8, 123, 91, 0.34);
+}
+.dark .ce-cta:active {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 5px 12px -8px rgba(2, 16, 11, 0.7);
+}
+
+/* ---------- 6 · Secondary role cards — Teacher & Director ---------- */
+.ce-roles {
+  margin-top: 20px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+.ce-role {
+  position: relative;
+  min-height: 114px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 12px;
+  border-radius: 16px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-emerald);
+  font-family: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 8px 20px -12px rgba(32, 39, 32, 0.22);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ce-role::after {
+  /* fine inner inset border — architectural, crafted, never plastic */
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 13px;
+  border: 1px solid rgba(8, 123, 91, 0.13);
+  pointer-events: none;
+}
+.ce-role:active {
+  transform: translateY(1.5px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 3px 8px -6px rgba(32, 39, 32, 0.26);
+}
+.ce-role:disabled { opacity: 0.72; cursor: default; transform: none; }
+
+.ce-role--director { border-color: var(--border-gold); }
+.ce-role--director::after {
+  border-color: rgba(198, 154, 69, 0.26);
+}
+
+.ce-role-badge {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+}
+.ce-role-badge svg { width: 21px; height: 21px; }
+.ce-role--teacher .ce-role-badge { background: var(--emerald-light); color: var(--emerald-deep); }
+.ce-role--director .ce-role-badge { background: var(--gold-pale); color: var(--ce-gold-ink); }
+
+.ce-role-label {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  padding-left: 0.14em;
+  text-transform: uppercase;
+  color: var(--emerald-deep);
+}
+.ce-role--director .ce-role-label { color: var(--text-primary); }
+
+/* dark — distinct elevation tiers: teacher on --surface-elevated,
+   director on --surface-elevated-2, never one flat tone */
+.dark .ce-role {
+  border-color: rgba(25, 167, 122, 0.38);
+  background: var(--surface-elevated);
+  box-shadow:
+    inset 0 1px 0 rgba(25, 167, 122, 0.16),
+    0 10px 24px -14px rgba(2, 16, 11, 0.7);
+}
+.dark .ce-role::after {
+  border-color: rgba(25, 167, 122, 0.2);
+}
+.dark .ce-role--director {
+  border-color: rgba(210, 173, 104, 0.42);
+  background: var(--surface-elevated-2);
+  box-shadow:
+    inset 0 1px 0 rgba(210, 173, 104, 0.14),
+    0 10px 24px -14px rgba(2, 16, 11, 0.7);
+}
+.dark .ce-role--director::after {
+  border-color: rgba(210, 173, 104, 0.22);
+}
+.dark .ce-role:active {
+  box-shadow:
+    inset 0 1px 0 rgba(25, 167, 122, 0.1),
+    0 4px 10px -8px rgba(2, 16, 11, 0.7);
+}
+.dark .ce-role--teacher .ce-role-badge { background: rgba(25, 167, 122, 0.14); color: var(--emerald-accent); }
+.dark .ce-role--director .ce-role-badge { background: rgba(210, 173, 104, 0.14); color: var(--gold-champagne); }
+.dark .ce-role-label { color: var(--text-primary); }
+.dark .ce-role--director .ce-role-label { color: var(--text-primary); }
+
+/* ---------- 7 · Tertiary action — Class Timetable pill ---------- */
+.ce-pill {
+  margin-top: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border-gold);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 6px 16px -10px rgba(32, 39, 32, 0.3);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ce-pill svg { width: 17px; height: 17px; color: var(--emerald-deep); }
+.ce-pill:active {
+  transform: translateY(1.5px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 2px 6px -5px rgba(32, 39, 32, 0.3);
+}
+.dark .ce-pill {
+  background: var(--surface-elevated);
+  border-color: rgba(210, 173, 104, 0.4);
+  color: var(--text-primary);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 8px 20px -12px rgba(2, 16, 11, 0.6);
+}
+.dark .ce-pill svg { color: var(--gold-champagne); }
+.dark .ce-pill:active {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 3px 8px -7px rgba(2, 16, 11, 0.65);
+}
+
+/* ---------- 8 · Micro-caption footer ---------- */
+.ce-foot {
+  margin: 22px 0 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  padding-left: 0.24em;
+  text-transform: uppercase;
+  color: var(--ce-secondary-ink);
+}
+
+/* ---------- 9 · Keyboard focus ---------- */
+.comboni-entry :is(.ce-cta, .ce-role, .ce-pill):focus-visible {
+  outline: 2px solid var(--ce-focus);
+  outline-offset: 3px;
+}
+.dark .comboni-entry :is(.ce-cta, .ce-role, .ce-pill):focus-visible {
+  outline-color: var(--emerald-accent);
+}
+
+/* ---------- 10 · One-shot entrance (no loops; disabled below) ---------- */
+.ce-rise { animation: ce-rise 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ce-rise-1 { animation-delay: 30ms; }
+.ce-rise-2 { animation-delay: 70ms; }
+.ce-rise-3 { animation-delay: 110ms; }
+.ce-rise-4 { animation-delay: 160ms; }
+.ce-rise-5 { animation-delay: 210ms; }
+.ce-rise-6 { animation-delay: 260ms; }
+@keyframes ce-rise {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 11 · Responsive refinements ---------- */
+/* short Android viewports (640–720px): tighten rhythm, keep spec ranges */
+@media (max-height: 720px) {
+  .ce-column { padding-top: max(env(safe-area-inset-top), 16px); }
+  .ce-eyebrow { margin-bottom: 13px; }
+  .ce-crest-frame { padding: 9px 13px; }
+  .ce-wordmark { margin-top: 16px; font-size: clamp(1.95rem, 7.4vw, 2.5rem); }
+  .ce-subtitle-row { margin-top: 10px; }
+  .ce-cta { margin-top: 22px; min-height: 58px; }
+  .ce-roles { margin-top: 14px; }
+  .ce-role { min-height: 108px; }
+  .ce-pill { margin-top: 14px; }
+  .ce-foot { margin-top: 15px; }
+}
+
+/* narrow phones (<= 379px): 20px gutters, per spec floor */
+@media (max-width: 379px) {
+  .ce-column { padding-inline: 20px; }
+  .ce-roles { gap: 12px; }
+  .ce-cta { padding: 0 18px 0 20px; }
+}
+
+/* ---------- 12 · Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .comboni-entry :is(.ce-cta, .ce-role, .ce-pill) {
+    transition: none;
+  }
+  .comboni-entry :is(.ce-cta, .ce-role, .ce-pill):active {
+    transform: none;
+  }
+  .ce-rise {
+    animation: none;
+    opacity: 1;
+  }
+  /* functional loading spinners keep working, but calmer */
+  .comboni-entry .animate-spin {
+    animation-duration: 1.4s;
+  }
+}
+
+/* full-width wrapper for the primary CTA rise group */
+.ce-stretch { width: 100%; }
