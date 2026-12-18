@@ -1285,3 +1285,22 @@ tiles, mint-rose-gold KPI pods, zero broken imgs, bright+attractive); dark VLM 7
 lit emerald hero w/ gold catchlights, Timetable≠Attendance distinct+glowing, metallic gold tiles,
 legible KPI numerals, crisp typography, vibrant not murky); mobile clean stack, no breakage;
 0 console errors, 0 page errors. Dev :3000 untouched throughout.
+
+## v79 (main-session redeploy) FRESH SOURCE ZIP LIVE — DEPLOYED + LIVE-VERIFIED 2026-12-19 04:19 +08
+User: "update the z.ai web app with new change and give me the link" (after the Dec-16 source
+package rebuild task). Delta vs live v78: ONLY public/downloads/comboni-school-os-src.zip
+(fresh package: current src + fresh db snapshot, 17,832,709B, md5 3881eb64889b0a14c9aaa8aee84c5e37).
+GOTCHA (sandbox restore): both stages had node_modules/.next/db/.env/uploads pruned — first deploy
+attempt failed PACKAGE_CHECK_FAILED (stage node_modules missing, 1066 files vs 2334). FIX: full v77
+pipeline re-run: /tmp/server.js+start.sh restored from old stage → repo-stage resync (public/downloads
+w/ fresh zip + public/school + uploads 13 payloads + db + .env + REAL copies of @prisma/client,
+pdf-parse, mammoth = 97MB) → rm .next + next build (BUILD_ID 7Bo7w8BEaNe2Vk3F-TmaW) → assemble-v77.py
+(2334 files / 238.2MB / prisma shim client-cdaf3085a11616f2 auto-detected — same as v77) → smoke :3100
+8/9 PASS (section-results "FAIL" = false-negative substring check; direct boot on :3101 confirmed
+HTTP 200 + valid Grade 11A data; CSS chunks deterministic: 2t8q2dgq1x216.css + 3ad9z9drforup.css
+same names as v78 live).
+DEPLOY v47: deployment 2134020780892123136, 130.6MB packed / 238.2MB unpacked / 2334 files, live ~10s.
+LIVE-VERIFIED https://comboni-school-mtg7.zai-ai.site : root 200; BUILD_ID 7Bo7w8BEaNe2Vk3F-TmaW
+live; /downloads zip md5 BYTE-MATCHES fresh package (3881eb64...); /api/source-info fresh metadata
+(17,832,709B); teacher login + /api/teacher/home 200 (Yonas/Physics live data); browser E2E login
+page renders DOWNLOAD SOURCE · .ZIP link, 0 page errors.
