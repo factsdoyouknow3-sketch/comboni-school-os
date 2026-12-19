@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Outfit, Bricolage_Grotesque, Sora, Caveat } from "next/font/google";
+import { Fraunces, Outfit, Bricolage_Grotesque, Sora, Caveat, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "next-themes";
@@ -23,6 +23,7 @@ const bricolage = Bricolage_Grotesque({
 });
 const sora = Sora({ variable: "--font-sora", subsets: ["latin"] });
 const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"] });
+const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: {
@@ -49,8 +50,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F5EDFB" },
-    { media: "(prefers-color-scheme: dark)", color: "#090811" },
+    { media: "(prefers-color-scheme: light)", color: "#F7F2E8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B0F13" },
   ],
 };
 
@@ -62,7 +63,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${outfit.variable} ${fraunces.variable} ${bricolage.variable} ${sora.variable} ${caveat.variable} antialiased bg-background text-foreground font-sans`}
+        className={`${outfit.variable} ${fraunces.variable} ${bricolage.variable} ${sora.variable} ${caveat.variable} ${jakarta.variable} antialiased bg-background text-foreground font-sans`}
       >
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           {children}

@@ -1,0 +1,1070 @@
+     1→     1→/* ============================================================
+     2→     2→   COMBONI SCHOOL OS — ENTRY CANVAS (login screen only)
+     3→     3→   Art direction: luxurious, tactile 3D brushed-glass and
+     4→     4→   metallic-bevel aesthetic with dual-theme support.
+     5→     5→     Light : warm ivory parchment · brushed champagne gold ·
+     6→     6→             frosted aqua glass — high contrast, bright, airy.
+     7→     7→     Dark  : obsidian midnight slate · warm gold · cool teal
+     8→     8→             edge-lighting — luxury cockpit.
+     9→     9→   Every button/tile/frame uses layered micro-depth: crisp
+    10→    10→   metallic rim, top specular highlight, 3D bottom lip, and
+    11→    11→   two-stage shadows (tight contact + soft ambient).
+    12→    12→   Scope: namespaced under .comboni-entry — zero global
+    13→    13→   leaks. Dark mode hooks the existing .dark class set by
+    14→    14→   next-themes on <html>.
+    15→    15→   ============================================================ */
+    16→    16→
+    17→    17→/* ---------- 0 · tokens (LIGHT default) ---------- */
+    18→    18→.comboni-entry {
+    19→    19→  /* canvas */
+    20→    20→  --ce-canvas-1: #FDFBF7;
+    21→    21→  --ce-canvas-2: #F7F2E8;
+    22→    22→  --ce-ring: rgba(186, 154, 98, 0.16);
+    23→    23→  --ce-ring-outer: rgba(186, 154, 98, 0.11);
+    24→    24→
+    25→    25→  /* frame */
+    26→    26→  --ce-rim-1: #E2C992;
+    27→    27→  --ce-rim-2: #BFA064;
+    28→    28→  --ce-panel-1: #FFFEFB;
+    29→    29→  --ce-panel-2: #FAF4E7;
+    30→    30→  --ce-frame-shadow:
+    31→    31→    inset 0 0 0 1px rgba(255, 255, 255, 0.8),
+    32→    32→    0 18px 40px -12px rgba(120, 96, 52, 0.18);
+    33→    33→  --ce-filigree: rgba(184, 148, 86, 0.55);
+    34→    34→  --ce-filigree-edge: rgba(184, 148, 86, 0.32);
+    35→    35→
+    36→    36→  /* inks */
+    37→    37→  --ce-ink: #1D232A;
+    38→    38→  --ce-ink-soft: #5E4D36;
+    39→    39→  --ce-divider: rgba(184, 148, 86, 0.45);
+    40→    40→  --ce-wordmark: #1D232A;
+    41→    41→
+    42→    42→  /* crest embossed gold rim */
+    43→    43→  --ce-rim-hi: #E9CF93;
+    44→    44→  --ce-rim-mid: #D6B96F;
+    45→    45→  --ce-rim-lo: #B08D48;
+    46→    46→  --ce-crest-shadow: drop-shadow(0 6px 12px rgba(120, 90, 40, 0.22));
+    47→    47→
+    48→    48→  /* focus accents (AA-safe dark shades for the light panel) */
+    49→    49→  --ce-focus-amber: #B45309;
+    50→    50→  --ce-focus-teal: #0F766E;
+    51→    51→  --ce-focus-gold: #8A6D2F;
+    52→    52→
+    53→    53→  position: relative;
+    54→    54→  z-index: 0;
+    55→    55→  isolation: isolate;
+    56→    56→  min-height: 100dvh;
+    57→    57→  display: flex;
+    58→    58→  flex-direction: column;
+    59→    59→  overflow-x: hidden;
+    60→    60→  color: var(--ce-ink);
+    61→    61→  font-family: var(--font-jakarta), var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+    62→    62→  -webkit-tap-highlight-color: transparent;
+    63→    63→  background:
+    64→    64→    repeating-radial-gradient(circle at 100% 0%, var(--ce-ring-outer) 0 1px, transparent 1px 118px),
+    65→    65→    repeating-radial-gradient(circle at 0% 100%, var(--ce-ring-outer) 0 1px, transparent 1px 128px),
+    66→    66→    linear-gradient(160deg, var(--ce-canvas-1) 0%, var(--ce-canvas-2) 100%);
+    67→    67→}
+    68→    68→
+    69→    69→/* ---------- 0b · tokens (DARK) ---------- */
+    70→    70→.dark .comboni-entry {
+    71→    71→  --ce-canvas-1: #1E2730;
+    72→    72→  --ce-canvas-2: #0B0F13;
+    73→    73→  --ce-ring: rgba(212, 175, 95, 0.14);
+    74→    74→  --ce-ring-outer: rgba(212, 175, 95, 0.08);
+    75→    75→
+    76→    76→  --ce-rim-1: #3A4652;
+    77→    77→  --ce-rim-2: #2C3540;
+    78→    78→  --ce-panel-1: #1C252E;
+    79→    79→  --ce-panel-2: #121820;
+    80→    80→  --ce-frame-shadow:
+    81→    81→    inset 0 0 0 1px rgba(166, 134, 70, 0.55),
+    82→    82→    0 24px 50px rgba(0, 0, 0, 0.65);
+    83→    83→  --ce-filigree: rgba(212, 175, 95, 0.42);
+    84→    84→  --ce-filigree-edge: rgba(212, 175, 95, 0.22);
+    85→    85→
+    86→    86→  --ce-ink: #FAF6ED;
+    87→    87→  --ce-ink-soft: #DFC798;
+    88→    88→  --ce-divider: rgba(212, 175, 95, 0.35);
+    89→    89→  --ce-wordmark: #FAF6ED;
+    90→    90→
+    91→    91→  --ce-rim-hi: #E6C477;
+    92→    92→  --ce-rim-mid: #C9973E;
+    93→    93→  --ce-rim-lo: #A87930;
+    94→    94→  --ce-crest-shadow:
+    95→    95→    drop-shadow(0 0 22px rgba(212, 175, 95, 0.30))
+    96→    96→    drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65));
+    97→    97→
+    98→    98→  /* focus accents — luminous on obsidian */
+    99→    99→  --ce-focus-amber: #F59E0B;
+   100→   100→  --ce-focus-teal: #14B8A6;
+   101→   101→  --ce-focus-gold: #D4A94E;
+   102→   102→
+   103→   103→  background:
+   104→   104→    repeating-radial-gradient(circle at 100% 0%, var(--ce-ring-outer) 0 1px, transparent 1px 118px),
+   105→   105→    repeating-radial-gradient(circle at 0% 100%, var(--ce-ring-outer) 0 1px, transparent 1px 128px),
+   106→   106→    radial-gradient(circle at 50% 25%, var(--ce-canvas-1) 0%, #11171D 60%, var(--ce-canvas-2) 100%);
+   107→   107→}
+   108→   108→
+   109→   109→/* smooth light↔dark transitions on every surface */
+   110→   110→.comboni-entry,
+   111→   111→.comboni-entry .ce-frame,
+   112→   112→.comboni-entry .ce-rings,
+   113→   113→.comboni-entry .ce-content,
+   114→   114→.comboni-entry .ce-eyebrow,
+   115→   115→.comboni-entry .ce-wordmark,
+   116→   116→.comboni-entry .ce-subtitle,
+   117→   117→.comboni-entry .ce-divider,
+   118→   118→.comboni-entry .ce-foot-text,
+   119→   119→.comboni-entry .ce-crest-img,
+   120→   120→.comboni-entry .ce-filigree,
+   121→   121→.comboni-entry .ce-corner,
+   122→   122→.comboni-entry .ce-edge,
+   123→   123→.comboni-entry .ce-sheet,
+   124→   124→.comboni-entry .ce-input {
+   125→   125→  transition:
+   126→   126→    background 250ms ease,
+   127→   127→    background-color 250ms ease,
+   128→   128→    border-color 250ms ease,
+   129→   129→    color 250ms ease,
+   130→   130→    box-shadow 250ms ease,
+   131→   131→    filter 250ms ease,
+   132→   132→    text-shadow 250ms ease;
+   133→   133→}
+   134→   134→
+   135→   135→/* ---------- 1 · stage — safe-scroll, centers the framed card ---------- */
+   136→   136→.comboni-entry .ce-stage {
+   137→   137→  flex: 1;
+   138→   138→  display: flex;
+   139→   139→  align-items: center;
+   140→   140→  justify-content: center;
+   141→   141→  padding: clamp(16px, 2.5vw, 24px);
+   142→   142→  min-height: 100dvh;
+   143→   143→}
+   144→   144→
+   145→   145→/* ---------- 2 · the outer frame — 3D rounded luxury border ---------- */
+   146→   146→.comboni-entry .ce-frame {
+   147→   147→  position: relative;
+   148→   148→  width: 100%;
+   149→   149→  max-width: 420px;
+   150→   150→  border-radius: 28px;
+   151→   151→  border: 2.5px solid transparent;
+   152→   152→  background:
+   153→   153→    linear-gradient(180deg, var(--ce-panel-1) 0%, var(--ce-panel-2) 100%) padding-box,
+   154→   154→    linear-gradient(180deg, var(--ce-rim-1) 0%, var(--ce-rim-2) 100%) border-box;
+   155→   155→  -webkit-background-clip: padding-box, border-box;
+   156→   156→  background-clip: padding-box, border-box;
+   157→   157→  box-shadow: var(--ce-frame-shadow);
+   158→   158→  overflow: hidden;
+   159→   159→}
+   160→   160→
+   161→   161→/* dark frame uses the spec's 2px slate rim */
+   162→   162→.dark .comboni-entry .ce-frame { border-width: 2px; }
+   163→   163→
+   164→   164→/* concentric radar rings inside the panel — top-right + bottom-left */
+   165→   165→.comboni-entry .ce-rings {
+   166→   166→  position: absolute;
+   167→   167→  inset: 0;
+   168→   168→  z-index: 0;
+   169→   169→  pointer-events: none;
+   170→   170→  background:
+   171→   171→    repeating-radial-gradient(circle at 100% 2%, var(--ce-ring) 0 1px, transparent 1px 88px),
+   172→   172→    repeating-radial-gradient(circle at 2% 100%, var(--ce-ring) 0 1px, transparent 1px 96px);
+   173→   173→}
+   174→   174→
+   175→   175→/* ---------- 3 · art-deco corner filigree + inner hairline frame ---------- */
+   176→   176→.comboni-entry .ce-filigree {
+   177→   177→  position: absolute;
+   178→   178→  inset: 0;
+   179→   179→  z-index: 2;
+   180→   180→  pointer-events: none;
+   181→   181→}
+   182→   182→.comboni-entry .ce-corner {
+   183→   183→  position: absolute;
+   184→   184→  width: 34px;
+   185→   185→  height: 34px;
+   186→   186→  background: var(--ce-filigree);
+   187→   187→  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'><path d='M34 0.5 H12.5 Q0.5 0.5 0.5 12.5 V34' fill='none' stroke='black' stroke-width='1'/><path d='M34 5.5 H15.5 Q5.5 5.5 5.5 15.5 V34' fill='none' stroke='black' stroke-width='0.7' opacity='0.55'/><circle cx='3.9' cy='3.9' r='1.2' fill='black'/></svg>");
+   188→   188→  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'><path d='M34 0.5 H12.5 Q0.5 0.5 0.5 12.5 V34' fill='none' stroke='black' stroke-width='1'/><path d='M34 5.5 H15.5 Q5.5 5.5 5.5 15.5 V34' fill='none' stroke='black' stroke-width='0.7' opacity='0.55'/><circle cx='3.9' cy='3.9' r='1.2' fill='black'/></svg>");
+   189→   189→  -webkit-mask-repeat: no-repeat;
+   190→   190→  mask-repeat: no-repeat;
+   191→   191→}
+   192→   192→.comboni-entry .ce-corner--tl { top: 11px; left: 11px; }
+   193→   193→.comboni-entry .ce-corner--tr { top: 11px; right: 11px; transform: scaleX(-1); }
+   194→   194→.comboni-entry .ce-corner--br { bottom: 11px; right: 11px; transform: scale(-1, -1); }
+   195→   195→.comboni-entry .ce-corner--bl { bottom: 11px; left: 11px; transform: scaleY(-1); }
+   196→   196→
+   197→   197→.comboni-entry .ce-edge {
+   198→   198→  position: absolute;
+   199→   199→  background: linear-gradient(90deg, transparent, var(--ce-filigree-edge) 22%, var(--ce-filigree-edge) 78%, transparent);
+   200→   200→}
+   201→   201→.comboni-entry .ce-edge--t { top: 11px; left: 56px; right: 56px; height: 1px; }
+   202→   202→.comboni-entry .ce-edge--b { bottom: 11px; left: 56px; right: 56px; height: 1px; }
+   203→   203→.comboni-entry .ce-edge--l { left: 11px; top: 56px; bottom: 56px; width: 1px; background: linear-gradient(180deg, transparent, var(--ce-filigree-edge) 22%, var(--ce-filigree-edge) 78%, transparent); }
+   204→   204→.comboni-entry .ce-edge--r { right: 11px; top: 56px; bottom: 56px; width: 1px; background: linear-gradient(180deg, transparent, var(--ce-filigree-edge) 22%, var(--ce-filigree-edge) 78%, transparent); }
+   205→   205→
+   206→   206→/* ---------- 4 · theme toggle — jeweled glass chip, grid-aligned to the crest row ---------- */
+   207→   207→.comboni-entry .ce-theme {
+   208→   208→  position: absolute;
+   209→   209→  z-index: 5;
+   210→   210→  top: 67px;
+   211→   211→  right: 24px;
+   212→   212→  width: 44px;
+   213→   213→  height: 44px;
+   214→   214→  display: grid;
+   215→   215→  place-items: center;
+   216→   216→  border-radius: 13px;
+   217→   217→  border: 1.5px solid rgba(184, 148, 86, 0.9);
+   218→   218→  border-bottom: 3px solid rgba(166, 130, 68, 0.95);
+   219→   219→  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(246, 238, 220, 0.9) 100%);
+   220→   220→  box-shadow:
+   221→   221→    inset 0 2px 2px rgba(255, 255, 255, 0.95),
+   222→   222→    0 3px 6px rgba(120, 96, 52, 0.14),
+   223→   223→    0 8px 14px -6px rgba(120, 96, 52, 0.22);
+   224→   224→  color: #8A6D2F;
+   225→   225→  cursor: pointer;
+   226→   226→  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1), background 250ms ease, border-color 250ms ease, color 250ms ease;
+   227→   227→}
+   228→   228→.dark .comboni-entry .ce-theme {
+   229→   229→  border: 1.5px solid rgba(212, 175, 95, 0.42);
+   230→   230→  border-bottom: 3px solid rgba(120, 90, 32, 0.9);
+   231→   231→  background: linear-gradient(180deg, #232C35 0%, #161D24 100%);
+   232→   232→  box-shadow:
+   233→   233→    inset 0 2px 2px rgba(255, 235, 190, 0.14),
+   234→   234→    0 6px 12px rgba(0, 0, 0, 0.55);
+   235→   235→  color: #D9B36A;
+   236→   236→}
+   237→   237→.comboni-entry .ce-theme:hover { transform: translateY(-2px); }
+   238→   238→.comboni-entry .ce-theme:active {
+   239→   239→  transform: translateY(2px);
+   240→   240→  border-bottom-width: 1.5px;
+   241→   241→  box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.6), 0 2px 4px rgba(120, 96, 52, 0.18);
+   242→   242→}
+   243→   243→.comboni-entry .ce-theme:focus-visible {
+   244→   244→  outline: 2px solid var(--ce-focus-gold);
+   245→   245→  outline-offset: 3px;
+   246→   246→}
+   247→   247→.comboni-entry .ce-theme-sun,
+   248→   248→.comboni-entry .ce-theme-moon {
+   249→   249→  width: 19px;
+   250→   250→  height: 19px;
+   251→   251→  grid-area: 1 / 1;
+   252→   252→  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease;
+   253→   253→}
+   254→   254→.comboni-entry .ce-theme-moon { transform: rotate(-70deg) scale(0.6); opacity: 0; }
+   255→   255→.dark .comboni-entry .ce-theme-sun { transform: rotate(70deg) scale(0.6); opacity: 0; }
+   256→   256→.dark .comboni-entry .ce-theme-moon { transform: rotate(0deg) scale(1); opacity: 1; }
+   257→   257→
+   258→   258→/* ---------- 5 · content column & typography ---------- */
+   259→   259→.comboni-entry .ce-content {
+   260→   260→  position: relative;
+   261→   261→  z-index: 3;
+   262→   262→  display: flex;
+   263→   263→  flex-direction: column;
+   264→   264→  align-items: stretch;
+   265→   265→  padding: 30px 24px 26px;
+   266→   266→}
+   267→   267→
+   268→   268→.comboni-entry .ce-eyebrow {
+   269→   269→  font-size: 12px;
+   270→   270→  font-weight: 600;
+   271→   271→  letter-spacing: 0.18em;
+   272→   272→  text-transform: uppercase;
+   273→   273→  color: var(--ce-ink-soft);
+   274→   274→  text-align: center;
+   275→   275→}
+   276→   276→
+   277→   277→.comboni-entry .ce-wordmark {
+   278→   278→  font-family: var(--font-jakarta), var(--font-outfit), sans-serif;
+   279→   279→  font-size: clamp(42px, 11vw, 47px);
+   280→   280→  font-weight: 800;
+   281→   281→  letter-spacing: 0.04em;
+   282→   282→  line-height: 1.05;
+   283→   283→  text-align: center;
+   284→   284→  color: var(--ce-wordmark);
+   285→   285→  text-shadow: 0 2px 0 rgba(196, 160, 88, 0.55), 0 6px 14px rgba(29, 35, 42, 0.16);
+   286→   286→  margin: 0;
+   287→   287→}
+   288→   288→.dark .comboni-entry .ce-wordmark {
+   289→   289→  text-shadow: 0 2px 0 #7C5C20, 0 6px 18px rgba(0, 0, 0, 0.7);
+   290→   290→}
+   291→   291→
+   292→   292→.comboni-entry .ce-divider {
+   293→   293→  width: 76px;
+   294→   294→  height: 1px;
+   295→   295→  margin: 16px auto 13px;
+   296→   296→  background: var(--ce-divider);
+   297→   297→}
+   298→   298→
+   299→   299→.comboni-entry .ce-subtitle {
+   300→   300→  font-size: 14.5px;
+   301→   301→  font-weight: 700;
+   302→   302→  letter-spacing: 0.26em;
+   303→   303→  text-transform: uppercase;
+   304→   304→  color: var(--ce-ink-soft);
+   305→   305→  text-align: center;
+   306→   306→}
+   307→   307→
+   308→   308→/* ---------- 6 · school crest — embossed gold rim ---------- */
+   309→   309→.comboni-entry .ce-crest {
+   310→   310→  align-self: center;
+   311→   311→  margin: 18px 0 20px;
+   312→   312→  display: grid;
+   313→   313→  place-items: center;
+   314→   314→}
+   315→   315→.comboni-entry .ce-crest-img {
+   316→   316→  display: block;
+   317→   317→  /* crisp 2px embossed rim — hi on the lit top/left, lo on the shaded bottom/right */
+   318→   318→  filter:
+   319→   319→    drop-shadow(-2px 0 0 var(--ce-rim-hi))
+   320→   320→    drop-shadow(0 -2px 0 var(--ce-rim-hi))
+   321→   321→    drop-shadow(2px 0 0 var(--ce-rim-lo))
+   322→   322→    drop-shadow(0 2px 0 var(--ce-rim-lo))
+   323→   323→    drop-shadow(1.4px 1.4px 0 var(--ce-rim-lo))
+   324→   324→    var(--ce-crest-shadow);
+   325→   325→}
+   326→   326→
+   327→   327→/* ---------- 7 · shared button physics ---------- */
+   328→   328→.comboni-entry .ce-btn {
+   329→   329→  display: flex;
+   330→   330→  align-items: center;
+   331→   331→  justify-content: center;
+   332→   332→  cursor: pointer;
+   333→   333→  font-family: inherit;
+   334→   334→  -webkit-tap-highlight-color: transparent;
+   335→   335→  user-select: none;
+   336→   336→  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease, background 250ms ease, color 250ms ease;
+   337→   337→}
+   338→   338→.comboni-entry .ce-btn:disabled { opacity: 0.72; cursor: default; }
+   339→   339→@media (hover: hover) {
+   340→   340→  .comboni-entry .ce-btn:not(:disabled):hover { transform: translateY(-2px); }
+   341→   341→}
+   342→   342→.comboni-entry .ce-btn:not(:disabled):active {
+   343→   343→  transform: translateY(3px);
+   344→   344→}
+   345→   345→
+   346→   346→/* ---------- 8 · STUDENT ACCESS — amber-gold beveled pill ---------- */
+   347→   347→.comboni-entry .ce-student {
+   348→   348→  position: relative;
+   349→   349→  width: 100%;
+   350→   350→  height: 62px;
+   351→   351→  margin-top: 26px;
+   352→   352→  gap: 12px;
+   353→   353→  padding: 0 20px;
+   354→   354→  border-radius: 999px;
+   355→   355→  background: linear-gradient(180deg, #FDBA3B 0%, #F59E0B 48%, #D97706 100%);
+   356→   356→  border: 1.5px solid #C8710A;
+   357→   357→  border-bottom: 5px solid #A85704;
+   358→   358→  box-shadow:
+   359→   359→    0 3px 6px rgba(120, 55, 0, 0.28),
+   360→   360→    0 12px 24px -4px rgba(217, 119, 6, 0.42),
+   361→   361→    inset 0 2px 2px rgba(255, 244, 200, 0.75);
+   362→   362→}
+   363→   363→.dark .comboni-entry .ce-student {
+   364→   364→  background: linear-gradient(180deg, #FFC44D 0%, #F59E0B 48%, #C96A04 100%);
+   365→   365→  border: 1.5px solid #FFE08A;
+   366→   366→  border-bottom: 5px solid #964B02;
+   367→   367→  box-shadow:
+   368→   368→    0 3px 6px rgba(0, 0, 0, 0.55),
+   369→   369→    0 0 28px -4px rgba(245, 158, 11, 0.45),
+   370→   370→    0 10px 22px rgba(0, 0, 0, 0.6),
+   371→   371→    inset 0 2px 2px rgba(255, 248, 215, 0.8);
+   372→   372→}
+   373→   373→
+   374→   374→/* top specular sheen — glossy curved highlight along the top 40% */
+   375→   375→.comboni-entry .ce-student::before {
+   376→   376→  content: "";
+   377→   377→  position: absolute;
+   378→   378→  top: 1.5px;
+   379→   379→  left: 4px;
+   380→   380→  right: 4px;
+   381→   381→  height: 40%;
+   382→   382→  border-radius: 999px 999px 60% 60% / 999px 999px 100% 100%;
+   383→   383→  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.08) 100%);
+   384→   384→  pointer-events: none;
+   385→   385→}
+   386→   386→.dark .comboni-entry .ce-student::before {
+   387→   387→  background: linear-gradient(180deg, rgba(255, 250, 220, 0.6) 0%, rgba(255, 255, 255, 0.05) 100%);
+   388→   388→}
+   389→   389→
+   390→   390→.comboni-entry .ce-student-label {
+   391→   391→  flex: 1;
+   392→   392→  text-align: center;
+   393→   393→  font-size: 16.5px;
+   394→   394→  font-weight: 800;
+   395→   395→  letter-spacing: 0.06em;
+   396→   396→  text-transform: uppercase;
+   397→   397→  color: #FFFFFF;
+   398→   398→  text-shadow: 0 1px 2px rgba(120, 55, 0, 0.45);
+   399→   399→}
+   400→   400→.comboni-entry .ce-student .ce-ic {
+   401→   401→  color: #FFFFFF;
+   402→   402→  filter: drop-shadow(0 1px 1px rgba(120, 55, 0, 0.4));
+   403→   403→}
+   404→   404→.comboni-entry .ce-ic { display: grid; place-items: center; width: 24px; height: 24px; flex: none; }
+   405→   405→.comboni-entry .ce-ic svg { width: 22px; height: 22px; }
+   406→   406→.comboni-entry .ce-ic--go svg { width: 20px; height: 20px; }
+   407→   407→
+   408→   408→@media (hover: hover) {
+   409→   409→  .comboni-entry .ce-student:not(:disabled):hover {
+   410→   410→    box-shadow:
+   411→   411→      0 5px 10px rgba(120, 55, 0, 0.3),
+   412→   412→      0 16px 30px -4px rgba(217, 119, 6, 0.5),
+   413→   413→      inset 0 2px 2px rgba(255, 244, 200, 0.8);
+   414→   414→  }
+   415→   415→  .dark .comboni-entry .ce-student:not(:disabled):hover {
+   416→   416→    box-shadow:
+   417→   417→      0 0 34px -4px rgba(245, 158, 11, 0.55),
+   418→   418→      0 12px 26px rgba(0, 0, 0, 0.62),
+   419→   419→      inset 0 2px 2px rgba(255, 248, 215, 0.85);
+   420→   420→  }
+   421→   421→}
+   422→   422→.comboni-entry .ce-student:not(:disabled):active {
+   423→   423→  border-bottom-width: 2px;
+   424→   424→  box-shadow:
+   425→   425→    0 1px 2px rgba(120, 55, 0, 0.3),
+   426→   426→    0 4px 8px -2px rgba(217, 119, 6, 0.35),
+   427→   427→    inset 0 2px 2px rgba(255, 244, 200, 0.6);
+   428→   428→}
+   429→   429→.comboni-entry .ce-student:focus-visible {
+   430→   430→  outline: 2px solid var(--ce-focus-amber);
+   431→   431→  outline-offset: 3px;
+   432→   432→}
+   433→   433→
+   434→   434→/* ---------- 9 · TEACHER · DIRECTOR — beveled glass cards ---------- */
+   435→   435→.comboni-entry .ce-roles {
+   436→   436→  display: flex;
+   437→   437→  gap: 16px;
+   438→   438→  width: 100%;
+   439→   439→  margin-top: 20px;
+   440→   440→}
+   441→   441→.comboni-entry .ce-card {
+   442→   442→  flex: 1 1 0;
+   443→   443→  min-width: 0;
+   444→   444→  height: 112px;
+   445→   445→  flex-direction: column;
+   446→   446→  gap: 10px;
+   447→   447→  border-radius: 22px;
+   448→   448→  position: relative;
+   449→   449→  overflow: hidden;
+   450→   450→}
+   451→   451→/* glass curvature — top gloss band gives the frosted tiles volume */
+   452→   452→.comboni-entry .ce-card::before {
+   453→   453→  content: "";
+   454→   454→  position: absolute;
+   455→   455→  left: 2px;
+   456→   456→  right: 2px;
+   457→   457→  top: 2px;
+   458→   458→  height: 48%;
+   459→   459→  border-radius: 20px 20px 60% 60% / 20px 20px 100% 100%;
+   460→   460→  background: linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.14) 52%, rgba(255, 255, 255, 0) 100%);
+   461→   461→  pointer-events: none;
+   462→   462→}
+   463→   463→.dark .comboni-entry .ce-card::before {
+   464→   464→  background: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.07) 52%, rgba(255, 255, 255, 0) 100%);
+   465→   465→}
+   466→   466→.dark .comboni-entry .ce-card--director::before {
+   467→   467→  background: linear-gradient(180deg, rgba(255, 236, 190, 0.24) 0%, rgba(255, 236, 190, 0.06) 52%, rgba(255, 236, 190, 0) 100%);
+   468→   468→}
+   469→   469→
+   470→   470→/* TEACHER — teal-framed frosted glass */
+   471→   471→.comboni-entry .ce-card--teacher {
+   472→   472→  background: linear-gradient(180deg, #F4FCFC 0%, #E0F2F1 100%);
+   473→   473→  border: 2px solid #2A9D99;
+   474→   474→  border-bottom: 5px solid #17726E;
+   475→   475→  box-shadow:
+   476→   476→    inset 0 2px 3px rgba(255, 255, 255, 0.95),
+   477→   477→    inset 0 1px 0 #FFFFFF,
+   478→   478→    inset 0 -7px 12px -8px rgba(15, 118, 110, 0.22),
+   479→   479→    0 4px 8px rgba(15, 118, 110, 0.16),
+   480→   480→    0 12px 20px -6px rgba(15, 118, 110, 0.24);
+   481→   481→  color: #0F766E;
+   482→   482→}
+   483→   483→.dark .comboni-entry .ce-card--teacher {
+   484→   484→  background: linear-gradient(180deg, #1E6B69 0%, #104544 100%);
+   485→   485→  border: 1.5px solid #45C4BC;
+   486→   486→  border-bottom: 5px solid #0B3332;
+   487→   487→  box-shadow:
+   488→   488→    inset 0 2px 4px rgba(130, 255, 245, 0.4),
+   489→   489→    inset 0 -1px 0 rgba(69, 196, 188, 0.25),
+   490→   490→    0 2px 5px rgba(0, 0, 0, 0.55),
+   491→   491→    0 0 24px -6px rgba(45, 212, 191, 0.38),
+   492→   492→    0 12px 24px rgba(0, 0, 0, 0.65);
+   493→   493→  color: #E2FBF9;
+   494→   494→}
+   495→   495→.comboni-entry .ce-card--teacher .ce-card-ic { color: #0F766E; filter: drop-shadow(0 2px 2px rgba(15, 118, 110, 0.32)); }
+   496→   496→.dark .comboni-entry .ce-card--teacher .ce-card-ic { color: #64DDD5; filter: drop-shadow(0 2px 3px rgba(5, 28, 27, 0.55)) drop-shadow(0 0 6px rgba(100, 221, 213, 0.45)); }
+   497→   497→
+   498→   498→/* DIRECTOR — champagne-gold framed cream */
+   499→   499→.comboni-entry .ce-card--director {
+   500→   500→  background: linear-gradient(180deg, #FFFDF7 0%, #F8EED8 100%);
+   501→   501→  border: 2px solid #D4A94E;
+   502→   502→  border-bottom: 5px solid #B08224;
+   503→   503→  box-shadow:
+   504→   504→    inset 0 2px 3px rgba(255, 255, 255, 0.95),
+   505→   505→    inset 0 1px 0 #FFFFFF,
+   506→   506→    inset 0 -7px 12px -8px rgba(140, 100, 28, 0.2),
+   507→   507→    0 4px 8px rgba(140, 100, 28, 0.14),
+   508→   508→    0 12px 20px -6px rgba(180, 130, 36, 0.22);
+   509→   509→  color: #9A6B16;
+   510→   510→}
+   511→   511→.dark .comboni-entry .ce-card--director {
+   512→   512→  background: linear-gradient(180deg, #5C4321 0%, #3A2912 100%);
+   513→   513→  border: 1.5px solid #C9973E;
+   514→   514→  border-bottom: 5px solid #291C0B;
+   515→   515→  box-shadow:
+   516→   516→    inset 0 2px 4px rgba(255, 222, 140, 0.38),
+   517→   517→    inset 0 -1px 0 rgba(201, 151, 62, 0.3),
+   518→   518→    0 2px 5px rgba(0, 0, 0, 0.55),
+   519→   519→    0 0 24px -6px rgba(217, 164, 65, 0.35),
+   520→   520→    0 12px 24px rgba(0, 0, 0, 0.65);
+   521→   521→  color: #F9E4B7;
+   522→   522→}
+   523→   523→.comboni-entry .ce-card--director .ce-card-ic { color: #9A6B16; filter: drop-shadow(0 2px 2px rgba(140, 100, 28, 0.3)); }
+   524→   524→.dark .comboni-entry .ce-card--director .ce-card-ic { color: #F2C45A; filter: drop-shadow(0 2px 3px rgba(21, 13, 4, 0.55)) drop-shadow(0 0 6px rgba(242, 196, 90, 0.4)); }
+   525→   525→
+   526→   526→.comboni-entry .ce-card-ic { display: grid; place-items: center; z-index: 1; }
+   527→   527→.comboni-entry .ce-card-ic svg { width: 31px; height: 31px; }
+   528→   528→.comboni-entry .ce-card-label {
+   529→   529→  position: relative;
+   530→   530→  z-index: 1;
+   531→   531→  font-size: 14.5px;
+   532→   532→  font-weight: 700;
+   533→   533→  letter-spacing: 0.08em;
+   534→   534→  text-transform: uppercase;
+   535→   535→}
+   536→   536→
+   537→   537→@media (hover: hover) {
+   538→   538→  .comboni-entry .ce-card--teacher:not(:disabled):hover {
+   539→   539→    box-shadow:
+   540→   540→      inset 0 2px 3px rgba(255, 255, 255, 0.95),
+   541→   541→      0 7px 12px rgba(15, 118, 110, 0.2),
+   542→   542→      0 16px 26px -6px rgba(15, 118, 110, 0.32);
+   543→   543→  }
+   544→   544→  .dark .comboni-entry .ce-card--teacher:not(:disabled):hover {
+   545→   545→    box-shadow:
+   546→   546→      inset 0 2px 4px rgba(130, 255, 245, 0.45),
+   547→   547→      0 0 30px -6px rgba(45, 212, 191, 0.46),
+   548→   548→      0 14px 26px rgba(0, 0, 0, 0.66);
+   549→   549→  }
+   550→   550→  .comboni-entry .ce-card--director:not(:disabled):hover {
+   551→   551→    box-shadow:
+   552→   552→      inset 0 2px 3px rgba(255, 255, 255, 0.95),
+   553→   553→      0 7px 12px rgba(140, 100, 28, 0.18),
+   554→   554→      0 16px 26px -6px rgba(180, 130, 36, 0.3);
+   555→   555→  }
+   556→   556→  .dark .comboni-entry .ce-card--director:not(:disabled):hover {
+   557→   557→    box-shadow:
+   558→   558→      inset 0 2px 4px rgba(255, 222, 140, 0.42),
+   559→   559→      0 0 30px -6px rgba(217, 164, 65, 0.44),
+   560→   560→      0 14px 26px rgba(0, 0, 0, 0.66);
+   561→   561→  }
+   562→   562→}
+   563→   563→.comboni-entry .ce-card:not(:disabled):active {
+   564→   564→  border-bottom-width: 2px;
+   565→   565→}
+   566→   566→.comboni-entry .ce-card--teacher:not(:disabled):active {
+   567→   567→  box-shadow:
+   568→   568→    inset 0 2px 3px rgba(255, 255, 255, 0.85),
+   569→   569→    0 2px 4px rgba(15, 118, 110, 0.18),
+   570→   570→    0 4px 8px -2px rgba(15, 118, 110, 0.24);
+   571→   571→}
+   572→   572→.dark .comboni-entry .ce-card--teacher:not(:disabled):active {
+   573→   573→  box-shadow:
+   574→   574→    inset 0 2px 4px rgba(130, 255, 245, 0.3),
+   575→   575→    0 0 14px -4px rgba(45, 212, 191, 0.3),
+   576→   576→    0 6px 12px rgba(0, 0, 0, 0.6);
+   577→   577→}
+   578→   578→.comboni-entry .ce-card--director:not(:disabled):active {
+   579→   579→  box-shadow:
+   580→   580→    inset 0 2px 3px rgba(255, 255, 255, 0.85),
+   581→   581→    0 2px 4px rgba(140, 100, 28, 0.16),
+   582→   582→    0 4px 8px -2px rgba(180, 130, 36, 0.22);
+   583→   583→}
+   584→   584→.dark .comboni-entry .ce-card--director:not(:disabled):active {
+   585→   585→  box-shadow:
+   586→   586→    inset 0 2px 4px rgba(255, 222, 140, 0.28),
+   587→   587→    0 0 14px -4px rgba(217, 164, 65, 0.28),
+   588→   588→    0 6px 12px rgba(0, 0, 0, 0.6);
+   589→   589→}
+   590→   590→.comboni-entry .ce-card--teacher:focus-visible { outline: 2px solid var(--ce-focus-teal); outline-offset: 3px; }
+   591→   591→.comboni-entry .ce-card--director:focus-visible { outline: 2px solid var(--ce-focus-gold); outline-offset: 3px; }
+   592→   592→
+   593→   593→/* ---------- 10 · CLASS TIMETABLE — champagne-pearl pill ---------- */
+   594→   594→.comboni-entry .ce-tt {
+   595→   595→  width: min(300px, 72%);
+   596→   596→  height: 54px;
+   597→   597→  gap: 10px;
+   598→   598→  margin: 20px auto 0;
+   599→   599→  padding: 0 22px;
+   600→   600→  border-radius: 999px;
+   601→   601→  background: linear-gradient(180deg, #FFFFFF 0%, #F3EBDC 100%);
+   602→   602→  border: 1.5px solid #CBB68B;
+   603→   603→  border-bottom: 4px solid #A89166;
+   604→   604→  box-shadow:
+   605→   605→    inset 0 2px 2px #FFFFFF,
+   606→   606→    inset 0 1px 0 #FFFFFF,
+   607→   607→    inset 0 -5px 9px -5px rgba(90, 70, 35, 0.16),
+   608→   608→    0 4px 10px rgba(90, 70, 35, 0.14),
+   609→   609→    0 10px 18px -6px rgba(90, 70, 35, 0.18);
+   610→   610→  color: #6B532B;
+   611→   611→  white-space: nowrap;
+   612→   612→}
+   613→   613→.dark .comboni-entry .ce-tt {
+   614→   614→  background: linear-gradient(180deg, #27313B 0%, #161C22 100%);
+   615→   615→  border: 1.5px solid #D4B06A;
+   616→   616→  border-bottom: 4px solid #7D622D;
+   617→   617→  box-shadow:
+   618→   618→    inset 0 2px 2px rgba(255, 235, 190, 0.22),
+   619→   619→    inset 0 1px 0 rgba(255, 235, 190, 0.18),
+   620→   620→    inset 0 -5px 9px -5px rgba(0, 0, 0, 0.45),
+   621→   621→    0 10px 22px rgba(0, 0, 0, 0.65);
+   622→   622→  color: #F0DFBE;
+   623→   623→}
+   624→   624→.comboni-entry .ce-tt .ce-ic svg { width: 19px; height: 19px; }
+   625→   625→.comboni-entry .ce-tt-label {
+   626→   626→  font-size: 15px;
+   627→   627→  font-weight: 600;
+   628→   628→  letter-spacing: 0.01em;
+   629→   629→}
+   630→   630→.comboni-entry .ce-tt .ce-ic { filter: drop-shadow(0 1px 1px rgba(90, 70, 35, 0.2)); }
+   631→   631→
+   632→   632→@media (hover: hover) {
+   633→   633→  .comboni-entry .ce-tt:not(:disabled):hover {
+   634→   634→    box-shadow:
+   635→   635→      inset 0 2px 2px #FFFFFF,
+   636→   636→      0 6px 12px rgba(90, 70, 35, 0.16),
+   637→   637→      0 14px 22px -6px rgba(90, 70, 35, 0.24);
+   638→   638→  }
+   639→   639→  .dark .comboni-entry .ce-tt:not(:disabled):hover {
+   640→   640→    box-shadow:
+   641→   641→      inset 0 2px 2px rgba(255, 235, 190, 0.26),
+   642→   642→      0 12px 24px rgba(0, 0, 0, 0.7);
+   643→   643→  }
+   644→   644→}
+   645→   645→.comboni-entry .ce-tt:not(:disabled):active {
+   646→   646→  border-bottom-width: 2px;
+   647→   647→  box-shadow:
+   648→   648→    inset 0 2px 2px #FFFFFF,
+   649→   649→    0 2px 5px rgba(90, 70, 35, 0.16),
+   650→   650→    0 4px 8px -2px rgba(90, 70, 35, 0.2);
+   651→   651→}
+   652→   652→.comboni-entry .ce-tt:focus-visible { outline: 2px solid var(--ce-focus-gold); outline-offset: 3px; }
+   653→   653→
+   654→   654→/* ---------- 11 · footer ---------- */
+   655→   655→.comboni-entry .ce-foot {
+   656→   656→  margin-top: 26px;
+   657→   657→  display: flex;
+   658→   658→  justify-content: center;
+   659→   659→}
+   660→   660→.comboni-entry .ce-foot-text {
+   661→   661→  font-size: 12px;
+   662→   662→  font-weight: 600;
+   663→   663→  letter-spacing: 0.2em;
+   664→   664→  text-transform: uppercase;
+   665→   665→  color: var(--ce-ink-soft);
+   666→   666→}
+   667→   667→
+   668→   668→/* ---------- 12 · entrance choreography (subtle) ---------- */
+   669→   669→.comboni-entry .ce-rise {
+   670→   670→  animation: ce-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+   671→   671→}
+   672→   672→.comboni-entry .ce-rise-1 { animation-delay: 40ms; }
+   673→   673→.comboni-entry .ce-rise-2 { animation-delay: 90ms; }
+   674→   674→.comboni-entry .ce-rise-3 { animation-delay: 140ms; }
+   675→   675→.comboni-entry .ce-rise-4 { animation-delay: 200ms; }
+   676→   676→.comboni-entry .ce-rise-5 { animation-delay: 250ms; }
+   677→   677→.comboni-entry .ce-rise-6 { animation-delay: 300ms; }
+   678→   678→.comboni-entry .ce-rise-7 { animation-delay: 350ms; }
+   679→   679→@keyframes ce-rise {
+   680→   680→  from { opacity: 0; transform: translateY(9px); }
+   681→   681→  to { opacity: 1; transform: translateY(0); }
+   682→   682→}
+   683→   683→@media (prefers-reduced-motion: reduce) {
+   684→   684→  .comboni-entry .ce-rise { animation: none; }
+   685→   685→  .comboni-entry .ce-sheet { animation: none; }
+   686→   686→  .comboni-entry .ce-btn,
+   687→   687→  .comboni-entry .ce-theme,
+   688→   688→  .comboni-entry .ce-theme-sun,
+   689→   689→  .comboni-entry .ce-theme-moon { transition: none; }
+   690→   690→}
+   691→   691→
+   692→   692→.comboni-entry .ce-spin {
+   693→   693→  animation: ce-spin 0.9s linear infinite;
+   694→   694→}
+   695→   695→@keyframes ce-spin {
+   696→   696→  to { transform: rotate(360deg); }
+   697→   697→}
+   698→   698→
+   699→   699→/* ---------- 13 · sheets — ivory paper / obsidian slate ---------- */
+   700→   700→.comboni-entry .ce-veil {
+   701→   701→  position: fixed;
+   702→   702→  inset: 0;
+   703→   703→  background: rgba(40, 32, 16, 0.4);
+   704→   704→}
+   705→   705→.dark .comboni-entry .ce-veil { background: rgba(0, 0, 0, 0.62); }
+   706→   706→
+   707→   707→.comboni-entry .ce-sheet {
+   708→   708→  position: relative;
+   709→   709→  z-index: 1;
+   710→   710→  border-radius: 26px 26px 0 0;
+   711→   711→  padding: 26px 22px calc(24px + env(safe-area-inset-bottom));
+   712→   712→  background: linear-gradient(180deg, #FFFEFB 0%, #F6EFDF 100%);
+   713→   713→  border: 1.5px solid rgba(203, 182, 139, 0.8);
+   714→   714→  border-bottom: none;
+   715→   715→  box-shadow: 0 -14px 44px rgba(90, 70, 35, 0.28);
+   716→   716→  animation: ce-sheet-up 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+   717→   717→  max-height: 88dvh;
+   718→   718→  overflow-y: auto;
+   719→   719→}
+   720→   720→@media (min-width: 640px) {
+   721→   721→  .comboni-entry .ce-sheet {
+   722→   722→    border-radius: 26px;
+   723→   723→    border-bottom: 1.5px solid rgba(203, 182, 139, 0.8);
+   724→   724→  }
+   725→   725→}
+   726→   726→.dark .comboni-entry .ce-sheet {
+   727→   727→  background: linear-gradient(180deg, #1B232C 0%, #10161D 100%);
+   728→   728→  border-color: rgba(212, 175, 95, 0.3);
+   729→   729→  box-shadow: 0 -14px 48px rgba(0, 0, 0, 0.72);
+   730→   730→}
+   731→   731→@keyframes ce-sheet-up {
+   732→   732→  from { opacity: 0; transform: translateY(28px); }
+   733→   733→  to { opacity: 1; transform: translateY(0); }
+   734→   734→}
+   735→   735→
+   736→   736→.comboni-entry .ce-sheet-handle {
+   737→   737→  position: absolute;
+   738→   738→  top: 9px;
+   739→   739→  left: 50%;
+   740→   740→  transform: translateX(-50%);
+   741→   741→  width: 40px;
+   742→   742→  height: 4px;
+   743→   743→  border-radius: 999px;
+   744→   744→  background: rgba(201, 164, 92, 0.45);
+   745→   745→}
+   746→   746→
+   747→   747→.comboni-entry .ce-sheet-x {
+   748→   748→  position: absolute;
+   749→   749→  top: 12px;
+   750→   750→  right: 12px;
+   751→   751→  z-index: 2;
+   752→   752→  width: 44px;
+   753→   753→  height: 44px;
+   754→   754→  display: grid;
+   755→   755→  place-items: center;
+   756→   756→  border-radius: 999px;
+   757→   757→  border: 1.5px solid rgba(203, 182, 139, 0.65);
+   758→   758→  background: rgba(255, 255, 255, 0.85);
+   759→   759→  color: #8A6D2F;
+   760→   760→  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 2px 5px rgba(90, 70, 35, 0.16);
+   761→   761→  cursor: pointer;
+   762→   762→  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background 200ms ease, color 200ms ease;
+   763→   763→}
+   764→   764→.comboni-entry .ce-sheet-x:hover { background: #F3E9D2; transform: translateY(-1px); }
+   765→   765→.comboni-entry .ce-sheet-x:active { transform: translateY(1px); }
+   766→   766→.dark .comboni-entry .ce-sheet-x {
+   767→   767→  background: rgba(39, 49, 59, 0.9);
+   768→   768→  border-color: rgba(212, 175, 95, 0.4);
+   769→   769→  color: #E9CE93;
+   770→   770→  box-shadow: inset 0 1px 1px rgba(255, 235, 190, 0.14), 0 2px 6px rgba(0, 0, 0, 0.5);
+   771→   771→}
+   772→   772→.dark .comboni-entry .ce-sheet-x:hover { background: #2A343F; }
+   773→   773→
+   774→   774→.comboni-entry .ce-sheet-head {
+   775→   775→  display: flex;
+   776→   776→  flex-direction: column;
+   777→   777→  align-items: center;
+   778→   778→  text-align: center;
+   779→   779→  gap: 8px;
+   780→   780→  padding: 4px 34px 0;
+   781→   781→}
+   782→   782→.comboni-entry .ce-sheet-gem {
+   783→   783→  width: 44px;
+   784→   784→  height: 44px;
+   785→   785→  display: grid;
+   786→   786→  place-items: center;
+   787→   787→  border-radius: 14px;
+   788→   788→  margin-bottom: 2px;
+   789→   789→}
+   790→   790→.comboni-entry .ce-sheet-gem--amber {
+   791→   791→  background: linear-gradient(180deg, #FDBA3B 0%, #F59E0B 52%, #D97706 100%);
+   792→   792→  border: 1.5px solid #C8710A;
+   793→   793→  border-bottom: 3.5px solid #A85704;
+   794→   794→  color: #FFFFFF;
+   795→   795→  box-shadow: inset 0 2px 2px rgba(255, 244, 200, 0.75), 0 6px 14px -4px rgba(217, 119, 6, 0.45);
+   796→   796→}
+   797→   797→.comboni-entry .ce-sheet-gem--teal {
+   798→   798→  background: linear-gradient(180deg, #2FB8AF 0%, #14B8A6 52%, #0F766E 100%);
+   799→   799→  border: 1.5px solid #17726E;
+   800→   800→  border-bottom: 3.5px solid #0B5D57;
+   801→   801→  color: #FFFFFF;
+   802→   802→  box-shadow: inset 0 2px 2px rgba(230, 255, 252, 0.75), 0 6px 14px -4px rgba(15, 118, 110, 0.45);
+   803→   803→}
+   804→   804→.comboni-entry .ce-sheet-gem--gold {
+   805→   805→  background: linear-gradient(180deg, #FFFDF7 0%, #F8EED8 100%);
+   806→   806→  border: 1.5px solid #D4A94E;
+   807→   807→  border-bottom: 3.5px solid #B08224;
+   808→   808→  color: #9A6B16;
+   809→   809→  box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.95), 0 6px 14px -4px rgba(140, 100, 28, 0.4);
+   810→   810→}
+   811→   811→.dark .comboni-entry .ce-sheet-gem--gold {
+   812→   812→  background: linear-gradient(180deg, #5C4321 0%, #3A2912 100%);
+   813→   813→  border: 1.5px solid #C9973E;
+   814→   814→  border-bottom: 3.5px solid #291C0B;
+   815→   815→  color: #F2C45A;
+   816→   816→  box-shadow: inset 0 2px 4px rgba(255, 222, 140, 0.38), 0 0 18px -4px rgba(217, 164, 65, 0.35);
+   817→   817→}
+   818→   818→.dark .comboni-entry .ce-sheet-gem--teal {
+   819→   819→  background: linear-gradient(180deg, #1E6B69 0%, #104544 100%);
+   820→   820→  border: 1.5px solid #45C4BC;
+   821→   821→  border-bottom: 3.5px solid #0B3332;
+   822→   822→  color: #64DDD5;
+   823→   823→  box-shadow: inset 0 2px 4px rgba(130, 255, 245, 0.4), 0 0 18px -4px rgba(45, 212, 191, 0.4);
+   824→   824→}
+   825→   825→.dark .comboni-entry .ce-sheet-gem--amber {
+   826→   826→  color: #FFE9BC;
+   827→   827→}
+   828→   828→
+   829→   829→.comboni-entry .ce-sheet-title {
+   830→   830→  font-family: var(--font-jakarta), var(--font-outfit), sans-serif;
+   831→   831→  font-size: 17px;
+   832→   832→  font-weight: 800;
+   833→   833→  letter-spacing: 0.03em;
+   834→   834→  color: var(--ce-ink);
+   835→   835→}
+   836→   836→.comboni-entry .ce-sheet-sub {
+   837→   837→  font-size: 12px;
+   838→   838→  font-weight: 500;
+   839→   839→  color: var(--ce-ink-soft);
+   840→   840→  opacity: 0.9;
+   841→   841→}
+   842→   842→
+   843→   843→.comboni-entry .ce-sheet-tabs {
+   844→   844→  display: flex;
+   845→   845→  gap: 4px;
+   846→   846→  margin: 16px auto 0;
+   847→   847→  padding: 4px;
+   848→   848→  border-radius: 999px;
+   849→   849→  background: rgba(203, 182, 139, 0.22);
+   850→   850→  border: 1px solid rgba(203, 182, 139, 0.4);
+   851→   851→  box-shadow: inset 0 1px 2px rgba(120, 96, 52, 0.12);
+   852→   852→  width: fit-content;
+   853→   853→}
+   854→   854→.dark .comboni-entry .ce-sheet-tabs {
+   855→   855→  background: rgba(255, 235, 190, 0.06);
+   856→   856→  border-color: rgba(212, 175, 95, 0.26);
+   857→   857→  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+   858→   858→}
+   859→   859→.comboni-entry .ce-tab {
+   860→   860→  min-width: 112px;
+   861→   861→  min-height: 44px;
+   862→   862→  display: inline-flex;
+   863→   863→  align-items: center;
+   864→   864→  justify-content: center;
+   865→   865→  padding: 10px 16px;
+   866→   866→  border-radius: 999px;
+   867→   867→  font-size: 13px;
+   868→   868→  font-weight: 700;
+   869→   869→  letter-spacing: 0.05em;
+   870→   870→  text-transform: uppercase;
+   871→   871→  color: var(--ce-ink-soft);
+   872→   872→  cursor: pointer;
+   873→   873→  transition: all 160ms cubic-bezier(0.22, 1, 0.36, 1);
+   874→   874→}
+   875→   875→.comboni-entry .ce-tab--on.ce-tab--student {
+   876→   876→  background: linear-gradient(180deg, #FDBA3B 0%, #F59E0B 52%, #D97706 100%);
+   877→   877→  border-bottom: 3px solid #A85704;
+   878→   878→  color: #FFFFFF;
+   879→   879→  box-shadow: inset 0 2px 2px rgba(255, 244, 200, 0.75), 0 3px 8px -2px rgba(217, 119, 6, 0.4);
+   880→   880→}
+   881→   881→.comboni-entry .ce-tab--on.ce-tab--teacher {
+   882→   882→  background: linear-gradient(180deg, #2A9D99 0%, #17726E 100%);
+   883→   883→  border-bottom: 3px solid #0B5D57;
+   884→   884→  color: #FFFFFF;
+   885→   885→  box-shadow: inset 0 2px 2px rgba(230, 255, 252, 0.75), 0 3px 8px -2px rgba(15, 118, 110, 0.4);
+   886→   886→}
+   887→   887→.comboni-entry .ce-tab--on { transform: translateY(-1px); }
+   888→   888→
+   889→   889→.comboni-entry .ce-sheet-form {
+   890→   890→  display: flex;
+   891→   891→  flex-direction: column;
+   892→   892→  gap: 12px;
+   893→   893→  margin-top: 16px;
+   894→   894→}
+   895→   895→.comboni-entry .ce-input {
+   896→   896→  width: 100%;
+   897→   897→  height: 48px;
+   898→   898→  padding: 0 18px;
+   899→   899→  border-radius: 14px;
+   900→   900→  font-size: 15px;
+   901→   901→  font-weight: 600;
+   902→   902→  color: var(--ce-ink);
+   903→   903→  background: #FFFFFF;
+   904→   904→  border: 1.5px solid #D9C9A5;
+   905→   905→  box-shadow: inset 0 1px 2px rgba(120, 96, 52, 0.22), inset 0 2px 5px rgba(120, 96, 52, 0.12);
+   906→   906→  outline: none;
+   907→   907→  transition: border-color 160ms ease, box-shadow 160ms ease, background 250ms ease, color 250ms ease;
+   908→   908→}
+   909→   909→.comboni-entry .ce-input::placeholder { color: #6B5E43; font-weight: 500; }
+   910→   910→.comboni-entry .ce-input:focus {
+   911→   911→  border-color: #2A9D99;
+   912→   912→  box-shadow: inset 0 1px 2px rgba(120, 96, 52, 0.22), inset 0 2px 5px rgba(120, 96, 52, 0.12), 0 0 0 3px rgba(42, 157, 153, 0.22);
+   913→   913→}
+   914→   914→.dark .comboni-entry .ce-input {
+   915→   915→  background: #0F151C;
+   916→   916→  border-color: #2A3440;
+   917→   917→  color: #EAEFF4;
+   918→   918→  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6), inset 0 -1px 0 rgba(255, 235, 190, 0.07);
+   919→   919→}
+   920→   920→.dark .comboni-entry .ce-input::placeholder { color: #93A0AB; }
+   921→   921→.dark .comboni-entry .ce-input:focus {
+   922→   922→  border-color: #45C4BC;
+   923→   923→  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6), inset 0 -1px 0 rgba(255, 235, 190, 0.07), 0 0 0 3px rgba(69, 196, 188, 0.25);
+   924→   924→}
+   925→   925→.comboni-entry .ce-input--code {
+   926→   926→  font-family: var(--font-sora), ui-monospace, monospace;
+   927→   927→  letter-spacing: 0.3em;
+   928→   928→  text-align: center;
+   929→   929→  text-transform: uppercase;
+   930→   930→}
+   931→   931→
+   932→   932→.comboni-entry .ce-error {
+   933→   933→  font-size: 12.5px;
+   934→   934→  font-weight: 600;
+   935→   935→  color: #B3261E;
+   936→   936→  background: rgba(179, 38, 30, 0.08);
+   937→   937→  border: 1px solid rgba(179, 38, 30, 0.25);
+   938→   938→  border-radius: 10px;
+   939→   939→  padding: 9px 14px;
+   940→   940→  text-align: center;
+   941→   941→}
+   942→   942→.comboni-entry .ce-error--main {
+   943→   943→  margin-top: 16px;
+   944→   944→  align-self: center;
+   945→   945→  width: 100%;
+   946→   946→}
+   947→   947→.dark .comboni-entry .ce-error {
+   948→   948→  color: #FFB4A9;
+   949→   949→  background: rgba(179, 38, 30, 0.14);
+   950→   950→  border-color: rgba(255, 180, 169, 0.28);
+   951→   951→}
+   952→   952→
+   953→   953→.comboni-entry .ce-sheet-go {
+   954→   954→  height: 52px;
+   955→   955→  margin-top: 4px;
+   956→   956→  gap: 8px;
+   957→   957→  border-radius: 999px;
+   958→   958→  font-size: 15px;
+   959→   959→  font-weight: 800;
+   960→   960→  letter-spacing: 0.06em;
+   961→   961→  text-transform: uppercase;
+   962→   962→  color: #FFFFFF;
+   963→   963→  text-shadow: 0 1px 2px rgba(120, 55, 0, 0.45);
+   964→   964→  background: linear-gradient(180deg, #FDBA3B 0%, #F59E0B 48%, #D97706 100%);
+   965→   965→  border: 1.5px solid #C8710A;
+   966→   966→  border-bottom: 4px solid #A85704;
+   967→   967→  box-shadow:
+   968→   968→    0 3px 6px rgba(120, 55, 0, 0.28),
+   969→   969→    0 10px 20px -4px rgba(217, 119, 6, 0.4),
+   970→   970→    inset 0 2px 2px rgba(255, 244, 200, 0.75);
+   971→   971→}
+   972→   972→.dark .comboni-entry .ce-sheet-go {
+   973→   973→  background: linear-gradient(180deg, #FFC44D 0%, #F59E0B 48%, #C96A04 100%);
+   974→   974→  border: 1.5px solid #FFE08A;
+   975→   975→  border-bottom: 4px solid #964B02;
+   976→   976→  box-shadow:
+   977→   977→    0 0 24px -4px rgba(245, 158, 11, 0.4),
+   978→   978→    0 8px 18px rgba(0, 0, 0, 0.6),
+   979→   979→    inset 0 2px 2px rgba(255, 248, 215, 0.8);
+   980→   980→}
+   981→   981→.comboni-entry .ce-sheet-go:not(:disabled):active {
+   982→   982→  border-bottom-width: 2px;
+   983→   983→  transform: translateY(3px);
+   984→   984→  box-shadow: 0 1px 2px rgba(120, 55, 0, 0.3), 0 4px 8px -2px rgba(217, 119, 6, 0.35), inset 0 2px 2px rgba(255, 244, 200, 0.6);
+   985→   985→}
+   986→   986→.comboni-entry .ce-sheet-go:focus-visible { outline: 2px solid var(--ce-focus-amber); outline-offset: 3px; }
+   987→   987→
+   988→   988→/* teal variant when the TEACHER role tab is active */
+   989→   989→.comboni-entry .ce-sheet-go--teal {
+   990→   990→  background: linear-gradient(180deg, #2A9D99 0%, #14A095 48%, #0F766E 100%);
+   991→   991→  border: 1.5px solid #17726E;
+   992→   992→  border-bottom: 4px solid #0B5D57;
+   993→   993→  text-shadow: 0 1px 2px rgba(4, 63, 58, 0.45);
+   994→   994→  box-shadow:
+   995→   995→    0 3px 6px rgba(15, 118, 110, 0.28),
+   996→   996→    0 10px 20px -4px rgba(15, 118, 110, 0.4),
+   997→   997→    inset 0 2px 2px rgba(230, 255, 252, 0.75);
+   998→   998→}
+   999→   999→.dark .comboni-entry .ce-sheet-go--teal {
+  1000→  1000→  background: linear-gradient(180deg, #45C4BC 0%, #2AA79E 48%, #17726E 100%);
+  1001→  1001→  border: 1.5px solid #64DDD5;
+  1002→  1002→  border-bottom: 4px solid #0B3332;
+  1003→  1003→  box-shadow:
+  1004→  1004→    0 0 22px -4px rgba(45, 212, 191, 0.4),
+  1005→  1005→    0 8px 18px rgba(0, 0, 0, 0.6),
+  1006→  1006→    inset 0 2px 2px rgba(220, 255, 250, 0.8);
+  1007→  1007→}
+  1008→  1008→.comboni-entry .ce-sheet-go--teal:not(:disabled):active {
+  1009→  1009→  box-shadow: 0 1px 2px rgba(15, 118, 110, 0.3), 0 4px 8px -2px rgba(15, 118, 110, 0.35), inset 0 2px 2px rgba(230, 255, 252, 0.6);
+  1010→  1010→}
+  1011→  1011→.comboni-entry .ce-sheet-go--teal:focus-visible { outline: 2px solid var(--ce-focus-teal); outline-offset: 3px; }
+  1012→  1012→
+  1013→  1013→/* timetable sheet body */
+  1014→  1014→.comboni-entry .ce-tt-body {
+  1015→  1015→  margin-top: 16px;
+  1016→  1016→  max-height: 62dvh;
+  1017→  1017→  overflow-y: auto;
+  1018→  1018→  padding-right: 4px;
+  1019→  1019→  scrollbar-width: thin;
+  1020→  1020→  scrollbar-color: rgba(184, 148, 86, 0.45) transparent;
+  1021→  1021→}
+  1022→  1022→.comboni-entry .ce-tt-body::-webkit-scrollbar { width: 5px; }
+  1023→  1023→.comboni-entry .ce-tt-body::-webkit-scrollbar-thumb { background: rgba(184, 148, 86, 0.45); border-radius: 999px; }
+  1024→  1024→.dark .comboni-entry .ce-tt-body { scrollbar-color: rgba(212, 175, 95, 0.4) transparent; }
+  1025→  1025→.dark .comboni-entry .ce-tt-body::-webkit-scrollbar-thumb { background: rgba(212, 175, 95, 0.4); }
+  1026→  1026→
+  1027→  1027→/* ---------- 14 · timetable-browser op-* accent (champagne, tuned to this canvas) ---------- */
+  1028→  1028→.comboni-entry .op-acc-teal {
+  1029→  1029→  --acc: #B08224;
+  1030→  1030→  --acc-2: #D4A94E;
+  1031→  1031→  --acc-deep: #9A6B16;
+  1032→  1032→  --acc-soft: rgba(176, 130, 36, 0.1);
+  1033→  1033→}
+  1034→  1034→.dark .comboni-entry .op-acc-teal {
+  1035→  1035→  --acc: #D4A94E;
+  1036→  1036→  --acc-2: #F2C45A;
+  1037→  1037→  --acc-deep: #D9B36A;
+  1038→  1038→  --acc-soft: rgba(212, 175, 95, 0.12);
+  1039→  1039→}
+  1040→  1040→/* soft op-cards read as ivory paper on this canvas */
+  1041→  1041→.comboni-entry .op-card {
+  1042→  1042→  background: rgba(255, 255, 255, 0.72);
+  1043→  1043→  border-color: rgba(203, 182, 139, 0.55);
+  1044→  1044→  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 4px 12px -6px rgba(90, 70, 35, 0.2);
+  1045→  1045→}
+  1046→  1046→.dark .comboni-entry .op-card {
+  1047→  1047→  background: rgba(22, 28, 35, 0.85);
+  1048→  1048→  border-color: rgba(212, 175, 95, 0.22);
+  1049→  1049→  box-shadow: inset 0 1px 0 rgba(255, 235, 190, 0.07), 0 6px 16px -8px rgba(0, 0, 0, 0.6);
+  1050→  1050→}
+  1051→  1051→.comboni-entry .op-rail-sub { color: #8A795B; }
+  1052→  1052→.dark .comboni-entry .op-rail-sub { color: #B4BCB0; }
+  1053→  1053→.comboni-entry .op-chip-ghost {
+  1054→  1054→  background: rgba(255, 255, 255, 0.75);
+  1055→  1055→  border-color: rgba(203, 182, 139, 0.6);
+  1056→  1056→  color: #6B532B;
+  1057→  1057→}
+  1058→  1058→.dark .comboni-entry .op-chip-ghost {
+  1059→  1059→  background: rgba(39, 49, 59, 0.8);
+  1060→  1060→  border-color: rgba(212, 175, 95, 0.25);
+  1061→  1061→  color: #D8DCD4;
+  1062→  1062→}
+  1063→  1063→.comboni-entry .op-chip { color: #9A6B16; }
+  1064→  1064→.dark .comboni-entry .op-chip { color: #D9B36A; }
+  1065→  1065→
+  1066→  1066→/* ---------- 15 · small-viewport tuning ---------- */
+  1067→  1067→@media (max-width: 360px) {
+  1068→  1068→  .comboni-entry .ce-content { padding: 28px 20px 24px; }
+  1069→  1069→}
+  1070→  1070→
