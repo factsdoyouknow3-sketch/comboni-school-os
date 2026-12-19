@@ -205,7 +205,7 @@ function LoginScreenInner({ onAuthenticated }: { onAuthenticated?: (user: Sessio
 
             {/* school crest — official CSSS shield, embossed gold rim */}
             <div className="ce-crest ce-rise ce-rise-2">
-              <CrestMark size={86} className="ce-crest-img" />
+              <CrestMark size={92} className="ce-crest-img" />
             </div>
 
             <div className="ce-rise ce-rise-3">
