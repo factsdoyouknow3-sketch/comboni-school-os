@@ -1,5 +1,30 @@
 [
  {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/school/cell-dossier.tsx",
+  "repo": "src/components/school/cell-dossier.tsx",
+  "bytes": 14565
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/school/create-content.tsx",
+  "repo": "src/components/school/create-content.tsx",
+  "bytes": 12326
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/school/outreach.tsx",
+  "repo": "src/components/school/outreach.tsx",
+  "bytes": 8831
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/school/timetable-browser.tsx",
+  "repo": "src/components/school/timetable-browser.tsx",
+  "bytes": 13513
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-analytics.tsx",
+  "repo": "src/components/screens/admin-analytics.tsx",
+  "bytes": 34587
+ },
+ {
   "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-attendance.tsx",
   "repo": "src/components/screens/admin-attendance.tsx",
   "bytes": 12432
@@ -18,20 +43,5 @@
   "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-dashboard.tsx",
   "repo": "src/components/screens/admin-dashboard.tsx",
   "bytes": 33997
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-intake.tsx",
-  "repo": "src/components/screens/admin-intake.tsx",
-  "bytes": 51368
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-promotion.tsx",
-  "repo": "src/components/screens/admin-promotion.tsx",
-  "bytes": 31113
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-results.tsx",
-  "repo": "src/components/screens/admin-results.tsx",
-  "bytes": 11981
  }
 ]

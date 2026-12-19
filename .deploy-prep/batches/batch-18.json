@@ -1,17 +1,22 @@
 [
  {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-intake.tsx",
+  "repo": "src/components/screens/admin-intake.tsx",
+  "bytes": 51368
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-promotion.tsx",
+  "repo": "src/components/screens/admin-promotion.tsx",
+  "bytes": 31113
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-results.tsx",
+  "repo": "src/components/screens/admin-results.tsx",
+  "bytes": 11981
+ },
+ {
   "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-sections.tsx",
   "repo": "src/components/screens/admin-sections.tsx",
   "bytes": 57495
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-student.tsx",
-  "repo": "src/components/screens/admin-student.tsx",
-  "bytes": 95043
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/admin-students.tsx",
-  "repo": "src/components/screens/admin-students.tsx",
-  "bytes": 19693
  }
 ]

@@ -12,9 +12,10 @@ function walk(dir, base = '') {
     const abs = path.join(dir, e);
     const rel = base ? `${base}/${e}` : e;
     if (statSync(abs).isDirectory()) {
-      if (['node_modules','.next','.vercel','db'].includes(e)) continue;
+      if (['node_modules','.next','.vercel','db','cache','uploads'].includes(e)) continue;
       if (rel === 'public/school') continue; // decoded artifacts, rebuilt at build time
       if (rel === 'public/icons') continue;  // PWA icons, decoded from assets-b64/icons
+      if (rel === 'public/downloads') continue; // 17MB source zip — regenerate via scripts/package-source.mjs
       out.push(...walk(abs, rel));
     } else {
       if (EXCLUDE_FILES.has(rel)) continue;

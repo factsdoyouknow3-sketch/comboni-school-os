@@ -1,5 +1,40 @@
 [
  {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/gallery.tsx",
+  "repo": "src/components/screens/gallery.tsx",
+  "bytes": 38142
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/guardian-child.tsx",
+  "repo": "src/components/screens/guardian-child.tsx",
+  "bytes": 29008
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/guardian-home.tsx",
+  "repo": "src/components/screens/guardian-home.tsx",
+  "bytes": 24936
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/news-compose.tsx",
+  "repo": "src/components/screens/news-compose.tsx",
+  "bytes": 20658
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/news-coverflow.tsx",
+  "repo": "src/components/screens/news-coverflow.tsx",
+  "bytes": 31601
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/notifications.tsx",
+  "repo": "src/components/screens/notifications.tsx",
+  "bytes": 11093
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/placeholder.tsx",
+  "repo": "src/components/screens/placeholder.tsx",
+  "bytes": 1258
+ },
+ {
   "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/settings.tsx",
   "repo": "src/components/screens/settings.tsx",
   "bytes": 15087
@@ -8,45 +43,5 @@
   "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/student-attendance.tsx",
   "repo": "src/components/screens/student-attendance.tsx",
   "bytes": 22194
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/student-home.tsx",
-  "repo": "src/components/screens/student-home.tsx",
-  "bytes": 34789
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/student-progress.tsx",
-  "repo": "src/components/screens/student-progress.tsx",
-  "bytes": 20648
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/student-report-card.tsx",
-  "repo": "src/components/screens/student-report-card.tsx",
-  "bytes": 24315
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/student-requests.tsx",
-  "repo": "src/components/screens/student-requests.tsx",
-  "bytes": 18872
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/student-subjects.tsx",
-  "repo": "src/components/screens/student-subjects.tsx",
-  "bytes": 41854
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/student-timetable.tsx",
-  "repo": "src/components/screens/student-timetable.tsx",
-  "bytes": 15875
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/student-top50.tsx",
-  "repo": "src/components/screens/student-top50.tsx",
-  "bytes": 5325
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/components/screens/teacher-ai.tsx",
-  "repo": "src/components/screens/teacher-ai.tsx",
-  "bytes": 1105
  }
 ]

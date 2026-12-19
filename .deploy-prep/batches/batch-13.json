@@ -35,6 +35,11 @@
   "bytes": 7075
  },
  {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/scripts/restore-uploads.ts",
+  "repo": "scripts/restore-uploads.ts",
+  "bytes": 8690
+ },
+ {
   "local": "/home/z/my-project/.deploy-prep/repo-stage/scripts/seed-guardian.mjs",
   "repo": "scripts/seed-guardian.mjs",
   "bytes": 8811
@@ -133,20 +138,5 @@
   "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/promotion/preview/route.ts",
   "repo": "src/app/api/admin/promotion/preview/route.ts",
   "bytes": 7659
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/reset-password/route.ts",
-  "repo": "src/app/api/admin/reset-password/route.ts",
-  "bytes": 2255
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/results/route.ts",
-  "repo": "src/app/api/admin/results/route.ts",
-  "bytes": 1622
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/sections/route.ts",
-  "repo": "src/app/api/admin/sections/route.ts",
-  "bytes": 2732
  }
 ]

@@ -1,5 +1,20 @@
 [
  {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/reset-password/route.ts",
+  "repo": "src/app/api/admin/reset-password/route.ts",
+  "bytes": 2255
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/results/route.ts",
+  "repo": "src/app/api/admin/results/route.ts",
+  "bytes": 1622
+ },
+ {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/sections/route.ts",
+  "repo": "src/app/api/admin/sections/route.ts",
+  "bytes": 2732
+ },
+ {
   "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/admin/students/[id]/guardian-links/route.ts",
   "repo": "src/app/api/admin/students/[id]/guardian-links/route.ts",
   "bytes": 3798
@@ -80,6 +95,11 @@
   "bytes": 2707
  },
  {
+  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/boot-debug/route.ts",
+  "repo": "src/app/api/boot-debug/route.ts",
+  "bytes": 2276
+ },
+ {
   "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/bootstrap/route.ts",
   "repo": "src/app/api/bootstrap/route.ts",
   "bytes": 1452
@@ -92,7 +112,7 @@
  {
   "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/chat/conversations/[id]/messages/route.ts",
   "repo": "src/app/api/chat/conversations/[id]/messages/route.ts",
-  "bytes": 6772
+  "bytes": 6878
  },
  {
   "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/chat/conversations/route.ts",
@@ -108,11 +128,6 @@
   "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/chat/route.ts",
   "repo": "src/app/api/chat/route.ts",
   "bytes": 2562
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/diag/route.ts",
-  "repo": "src/app/api/diag/route.ts",
-  "bytes": 4161
  },
  {
   "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/director-ai/chat/route.ts",
@@ -293,10 +308,5 @@
   "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/timetable/route.ts",
   "repo": "src/app/api/timetable/route.ts",
   "bytes": 2870
- },
- {
-  "local": "/home/z/my-project/.deploy-prep/repo-stage/src/app/api/uploads/route.ts",
-  "repo": "src/app/api/uploads/route.ts",
-  "bytes": 2043
  }
 ]
