@@ -1,90 +1,99 @@
 /* ============================================================
-   COMBONI SCHOOL OS — ENTRY CANVAS (initial login screen only)
+   COMBONI SCHOOL OS — ENTRY CANVAS (login screen only)
    Art direction:
-     Light : Luxury Ivory x Emerald x Champagne Gold  (~70/22/8)
-     Dark  : Midnight Emerald x Obsidian x Champagne Gold
+     Light : Lavender Ivory x Rich Violet x Champagne Gold
+             luminous · colorful · luxurious
+     Dark  : Obsidian Plum x Deep Violet x Champagne Gold
+             atmospheric · deep · sophisticated
+   Style : claymorphism + glassmorphism + neumorphic lighting,
+           layered 3D materials — all code-drawn.
    Scope : every rule is namespaced under .comboni-entry —
            zero global leaks. Dark mode hooks the existing
            .dark class set by next-themes on <html>.
-   Rules : zero dependencies · zero raster images ·
+   Rules : zero dependencies · zero raster background images ·
            zero backdrop-filter · no animation loops
    ============================================================ */
 
-/* ---------- 1 · Design tokens (scoped, spec-exact) ---------- */
+/* ---------- 1 · Design tokens (spec-exact palette) ---------- */
 .comboni-entry {
-  /* LIGHT — Luxury Ivory x Emerald x Champagne Gold */
-  --bg-canvas: #F7F6F0;
-  --bg-secondary: #F0EFE7;
-  --surface-elevated: #FFFFFF;
-  --surface-soft: #F8F7F1;
-  --emerald-primary: #087B5B;
-  --emerald-deep: #07513D;
-  --emerald-dark: #064B39;
-  --emerald-light: #E5F3EC;
-  --gold-champagne: #C69A45;
-  --gold-soft: #E8D4A8;
-  --gold-pale: #F5EBD6;
-  --text-primary: #202720;
-  --text-secondary: #77796F;
-  --text-muted: #9A9A8F;
-  --border-subtle: #E7E3D7;
-  --border-gold: rgba(198, 154, 69, 0.42);
-  --border-emerald: rgba(8, 123, 91, 0.20);
+  /* LIGHT — pale lavender / pink ivory / cream canvas */
+  --ce-canvas: #F0E5FA;
+  --ce-canvas-2: #FAF1F5;
+  --ce-cream: #FFF8F0;
+  --ce-lavender: #D9C2F5;
+  --ce-violet: #7024C9;
+  --ce-violet-deep: #42106F;
+  --ce-violet-bright: #AA75F5;
+  --ce-champagne: #E6AA50;
+  --ce-gold-warm: #F2C575;
+  --ce-plum-ink: #32175D;
 
-  /* AA-safe inks derived from the same palette (>= 4.5:1 on ivory) */
-  --ce-gold-ink: #7A5C24;       /* champagne tone for TEXT, light mode */
-  --ce-secondary-ink: #5D5F55;  /* tracked labels, light mode */
-  --ce-muted-ink: #6E7065;      /* quiet micro-captions, light mode */
-  --ce-gold-line: #B3893C;      /* deeper champagne for hairlines on ivory */
-  --ce-focus: #087B5B;
+  /* light-mode text inks (contrast-tuned) */
+  --ce-ink: #32175D;
+  --ce-ink-2: #6E5A96;
+  --ce-ink-3: #7E6BA6;
+  --ce-gold-ink: #A97722;
+  --ce-gold-ink-2: #C0913A;
+  --ce-gold-line: #C89034;
+  --ce-focus: #7024C9;
+
+  /* material helpers */
+  --ce-edge-white: rgba(255, 255, 255, 0.9);
+  --ce-shadow-violet: rgba(66, 16, 111, 0.42);
+  --ce-shadow-violet-soft: rgba(66, 16, 111, 0.26);
+  --ce-gold-35: rgba(230, 170, 80, 0.35);
 
   position: relative;
   z-index: 0;
   isolation: isolate;
+  height: 100dvh;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
-  color: var(--text-primary);
+  overflow: hidden;
+  color: var(--ce-ink);
   font-family: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
+  /* luminous central field: cream → pink ivory → pale lavender,
+     with a warm champagne key light from the upper-left */
   background:
-    radial-gradient(120% 64% at 50% -12%, rgba(8, 123, 91, 0.05), transparent 62%),
-    linear-gradient(180deg, var(--bg-canvas) 0%, var(--bg-secondary) 100%);
+    radial-gradient(92% 58% at 10% -8%, rgba(255, 233, 196, 0.5), transparent 58%),
+    radial-gradient(128% 78% at 50% 30%, var(--ce-cream) 0%, var(--ce-canvas-2) 44%, var(--ce-canvas) 100%),
+    linear-gradient(180deg, #F3EAFB 0%, #F0E5FA 100%);
 }
 
-/* DARK — Midnight Emerald x Obsidian x Champagne Gold (independently art-directed) */
+/* DARK — obsidian plum x deep violet x champagne */
 .dark .comboni-entry {
-  --bg-canvas: #101713;
-  --bg-secondary: #151F19;
-  --surface-elevated: #1C2921;
-  --surface-elevated-2: #202D25;
-  --emerald-deep: #064B39;
-  --emerald-primary: #087B5B;
-  --emerald-accent: #19A77A;
-  --emerald-muted: #294D3C;
-  --gold-champagne: #D2AD68;
-  --gold-muted: #A98950;
-  --gold-soft: #E7D1A0;
-  --text-primary: #F4F3EB;
-  --text-secondary: #A5B0A6;
-  --text-muted: #77847A;
-  --border-subtle: #34443A;
-  --border-gold: rgba(210, 173, 104, 0.35);
-  --border-emerald: rgba(25, 167, 122, 0.28);
+  --ce-canvas: #090811;
+  --ce-canvas-2: #12101B;
+  --ce-cream: #1E1530;
+  --ce-lavender: #35145E;
+  --ce-violet: #7732D1;
+  --ce-violet-deep: #35145E;
+  --ce-violet-bright: #A65CFF;
+  --ce-champagne: #E6A342;
+  --ce-gold-warm: #F2C575;
+  --ce-plum-ink: #F5E9FF;
 
-  --ce-gold-ink: #D2AD68;
-  --ce-secondary-ink: #A5B0A6;
-  --ce-muted-ink: #8D9A90;
-  --ce-gold-line: rgba(210, 173, 104, 0.55);
-  --ce-focus: #19A77A;
+  --ce-ink: #F5E9FF;
+  --ce-ink-2: #C4B3E4;
+  --ce-ink-3: #A896D0;
+  --ce-gold-ink: #E6A342;
+  --ce-gold-ink-2: #F2C575;
+  --ce-gold-line: rgba(230, 163, 66, 0.55);
+  --ce-focus: #A65CFF;
 
+  --ce-edge-white: rgba(245, 233, 255, 0.16);
+  --ce-shadow-violet: rgba(5, 2, 12, 0.8);
+  --ce-shadow-violet-soft: rgba(5, 2, 12, 0.55);
+
+  /* near-black center, plum corners, ambient violet */
   background:
-    radial-gradient(120% 55% at 50% -14%, rgba(6, 75, 57, 0.52), transparent 64%),
-    linear-gradient(180deg, var(--bg-canvas) 0%, var(--bg-secondary) 100%);
+    radial-gradient(118% 70% at 50% 34%, #0B0917 0%, var(--ce-canvas) 46%, #0D0A19 74%, #141021 100%),
+    radial-gradient(90% 44% at 50% -12%, rgba(119, 50, 209, 0.16), transparent 70%);
 }
 
-/* ---------- 2 · Programmatic background layer (non-interactive) ---------- */
+/* ---------- 2 · Background layer (non-interactive) ---------- */
 .ce-bg {
   position: absolute;
   inset: 0;
@@ -93,88 +102,191 @@
   pointer-events: none;
 }
 
-/* radial ambient highlight behind crest + primary CTA */
-.ce-amb {
+/* --- corner ribbons (flowing silk bands) --- */
+.ce-ribbon {
   position: absolute;
-  left: 50%;
-  top: 3%;
-  width: min(560px, 150vw);
-  aspect-ratio: 1 / 1;
-  transform: translateX(-50%);
-  background: radial-gradient(closest-side, rgba(8, 123, 91, 0.07), transparent 72%);
+  display: block;
+  height: auto;
 }
-.ce-amb::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(closest-side at 64% 60%, rgba(198, 154, 69, 0.05), transparent 64%);
+.ce-ribbon--tl {
+  top: 0;
+  left: 0;
+  width: clamp(300px, 84vw, 470px);
 }
-.dark .ce-amb {
-  background: radial-gradient(closest-side, rgba(6, 75, 57, 0.5), transparent 74%);
-}
-.dark .ce-amb::after {
-  background: radial-gradient(closest-side at 64% 60%, rgba(25, 167, 122, 0.055), transparent 64%);
+.ce-ribbon--tr {
+  top: 0;
+  right: 0;
+  width: clamp(230px, 62vw, 380px);
 }
 
-/* sweeping corner curves — anchored top-right + bottom-left,
-   vertical center stays calm and clean */
-.ce-curve {
+/* LIGHT — upper-left: layered flowing purple ribbons (soft gradient edges) */
+.ce-ribbon--tl .ce-rb-a { fill: url(#ceRbTlA); }
+.ce-ribbon--tl .ce-rb-b { fill: url(#ceRbTlB); }
+.ce-ribbon--tl .ce-rb-c { fill: url(#ceRbTlC); }
+.ce-rbsA1 { stop-color: #7024C9; stop-opacity: 0.2; }
+.ce-rbsA2 { stop-color: #7024C9; stop-opacity: 0; }
+.ce-rbsB1 { stop-color: #AA75F5; stop-opacity: 0.24; }
+.ce-rbsB2 { stop-color: #AA75F5; stop-opacity: 0; }
+.ce-rbsC1 { stop-color: #D9C2F5; stop-opacity: 0.62; }
+.ce-rbsC2 { stop-color: #D9C2F5; stop-opacity: 0; }
+.ce-ribbon--tl .ce-rb-g1,
+.ce-ribbon--tl .ce-rb-g2 {
+  fill: none;
+  stroke: var(--ce-champagne);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.42;
+}
+.ce-ribbon--tl .ce-rb-g2 { stroke-width: 0.75; opacity: 0.3; }
+
+/* LIGHT — top-right: quieter lavender curves with a gold hairline */
+.ce-ribbon--tr .ce-rb-a { fill: url(#ceRbTrA); }
+.ce-ribbon--tr .ce-rb-b { fill: url(#ceRbTrB); }
+.ce-ribbon--tr .ce-rb-g1,
+.ce-ribbon--tr .ce-rb-g2 {
+  fill: none;
+  stroke: var(--ce-violet-bright);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.16;
+}
+.ce-ribbon--tr .ce-rb-g2 { stroke: var(--ce-champagne); opacity: 0.3; stroke-width: 0.75; }
+
+/* DARK — both corners get deep-purple ribbons + metallic gold contours */
+.dark .ce-rbsA1 { stop-color: #7732D1; stop-opacity: 0.5; }
+.dark .ce-rbsA2 { stop-color: #7732D1; stop-opacity: 0; }
+.dark .ce-rbsB1 { stop-color: #35145E; stop-opacity: 0.95; }
+.dark .ce-rbsB2 { stop-color: #35145E; stop-opacity: 0; }
+.dark .ce-rbsC1 { stop-color: #1E1530; stop-opacity: 0.95; }
+.dark .ce-rbsC2 { stop-color: #1E1530; stop-opacity: 0; }
+.dark .ce-ribbon--tl .ce-rb-g1,
+.dark .ce-ribbon--tl .ce-rb-g2 { stroke: var(--ce-champagne); opacity: 0.5; }
+.dark .ce-ribbon--tl .ce-rb-g2 { opacity: 0.34; }
+
+.dark .ce-ribbon--tr .ce-rb-g1,
+.dark .ce-ribbon--tr .ce-rb-g2 { stroke: var(--ce-champagne); opacity: 0.42; }
+.dark .ce-ribbon--tr .ce-rb-g2 { opacity: 0.26; }
+
+/* --- glossy spheres (edges only, clear of the content column) --- */
+.ce-sphere {
   position: absolute;
-  width: clamp(280px, 68vw, 470px);
-  height: auto;
+  border-radius: 50%;
+}
+.ce-sphere--p1 {
+  width: 19px; height: 19px;
+  top: 6%; right: 13%;
+  background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, var(--ce-violet-bright) 42%, var(--ce-violet) 74%, var(--ce-violet-deep) 100%);
+  box-shadow: inset -2px -3px 5px rgba(66, 16, 111, 0.4), 0 3px 6px rgba(66, 16, 111, 0.2);
+}
+.ce-sphere--g1 {
+  width: 11px; height: 11px;
+  top: 15%; left: 7%;
+  background: radial-gradient(circle at 32% 28%, #FFF6DF 0%, var(--ce-gold-warm) 45%, var(--ce-champagne) 78%, #B8842B 100%);
+  box-shadow: inset -1px -2px 3px rgba(150, 96, 24, 0.5), 0 2px 4px rgba(66, 16, 111, 0.16);
+}
+.ce-sphere--p2 {
+  width: 13px; height: 13px;
+  bottom: 15.5%; right: 6%;
+  background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, #E4D1FA 45%, var(--ce-lavender) 80%, #B79BE8 100%);
+  box-shadow: inset -1.5px -2px 3px rgba(66, 16, 111, 0.32), 0 2px 5px rgba(66, 16, 111, 0.18);
+}
+.ce-sphere--g2 {
+  width: 9px; height: 9px;
+  bottom: 22.5%; left: 9%;
+  background: radial-gradient(circle at 32% 28%, #FFF6DF 0%, var(--ce-gold-warm) 50%, var(--ce-champagne) 100%);
+  box-shadow: inset -1px -1.5px 2px rgba(150, 96, 24, 0.5), 0 1.5px 3px rgba(66, 16, 111, 0.16);
+}
+.dark .ce-sphere--p1 {
+  background: radial-gradient(circle at 32% 28%, #E9DAFF 0%, var(--ce-violet-bright) 42%, var(--ce-violet) 76%, #1E1530 100%);
+  box-shadow: inset -2px -3px 5px rgba(5, 2, 12, 0.66), 0 3px 7px rgba(0, 0, 0, 0.5), 0 0 12px rgba(166, 92, 255, 0.3);
+}
+.dark .ce-sphere--g1 {
+  background: radial-gradient(circle at 32% 28%, #FFF3D8 0%, var(--ce-gold-warm) 45%, var(--ce-champagne) 74%, #7A5518 100%);
+  box-shadow: inset -1px -2px 3px rgba(5, 2, 12, 0.6), 0 2px 4px rgba(0, 0, 0, 0.55), 0 0 9px rgba(230, 163, 66, 0.24);
+}
+.dark .ce-sphere--p2 {
+  background: radial-gradient(circle at 32% 28%, #EFE4FF 0%, #7732D1 46%, #35145E 100%);
+  box-shadow: inset -1.5px -2px 3px rgba(5, 2, 12, 0.6), 0 2px 5px rgba(0, 0, 0, 0.5);
+}
+.dark .ce-sphere--g2 {
+  background: radial-gradient(circle at 32% 28%, #FFF3D8 0%, #F2C575 52%, #B8842B 100%);
+  box-shadow: inset -1px -1.5px 2px rgba(5, 2, 12, 0.55), 0 1.5px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* --- overlapping bottom waves (dimensional gradient fills) --- */
+.ce-waves {
+  position: absolute;
+  left: -2%;
+  bottom: -2px;
+  width: 104%;
+  height: clamp(110px, 19vh, 185px);
   display: block;
 }
-.ce-curve--tr { top: -36px; right: -46px; }
-.ce-curve--bl { bottom: -36px; left: -46px; transform: rotate(180deg); }
+.ce-wv-a { fill: url(#ceWvA); }
+.ce-wv-b { fill: url(#ceWvB); }
+.ce-wv-gold { fill: url(#ceWvGold); }
+.ce-wv-c { fill: url(#ceWvC); }
+.ce-wvsA1 { stop-color: #E9DAF9; stop-opacity: 0.55; }
+.ce-wvsA2 { stop-color: #D9C2F5; stop-opacity: 0.28; }
+.ce-wvsB1 { stop-color: #AA75F5; stop-opacity: 0.32; }
+.ce-wvsB2 { stop-color: #7024C9; stop-opacity: 0.22; }
+.ce-wvsGold1 { stop-color: #F5C877; stop-opacity: 0.55; }
+.ce-wvsGold2 { stop-color: #E6AA50; stop-opacity: 0.18; }
+.ce-wvsC1 { stop-color: #F2EAFB; stop-opacity: 0.95; }
+.ce-wvsC2 { stop-color: #E4D5F6; stop-opacity: 0.9; }
+.ce-wv-g {
+  fill: none;
+  stroke: var(--ce-champagne);
+  stroke-width: 1.6;
+  opacity: 0.66;
+}
+.ce-wv-g--front { opacity: 0.4; stroke-width: 1.25; }
+.dark .ce-wvsA1 { stop-color: #241A3D; stop-opacity: 0.95; }
+.dark .ce-wvsA2 { stop-color: #1B1330; stop-opacity: 0.9; }
+.dark .ce-wvsB1 { stop-color: #3D1A6B; stop-opacity: 0.9; }
+.dark .ce-wvsB2 { stop-color: #2A1248; stop-opacity: 0.85; }
+.dark .ce-wvsGold1 { stop-color: #E6A342; stop-opacity: 0.22; }
+.dark .ce-wvsGold2 { stop-color: #E6A342; stop-opacity: 0.08; }
+.dark .ce-wvsC1 { stop-color: #1D1638; stop-opacity: 1; }
+.dark .ce-wvsC2 { stop-color: #120D24; stop-opacity: 1; }
+.dark .ce-wv-g { opacity: 0.5; }
+.dark .ce-wv-g--front { stroke: #A65CFF; opacity: 0.3; }
 
-/* translucent emerald forms */
-.ce-fill-a { fill: var(--emerald-primary); opacity: 0.07; }
-.ce-fill-b { fill: var(--emerald-deep); opacity: 0.05; }
-.dark .ce-fill-a { fill: var(--emerald-deep); opacity: 0.4; }
-.dark .ce-fill-b { fill: var(--emerald-primary); opacity: 0.15; }
-
-/* champagne-gold contour lines (0.75–1px, low opacity) */
-.ce-line-g1 { fill: none; stroke: var(--gold-champagne); stroke-width: 1; stroke-linecap: round; opacity: 0.45; }
-.ce-line-g2 { fill: none; stroke: var(--gold-champagne); stroke-width: 0.75; stroke-linecap: round; opacity: 0.32; }
-.ce-line-e1 { fill: none; stroke: var(--emerald-primary); stroke-width: 1; stroke-linecap: round; opacity: 0.16; }
-.dark .ce-line-g1 { stroke: var(--gold-champagne); opacity: 0.42; }
-.dark .ce-line-g2 { stroke: var(--gold-champagne); opacity: 0.3; }
-.dark .ce-line-e1 { stroke: var(--emerald-muted); opacity: 0.34; }
-
-/* restrained dot-matrix, tucked into the two diagonal corners */
+/* --- delicate dot matrix, tucked into the corners --- */
 .ce-dots {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(32, 39, 32, 0.52) 0.8px, transparent 0.9px);
+  background-image: radial-gradient(rgba(112, 36, 201, 0.4) 0.8px, transparent 0.9px);
   background-size: 21px 21px;
   -webkit-mask-image:
-    radial-gradient(circle at 100% 0%, #000 0%, transparent 34%),
-    radial-gradient(circle at 0% 100%, #000 0%, transparent 34%);
+    radial-gradient(circle at 96% 4%, #000 0%, transparent 30%),
+    radial-gradient(circle at 4% 96%, #000 0%, transparent 30%);
   mask-image:
-    radial-gradient(circle at 100% 0%, #000 0%, transparent 34%),
-    radial-gradient(circle at 0% 100%, #000 0%, transparent 34%);
-  opacity: 0.22;
+    radial-gradient(circle at 96% 4%, #000 0%, transparent 30%),
+    radial-gradient(circle at 4% 96%, #000 0%, transparent 30%);
+  opacity: 0.2;
 }
 .dark .ce-dots {
-  background-image: radial-gradient(rgba(210, 173, 104, 0.5) 0.8px, transparent 0.9px);
-  opacity: 0.14;
+  background-image: radial-gradient(rgba(230, 163, 66, 0.5) 0.8px, transparent 0.9px);
+  opacity: 0.12;
 }
 
-/* ultra-fine tactile paper grain (inline SVG feTurbulence data-URI) */
+/* --- ultra-fine tactile grain (inline SVG feTurbulence data-URI) --- */
 .ce-grain {
   position: absolute;
   inset: 0;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='176' height='176'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='176' height='176' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 176px 176px;
-  opacity: 0.04;
+  opacity: 0.05;
 }
 .dark .ce-grain { opacity: 0.05; }
 
-/* ---------- 3 · Safe-centering scroll shell + 420px column ---------- */
+/* ---------- 3 · Safe-centering scroll shell + column ---------- */
 .ce-scroll {
   position: relative;
   z-index: 1;
   flex: 1;
+  min-height: 0; /* let the internal scroller actually engage on short screens */
   display: flex;
   flex-direction: column;
   overflow-y: auto;
@@ -182,73 +294,79 @@
 }
 .ce-column {
   width: 100%;
-  max-width: 420px;
-  margin: auto; /* optical vertical centering; collapses cleanly on short screens */
+  max-width: 428px;
+  margin: 0 auto;         /* horizontal only — vertical centering is done by
+                              the auto margins on the eyebrow/footer sandwich */
+  flex: 1 0 auto;         /* fill the scroll shell so the sandwich engages */
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   padding:
-    max(env(safe-area-inset-top), 24px) 24px
-    max(env(safe-area-inset-bottom), 24px);
+    max(env(safe-area-inset-top), 28px) 22px
+    max(env(safe-area-inset-bottom), 26px);
 }
 
-/* ---------- 4 · Crest & wordmark branding ---------- */
+/* ---------- 4 · Branding ---------- */
 .ce-eyebrow {
-  margin: 0 0 18px;
+  margin: auto 0 22px;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.28em;
-  padding-left: 0.28em; /* optically recenters tracked caps */
+  letter-spacing: 0.3em;
+  padding-left: 0.3em;
   text-transform: uppercase;
-  color: var(--ce-secondary-ink);
+  color: var(--ce-ink-2);
 }
 
-.ce-crest-frame {
-  position: relative;
+/* the ORIGINAL crest — never framed, never plated; floats directly
+   on the canvas with only a soft contact shadow for lift */
+.ce-crest {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 11px 15px;
-  border-radius: 22px;
-  background: var(--surface-elevated);
-  border: 1px solid var(--border-subtle);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    0 1px 2px rgba(32, 39, 32, 0.05),
-    0 12px 30px -14px rgba(32, 39, 32, 0.2);
+  filter: drop-shadow(0 10px 14px rgba(66, 16, 111, 0.2));
 }
-.ce-crest-frame::before {
-  /* champagne inner ring */
-  content: "";
-  position: absolute;
-  inset: 4px;
-  border-radius: 18px;
-  border: 1px solid var(--border-gold);
-  pointer-events: none;
-}
-.dark .ce-crest-frame {
-  background: linear-gradient(180deg, var(--surface-elevated) 0%, var(--bg-secondary) 100%);
-  border-color: var(--border-gold);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 16px 40px -18px rgba(3, 17, 12, 0.9),
-    0 0 46px rgba(8, 92, 66, 0.16); /* restrained emerald back-glow */
+.dark .ce-crest {
+  /* rim glow — ambient lighting, not a frame; keeps the badge lifted off the night */
+  filter:
+    drop-shadow(0 12px 16px rgba(3, 1, 8, 0.66))
+    drop-shadow(0 0 20px rgba(119, 50, 209, 0.26));
 }
 
+/* COMBONI — dimensional serif wordmark with a hard extrusion ramp */
 .ce-wordmark {
-  margin: 22px 0 0;
-  font-family: var(--font-fraunces), Georgia, serif;
+  margin: 26px 0 0;
+  font-family: var(--font-fraunces), Georgia, "Times New Roman", serif;
   font-optical-sizing: auto;
-  font-size: clamp(2.05rem, 8vw, 2.8rem);
+  font-variation-settings: "SOFT" 40, "WONK" 0;
+  font-size: clamp(2.2rem, 9.4vw, 2.9rem);
   font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: 0.12em;
-  padding-left: 0.12em; /* optically recenters tracked caps */
-  color: var(--emerald-deep);
+  line-height: 1.04;
+  letter-spacing: 0.11em;
+  padding-left: 0.11em;
+  color: #7428CC;
+  text-shadow:
+    0 1.5px 0 #9B60EA,
+    0 3px 0 #7E29DC,
+    0 4.5px 0 #6419B4,
+    0 6px 0 #4A0E8E,
+    0 7.5px 0 #2A0A52,
+    0 9px 1px rgba(20, 3, 42, 0.42);
 }
-.dark .ce-wordmark { color: var(--text-primary); }
+.dark .ce-wordmark {
+  color: transparent;
+  background: linear-gradient(180deg, #FFFFFF 4%, #F7EDDF 38%, #E2D2C8 72%, #BFB2C4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  text-shadow: none;
+  filter:
+    drop-shadow(0 2px 0 rgba(42, 24, 76, 0.98))
+    drop-shadow(0 4px 0 rgba(28, 14, 52, 0.85))
+    drop-shadow(0 6px 0 rgba(16, 8, 34, 0.62))
+    drop-shadow(0 15px 24px rgba(3, 1, 8, 0.75));
+}
 
+/* SCHOOL OS — tracked champagne lettering between hairlines */
 .ce-subtitle-row {
   display: inline-flex;
   align-items: center;
@@ -257,7 +375,6 @@
 }
 .ce-subtitle-row::before,
 .ce-subtitle-row::after {
-  /* thin flanking champagne hairlines */
   content: "";
   width: 26px;
   height: 1px;
@@ -266,312 +383,1003 @@
 .ce-subtitle-row::before { background: linear-gradient(90deg, transparent, var(--ce-gold-line)); }
 .ce-subtitle-row::after { background: linear-gradient(90deg, var(--ce-gold-line), transparent); }
 .ce-subtitle {
-  margin: 0;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.3em;
-  padding-left: 0.3em;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.34em;
+  padding-left: 0.34em;
   text-transform: uppercase;
-  color: var(--ce-gold-ink);
+  background: linear-gradient(180deg, #8F5D14 8%, #7A4E10 88%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
-.dark .ce-subtitle { color: var(--gold-champagne); }
+.dark .ce-subtitle {
+  background: linear-gradient(180deg, #F2C575 10%, #E6A342 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
 
-/* ---------- 5 · Primary action — Student Access ---------- */
-.ce-cta {
+/* ---------- 5 · HERO — Student Access sculpted 3D pill ---------- */
+.ce-hero {
+  position: relative;
   margin-top: 30px;
   width: 100%;
-  min-height: 60px;
+  height: 72px;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto auto 1fr auto;
   align-items: center;
   gap: 12px;
-  padding: 0 20px 0 22px;
-  border-radius: 17px;
-  border: 1px solid rgba(198, 154, 69, 0.5);
-  background: linear-gradient(180deg, #0A8261 0%, #07513D 100%);
-  color: #FFFFFF;
+  padding: 0 26px 0 13px;  /* right-biased padding optically centers the label */
+  border-radius: 999px;
+  border: 1px solid rgba(242, 197, 117, 0.55);
   font-family: inherit;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   cursor: pointer;
+  overflow: hidden;
+  color: #FFFFFF;
+  /* thick rounded clay body — lavender → rich violet with a convex crest */
+  background:
+    radial-gradient(120% 150% at 34% 16%, rgba(255, 255, 255, 0.2), transparent 55%),
+    linear-gradient(180deg, #C7A9F7 0%, #AA75F5 20%, #7024C9 54%, #5B1AB4 78%, #42106F 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 10px 24px -10px rgba(6, 75, 57, 0.55),
-    0 2px 6px -2px rgba(6, 75, 57, 0.28);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.5),               /* reflective upper rim */
+    inset 0 3px 9px rgba(255, 255, 255, 0.2),               /* upper translucent light */
+    inset 0 -4px 10px rgba(48, 8, 96, 0.45),                /* inflated underside shade */
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14),              /* base bounce light */
+    0 5px 0 rgba(62, 12, 122, 0.85),                       /* darker extruded underside */
+    -2px 7px 14px -4px rgba(66, 16, 111, 0.5),
+    -3px 20px 34px -12px rgba(66, 16, 111, 0.4);           /* realistic contact shadow */
   transition:
-    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.ce-cta svg { width: 20px; height: 20px; }
-.ce-cta .ce-arrow { width: 18px; height: 18px; color: rgba(255, 255, 255, 0.92); }
-.ce-cta-label { text-align: left; }
-.ce-cta:hover {
-  filter: brightness(1.045);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    0 14px 30px -10px rgba(6, 75, 57, 0.6),
-    0 3px 8px -2px rgba(6, 75, 57, 0.3);
-}
-.ce-cta:active {
-  transform: translateY(1.5px); /* tactile press depth */
-  filter: brightness(0.985);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 4px 10px -6px rgba(6, 75, 57, 0.5);
-}
-.ce-cta:disabled { opacity: 0.72; cursor: default; transform: none; }
-
-.dark .ce-cta {
-  background: linear-gradient(180deg, #0E6B4F 0%, #064733 100%);
-  border-color: rgba(210, 173, 104, 0.38);
-  color: var(--text-primary);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 14px 30px -14px rgba(2, 16, 11, 0.7),
-    0 0 34px -8px rgba(8, 123, 91, 0.28);
-}
-.dark .ce-cta .ce-arrow { color: var(--gold-champagne); } /* champagne arrow, dark mode */
-.dark .ce-cta:hover {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 16px 34px -14px rgba(2, 16, 11, 0.75),
-    0 0 38px -8px rgba(8, 123, 91, 0.34);
-}
-.dark .ce-cta:active {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 5px 12px -8px rgba(2, 16, 11, 0.7);
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ---------- 6 · Secondary role cards — Teacher & Director ---------- */
+/* glossy translucent glass face — curved dome sheen + inset ring */
+.ce-hero::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(130% 150% at 50% -32%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.16) 34%, rgba(255, 255, 255, 0) 56%),
+    linear-gradient(100deg, transparent 22%, rgba(255, 255, 255, 0.12) 44%, transparent 62%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+/* gradient-masked reflective upper rim — brightest over the crown, fading at the ends */
+.ce-hero::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.72) 30% 70%, rgba(255, 255, 255, 0.3));
+  -webkit-mask-image: linear-gradient(#000 0 0);
+  mask-image: linear-gradient(#000 0 0);
+  -webkit-mask-size: 100% 2.4px;
+  mask-size: 100% 2.4px;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.ce-hero:hover {
+  filter: brightness(1.05);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
+    inset 0 3px 9px rgba(255, 255, 255, 0.22),
+    inset 0 -4px 10px rgba(48, 8, 96, 0.45),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14),
+    0 6px 0 rgba(62, 12, 122, 0.85),
+    -2px 9px 18px -4px rgba(66, 16, 111, 0.5),
+    -3px 24px 40px -12px rgba(66, 16, 111, 0.44);
+}
+/* physical depression on press */
+.ce-hero:active {
+  transform: translateY(3px);
+  filter: brightness(0.97);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+    inset 0 4px 12px rgba(40, 4, 88, 0.5),
+    inset 0 -2px 6px rgba(48, 8, 96, 0.4),
+    0 1px 0 rgba(62, 12, 122, 0.9),
+    0 4px 10px -6px rgba(66, 16, 111, 0.55);
+}
+.ce-hero:disabled { opacity: 0.75; cursor: default; transform: none; }
+
+/* raised circular medallion — embossed metallic-gold bolt */
+.ce-hero-medal {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.5), transparent 44%),
+    radial-gradient(circle at 50% 50%, rgba(242, 197, 117, 0.2), transparent 62%),
+    linear-gradient(180deg, #9E5EF2 0%, #7A2AD8 55%, #5716A4 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+    inset 0 -2.5px 5px rgba(42, 6, 88, 0.55),
+    inset 0 0 9px rgba(242, 197, 117, 0.18),
+    0 3px 8px rgba(42, 6, 88, 0.5),
+    0 1px 2px rgba(20, 2, 44, 0.5);
+}
+.ce-bolt {
+  filter: drop-shadow(0 2px 2.5px rgba(58, 20, 4, 0.6));
+}
+
+/* delicate vertical separator */
+.ce-hero-sep {
+  width: 1px;
+  height: 30px;
+  border-radius: 1px;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+}
+
+.ce-hero-label {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  font-size: 15.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  padding-left: 0.1em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  text-shadow: 0 2px 4px rgba(48, 8, 96, 0.5);
+}
+
+/* separate raised circular glass control — gold arrow */
+.ce-hero-go {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.4), transparent 48%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.07) 46%, rgba(120, 40, 180, 0.18) 100%);
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.08),            /* glass thickness ring */
+    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+    inset 0 -3px 6px rgba(42, 6, 88, 0.45),
+    0 3px 7px rgba(42, 6, 88, 0.42),
+    -1px 2px 4px rgba(20, 2, 44, 0.35);
+}
+.ce-hero-go svg { filter: drop-shadow(0 1px 1px rgba(120, 60, 10, 0.55)); }
+.ce-hero-spin { width: 22px; height: 22px; color: #FFE9BC; }
+
+/* DARK hero — deep plum → electric violet with purple reflections */
+.dark .ce-hero {
+  border-color: rgba(230, 163, 66, 0.4);
+  background:
+    radial-gradient(120% 150% at 34% 16%, rgba(255, 255, 255, 0.12), transparent 55%),
+    linear-gradient(180deg, #B77AFF 0%, #A65CFF 10%, #7732D1 28%, #43196E 55%, #241041 100%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 244, 224, 0.32),
+    inset 0 3px 9px rgba(197, 150, 255, 0.14),
+    inset 0 -4px 10px rgba(5, 2, 12, 0.55),
+    inset 0 -1px 0 rgba(210, 180, 255, 0.18),            /* violet bounce rim */
+    0 6px 0 rgba(58, 26, 102, 0.95),                     /* visible plum extrusion */
+    -2px 7px 14px -4px rgba(5, 2, 12, 0.8),
+    -3px 22px 38px -12px rgba(5, 2, 12, 0.85),
+    0 0 44px -10px rgba(119, 50, 209, 0.4);
+}
+.dark .ce-hero::after {
+  background:
+    radial-gradient(130% 150% at 50% -32%, rgba(246, 233, 255, 0.34) 0%, rgba(246, 233, 255, 0.1) 34%, rgba(246, 233, 255, 0) 56%),
+    linear-gradient(102deg, transparent 32%, rgba(208, 160, 255, 0.2) 46%, transparent 58%);
+  box-shadow:
+    inset 0 0 0 1px rgba(230, 163, 66, 0.24),
+    inset 0 1px 0 rgba(255, 244, 224, 0.2);
+}
+.dark .ce-hero::before {
+  background: linear-gradient(90deg, rgba(255, 236, 200, 0.24), rgba(255, 236, 200, 0.56) 30% 70%, rgba(255, 236, 200, 0.24));
+}
+.dark .ce-hero-medal {
+  border-color: rgba(230, 163, 66, 0.3);
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.34), transparent 44%),
+    linear-gradient(180deg, #6F2FD4 0%, #4A1B92 55%, #321266 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.34),
+    inset 0 -2.5px 5px rgba(5, 2, 12, 0.6),
+    0 3px 8px rgba(5, 2, 12, 0.7),
+    0 0 14px rgba(119, 50, 209, 0.3);
+}
+.dark .ce-hero-go {
+  border-color: rgba(230, 163, 66, 0.34);
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.3), transparent 48%),
+    radial-gradient(circle at 70% 78%, rgba(5, 2, 12, 0.34), transparent 58%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(166, 92, 255, 0.1) 46%, rgba(53, 20, 94, 0.3) 100%);
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.07),
+    inset 0 1px 1px rgba(255, 255, 255, 0.36),
+    inset 0 -3px 6px rgba(5, 2, 12, 0.5),
+    0 3px 7px rgba(5, 2, 12, 0.66),
+    -1px 2px 4px rgba(5, 2, 12, 0.5);
+}
+.dark .ce-hero:active {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 244, 224, 0.2),
+    inset 0 4px 12px rgba(5, 2, 12, 0.6),
+    0 1px 0 rgba(22, 10, 40, 0.95),
+    0 4px 10px -6px rgba(5, 2, 12, 0.8);
+}
+
+/* ---------- 6 · Role cards — Teacher (violet) & Director (gold) ---------- */
 .ce-roles {
   margin-top: 20px;
   width: 100%;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 13px;
+  gap: 14px;
 }
+
 .ce-role {
   position: relative;
-  min-height: 114px;
+  min-height: 172px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 16px 12px;
-  border-radius: 16px;
-  background: var(--surface-elevated);
-  border: 1px solid var(--border-emerald);
+  padding: 20px 14px 18px;
+  border-radius: 26px;
   font-family: inherit;
   cursor: pointer;
   overflow: hidden;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.65),
-    0 8px 20px -12px rgba(32, 39, 32, 0.22);
   transition:
-    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* fine inner border — inset architectural ring */
 .ce-role::after {
-  /* fine inner inset border — architectural, crafted, never plastic */
   content: "";
   position: absolute;
-  inset: 3px;
-  border-radius: 13px;
-  border: 1px solid rgba(8, 123, 91, 0.13);
+  inset: 5px;
+  border-radius: 21px;
   pointer-events: none;
 }
-.ce-role:active {
-  transform: translateY(1.5px);
+
+/* TEACHER — lavender-purple translucent glass over soft clay */
+.ce-role--teacher {
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background:
+    radial-gradient(60% 42% at 88% 4%, rgba(255, 255, 255, 0.3), transparent 55%),
+    radial-gradient(80% 60% at 18% 108%, rgba(166, 92, 255, 0.12), transparent 60%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(246, 238, 253, 0.64) 46%, rgba(214, 187, 246, 0.46) 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    0 3px 8px -6px rgba(32, 39, 32, 0.26);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    inset 0 10px 20px rgba(122, 50, 198, 0.15),
+    inset 0 -1px 0 rgba(170, 117, 245, 0.32),
+    0 3px 0 rgba(112, 36, 201, 0.26),                      /* dimensional purple underside */
+    -2px 10px 26px -10px rgba(112, 36, 201, 0.36),
+    -1px 2px 5px rgba(112, 36, 201, 0.12);
+}
+.ce-role--teacher::after {
+  box-shadow:
+    inset 0 0 0 1px rgba(170, 117, 245, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+/* upper glass reflection sweep */
+.ce-role--teacher::before {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 3px;
+  height: 42%;
+  border-radius: 18px 18px 60% 60% / 12px 12px 40% 40%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+/* DIRECTOR — warm ivory / peach / champagne / amber glass */
+.ce-role--director {
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  background:
+    radial-gradient(80% 60% at 18% 108%, rgba(230, 170, 80, 0.14), transparent 60%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 245, 231, 0.62) 44%, rgba(255, 228, 196, 0.44) 100%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    inset 0 10px 20px rgba(230, 170, 80, 0.18),
+    inset 0 -1px 0 rgba(230, 170, 80, 0.34),
+    0 3px 0 rgba(214, 146, 58, 0.28),                      /* amber lower extrusion */
+    -2px 10px 26px -10px rgba(214, 146, 58, 0.38),
+    -1px 2px 5px rgba(214, 146, 58, 0.14);
+}
+.ce-role--director::after {
+  box-shadow:
+    inset 0 0 0 1px rgba(196, 140, 60, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.ce-role--director::before {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 3px;
+  height: 42%;
+  border-radius: 18px 18px 60% 60% / 12px 12px 40% 40%;
+  background: linear-gradient(180deg, rgba(255, 251, 244, 0.55), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+.ce-role:active {
+  transform: translateY(2px);
+}
+.ce-role--teacher:active {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.8),
+    inset 0 12px 24px rgba(122, 50, 198, 0.18),
+    inset 0 -1px 0 rgba(170, 117, 245, 0.32),
+    0 1px 0 rgba(112, 36, 201, 0.28),
+    -1px 3px 8px -6px rgba(112, 36, 201, 0.4);
+}
+.ce-role--director:active {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.8),
+    inset 0 12px 24px rgba(230, 170, 80, 0.22),
+    inset 0 -1px 0 rgba(230, 170, 80, 0.34),
+    0 1px 0 rgba(214, 146, 58, 0.3),
+    -1px 3px 8px -6px rgba(214, 146, 58, 0.42);
 }
 .ce-role:disabled { opacity: 0.72; cursor: default; transform: none; }
 
-.ce-role--director { border-color: var(--border-gold); }
-.ce-role--director::after {
-  border-color: rgba(198, 154, 69, 0.26);
+/* sculpted art + pedestal */
+.ce-role-art {
+  display: grid;
+  place-items: center;
+  min-height: 62px;
+  filter: drop-shadow(-2px 5px 7px rgba(66, 16, 111, 0.24));
+}
+.ce-role--director .ce-role-art {
+  filter: drop-shadow(-2px 5px 7px rgba(150, 96, 24, 0.26));
+}
+.ce-role-pedestal {
+  width: 78px;
+  height: 13px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side at 50% 26%, rgba(255, 255, 255, 0.96), rgba(217, 194, 245, 0.42) 66%, rgba(217, 194, 245, 0) 100%);
+  box-shadow:
+    inset 0 -3px 5px rgba(112, 36, 201, 0.2),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.9),
+    0 4px 8px -2px rgba(88, 24, 160, 0.32);
+}
+.ce-role--director .ce-role-pedestal {
+  background:
+    radial-gradient(closest-side at 50% 26%, rgba(255, 252, 246, 0.96), rgba(242, 197, 117, 0.4) 66%, rgba(242, 197, 117, 0) 100%);
+  box-shadow:
+    inset 0 -3px 5px rgba(214, 146, 58, 0.22),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.9),
+    0 4px 8px -2px rgba(190, 126, 40, 0.3);
+}
+.ce-role-label {
+  margin-top: 11px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.17em;
+  padding-left: 0.17em;
+  text-transform: uppercase;
+  color: var(--ce-violet-deep);
+}
+.ce-role--director .ce-role-label {
+  color: #3A1B4E;
 }
 
-.ce-role-badge {
+/* DARK role cards — plum glass / smoked-brown glass with champagne edges */
+.dark .ce-role--teacher {
+  border-color: rgba(166, 92, 255, 0.38);
+  background:
+    linear-gradient(180deg, rgba(66, 36, 116, 0.66) 0%, rgba(34, 24, 56, 0.8) 60%, rgba(26, 18, 44, 0.88) 100%),
+    radial-gradient(80% 60% at 18% 108%, rgba(166, 92, 255, 0.12), transparent 60%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(210, 180, 255, 0.22),
+    inset 0 12px 22px rgba(5, 2, 12, 0.5),
+    inset 0 -1px 0 rgba(166, 92, 255, 0.3),
+    0 3px 0 rgba(40, 20, 74, 0.95),
+    -2px 12px 28px -10px rgba(5, 2, 12, 0.85),
+    0 0 26px -8px rgba(119, 50, 209, 0.24);
+}
+.dark .ce-role--teacher::after {
+  box-shadow:
+    inset 0 0 0 1px rgba(166, 92, 255, 0.38),
+    inset 0 1px 0 rgba(233, 221, 255, 0.2);
+}
+.dark .ce-role--teacher::before {
+  background: linear-gradient(180deg, rgba(208, 178, 255, 0.2), rgba(208, 178, 255, 0));
+}
+/* the purple cap must glow slightly against the plum glass, never sink into it */
+.dark .ce-cap { filter: brightness(1.26) saturate(1.12) drop-shadow(0 5px 8px rgba(5, 2, 12, 0.7)) drop-shadow(0 0 10px rgba(166, 92, 255, 0.24)); }
+.dark .ce-role--director {
+  border-color: rgba(230, 163, 66, 0.34);
+  background:
+    radial-gradient(90% 60% at 50% 112%, rgba(230, 163, 66, 0.12), transparent 55%),
+    linear-gradient(180deg, rgba(242, 197, 117, 0.12), transparent 42%),
+    linear-gradient(180deg, rgba(96, 64, 24, 0.55) 0%, rgba(52, 36, 18, 0.78) 58%, rgba(30, 22, 14, 0.9) 100%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(242, 197, 117, 0.24),
+    inset 0 12px 22px rgba(5, 2, 12, 0.38),
+    inset 0 -1px 0 rgba(230, 163, 66, 0.34),
+    0 3px 0 rgba(40, 26, 10, 0.9),
+    -2px 12px 28px -10px rgba(5, 2, 12, 0.85),
+    0 0 26px -8px rgba(230, 163, 66, 0.18);
+}
+.dark .ce-role--director::after {
+  box-shadow:
+    inset 0 0 0 1px rgba(230, 163, 66, 0.18),
+    inset 0 1px 0 rgba(245, 233, 255, 0.1);
+}
+.dark .ce-role--director::before {
+  background:
+    linear-gradient(115deg, transparent 40%, rgba(242, 197, 117, 0.09) 50%, transparent 60%),
+    linear-gradient(180deg, rgba(242, 197, 117, 0.1), rgba(242, 197, 117, 0));
+}
+.dark .ce-role-art {
+  filter: drop-shadow(0 5px 8px rgba(5, 2, 12, 0.7));
+}
+.dark .ce-role--director .ce-role-art {
+  filter: drop-shadow(0 5px 8px rgba(5, 2, 12, 0.7)) drop-shadow(0 0 14px rgba(230, 163, 66, 0.3));
+}
+.dark .ce-role-pedestal {
+  background:
+    radial-gradient(closest-side at 50% 26%, rgba(154, 118, 220, 0.5), rgba(53, 20, 94, 0.4) 62%, rgba(53, 20, 94, 0) 100%);
+  box-shadow:
+    inset 0 -3px 5px rgba(5, 2, 12, 0.5),
+    inset 0 1.5px 2px rgba(233, 221, 255, 0.3),
+    inset 0 2px 5px rgba(166, 92, 255, 0.22),
+    0 4px 9px -2px rgba(5, 2, 12, 0.6);
+}
+.dark .ce-role--director .ce-role-pedestal {
+  background:
+    radial-gradient(closest-side at 50% 26%, rgba(242, 197, 117, 0.45), rgba(64, 44, 20, 0.35) 62%, rgba(64, 44, 20, 0) 100%);
+  box-shadow:
+    inset 0 -3px 5px rgba(5, 2, 12, 0.5),
+    inset 0 1.5px 2px rgba(242, 197, 117, 0.32),
+    0 4px 9px -2px rgba(5, 2, 12, 0.6);
+}
+.dark .ce-role-label { color: var(--ce-ink); }
+.dark .ce-role--director .ce-role-label { color: #F5E9FF; }
+
+/* ---------- 7 · Class Timetable — restrained premium glass pill ---------- */
+.ce-tt {
+  margin-top: 18px;
+  width: fit-content;
+  min-width: min(68vw, 276px);
+  max-width: 84vw;
+  height: 54px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 11px;
+  padding: 0 10px 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 197, 117, 0.55);
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--ce-plum-ink);
+  /* frosted glass: asymmetric top-left highlight over milky depth */
+  background:
+    radial-gradient(90% 130% at 22% -30%, rgba(255, 255, 255, 0.55), transparent 58%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(250, 241, 245, 0.58) 52%, rgba(238, 225, 248, 0.52) 100%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -6px 12px rgba(217, 194, 245, 0.28),
+    inset 0 -1px 0 rgba(170, 117, 245, 0.22),
+    0 3px 8px -4px rgba(50, 23, 93, 0.22),
+    -2px 10px 22px -10px rgba(112, 36, 201, 0.3);
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ce-tt:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    inset 0 10px 18px rgba(112, 36, 201, 0.14),
+    inset 0 -1px 0 rgba(170, 117, 245, 0.22),
+    0 3px 8px -6px rgba(112, 36, 201, 0.36);
+}
+
+/* raised calendar tile */
+.ce-tt-tile {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.6), transparent 46%),
+    linear-gradient(180deg, #E9DBFB 0%, #D9C2F5 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.8),
+    inset 0 -2.5px 5px rgba(112, 36, 201, 0.3),
+    0 2px 0 rgba(112, 36, 201, 0.4),
+    -1px 3px 6px rgba(112, 36, 201, 0.22);
+}
+.ce-tt-label {
+  text-align: center;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  padding-left: 0.1em;
+  text-transform: uppercase;
+  color: #4A1F84;
+}
+/* small raised arrow control */
+.ce-tt-go {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(242, 197, 117, 0.6);
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.55), transparent 48%),
+    linear-gradient(180deg, #FFE7BC 0%, #F2C575 55%, #E6AA50 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.7),
+    inset 0 -2px 4px rgba(150, 96, 24, 0.3),
+    0 2px 0 rgba(150, 96, 24, 0.38),
+    -1px 3px 6px rgba(150, 96, 24, 0.26);
+}
+.ce-tt-go svg { filter: drop-shadow(0 1px 1px rgba(120, 60, 10, 0.5)); }
+
+/* DARK timetable — smoked charcoal, purple and gold */
+.dark .ce-tt {
+  border-color: rgba(230, 163, 66, 0.36);
+  color: var(--ce-ink);
+  background:
+    linear-gradient(180deg, rgba(40, 28, 66, 0.66) 0%, rgba(26, 18, 42, 0.8) 56%, rgba(20, 14, 34, 0.86) 100%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(233, 221, 255, 0.14),
+    inset 0 8px 14px rgba(5, 2, 12, 0.45),
+    inset 0 -1px 0 rgba(166, 92, 255, 0.2),
+    0 3px 8px -4px rgba(5, 2, 12, 0.5),
+    -2px 10px 22px -10px rgba(5, 2, 12, 0.8),
+    0 0 20px -8px rgba(119, 50, 209, 0.16);
+}
+.dark .ce-tt:active {
+  box-shadow:
+    inset 0 1.5px 0 rgba(233, 221, 255, 0.1),
+    inset 0 10px 18px rgba(5, 2, 12, 0.55),
+    0 3px 8px -6px rgba(5, 2, 12, 0.8);
+}
+.dark .ce-tt-tile {
+  border-color: rgba(166, 92, 255, 0.3);
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.16), transparent 46%),
+    linear-gradient(180deg, #3B2168 0%, #2A1748 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(233, 221, 255, 0.2),
+    inset 0 -2px 4px rgba(5, 2, 12, 0.5),
+    0 2px 0 rgba(22, 13, 44, 0.95),
+    -1px 3px 6px rgba(5, 2, 12, 0.55);
+}
+.dark .ce-tt-label { color: #E9DEFF; }
+.dark .ce-tt-go {
+  border-color: rgba(255, 226, 178, 0.4);
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 246, 226, 0.5), transparent 48%),
+    linear-gradient(180deg, #F2C575 0%, #E6A342 55%, #B87E2A 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 246, 226, 0.6),
+    inset 0 -2px 4px rgba(70, 44, 8, 0.5),
+    0 2px 0 rgba(80, 52, 12, 0.9),
+    -1px 3px 6px rgba(5, 2, 12, 0.55);
+}
+
+/* ---------- 8 · Micro-caption footer (pinned to the base) ---------- */
+.ce-foot {
+  margin-top: auto;
+  padding-top: 22px;
+  display: grid;
+  grid-template-columns: auto auto auto;
+  justify-content: center;
+  align-items: center;
+  column-gap: 12px;
+}
+.ce-foot-line {
+  width: 28px;
+  height: 1px;
+}
+.ce-foot-line:first-child { background: linear-gradient(90deg, transparent, var(--ce-gold-line)); }
+.ce-foot-line:nth-child(3) { background: linear-gradient(90deg, var(--ce-gold-line), transparent); }
+.ce-foot-text {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  padding-left: 0.3em;
+  text-transform: uppercase;
+  color: #5F4B87;
+  white-space: nowrap;
+}
+/* tiny champagne diamond beneath */
+.ce-foot-diamond {
+  grid-column: 1 / -1;
+  justify-self: center;
+  margin-top: 9px;
+  width: 5.5px;
+  height: 5.5px;
+  transform: rotate(45deg);
+  border-radius: 1px;
+  background: linear-gradient(135deg, #F7D78E 0%, #E6AA50 55%, #C08429 100%);
+  box-shadow:
+    inset 0 0.5px 0.5px rgba(255, 247, 226, 0.9),
+    0 1px 2.5px rgba(150, 96, 24, 0.45);
+}
+.dark .ce-foot-text { color: #B6A5D9; }
+.dark .ce-foot-diamond {
+  background: linear-gradient(135deg, #F2C575 0%, #E6A342 55%, #9A6A20 100%);
+  box-shadow:
+    inset 0 0.5px 0.5px rgba(255, 240, 210, 0.8),
+    0 1px 2.5px rgba(5, 2, 12, 0.6);
+}
+
+/* ---------- 9 · Sheets (code sign-in + timetable) ---------- */
+.ce-veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(26, 8, 54, 0.5);
+  animation: ce-fade 240ms ease both;
+}
+.dark .ce-veil { background: rgba(4, 1, 10, 0.66); }
+
+.ce-sheet {
+  animation: ce-sheet 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  border-radius: 28px 28px 0 0;
+  padding: 24px 22px max(30px, env(safe-area-inset-bottom));
+  max-height: 88dvh;
+  overflow-y: auto;
+  color: var(--ce-ink);
+  background:
+    linear-gradient(180deg, #FFFFFF 0%, #FBF6FE 100%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-bottom: none;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -12px 24px rgba(217, 194, 245, 0.22),
+    0 -14px 44px rgba(66, 16, 111, 0.3);
+}
+.dark .ce-sheet {
+  color: var(--ce-ink);
+  background: linear-gradient(180deg, #1B1430 0%, #131021 100%);
+  border-color: rgba(166, 92, 255, 0.2);
+  box-shadow:
+    inset 0 1.5px 0 rgba(233, 221, 255, 0.12),
+    inset 0 -12px 24px rgba(9, 8, 17, 0.6),
+    0 -14px 44px rgba(4, 1, 10, 0.8);
+}
+@media (min-width: 640px) {
+  .ce-sheet { border-radius: 28px; border-bottom: 1px solid rgba(255, 255, 255, 0.95); }
+  .dark .ce-sheet { border-bottom-color: rgba(166, 92, 255, 0.2); }
+}
+
+.ce-sheet-x {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 13px;
-}
-.ce-role-badge svg { width: 21px; height: 21px; }
-.ce-role--teacher .ce-role-badge { background: var(--emerald-light); color: var(--emerald-deep); }
-.ce-role--director .ce-role-badge { background: var(--gold-pale); color: var(--ce-gold-ink); }
-
-.ce-role-label {
-  font-size: 12px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0.14em;
-  padding-left: 0.14em;
-  text-transform: uppercase;
-  color: var(--emerald-deep);
-}
-.ce-role--director .ce-role-label { color: var(--text-primary); }
-
-/* dark — distinct elevation tiers: teacher on --surface-elevated,
-   director on --surface-elevated-2, never one flat tone */
-.dark .ce-role {
-  border-color: rgba(25, 167, 122, 0.38);
-  background: var(--surface-elevated);
-  box-shadow:
-    inset 0 1px 0 rgba(25, 167, 122, 0.16),
-    0 10px 24px -14px rgba(2, 16, 11, 0.7);
-}
-.dark .ce-role::after {
-  border-color: rgba(25, 167, 122, 0.2);
-}
-.dark .ce-role--director {
-  border-color: rgba(210, 173, 104, 0.42);
-  background: var(--surface-elevated-2);
-  box-shadow:
-    inset 0 1px 0 rgba(210, 173, 104, 0.14),
-    0 10px 24px -14px rgba(2, 16, 11, 0.7);
-}
-.dark .ce-role--director::after {
-  border-color: rgba(210, 173, 104, 0.22);
-}
-.dark .ce-role:active {
-  box-shadow:
-    inset 0 1px 0 rgba(25, 167, 122, 0.1),
-    0 4px 10px -8px rgba(2, 16, 11, 0.7);
-}
-.dark .ce-role--teacher .ce-role-badge { background: rgba(25, 167, 122, 0.14); color: var(--emerald-accent); }
-.dark .ce-role--director .ce-role-badge { background: rgba(210, 173, 104, 0.14); color: var(--gold-champagne); }
-.dark .ce-role-label { color: var(--text-primary); }
-.dark .ce-role--director .ce-role-label { color: var(--text-primary); }
-
-/* ---------- 7 · Tertiary action — Class Timetable pill ---------- */
-.ce-pill {
-  margin-top: 18px;
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 44px;
-  padding: 0 24px;
-  border-radius: 999px;
-  background: var(--surface-soft);
-  border: 1px solid var(--border-gold);
-  color: var(--text-primary);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1;
-  cursor: pointer;
+  border-radius: 50%;
+  color: var(--ce-ink-2);
+  border: 1px solid rgba(112, 36, 201, 0.18);
+  background: rgba(217, 194, 245, 0.22);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.65),
-    0 6px 16px -10px rgba(32, 39, 32, 0.3);
-  transition:
-    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    inset 0 -1px 2px rgba(112, 36, 201, 0.12);
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
 }
-.ce-pill svg { width: 17px; height: 17px; color: var(--emerald-deep); }
-.ce-pill:active {
-  transform: translateY(1.5px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    0 2px 6px -5px rgba(32, 39, 32, 0.3);
+.ce-sheet-x:hover {
+  background: rgba(217, 194, 245, 0.38);
+  border-color: rgba(112, 36, 201, 0.32);
 }
-.dark .ce-pill {
-  background: var(--surface-elevated);
-  border-color: rgba(210, 173, 104, 0.4);
-  color: var(--text-primary);
+.ce-sheet-x:active { transform: scale(0.94); }
+.dark .ce-sheet-x {
+  border-color: rgba(166, 92, 255, 0.24);
+  background: rgba(166, 92, 255, 0.13);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 8px 20px -12px rgba(2, 16, 11, 0.6);
+    inset 0 1px 0 rgba(233, 221, 255, 0.14),
+    inset 0 -1px 2px rgba(5, 2, 12, 0.4);
 }
-.dark .ce-pill svg { color: var(--gold-champagne); }
-.dark .ce-pill:active {
+.dark .ce-sheet-x:hover { background: rgba(166, 92, 255, 0.24); }
+
+.ce-sheet-head { text-align: center; margin-top: 4px; }
+.ce-sheet-gem {
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.55), transparent 46%),
+    linear-gradient(180deg, #9E5EF2 0%, #7A2AD8 55%, #5716A4 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 3px 8px -7px rgba(2, 16, 11, 0.65);
+    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+    inset 0 -2.5px 5px rgba(42, 6, 88, 0.5),
+    0 5px 12px rgba(112, 36, 201, 0.4);
+}
+.dark .ce-sheet-gem {
+  border-color: rgba(230, 163, 66, 0.3);
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.3), transparent 46%),
+    linear-gradient(180deg, #6F2FD4 0%, #4A1B92 55%, #321266 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.3),
+    inset 0 -2.5px 5px rgba(5, 2, 12, 0.55),
+    0 5px 12px rgba(5, 2, 12, 0.6);
+}
+.ce-sheet-title {
+  margin-top: 13px;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ce-ink);
+}
+.ce-sheet-sub {
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: var(--ce-ink-2);
 }
 
-/* ---------- 8 · Micro-caption footer ---------- */
-.ce-foot {
-  margin: 22px 0 0;
+.ce-sheet-tabs {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: rgba(217, 194, 245, 0.32);
+  border: 1px solid rgba(170, 117, 245, 0.18);
+  box-shadow: inset 0 2px 4px rgba(112, 36, 201, 0.1);
+}
+.dark .ce-sheet-tabs {
+  background: rgba(30, 21, 48, 0.8);
+  border-color: rgba(166, 92, 255, 0.16);
+  box-shadow: inset 0 2px 4px rgba(5, 2, 12, 0.5);
+}
+.ce-tab {
+  height: 44px;
+  border-radius: 12px;
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  padding-left: 0.24em;
+  font-weight: 800;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--ce-secondary-ink);
+  color: var(--ce-ink-2);
+  background: transparent;
+  border: none;
+  transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+.ce-tab--on {
+  color: #FFFFFF;
+  background: linear-gradient(180deg, #8E4AE8 0%, #7024C9 60%, #5B18B0 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 3px 8px -3px rgba(112, 36, 201, 0.55);
 }
 
-/* ---------- 9 · Keyboard focus ---------- */
-.comboni-entry :is(.ce-cta, .ce-role, .ce-pill):focus-visible {
+.ce-sheet-form { margin-top: 16px; display: flex; flex-direction: column; gap: 11px; }
+.ce-input {
+  width: 100%;
+  height: 50px;
+  padding: 0 16px;
+  border-radius: 15px;
+  font-size: 15px;
+  font-family: inherit;
+  color: var(--ce-ink);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(170, 117, 245, 0.28);
+  box-shadow:
+    inset 0 2px 5px rgba(112, 36, 201, 0.09),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.9);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.ce-input::placeholder { color: var(--ce-ink-3); }
+.ce-input:focus {
+  outline: none;
+  border-color: rgba(112, 36, 201, 0.6);
+  box-shadow:
+    inset 0 2px 5px rgba(112, 36, 201, 0.09),
+    0 0 0 3.5px rgba(170, 117, 245, 0.22);
+}
+.ce-input--code {
+  font-family: var(--font-sora), ui-monospace, monospace;
+  letter-spacing: 0.22em;
+  font-weight: 600;
+}
+.dark .ce-input {
+  background: rgba(18, 14, 30, 0.85);
+  border-color: rgba(166, 92, 255, 0.34);
+  color: var(--ce-ink);
+  box-shadow:
+    inset 0 2px 5px rgba(5, 2, 12, 0.5),
+    inset 0 1.5px 0 rgba(233, 221, 255, 0.2);
+}
+.dark .ce-input::placeholder { color: #8B7AB5; }
+.dark .ce-input:focus {
+  border-color: rgba(166, 92, 255, 0.6);
+  box-shadow:
+    inset 0 2px 5px rgba(5, 2, 12, 0.5),
+    0 0 0 3.5px rgba(166, 92, 255, 0.2);
+}
+
+.ce-error {
+  border-radius: 13px;
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #9D1B3F;
+  background: rgba(225, 88, 124, 0.1);
+  border: 1px solid rgba(190, 24, 66, 0.22);
+}
+.dark .ce-error {
+  color: #FDA4AF;
+  background: rgba(190, 24, 66, 0.16);
+  border-color: rgba(190, 24, 66, 0.34);
+}
+
+.ce-sheet-go {
+  margin-top: 4px;
+  height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 17px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  cursor: pointer;
+  background:
+    radial-gradient(120% 150% at 34% 16%, rgba(255, 255, 255, 0.18), transparent 55%),
+    linear-gradient(180deg, #C7A9F7 0%, #AA75F5 20%, #7024C9 54%, #5B1AB4 78%, #42106F 100%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
+    inset 0 3px 8px rgba(255, 255, 255, 0.16),
+    inset 0 -4px 9px rgba(48, 8, 96, 0.4),
+    0 4px 0 rgba(62, 12, 122, 0.85),
+    -2px 12px 22px -8px rgba(66, 16, 111, 0.5);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ce-sheet-go:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+    inset 0 4px 10px rgba(40, 4, 88, 0.45),
+    0 1px 0 rgba(62, 12, 122, 0.9),
+    0 4px 10px -6px rgba(66, 16, 111, 0.5);
+}
+.ce-sheet-go:disabled { opacity: 0.7; cursor: default; }
+.dark .ce-sheet-go {
+  background:
+    radial-gradient(120% 150% at 34% 16%, rgba(255, 255, 255, 0.1), transparent 55%),
+    linear-gradient(180deg, #B77AFF 0%, #A65CFF 10%, #7732D1 28%, #43196E 55%, #241041 100%);
+  border-color: rgba(230, 163, 66, 0.32);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 244, 224, 0.28),
+    inset 0 3px 8px rgba(197, 150, 255, 0.12),
+    inset 0 -4px 9px rgba(5, 2, 12, 0.5),
+    0 5px 0 rgba(58, 26, 102, 0.95),
+    -2px 12px 22px -8px rgba(5, 2, 12, 0.8);
+}
+
+.ce-tt-body { margin-top: 16px; }
+/* re-voice the shared timetable browser inside the login sheet */
+.comboni-entry .op-acc-teal {
+  --acc: #7732D1;
+  --acc-2: #C4B5FD;
+  --acc-deep: #7024C9;
+  --acc-soft: rgba(112, 36, 201, 0.08);
+}
+.dark .comboni-entry .op-acc-teal { --acc-deep: #B8A0F0; }
+
+/* ---------- 10 · Keyboard focus ---------- */
+.comboni-entry :is(.ce-hero, .ce-role, .ce-tt, .ce-tab, .ce-sheet-x):focus-visible {
   outline: 2px solid var(--ce-focus);
   outline-offset: 3px;
 }
-.dark .comboni-entry :is(.ce-cta, .ce-role, .ce-pill):focus-visible {
-  outline-color: var(--emerald-accent);
-}
+.comboni-entry .ce-input:focus-visible { outline: none; }
 
-/* ---------- 10 · One-shot entrance (no loops; disabled below) ---------- */
-.ce-rise { animation: ce-rise 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* ---------- 11 · One-shot entrance (no loops) ---------- */
+.ce-rise { animation: ce-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .ce-rise-1 { animation-delay: 30ms; }
 .ce-rise-2 { animation-delay: 70ms; }
 .ce-rise-3 { animation-delay: 110ms; }
 .ce-rise-4 { animation-delay: 160ms; }
 .ce-rise-5 { animation-delay: 210ms; }
 .ce-rise-6 { animation-delay: 260ms; }
+.ce-rise-7 { animation-delay: 300ms; }
 @keyframes ce-rise {
-  from { opacity: 0; transform: translateY(9px); }
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ce-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ce-sheet {
+  from { opacity: 0; transform: translateY(46px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ---------- 11 · Responsive refinements ---------- */
-/* short Android viewports (640–720px): tighten rhythm, keep spec ranges */
-@media (max-height: 720px) {
-  .ce-column { padding-top: max(env(safe-area-inset-top), 16px); }
-  .ce-eyebrow { margin-bottom: 13px; }
-  .ce-crest-frame { padding: 9px 13px; }
-  .ce-wordmark { margin-top: 16px; font-size: clamp(1.95rem, 7.4vw, 2.5rem); }
+/* ---------- 12 · Responsive refinements ---------- */
+/* short Android viewports (≤ 760px tall): tighten the rhythm but keep the crest breathing */
+@media (max-height: 760px) {
+  .ce-column { padding-top: max(env(safe-area-inset-top), 16px); padding-bottom: max(env(safe-area-inset-bottom), 20px); }
+  .ce-eyebrow { margin-bottom: 16px; }
+  .ce-wordmark { margin-top: 18px; }
   .ce-subtitle-row { margin-top: 10px; }
-  .ce-cta { margin-top: 22px; min-height: 58px; }
-  .ce-roles { margin-top: 14px; }
-  .ce-role { min-height: 108px; }
-  .ce-pill { margin-top: 14px; }
-  .ce-foot { margin-top: 15px; }
+  .ce-hero { margin-top: 22px; height: 68px; }
+  .ce-roles { margin-top: 15px; }
+  .ce-role { min-height: 150px; }
+  .ce-tt { margin-top: 14px; height: 50px; }
+  .ce-foot { padding-top: 16px; }
+  .ce-waves { height: clamp(64px, 10vh, 96px); }
 }
 
-/* narrow phones (<= 379px): 20px gutters, per spec floor */
+/* narrow phones (≤ 379px) */
 @media (max-width: 379px) {
-  .ce-column { padding-inline: 20px; }
+  .ce-column { padding-inline: 18px; }
   .ce-roles { gap: 12px; }
-  .ce-cta { padding: 0 18px 0 20px; }
+  .ce-hero { gap: 10px; padding: 0 22px 0 11px; }
+  .ce-hero-medal { width: 42px; height: 42px; }
+  .ce-hero-go { width: 42px; height: 42px; }
+  .ce-hero-label { font-size: 14.5px; }
+  /* keep the contact glow inside the narrow viewport */
+  .ce-hero {
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.5),
+      inset 0 3px 9px rgba(255, 255, 255, 0.2),
+      inset 0 -4px 10px rgba(48, 8, 96, 0.45),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.14),
+      0 5px 0 rgba(62, 12, 122, 0.85),
+      -2px 7px 14px -6px rgba(66, 16, 111, 0.5),
+      -2px 16px 26px -14px rgba(66, 16, 111, 0.4);
+  }
+  .ce-tt { min-width: min(66vw, 258px); }
 }
 
-/* ---------- 12 · Reduced motion ---------- */
+/* ---------- 13 · Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .comboni-entry :is(.ce-cta, .ce-role, .ce-pill) {
+  .comboni-entry :is(.ce-hero, .ce-role, .ce-tt, .ce-sheet-go) {
     transition: none;
   }
-  .comboni-entry :is(.ce-cta, .ce-role, .ce-pill):active {
+  .comboni-entry :is(.ce-hero, .ce-role, .ce-tt):active {
     transform: none;
   }
-  .ce-rise {
-    animation: none;
-    opacity: 1;
-  }
-  /* functional loading spinners keep working, but calmer */
-  .comboni-entry .animate-spin {
-    animation-duration: 1.4s;
-  }
+  .ce-rise, .ce-veil, .ce-sheet { animation: none; opacity: 1; }
+  .comboni-entry .animate-spin { animation-duration: 1.4s; }
 }
 
-/* full-width wrapper for the primary CTA rise group */
+/* full-width wrapper for the hero rise group */
 .ce-stretch { width: 100%; }

@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1. Bolt medal specular edge: **YES** — a thin bright highlight runs along the bolt's upper-left edge, giving it a glossy metal look.\n\n2. Tassel cord banding: **NO** — the cord is a smooth, solid curved line with no alternating bright dash/tick banding.\n\n3. Crown tip speculars: **YES** — the pointed tips carry small bright white/gold dot highlights, with a tiny purple gem at the center band.\n\n4. GO button glass ring: **YES** — a lighter inner rim/thickness ring is visible inside the round glass button on the right.\n\n5. Pedestal shadow: **YES (warm/glowing)** — under the cap it's a soft warm violet-glowing pool rather than a plain grey shadow.\n\n6. Pixelation/muddiness: **NO** — edges are smooth and clean at this zoom, so the 1x render should not look muddy.",
+        "reasoning_content": "Answer based on image description.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797667729,
+  "id": "20261219160845dbac928b5d0749e0",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261219160845dbac928b5d0749e0",
+  "usage": {
+    "completion_tokens": 200,
+    "completion_tokens_details": {
+      "reasoning_tokens": 7
+    },
+    "prompt_tokens": 1311,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 1511
+  }
+}

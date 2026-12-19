@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "(1) YES — the tassel cord shows alternating bright/dark tick banding suggesting a twisted cord. (2) YES — there's a subtle extrusion lip at the card's bottom edge, slightly brighter/lit on one side. (3) YES — a champagne glow rims the bottom edge and a diagonal sheen sweep crosses the gold card face. (4) YES — each crown spike tip carries a bright specular highlight dot. (5) YES — the pedestal beneath the cap shows a lit inner pool that's hottest at center and falls off toward the edges.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797667747,
+  "id": "202612191609041ba40c17303e4fff",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612191609041ba40c17303e4fff",
+  "usage": {
+    "completion_tokens": 118,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 757,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 875
+  }
+}

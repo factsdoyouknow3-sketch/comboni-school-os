@@ -1,0 +1,1302 @@
+     1→/* ============================================================
+     2→   COMBONI SCHOOL OS — ENTRY CANVAS (login screen only)
+     3→   Art direction:
+     4→     Light : Lavender Ivory x Rich Violet x Champagne Gold
+     5→             luminous · colorful · luxurious
+     6→     Dark  : Obsidian Plum x Deep Violet x Champagne Gold
+     7→             atmospheric · deep · sophisticated
+     8→   Style : claymorphism + glassmorphism + neumorphic lighting,
+     9→           layered 3D materials — all code-drawn.
+    10→   Scope : every rule is namespaced under .comboni-entry —
+    11→           zero global leaks. Dark mode hooks the existing
+    12→           .dark class set by next-themes on <html>.
+    13→   Rules : zero dependencies · zero raster background images ·
+    14→           zero backdrop-filter · no animation loops
+    15→   ============================================================ */
+    16→
+    17→/* ---------- 1 · Design tokens (spec-exact palette) ---------- */
+    18→.comboni-entry {
+    19→  /* LIGHT — pale lavender / pink ivory / cream canvas */
+    20→  --ce-canvas: #F0E5FA;
+    21→  --ce-canvas-2: #FAF1F5;
+    22→  --ce-cream: #FFF8F0;
+    23→  --ce-lavender: #D9C2F5;
+    24→  --ce-violet: #7024C9;
+    25→  --ce-violet-deep: #42106F;
+    26→  --ce-violet-bright: #AA75F5;
+    27→  --ce-champagne: #E6AA50;
+    28→  --ce-gold-warm: #F2C575;
+    29→  --ce-plum-ink: #32175D;
+    30→
+    31→  /* light-mode text inks (contrast-tuned) */
+    32→  --ce-ink: #32175D;
+    33→  --ce-ink-2: #6E5A96;
+    34→  --ce-ink-3: #7E6BA6;
+    35→  --ce-gold-ink: #A97722;
+    36→  --ce-gold-ink-2: #C0913A;
+    37→  --ce-gold-line: #B3893C;
+    38→  --ce-focus: #7024C9;
+    39→
+    40→  /* material helpers */
+    41→  --ce-edge-white: rgba(255, 255, 255, 0.9);
+    42→  --ce-shadow-violet: rgba(66, 16, 111, 0.42);
+    43→  --ce-shadow-violet-soft: rgba(66, 16, 111, 0.26);
+    44→  --ce-gold-35: rgba(230, 170, 80, 0.35);
+    45→
+    46→  position: relative;
+    47→  z-index: 0;
+    48→  isolation: isolate;
+    49→  min-height: 100dvh;
+    50→  display: flex;
+    51→  flex-direction: column;
+    52→  overflow: hidden;
+    53→  color: var(--ce-ink);
+    54→  font-family: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+    55→  -webkit-tap-highlight-color: transparent;
+    56→  /* luminous central field: cream → pink ivory → pale lavender */
+    57→  background:
+    58→    radial-gradient(128% 78% at 50% 30%, var(--ce-cream) 0%, var(--ce-canvas-2) 44%, var(--ce-canvas) 100%),
+    59→    linear-gradient(180deg, #F3EAFB 0%, #F0E5FA 100%);
+    60→}
+    61→
+    62→/* DARK — obsidian plum x deep violet x champagne */
+    63→.dark .comboni-entry {
+    64→  --ce-canvas: #090811;
+    65→  --ce-canvas-2: #12101B;
+    66→  --ce-cream: #1E1530;
+    67→  --ce-lavender: #35145E;
+    68→  --ce-violet: #7732D1;
+    69→  --ce-violet-deep: #35145E;
+    70→  --ce-violet-bright: #A65CFF;
+    71→  --ce-champagne: #E6A342;
+    72→  --ce-gold-warm: #F2C575;
+    73→  --ce-plum-ink: #F5E9FF;
+    74→
+    75→  --ce-ink: #F5E9FF;
+    76→  --ce-ink-2: #C4B3E4;
+    77→  --ce-ink-3: #A896D0;
+    78→  --ce-gold-ink: #E6A342;
+    79→  --ce-gold-ink-2: #F2C575;
+    80→  --ce-gold-line: rgba(230, 163, 66, 0.55);
+    81→  --ce-focus: #A65CFF;
+    82→
+    83→  --ce-edge-white: rgba(245, 233, 255, 0.16);
+    84→  --ce-shadow-violet: rgba(5, 2, 12, 0.8);
+    85→  --ce-shadow-violet-soft: rgba(5, 2, 12, 0.55);
+    86→
+    87→  /* near-black center, plum corners, ambient violet */
+    88→  background:
+    89→    radial-gradient(118% 70% at 50% 34%, #0B0917 0%, var(--ce-canvas) 46%, #0D0A19 74%, #141021 100%),
+    90→    radial-gradient(90% 44% at 50% -12%, rgba(119, 50, 209, 0.16), transparent 70%);
+    91→}
+    92→
+    93→/* ---------- 2 · Background layer (non-interactive) ---------- */
+    94→.ce-bg {
+    95→  position: absolute;
+    96→  inset: 0;
+    97→  z-index: 0;
+    98→  overflow: hidden;
+    99→  pointer-events: none;
+   100→}
+   101→
+   102→/* --- corner ribbons (flowing silk bands) --- */
+   103→.ce-ribbon {
+   104→  position: absolute;
+   105→  display: block;
+   106→  height: auto;
+   107→}
+   108→.ce-ribbon--tl {
+   109→  top: 0;
+   110→  left: 0;
+   111→  width: clamp(300px, 84vw, 470px);
+   112→}
+   113→.ce-ribbon--tr {
+   114→  top: 0;
+   115→  right: 0;
+   116→  width: clamp(230px, 62vw, 380px);
+   117→}
+   118→
+   119→/* LIGHT — upper-left: layered flowing purple ribbons (soft gradient edges) */
+   120→.ce-ribbon--tl .ce-rb-a { fill: url(#ceRbTlA); }
+   121→.ce-ribbon--tl .ce-rb-b { fill: url(#ceRbTlB); }
+   122→.ce-ribbon--tl .ce-rb-c { fill: url(#ceRbTlC); }
+   123→.ce-rbsA1 { stop-color: #7024C9; stop-opacity: 0.2; }
+   124→.ce-rbsA2 { stop-color: #7024C9; stop-opacity: 0; }
+   125→.ce-rbsB1 { stop-color: #AA75F5; stop-opacity: 0.24; }
+   126→.ce-rbsB2 { stop-color: #AA75F5; stop-opacity: 0; }
+   127→.ce-rbsC1 { stop-color: #D9C2F5; stop-opacity: 0.62; }
+   128→.ce-rbsC2 { stop-color: #D9C2F5; stop-opacity: 0; }
+   129→.ce-ribbon--tl .ce-rb-g1,
+   130→.ce-ribbon--tl .ce-rb-g2 {
+   131→  fill: none;
+   132→  stroke: var(--ce-champagne);
+   133→  stroke-width: 1;
+   134→  stroke-linecap: round;
+   135→  opacity: 0.42;
+   136→}
+   137→.ce-ribbon--tl .ce-rb-g2 { stroke-width: 0.75; opacity: 0.3; }
+   138→
+   139→/* LIGHT — top-right: quieter lavender curves with a gold hairline */
+   140→.ce-ribbon--tr .ce-rb-a { fill: url(#ceRbTrA); }
+   141→.ce-ribbon--tr .ce-rb-b { fill: url(#ceRbTrB); }
+   142→.ce-ribbon--tr .ce-rb-g1,
+   143→.ce-ribbon--tr .ce-rb-g2 {
+   144→  fill: none;
+   145→  stroke: var(--ce-violet-bright);
+   146→  stroke-width: 1;
+   147→  stroke-linecap: round;
+   148→  opacity: 0.16;
+   149→}
+   150→.ce-ribbon--tr .ce-rb-g2 { stroke: var(--ce-champagne); opacity: 0.3; stroke-width: 0.75; }
+   151→
+   152→/* DARK — both corners get deep-purple ribbons + metallic gold contours */
+   153→.dark .ce-rbsA1 { stop-color: #7732D1; stop-opacity: 0.5; }
+   154→.dark .ce-rbsA2 { stop-color: #7732D1; stop-opacity: 0; }
+   155→.dark .ce-rbsB1 { stop-color: #35145E; stop-opacity: 0.95; }
+   156→.dark .ce-rbsB2 { stop-color: #35145E; stop-opacity: 0; }
+   157→.dark .ce-rbsC1 { stop-color: #1E1530; stop-opacity: 0.95; }
+   158→.dark .ce-rbsC2 { stop-color: #1E1530; stop-opacity: 0; }
+   159→.dark .ce-ribbon--tl .ce-rb-g1,
+   160→.dark .ce-ribbon--tl .ce-rb-g2 { stroke: var(--ce-champagne); opacity: 0.5; }
+   161→.dark .ce-ribbon--tl .ce-rb-g2 { opacity: 0.34; }
+   162→
+   163→.dark .ce-ribbon--tr .ce-rb-g1,
+   164→.dark .ce-ribbon--tr .ce-rb-g2 { stroke: var(--ce-champagne); opacity: 0.42; }
+   165→.dark .ce-ribbon--tr .ce-rb-g2 { opacity: 0.26; }
+   166→
+   167→/* --- glossy spheres (edges only, clear of the content column) --- */
+   168→.ce-sphere {
+   169→  position: absolute;
+   170→  border-radius: 50%;
+   171→}
+   172→.ce-sphere--p1 {
+   173→  width: 19px; height: 19px;
+   174→  top: 6%; right: 13%;
+   175→  background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, var(--ce-violet-bright) 42%, var(--ce-violet) 74%, var(--ce-violet-deep) 100%);
+   176→  box-shadow: inset -2px -3px 5px rgba(66, 16, 111, 0.4), 0 3px 6px rgba(66, 16, 111, 0.2);
+   177→}
+   178→.ce-sphere--g1 {
+   179→  width: 11px; height: 11px;
+   180→  top: 15%; left: 7%;
+   181→  background: radial-gradient(circle at 32% 28%, #FFF6DF 0%, var(--ce-gold-warm) 45%, var(--ce-champagne) 78%, #B8842B 100%);
+   182→  box-shadow: inset -1px -2px 3px rgba(150, 96, 24, 0.5), 0 2px 4px rgba(66, 16, 111, 0.16);
+   183→}
+   184→.ce-sphere--p2 {
+   185→  width: 13px; height: 13px;
+   186→  bottom: 15.5%; right: 6%;
+   187→  background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, #E4D1FA 45%, var(--ce-lavender) 80%, #B79BE8 100%);
+   188→  box-shadow: inset -1.5px -2px 3px rgba(66, 16, 111, 0.32), 0 2px 5px rgba(66, 16, 111, 0.18);
+   189→}
+   190→.ce-sphere--g2 {
+   191→  width: 9px; height: 9px;
+   192→  bottom: 22.5%; left: 9%;
+   193→  background: radial-gradient(circle at 32% 28%, #FFF6DF 0%, var(--ce-gold-warm) 50%, var(--ce-champagne) 100%);
+   194→  box-shadow: inset -1px -1.5px 2px rgba(150, 96, 24, 0.5), 0 1.5px 3px rgba(66, 16, 111, 0.16);
+   195→}
+   196→.dark .ce-sphere--p1 {
+   197→  background: radial-gradient(circle at 32% 28%, #E9DAFF 0%, var(--ce-violet-bright) 42%, var(--ce-violet) 76%, #1E1530 100%);
+   198→  box-shadow: inset -2px -3px 5px rgba(5, 2, 12, 0.66), 0 3px 7px rgba(0, 0, 0, 0.5), 0 0 12px rgba(166, 92, 255, 0.3);
+   199→}
+   200→.dark .ce-sphere--g1 {
+   201→  background: radial-gradient(circle at 32% 28%, #FFF3D8 0%, var(--ce-gold-warm) 45%, var(--ce-champagne) 74%, #7A5518 100%);
+   202→  box-shadow: inset -1px -2px 3px rgba(5, 2, 12, 0.6), 0 2px 4px rgba(0, 0, 0, 0.55), 0 0 9px rgba(230, 163, 66, 0.24);
+   203→}
+   204→.dark .ce-sphere--p2 {
+   205→  background: radial-gradient(circle at 32% 28%, #EFE4FF 0%, #7732D1 46%, #35145E 100%);
+   206→  box-shadow: inset -1.5px -2px 3px rgba(5, 2, 12, 0.6), 0 2px 5px rgba(0, 0, 0, 0.5);
+   207→}
+   208→.dark .ce-sphere--g2 {
+   209→  background: radial-gradient(circle at 32% 28%, #FFF3D8 0%, #F2C575 52%, #B8842B 100%);
+   210→  box-shadow: inset -1px -1.5px 2px rgba(5, 2, 12, 0.55), 0 1.5px 3px rgba(0, 0, 0, 0.5);
+   211→}
+   212→
+   213→/* --- overlapping bottom waves (dimensional gradient fills) --- */
+   214→.ce-waves {
+   215→  position: absolute;
+   216→  left: -2%;
+   217→  bottom: -2px;
+   218→  width: 104%;
+   219→  height: clamp(120px, 21vh, 190px);
+   220→  display: block;
+   221→}
+   222→.ce-wv-a { fill: url(#ceWvA); }
+   223→.ce-wv-b { fill: url(#ceWvB); }
+   224→.ce-wv-c { fill: url(#ceWvC); }
+   225→.ce-wvsA1 { stop-color: #E9DAF9; stop-opacity: 0.55; }
+   226→.ce-wvsA2 { stop-color: #D9C2F5; stop-opacity: 0.28; }
+   227→.ce-wvsB1 { stop-color: #AA75F5; stop-opacity: 0.18; }
+   228→.ce-wvsB2 { stop-color: #7024C9; stop-opacity: 0.12; }
+   229→.ce-wvsC1 { stop-color: #F2EAFB; stop-opacity: 0.95; }
+   230→.ce-wvsC2 { stop-color: #E4D5F6; stop-opacity: 0.9; }
+   231→.ce-wv-g {
+   232→  fill: none;
+   233→  stroke: var(--ce-champagne);
+   234→  stroke-width: 1;
+   235→  opacity: 0.4;
+   236→}
+   237→.dark .ce-wvsA1 { stop-color: #241A3D; stop-opacity: 0.95; }
+   238→.dark .ce-wvsA2 { stop-color: #1B1330; stop-opacity: 0.9; }
+   239→.dark .ce-wvsB1 { stop-color: #3D1A6B; stop-opacity: 0.9; }
+   240→.dark .ce-wvsB2 { stop-color: #2A1248; stop-opacity: 0.85; }
+   241→.dark .ce-wvsC1 { stop-color: #171126; stop-opacity: 1; }
+   242→.dark .ce-wvsC2 { stop-color: #100C1D; stop-opacity: 1; }
+   243→.dark .ce-wv-g { opacity: 0.34; }
+   244→
+   245→/* --- delicate dot matrix, tucked into the corners --- */
+   246→.ce-dots {
+   247→  position: absolute;
+   248→  inset: 0;
+   249→  background-image: radial-gradient(rgba(112, 36, 201, 0.4) 0.8px, transparent 0.9px);
+   250→  background-size: 21px 21px;
+   251→  -webkit-mask-image:
+   252→    radial-gradient(circle at 96% 4%, #000 0%, transparent 30%),
+   253→    radial-gradient(circle at 4% 96%, #000 0%, transparent 30%);
+   254→  mask-image:
+   255→    radial-gradient(circle at 96% 4%, #000 0%, transparent 30%),
+   256→    radial-gradient(circle at 4% 96%, #000 0%, transparent 30%);
+   257→  opacity: 0.2;
+   258→}
+   259→.dark .ce-dots {
+   260→  background-image: radial-gradient(rgba(230, 163, 66, 0.5) 0.8px, transparent 0.9px);
+   261→  opacity: 0.12;
+   262→}
+   263→
+   264→/* --- ultra-fine tactile grain (inline SVG feTurbulence data-URI) --- */
+   265→.ce-grain {
+   266→  position: absolute;
+   267→  inset: 0;
+   268→  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='176' height='176'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='176' height='176' filter='url(%23n)'/%3E%3C/svg%3E");
+   269→  background-size: 176px 176px;
+   270→  opacity: 0.035;
+   271→}
+   272→.dark .ce-grain { opacity: 0.05; }
+   273→
+   274→/* ---------- 3 · Safe-centering scroll shell + column ---------- */
+   275→.ce-scroll {
+   276→  position: relative;
+   277→  z-index: 1;
+   278→  flex: 1;
+   279→  display: flex;
+   280→  flex-direction: column;
+   281→  overflow-y: auto;
+   282→  overscroll-behavior-y: none;
+   283→}
+   284→.ce-column {
+   285→  width: 100%;
+   286→  max-width: 428px;
+   287→  margin: auto;
+   288→  display: flex;
+   289→  flex-direction: column;
+   290→  align-items: center;
+   291→  text-align: center;
+   292→  padding:
+   293→    max(env(safe-area-inset-top), 28px) 22px
+   294→    max(env(safe-area-inset-bottom), 30px);
+   295→}
+   296→
+   297→/* ---------- 4 · Branding ---------- */
+   298→.ce-eyebrow {
+   299→  margin: 0 0 14px;
+   300→  font-size: 11px;
+   301→  font-weight: 700;
+   302→  letter-spacing: 0.3em;
+   303→  padding-left: 0.3em;
+   304→  text-transform: uppercase;
+   305→  color: var(--ce-ink-2);
+   306→}
+   307→
+   308→/* the ORIGINAL crest — never framed, never plated; floats directly
+   309→   on the canvas with only a soft contact shadow for lift */
+   310→.ce-crest {
+   311→  display: inline-flex;
+   312→  align-items: center;
+   313→  justify-content: center;
+   314→  filter: drop-shadow(0 10px 14px rgba(66, 16, 111, 0.2));
+   315→}
+   316→.dark .ce-crest {
+   317→  filter: drop-shadow(0 12px 16px rgba(3, 1, 8, 0.66));
+   318→}
+   319→
+   320→/* COMBONI — dimensional serif wordmark with restrained extrusion */
+   321→.ce-wordmark {
+   322→  margin: 15px 0 0;
+   323→  font-family: var(--font-fraunces), Georgia, "Times New Roman", serif;
+   324→  font-optical-sizing: auto;
+   325→  font-variation-settings: "SOFT" 40, "WONK" 0;
+   326→  font-size: clamp(2.2rem, 9.4vw, 2.9rem);
+   327→  font-weight: 700;
+   328→  line-height: 1.04;
+   329→  letter-spacing: 0.13em;
+   330→  padding-left: 0.13em;
+   331→  color: #7C2ED4;
+   332→  text-shadow:
+   333→    0 1px 0 #B18EF5,
+   334→    0 2px 0 #9968EE,
+   335→    0 3px 0 #7B44E0,
+   336→    0 4px 0 #5C1DB6,
+   337→    0 5px 0 #47118C,
+   338→    0 6px 1px rgba(42, 8, 82, 0.36),
+   339→    0 16px 28px -6px rgba(66, 16, 111, 0.44);
+   340→}
+   341→.dark .ce-wordmark {
+   342→  color: transparent;
+   343→  background: linear-gradient(180deg, #FFFFFF 4%, #F5E9FF 38%, #DCC9F4 72%, #C0A8E4 100%);
+   344→  -webkit-background-clip: text;
+   345→  background-clip: text;
+   346→  text-shadow: none;
+   347→  filter:
+   348→    drop-shadow(0 2px 0 rgba(26, 15, 48, 0.95))
+   349→    drop-shadow(0 4px 0 rgba(18, 10, 36, 0.72))
+   350→    drop-shadow(0 6px 1px rgba(10, 4, 22, 0.5))
+   351→    drop-shadow(0 17px 26px rgba(3, 1, 8, 0.78));
+   352→}
+   353→
+   354→/* SCHOOL OS — tracked champagne lettering between hairlines */
+   355→.ce-subtitle-row {
+   356→  display: inline-flex;
+   357→  align-items: center;
+   358→  gap: 12px;
+   359→  margin-top: 13px;
+   360→}
+   361→.ce-subtitle-row::before,
+   362→.ce-subtitle-row::after {
+   363→  content: "";
+   364→  width: 26px;
+   365→  height: 1px;
+   366→  flex: none;
+   367→}
+   368→.ce-subtitle-row::before { background: linear-gradient(90deg, transparent, var(--ce-gold-line)); }
+   369→.ce-subtitle-row::after { background: linear-gradient(90deg, var(--ce-gold-line), transparent); }
+   370→.ce-subtitle {
+   371→  font-size: 11px;
+   372→  font-weight: 800;
+   373→  letter-spacing: 0.34em;
+   374→  padding-left: 0.34em;
+   375→  text-transform: uppercase;
+   376→  background: linear-gradient(180deg, var(--ce-gold-ink-2) 8%, var(--ce-gold-ink) 88%);
+   377→  -webkit-background-clip: text;
+   378→  background-clip: text;
+   379→  color: transparent;
+   380→}
+   381→.dark .ce-subtitle {
+   382→  background: linear-gradient(180deg, #F2C575 10%, #E6A342 90%);
+   383→  -webkit-background-clip: text;
+   384→  background-clip: text;
+   385→}
+   386→
+   387→/* ---------- 5 · HERO — Student Access sculpted 3D pill ---------- */
+   388→.ce-hero {
+   389→  position: relative;
+   390→  margin-top: 30px;
+   391→  width: 100%;
+   392→  height: 72px;
+   393→  display: grid;
+   394→  grid-template-columns: auto auto 1fr auto;
+   395→  align-items: center;
+   396→  gap: 12px;
+   397→  padding: 0 15px 0 13px;
+   398→  border-radius: 999px;
+   399→  border: 1px solid rgba(242, 197, 117, 0.55);
+   400→  font-family: inherit;
+   401→  cursor: pointer;
+   402→  overflow: hidden;
+   403→  color: #FFFFFF;
+   404→  /* thick rounded clay body — luminous lavender → rich violet */
+   405→  background:
+   406→    linear-gradient(180deg, #C79BF5 0%, #A663F0 20%, #7C2DE0 52%, #631DC2 76%, #5515A8 100%);
+   407→  box-shadow:
+   408→    inset 0 1.5px 0 rgba(255, 255, 255, 0.5),               /* reflective upper rim */
+   409→    inset 0 3px 9px rgba(255, 255, 255, 0.2),               /* upper translucent light */
+   410→    inset 0 -4px 10px rgba(48, 8, 96, 0.45),                /* inflated underside shade */
+   411→    inset 0 -1px 0 rgba(255, 255, 255, 0.14),              /* base bounce light */
+   412→    0 5px 0 rgba(62, 12, 122, 0.85),                       /* darker extruded underside */
+   413→    0 7px 14px -4px rgba(66, 16, 111, 0.5),
+   414→    0 20px 34px -12px rgba(66, 16, 111, 0.4);              /* realistic contact shadow */
+   415→  transition:
+   416→    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+   417→    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+   418→    filter 200ms cubic-bezier(0.22, 1, 0.36, 1);
+   419→}
+   420→
+   421→/* glossy translucent glass face — curved dome sheen following the pill */
+   422→.ce-hero::after {
+   423→  content: "";
+   424→  position: absolute;
+   425→  inset: 2px;
+   426→  border-radius: 999px;
+   427→  pointer-events: none;
+   428→  background:
+   429→    radial-gradient(130% 150% at 50% -32%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.16) 34%, rgba(255, 255, 255, 0) 56%),
+   430→    linear-gradient(100deg, transparent 22%, rgba(255, 255, 255, 0.12) 44%, transparent 62%);
+   431→}
+   432→
+   433→/* inset inner border ring */
+   434→.ce-hero::before {
+   435→  content: "";
+   436→  position: absolute;
+   437→  inset: 5px;
+   438→  border-radius: 999px;
+   439→  pointer-events: none;
+   440→  box-shadow:
+   441→    inset 0 0 0 1px rgba(255, 255, 255, 0.3),
+   442→    inset 0 1.5px 0 rgba(255, 255, 255, 0.35);
+   443→  z-index: 1;
+   444→}
+   445→
+   446→.ce-hero:hover {
+   447→  filter: brightness(1.05);
+   448→  box-shadow:
+   449→    inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
+   450→    inset 0 3px 9px rgba(255, 255, 255, 0.22),
+   451→    inset 0 -4px 10px rgba(48, 8, 96, 0.45),
+   452→    inset 0 -1px 0 rgba(255, 255, 255, 0.14),
+   453→    0 6px 0 rgba(62, 12, 122, 0.85),
+   454→    0 9px 18px -4px rgba(66, 16, 111, 0.5),
+   455→    0 24px 40px -12px rgba(66, 16, 111, 0.44);
+   456→}
+   457→/* physical depression on press */
+   458→.ce-hero:active {
+   459→  transform: translateY(3px);
+   460→  filter: brightness(0.97);
+   461→  box-shadow:
+   462→    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+   463→    inset 0 4px 12px rgba(40, 4, 88, 0.5),
+   464→    inset 0 -2px 6px rgba(48, 8, 96, 0.4),
+   465→    0 1px 0 rgba(62, 12, 122, 0.9),
+   466→    0 4px 10px -6px rgba(66, 16, 111, 0.55);
+   467→}
+   468→.ce-hero:disabled { opacity: 0.75; cursor: default; transform: none; }
+   469→
+   470→/* raised circular medallion — embossed metallic-gold bolt */
+   471→.ce-hero-medal {
+   472→  position: relative;
+   473→  z-index: 2;
+   474→  display: grid;
+   475→  place-items: center;
+   476→  width: 46px;
+   477→  height: 46px;
+   478→  border-radius: 50%;
+   479→  border: 1px solid rgba(255, 255, 255, 0.3);
+   480→  background:
+   481→    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.5), transparent 44%),
+   482→    radial-gradient(circle at 50% 50%, rgba(242, 197, 117, 0.2), transparent 62%),
+   483→    linear-gradient(180deg, #9E5EF2 0%, #7A2AD8 55%, #5716A4 100%);
+   484→  box-shadow:
+   485→    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+   486→    inset 0 -2.5px 5px rgba(42, 6, 88, 0.55),
+   487→    inset 0 0 9px rgba(242, 197, 117, 0.18),
+   488→    0 3px 8px rgba(42, 6, 88, 0.5),
+   489→    0 1px 2px rgba(20, 2, 44, 0.5);
+   490→}
+   491→.ce-bolt {
+   492→  filter: drop-shadow(0 2px 2.5px rgba(58, 20, 4, 0.6));
+   493→}
+   494→
+   495→/* delicate vertical separator */
+   496→.ce-hero-sep {
+   497→  width: 1px;
+   498→  height: 30px;
+   499→  border-radius: 1px;
+   500→  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+   501→}
+   502→
+   503→.ce-hero-label {
+   504→  position: relative;
+   505→  z-index: 2;
+   506→  text-align: center;
+   507→  font-size: 15.5px;
+   508→  font-weight: 800;
+   509→  line-height: 1;
+   510→  letter-spacing: 0.1em;
+   511→  padding-left: 0.1em;
+   512→  text-transform: uppercase;
+   513→  color: #FFFFFF;
+   514→  text-shadow: 0 2px 4px rgba(48, 8, 96, 0.5);
+   515→}
+   516→
+   517→/* separate raised circular glass control — gold arrow */
+   518→.ce-hero-go {
+   519→  position: relative;
+   520→  z-index: 2;
+   521→  display: grid;
+   522→  place-items: center;
+   523→  width: 42px;
+   524→  height: 42px;
+   525→  border-radius: 50%;
+   526→  border: 1px solid rgba(255, 255, 255, 0.42);
+   527→  background:
+   528→    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.4), transparent 48%),
+   529→    linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.07) 46%, rgba(120, 40, 180, 0.18) 100%);
+   530→  box-shadow:
+   531→    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+   532→    inset 0 -2px 4px rgba(42, 6, 88, 0.32),
+   533→    0 3px 7px rgba(42, 6, 88, 0.42);
+   534→}
+   535→.ce-hero-spin { width: 22px; height: 22px; color: #FFE9BC; }
+   536→
+   537→/* DARK hero — deep plum → electric violet with purple reflections */
+   538→.dark .ce-hero {
+   539→  border-color: rgba(230, 163, 66, 0.4);
+   540→  background:
+   541→    linear-gradient(180deg, #A65CFF 0%, #7732D1 15%, #43196E 48%, #2C1348 78%, #241041 100%);
+   542→  box-shadow:
+   543→    inset 0 1.5px 0 rgba(255, 244, 224, 0.32),
+   544→    inset 0 3px 9px rgba(197, 150, 255, 0.14),
+   545→    inset 0 -4px 10px rgba(5, 2, 12, 0.55),
+   546→    0 5px 0 rgba(22, 10, 40, 0.95),
+   547→    0 7px 14px -4px rgba(5, 2, 12, 0.8),
+   548→    0 22px 38px -12px rgba(5, 2, 12, 0.85),
+   549→    0 0 44px -10px rgba(119, 50, 209, 0.4);
+   550→}
+   551→.dark .ce-hero::after {
+   552→  background:
+   553→    radial-gradient(130% 150% at 50% -32%, rgba(246, 233, 255, 0.34) 0%, rgba(246, 233, 255, 0.1) 34%, rgba(246, 233, 255, 0) 56%),
+   554→    linear-gradient(102deg, transparent 32%, rgba(208, 160, 255, 0.2) 46%, transparent 58%);
+   555→}
+   556→.dark .ce-hero::before {
+   557→  box-shadow:
+   558→    inset 0 0 0 1px rgba(230, 163, 66, 0.24),
+   559→    inset 0 1.5px 0 rgba(255, 244, 224, 0.2);
+   560→}
+   561→.dark .ce-hero-medal {
+   562→  border-color: rgba(230, 163, 66, 0.3);
+   563→  background:
+   564→    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.34), transparent 44%),
+   565→    linear-gradient(180deg, #6F2FD4 0%, #4A1B92 55%, #321266 100%);
+   566→  box-shadow:
+   567→    inset 0 1px 1px rgba(255, 255, 255, 0.34),
+   568→    inset 0 -2.5px 5px rgba(5, 2, 12, 0.6),
+   569→    0 3px 8px rgba(5, 2, 12, 0.7),
+   570→    0 0 14px rgba(119, 50, 209, 0.3);
+   571→}
+   572→.dark .ce-hero-go {
+   573→  border-color: rgba(230, 163, 66, 0.34);
+   574→  background:
+   575→    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.3), transparent 48%),
+   576→    linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(166, 92, 255, 0.1) 46%, rgba(53, 20, 94, 0.3) 100%);
+   577→  box-shadow:
+   578→    inset 0 1px 1px rgba(255, 255, 255, 0.36),
+   579→    inset 0 -2px 4px rgba(5, 2, 12, 0.5),
+   580→    0 3px 7px rgba(5, 2, 12, 0.66);
+   581→}
+   582→.dark .ce-hero:active {
+   583→  box-shadow:
+   584→    inset 0 1.5px 0 rgba(255, 244, 224, 0.2),
+   585→    inset 0 4px 12px rgba(5, 2, 12, 0.6),
+   586→    0 1px 0 rgba(22, 10, 40, 0.95),
+   587→    0 4px 10px -6px rgba(5, 2, 12, 0.8);
+   588→}
+   589→
+   590→/* ---------- 6 · Role cards — Teacher (violet) & Director (gold) ---------- */
+   591→.ce-roles {
+   592→  margin-top: 20px;
+   593→  width: 100%;
+   594→  display: grid;
+   595→  grid-template-columns: 1fr 1fr;
+   596→  gap: 14px;
+   597→}
+   598→
+   599→.ce-role {
+   600→  position: relative;
+   601→  min-height: 172px;
+   602→  display: flex;
+   603→  flex-direction: column;
+   604→  align-items: center;
+   605→  justify-content: center;
+   606→  padding: 20px 14px 18px;
+   607→  border-radius: 26px;
+   608→  font-family: inherit;
+   609→  cursor: pointer;
+   610→  overflow: hidden;
+   611→  transition:
+   612→    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+   613→    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);
+   614→}
+   615→
+   616→/* fine inner border — inset architectural ring */
+   617→.ce-role::after {
+   618→  content: "";
+   619→  position: absolute;
+   620→  inset: 5px;
+   621→  border-radius: 21px;
+   622→  pointer-events: none;
+   623→}
+   624→
+   625→/* TEACHER — lavender-purple translucent glass over soft clay */
+   626→.ce-role--teacher {
+   627→  border: 1px solid rgba(255, 255, 255, 0.9);
+   628→  background:
+   629→    linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(246, 238, 253, 0.64) 46%, rgba(214, 187, 246, 0.44) 100%);
+   630→  box-shadow:
+   631→    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+   632→    inset 0 10px 20px rgba(122, 50, 198, 0.15),
+   633→    inset 0 -1px 0 rgba(170, 117, 245, 0.32),
+   634→    0 10px 26px -10px rgba(112, 36, 201, 0.38),
+   635→    0 2px 5px rgba(112, 36, 201, 0.14);
+   636→}
+   637→.ce-role--teacher::after {
+   638→  box-shadow:
+   639→    inset 0 0 0 1px rgba(170, 117, 245, 0.2),
+   640→    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+   641→}
+   642→/* upper glass reflection sweep */
+   643→.ce-role--teacher::before {
+   644→  content: "";
+   645→  position: absolute;
+   646→  left: 8%;
+   647→  right: 8%;
+   648→  top: 3px;
+   649→  height: 42%;
+   650→  border-radius: 18px 18px 60% 60% / 12px 12px 40% 40%;
+   651→  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+   652→  pointer-events: none;
+   653→}
+   654→
+   655→/* DIRECTOR — warm ivory / peach / champagne / amber glass */
+   656→.ce-role--director {
+   657→  border: 1px solid rgba(255, 255, 255, 0.92);
+   658→  background:
+   659→    linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 245, 231, 0.6) 44%, rgba(255, 228, 196, 0.42) 100%);
+   660→  box-shadow:
+   661→    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+   662→    inset 0 10px 20px rgba(230, 170, 80, 0.18),
+   663→    inset 0 -1px 0 rgba(230, 170, 80, 0.34),
+   664→    0 10px 26px -10px rgba(214, 146, 58, 0.4),
+   665→    0 2px 5px rgba(214, 146, 58, 0.16);
+   666→}
+   667→.ce-role--director::after {
+   668→  box-shadow:
+   669→    inset 0 0 0 1px rgba(230, 170, 80, 0.26),
+   670→    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+   671→}
+   672→.ce-role--director::before {
+   673→  content: "";
+   674→  position: absolute;
+   675→  left: 8%;
+   676→  right: 8%;
+   677→  top: 3px;
+   678→  height: 42%;
+   679→  border-radius: 18px 18px 60% 60% / 12px 12px 40% 40%;
+   680→  background: linear-gradient(180deg, rgba(255, 251, 244, 0.55), rgba(255, 255, 255, 0));
+   681→  pointer-events: none;
+   682→}
+   683→
+   684→.ce-role:active {
+   685→  transform: translateY(2px);
+   686→}
+   687→.ce-role--teacher:active {
+   688→  box-shadow:
+   689→    inset 0 1.5px 0 rgba(255, 255, 255, 0.8),
+   690→    inset 0 12px 24px rgba(122, 50, 198, 0.18),
+   691→    inset 0 -1px 0 rgba(170, 117, 245, 0.28),
+   692→    0 3px 8px -6px rgba(112, 36, 201, 0.4);
+   693→}
+   694→.ce-role--director:active {
+   695→  box-shadow:
+   696→    inset 0 1.5px 0 rgba(255, 255, 255, 0.8),
+   697→    inset 0 12px 24px rgba(230, 170, 80, 0.22),
+   698→    inset 0 -1px 0 rgba(230, 170, 80, 0.34),
+   699→    0 3px 8px -6px rgba(214, 146, 58, 0.42);
+   700→}
+   701→.ce-role:disabled { opacity: 0.72; cursor: default; transform: none; }
+   702→
+   703→/* sculpted art + pedestal */
+   704→.ce-role-art {
+   705→  display: grid;
+   706→  place-items: center;
+   707→  min-height: 62px;
+   708→  filter: drop-shadow(0 4px 7px rgba(66, 16, 111, 0.24));
+   709→}
+   710→.ce-role--director .ce-role-art {
+   711→  filter: drop-shadow(0 4px 7px rgba(150, 96, 24, 0.26));
+   712→}
+   713→.ce-role-pedestal {
+   714→  width: 78px;
+   715→  height: 13px;
+   716→  margin-top: -7px;
+   717→  border-radius: 50%;
+   718→  background:
+   719→    radial-gradient(closest-side at 50% 26%, rgba(255, 255, 255, 0.96), rgba(217, 194, 245, 0.42) 66%, rgba(217, 194, 245, 0) 100%);
+   720→  box-shadow:
+   721→    inset 0 -3px 5px rgba(112, 36, 201, 0.2),
+   722→    inset 0 1.5px 2px rgba(255, 255, 255, 0.9),
+   723→    0 4px 8px -2px rgba(88, 24, 160, 0.32);
+   724→}
+   725→.ce-role--director .ce-role-pedestal {
+   726→  background:
+   727→    radial-gradient(closest-side at 50% 26%, rgba(255, 252, 246, 0.96), rgba(242, 197, 117, 0.4) 66%, rgba(242, 197, 117, 0) 100%);
+   728→  box-shadow:
+   729→    inset 0 -3px 5px rgba(214, 146, 58, 0.22),
+   730→    inset 0 1.5px 2px rgba(255, 255, 255, 0.9),
+   731→    0 4px 8px -2px rgba(190, 126, 40, 0.3);
+   732→}
+   733→.ce-role-label {
+   734→  margin-top: 11px;
+   735→  font-size: 12.5px;
+   736→  font-weight: 800;
+   737→  line-height: 1;
+   738→  letter-spacing: 0.17em;
+   739→  padding-left: 0.17em;
+   740→  text-transform: uppercase;
+   741→  color: var(--ce-violet-deep);
+   742→}
+   743→.ce-role--director .ce-role-label {
+   744→  color: #3A1B4E;
+   745→}
+   746→
+   747→/* DARK role cards — plum glass / smoked-brown glass with champagne edges */
+   748→.dark .ce-role--teacher {
+   749→  border-color: rgba(166, 92, 255, 0.38);
+   750→  background:
+   751→    linear-gradient(180deg, rgba(66, 36, 116, 0.66) 0%, rgba(34, 24, 56, 0.8) 60%, rgba(26, 18, 44, 0.88) 100%);
+   752→  box-shadow:
+   753→    inset 0 1.5px 0 rgba(210, 180, 255, 0.22),
+   754→    inset 0 12px 22px rgba(5, 2, 12, 0.5),
+   755→    inset 0 -1px 0 rgba(166, 92, 255, 0.3),
+   756→    0 12px 28px -10px rgba(5, 2, 12, 0.85),
+   757→    0 0 26px -8px rgba(119, 50, 209, 0.24);
+   758→}
+   759→.dark .ce-role--teacher::after {
+   760→  box-shadow:
+   761→    inset 0 0 0 1px rgba(166, 92, 255, 0.22),
+   762→    inset 0 1px 0 rgba(233, 221, 255, 0.14);
+   763→}
+   764→.dark .ce-role--teacher::before {
+   765→  background: linear-gradient(180deg, rgba(208, 178, 255, 0.13), rgba(208, 178, 255, 0));
+   766→}
+   767→/* the purple cap must glow slightly against the plum glass, never sink into it */
+   768→.dark .ce-cap { filter: brightness(1.26) saturate(1.12) drop-shadow(0 5px 8px rgba(5, 2, 12, 0.7)) drop-shadow(0 0 10px rgba(166, 92, 255, 0.24)); }
+   769→.dark .ce-role--director {
+   770→  border-color: rgba(230, 163, 66, 0.28);
+   771→  background:
+   772→    linear-gradient(180deg, rgba(52, 36, 22, 0.62) 0%, rgba(26, 20, 14, 0.8) 60%, rgba(20, 15, 10, 0.88) 100%);
+   773→  box-shadow:
+   774→    inset 0 1.5px 0 rgba(242, 197, 117, 0.2),
+   775→    inset 0 12px 22px rgba(5, 2, 12, 0.55),
+   776→    inset 0 -1px 0 rgba(230, 163, 66, 0.3),
+   777→    0 12px 28px -10px rgba(5, 2, 12, 0.85),
+   778→    0 0 20px -8px rgba(230, 163, 66, 0.14);
+   779→}
+   780→.dark .ce-role--director::after {
+   781→  box-shadow:
+   782→    inset 0 0 0 1px rgba(230, 163, 66, 0.18),
+   783→    inset 0 1px 0 rgba(245, 233, 255, 0.1);
+   784→}
+   785→.dark .ce-role--director::before {
+   786→  background: linear-gradient(180deg, rgba(242, 197, 117, 0.1), rgba(242, 197, 117, 0));
+   787→}
+   788→.dark .ce-role-art {
+   789→  filter: drop-shadow(0 5px 8px rgba(5, 2, 12, 0.7));
+   790→}
+   791→.dark .ce-role--director .ce-role-art {
+   792→  filter: drop-shadow(0 5px 8px rgba(5, 2, 12, 0.7)) drop-shadow(0 0 12px rgba(230, 163, 66, 0.2));
+   793→}
+   794→.dark .ce-role-pedestal {
+   795→  background:
+   796→    radial-gradient(closest-side at 50% 26%, rgba(120, 88, 172, 0.34), rgba(53, 20, 94, 0.3) 62%, rgba(53, 20, 94, 0) 100%);
+   797→  box-shadow:
+   798→    inset 0 -3px 5px rgba(5, 2, 12, 0.5),
+   799→    inset 0 1.5px 2px rgba(210, 180, 255, 0.16),
+   800→    0 4px 9px -2px rgba(5, 2, 12, 0.6);
+   801→}
+   802→.dark .ce-role--director .ce-role-pedestal {
+   803→  background:
+   804→    radial-gradient(closest-side at 50% 26%, rgba(160, 118, 56, 0.32), rgba(64, 44, 20, 0.3) 62%, rgba(64, 44, 20, 0) 100%);
+   805→  box-shadow:
+   806→    inset 0 -3px 5px rgba(5, 2, 12, 0.5),
+   807→    inset 0 1.5px 2px rgba(242, 197, 117, 0.16),
+   808→    0 4px 9px -2px rgba(5, 2, 12, 0.6);
+   809→}
+   810→.dark .ce-role-label { color: var(--ce-ink); }
+   811→.dark .ce-role--director .ce-role-label { color: #F5E9FF; }
+   812→
+   813→/* ---------- 7 · Class Timetable — restrained premium glass pill ---------- */
+   814→.ce-tt {
+   815→  margin-top: 18px;
+   816→  width: fit-content;
+   817→  min-width: min(66vw, 262px);
+   818→  max-width: 84vw;
+   819→  height: 54px;
+   820→  display: grid;
+   821→  grid-template-columns: auto 1fr auto;
+   822→  align-items: center;
+   823→  gap: 11px;
+   824→  padding: 0 10px 0 11px;
+   825→  border-radius: 999px;
+   826→  border: 1px solid rgba(242, 197, 117, 0.55);
+   827→  font-family: inherit;
+   828→  cursor: pointer;
+   829→  color: var(--ce-plum-ink);
+   830→  background:
+   831→    linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(250, 241, 245, 0.58) 52%, rgba(238, 225, 248, 0.52) 100%);
+   832→  box-shadow:
+   833→    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+   834→    inset 0 8px 14px rgba(112, 36, 201, 0.1),
+   835→    inset 0 -1px 0 rgba(170, 117, 245, 0.22),
+   836→    0 8px 20px -10px rgba(112, 36, 201, 0.34),
+   837→    0 2px 4px rgba(112, 36, 201, 0.12);
+   838→  transition:
+   839→    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+   840→    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);
+   841→}
+   842→.ce-tt:active {
+   843→  transform: translateY(2px);
+   844→  box-shadow:
+   845→    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+   846→    inset 0 10px 18px rgba(112, 36, 201, 0.14),
+   847→    inset 0 -1px 0 rgba(170, 117, 245, 0.22),
+   848→    0 3px 8px -6px rgba(112, 36, 201, 0.36);
+   849→}
+   850→
+   851→/* raised calendar tile */
+   852→.ce-tt-tile {
+   853→  display: grid;
+   854→  place-items: center;
+   855→  width: 36px;
+   856→  height: 36px;
+   857→  border-radius: 13px;
+   858→  border: 1px solid rgba(255, 255, 255, 0.8);
+   859→  background:
+   860→    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.6), transparent 46%),
+   861→    linear-gradient(180deg, #E9DBFB 0%, #D9C2F5 100%);
+   862→  box-shadow:
+   863→    inset 0 1px 1px rgba(255, 255, 255, 0.8),
+   864→    inset 0 -2px 4px rgba(112, 36, 201, 0.24),
+   865→    0 3px 6px rgba(112, 36, 201, 0.24);
+   866→}
+   867→.ce-tt-label {
+   868→  text-align: center;
+   869→  white-space: nowrap;
+   870→  font-size: 12.5px;
+   871→  font-weight: 800;
+   872→  line-height: 1;
+   873→  letter-spacing: 0.1em;
+   874→  padding-left: 0.1em;
+   875→  text-transform: uppercase;
+   876→  color: #4A1F84;
+   877→}
+   878→/* small raised arrow control */
+   879→.ce-tt-go {
+   880→  display: grid;
+   881→  place-items: center;
+   882→  width: 32px;
+   883→  height: 32px;
+   884→  border-radius: 50%;
+   885→  border: 1px solid rgba(242, 197, 117, 0.6);
+   886→  background:
+   887→    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.55), transparent 48%),
+   888→    linear-gradient(180deg, #FFE7BC 0%, #F2C575 55%, #E6AA50 100%);
+   889→  box-shadow:
+   890→    inset 0 1px 1px rgba(255, 255, 255, 0.7),
+   891→    inset 0 -2px 4px rgba(150, 96, 24, 0.3),
+   892→    0 3px 6px rgba(150, 96, 24, 0.28);
+   893→}
+   894→
+   895→/* DARK timetable — smoked charcoal, purple and gold */
+   896→.dark .ce-tt {
+   897→  border-color: rgba(230, 163, 66, 0.36);
+   898→  color: var(--ce-ink);
+   899→  background:
+   900→    linear-gradient(180deg, rgba(40, 28, 66, 0.66) 0%, rgba(26, 18, 42, 0.8) 56%, rgba(20, 14, 34, 0.86) 100%);
+   901→  box-shadow:
+   902→    inset 0 1.5px 0 rgba(233, 221, 255, 0.14),
+   903→    inset 0 8px 14px rgba(5, 2, 12, 0.45),
+   904→    inset 0 -1px 0 rgba(166, 92, 255, 0.2),
+   905→    0 10px 22px -10px rgba(5, 2, 12, 0.8),
+   906→    0 0 20px -8px rgba(119, 50, 209, 0.16);
+   907→}
+   908→.dark .ce-tt:active {
+   909→  box-shadow:
+   910→    inset 0 1.5px 0 rgba(233, 221, 255, 0.1),
+   911→    inset 0 10px 18px rgba(5, 2, 12, 0.55),
+   912→    0 3px 8px -6px rgba(5, 2, 12, 0.8);
+   913→}
+   914→.dark .ce-tt-tile {
+   915→  border-color: rgba(166, 92, 255, 0.3);
+   916→  background:
+   917→    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.16), transparent 46%),
+   918→    linear-gradient(180deg, #3B2168 0%, #2A1748 100%);
+   919→  box-shadow:
+   920→    inset 0 1px 1px rgba(233, 221, 255, 0.2),
+   921→    inset 0 -2px 4px rgba(5, 2, 12, 0.5),
+   922→    0 3px 6px rgba(5, 2, 12, 0.55);
+   923→}
+   924→.dark .ce-tt-label { color: #E9DEFF; }
+   925→.dark .ce-tt-go {
+   926→  border-color: rgba(255, 226, 178, 0.4);
+   927→  background:
+   928→    radial-gradient(circle at 32% 26%, rgba(255, 246, 226, 0.5), transparent 48%),
+   929→    linear-gradient(180deg, #F2C575 0%, #E6A342 55%, #B87E2A 100%);
+   930→  box-shadow:
+   931→    inset 0 1px 1px rgba(255, 246, 226, 0.6),
+   932→    inset 0 -2px 4px rgba(70, 44, 8, 0.5),
+   933→    0 3px 6px rgba(5, 2, 12, 0.55);
+   934→}
+   935→
+   936→/* ---------- 8 · Micro-caption footer ---------- */
+   937→.ce-foot {
+   938→  margin-top: 22px;
+   939→  display: grid;
+   940→  grid-template-columns: auto auto auto;
+   941→  justify-content: center;
+   942→  align-items: center;
+   943→  column-gap: 12px;
+   944→}
+   945→.ce-foot-line {
+   946→  width: 28px;
+   947→  height: 1px;
+   948→}
+   949→.ce-foot-line:first-child { background: linear-gradient(90deg, transparent, var(--ce-gold-line)); }
+   950→.ce-foot-line:nth-child(3) { background: linear-gradient(90deg, var(--ce-gold-line), transparent); }
+   951→.ce-foot-text {
+   952→  font-size: 10px;
+   953→  font-weight: 700;
+   954→  letter-spacing: 0.3em;
+   955→  padding-left: 0.3em;
+   956→  text-transform: uppercase;
+   957→  color: var(--ce-ink-2);
+   958→  white-space: nowrap;
+   959→}
+   960→/* tiny champagne diamond beneath */
+   961→.ce-foot-diamond {
+   962→  grid-column: 1 / -1;
+   963→  justify-self: center;
+   964→  margin-top: 9px;
+   965→  width: 5.5px;
+   966→  height: 5.5px;
+   967→  transform: rotate(45deg);
+   968→  border-radius: 1px;
+   969→  background: linear-gradient(135deg, #F7D78E 0%, #E6AA50 55%, #C08429 100%);
+   970→  box-shadow:
+   971→    inset 0 0.5px 0.5px rgba(255, 247, 226, 0.9),
+   972→    0 1px 2.5px rgba(150, 96, 24, 0.45);
+   973→}
+   974→.dark .ce-foot-text { color: #A18FC7; }
+   975→.dark .ce-foot-diamond {
+   976→  background: linear-gradient(135deg, #F2C575 0%, #E6A342 55%, #9A6A20 100%);
+   977→  box-shadow:
+   978→    inset 0 0.5px 0.5px rgba(255, 240, 210, 0.8),
+   979→    0 1px 2.5px rgba(5, 2, 12, 0.6);
+   980→}
+   981→
+   982→/* ---------- 9 · Sheets (code sign-in + timetable) ---------- */
+   983→.ce-veil {
+   984→  position: absolute;
+   985→  inset: 0;
+   986→  background: rgba(26, 8, 54, 0.5);
+   987→  animation: ce-fade 240ms ease both;
+   988→}
+   989→.dark .ce-veil { background: rgba(4, 1, 10, 0.66); }
+   990→
+   991→.ce-sheet {
+   992→  animation: ce-sheet 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+   993→  border-radius: 28px 28px 0 0;
+   994→  padding: 24px 22px max(22px, env(safe-area-inset-bottom));
+   995→  max-height: 88dvh;
+   996→  overflow-y: auto;
+   997→  color: var(--ce-ink);
+   998→  background:
+   999→    linear-gradient(180deg, #FFFFFF 0%, #FBF6FE 100%);
+  1000→  border: 1px solid rgba(255, 255, 255, 0.95);
+  1001→  border-bottom: none;
+  1002→  box-shadow:
+  1003→    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+  1004→    inset 0 -12px 24px rgba(217, 194, 245, 0.22),
+  1005→    0 -14px 44px rgba(66, 16, 111, 0.3);
+  1006→}
+  1007→.dark .ce-sheet {
+  1008→  color: var(--ce-ink);
+  1009→  background: linear-gradient(180deg, #1B1430 0%, #131021 100%);
+  1010→  border-color: rgba(166, 92, 255, 0.2);
+  1011→  box-shadow:
+  1012→    inset 0 1.5px 0 rgba(233, 221, 255, 0.12),
+  1013→    inset 0 -12px 24px rgba(9, 8, 17, 0.6),
+  1014→    0 -14px 44px rgba(4, 1, 10, 0.8);
+  1015→}
+  1016→@media (min-width: 640px) {
+  1017→  .ce-sheet { border-radius: 28px; border-bottom: 1px solid rgba(255, 255, 255, 0.95); }
+  1018→  .dark .ce-sheet { border-bottom-color: rgba(166, 92, 255, 0.2); }
+  1019→}
+  1020→
+  1021→.ce-sheet-x {
+  1022→  position: absolute;
+  1023→  top: 14px;
+  1024→  right: 14px;
+  1025→  z-index: 2;
+  1026→  display: grid;
+  1027→  place-items: center;
+  1028→  width: 34px;
+  1029→  height: 34px;
+  1030→  border-radius: 12px;
+  1031→  color: var(--ce-ink-2);
+  1032→  border: 1px solid transparent;
+  1033→  background: transparent;
+  1034→  transition: background 160ms ease, border-color 160ms ease;
+  1035→}
+  1036→.ce-sheet-x:hover {
+  1037→  background: rgba(170, 117, 245, 0.12);
+  1038→  border-color: rgba(170, 117, 245, 0.24);
+  1039→}
+  1040→.dark .ce-sheet-x:hover { background: rgba(166, 92, 255, 0.14); }
+  1041→
+  1042→.ce-sheet-head { text-align: center; margin-top: 4px; }
+  1043→.ce-sheet-gem {
+  1044→  margin: 0 auto;
+  1045→  display: grid;
+  1046→  place-items: center;
+  1047→  width: 46px;
+  1048→  height: 46px;
+  1049→  border-radius: 15px;
+  1050→  border: 1px solid rgba(255, 255, 255, 0.55);
+  1051→  background:
+  1052→    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.55), transparent 46%),
+  1053→    linear-gradient(180deg, #9E5EF2 0%, #7A2AD8 55%, #5716A4 100%);
+  1054→  box-shadow:
+  1055→    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+  1056→    inset 0 -2.5px 5px rgba(42, 6, 88, 0.5),
+  1057→    0 5px 12px rgba(112, 36, 201, 0.4);
+  1058→}
+  1059→.dark .ce-sheet-gem {
+  1060→  border-color: rgba(230, 163, 66, 0.3);
+  1061→  background:
+  1062→    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.3), transparent 46%),
+  1063→    linear-gradient(180deg, #6F2FD4 0%, #4A1B92 55%, #321266 100%);
+  1064→  box-shadow:
+  1065→    inset 0 1px 1px rgba(255, 255, 255, 0.3),
+  1066→    inset 0 -2.5px 5px rgba(5, 2, 12, 0.55),
+  1067→    0 5px 12px rgba(5, 2, 12, 0.6);
+  1068→}
+  1069→.ce-sheet-title {
+  1070→  margin-top: 13px;
+  1071→  font-family: var(--font-fraunces), Georgia, serif;
+  1072→  font-size: 21px;
+  1073→  font-weight: 700;
+  1074→  letter-spacing: 0.02em;
+  1075→  color: var(--ce-ink);
+  1076→}
+  1077→.ce-sheet-sub {
+  1078→  margin-top: 5px;
+  1079→  font-size: 12.5px;
+  1080→  color: var(--ce-ink-2);
+  1081→}
+  1082→
+  1083→.ce-sheet-tabs {
+  1084→  margin-top: 18px;
+  1085→  display: grid;
+  1086→  grid-template-columns: 1fr 1fr;
+  1087→  gap: 4px;
+  1088→  padding: 4px;
+  1089→  border-radius: 16px;
+  1090→  background: rgba(217, 194, 245, 0.32);
+  1091→  border: 1px solid rgba(170, 117, 245, 0.18);
+  1092→  box-shadow: inset 0 2px 4px rgba(112, 36, 201, 0.1);
+  1093→}
+  1094→.dark .ce-sheet-tabs {
+  1095→  background: rgba(30, 21, 48, 0.8);
+  1096→  border-color: rgba(166, 92, 255, 0.16);
+  1097→  box-shadow: inset 0 2px 4px rgba(5, 2, 12, 0.5);
+  1098→}
+  1099→.ce-tab {
+  1100→  height: 38px;
+  1101→  border-radius: 12px;
+  1102→  font-size: 11px;
+  1103→  font-weight: 800;
+  1104→  letter-spacing: 0.1em;
+  1105→  text-transform: uppercase;
+  1106→  color: var(--ce-ink-2);
+  1107→  background: transparent;
+  1108→  border: none;
+  1109→  transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+  1110→}
+  1111→.ce-tab--on {
+  1112→  color: #FFFFFF;
+  1113→  background: linear-gradient(180deg, #8E4AE8 0%, #7024C9 60%, #5B18B0 100%);
+  1114→  box-shadow:
+  1115→    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+  1116→    0 3px 8px -3px rgba(112, 36, 201, 0.55);
+  1117→}
+  1118→
+  1119→.ce-sheet-form { margin-top: 16px; display: flex; flex-direction: column; gap: 11px; }
+  1120→.ce-input {
+  1121→  width: 100%;
+  1122→  height: 50px;
+  1123→  padding: 0 16px;
+  1124→  border-radius: 15px;
+  1125→  font-size: 15px;
+  1126→  font-family: inherit;
+  1127→  color: var(--ce-ink);
+  1128→  background: rgba(255, 255, 255, 0.85);
+  1129→  border: 1px solid rgba(170, 117, 245, 0.28);
+  1130→  box-shadow:
+  1131→    inset 0 2px 5px rgba(112, 36, 201, 0.09),
+  1132→    inset 0 1.5px 0 rgba(255, 255, 255, 0.9);
+  1133→  transition: border-color 160ms ease, box-shadow 160ms ease;
+  1134→}
+  1135→.ce-input::placeholder { color: var(--ce-ink-3); }
+  1136→.ce-input:focus {
+  1137→  outline: none;
+  1138→  border-color: rgba(112, 36, 201, 0.6);
+  1139→  box-shadow:
+  1140→    inset 0 2px 5px rgba(112, 36, 201, 0.09),
+  1141→    0 0 0 3.5px rgba(170, 117, 245, 0.22);
+  1142→}
+  1143→.ce-input--code {
+  1144→  font-family: var(--font-sora), ui-monospace, monospace;
+  1145→  letter-spacing: 0.22em;
+  1146→  font-weight: 600;
+  1147→}
+  1148→.dark .ce-input {
+  1149→  background: rgba(18, 14, 30, 0.85);
+  1150→  border-color: rgba(166, 92, 255, 0.26);
+  1151→  color: var(--ce-ink);
+  1152→  box-shadow:
+  1153→    inset 0 2px 5px rgba(5, 2, 12, 0.5),
+  1154→    inset 0 1.5px 0 rgba(233, 221, 255, 0.08);
+  1155→}
+  1156→.dark .ce-input::placeholder { color: #8B7AB5; }
+  1157→.dark .ce-input:focus {
+  1158→  border-color: rgba(166, 92, 255, 0.6);
+  1159→  box-shadow:
+  1160→    inset 0 2px 5px rgba(5, 2, 12, 0.5),
+  1161→    0 0 0 3.5px rgba(166, 92, 255, 0.2);
+  1162→}
+  1163→
+  1164→.ce-error {
+  1165→  border-radius: 13px;
+  1166→  padding: 10px 14px;
+  1167→  font-size: 12px;
+  1168→  font-weight: 700;
+  1169→  color: #9D1B3F;
+  1170→  background: rgba(225, 88, 124, 0.1);
+  1171→  border: 1px solid rgba(190, 24, 66, 0.22);
+  1172→}
+  1173→.dark .ce-error {
+  1174→  color: #FDA4AF;
+  1175→  background: rgba(190, 24, 66, 0.16);
+  1176→  border-color: rgba(190, 24, 66, 0.34);
+  1177→}
+  1178→
+  1179→.ce-sheet-go {
+  1180→  margin-top: 4px;
+  1181→  height: 52px;
+  1182→  display: inline-flex;
+  1183→  align-items: center;
+  1184→  justify-content: center;
+  1185→  gap: 8px;
+  1186→  border-radius: 17px;
+  1187→  border: 1px solid rgba(255, 255, 255, 0.4);
+  1188→  font-family: inherit;
+  1189→  font-size: 14px;
+  1190→  font-weight: 800;
+  1191→  letter-spacing: 0.14em;
+  1192→  text-transform: uppercase;
+  1193→  color: #FFFFFF;
+  1194→  cursor: pointer;
+  1195→  background: linear-gradient(180deg, #C79BF5 0%, #A663F0 22%, #7C2DE0 56%, #631DC2 100%);
+  1196→  box-shadow:
+  1197→    inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
+  1198→    inset 0 3px 8px rgba(255, 255, 255, 0.16),
+  1199→    inset 0 -4px 9px rgba(48, 8, 96, 0.4),
+  1200→    0 4px 0 rgba(62, 12, 122, 0.85),
+  1201→    0 12px 22px -8px rgba(66, 16, 111, 0.5);
+  1202→  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  1203→}
+  1204→.ce-sheet-go:active {
+  1205→  transform: translateY(2px);
+  1206→  box-shadow:
+  1207→    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+  1208→    inset 0 4px 10px rgba(40, 4, 88, 0.45),
+  1209→    0 1px 0 rgba(62, 12, 122, 0.9),
+  1210→    0 4px 10px -6px rgba(66, 16, 111, 0.5);
+  1211→}
+  1212→.ce-sheet-go:disabled { opacity: 0.7; cursor: default; }
+  1213→.dark .ce-sheet-go {
+  1214→  background: linear-gradient(180deg, #A65CFF 0%, #7732D1 18%, #43196E 52%, #2C1348 100%);
+  1215→  border-color: rgba(230, 163, 66, 0.32);
+  1216→  box-shadow:
+  1217→    inset 0 1.5px 0 rgba(255, 244, 224, 0.28),
+  1218→    inset 0 3px 8px rgba(197, 150, 255, 0.12),
+  1219→    inset 0 -4px 9px rgba(5, 2, 12, 0.5),
+  1220→    0 4px 0 rgba(22, 10, 40, 0.95),
+  1221→    0 12px 22px -8px rgba(5, 2, 12, 0.8);
+  1222→}
+  1223→
+  1224→.ce-tt-body { margin-top: 16px; }
+  1225→/* re-voice the shared timetable browser inside the login sheet */
+  1226→.comboni-entry .op-acc-teal {
+  1227→  --acc: #7732D1;
+  1228→  --acc-2: #C4B5FD;
+  1229→  --acc-deep: #7024C9;
+  1230→  --acc-soft: rgba(112, 36, 201, 0.08);
+  1231→}
+  1232→.dark .comboni-entry .op-acc-teal { --acc-deep: #B8A0F0; }
+  1233→
+  1234→/* ---------- 10 · Keyboard focus ---------- */
+  1235→.comboni-entry :is(.ce-hero, .ce-role, .ce-tt, .ce-tab, .ce-sheet-x):focus-visible {
+  1236→  outline: 2px solid var(--ce-focus);
+  1237→  outline-offset: 3px;
+  1238→}
+  1239→.comboni-entry .ce-input:focus-visible { outline: none; }
+  1240→
+  1241→/* ---------- 11 · One-shot entrance (no loops) ---------- */
+  1242→.ce-rise { animation: ce-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  1243→.ce-rise-1 { animation-delay: 30ms; }
+  1244→.ce-rise-2 { animation-delay: 70ms; }
+  1245→.ce-rise-3 { animation-delay: 110ms; }
+  1246→.ce-rise-4 { animation-delay: 160ms; }
+  1247→.ce-rise-5 { animation-delay: 210ms; }
+  1248→.ce-rise-6 { animation-delay: 260ms; }
+  1249→.ce-rise-7 { animation-delay: 300ms; }
+  1250→@keyframes ce-rise {
+  1251→  from { opacity: 0; transform: translateY(10px); }
+  1252→  to { opacity: 1; transform: translateY(0); }
+  1253→}
+  1254→@keyframes ce-fade {
+  1255→  from { opacity: 0; }
+  1256→  to { opacity: 1; }
+  1257→}
+  1258→@keyframes ce-sheet {
+  1259→  from { opacity: 0; transform: translateY(46px); }
+  1260→  to { opacity: 1; transform: translateY(0); }
+  1261→}
+  1262→
+  1263→/* ---------- 12 · Responsive refinements ---------- */
+  1264→/* short Android viewports (≤ 760px tall): tighten the rhythm */
+  1265→@media (max-height: 760px) {
+  1266→  .ce-column { padding-top: max(env(safe-area-inset-top), 18px); padding-bottom: max(env(safe-area-inset-bottom), 24px); }
+  1267→  .ce-eyebrow { margin-bottom: 10px; }
+  1268→  .ce-wordmark { margin-top: 11px; }
+  1269→  .ce-subtitle-row { margin-top: 10px; }
+  1270→  .ce-hero { margin-top: 22px; height: 68px; }
+  1271→  .ce-roles { margin-top: 15px; }
+  1272→  .ce-role { min-height: 158px; }
+  1273→  .ce-tt { margin-top: 14px; height: 50px; }
+  1274→  .ce-foot { margin-top: 16px; }
+  1275→}
+  1276→
+  1277→/* narrow phones (≤ 379px) */
+  1278→@media (max-width: 379px) {
+  1279→  .ce-column { padding-inline: 18px; }
+  1280→  .ce-roles { gap: 12px; }
+  1281→  .ce-hero { gap: 10px; padding: 0 13px 0 11px; }
+  1282→  .ce-hero-medal { width: 42px; height: 42px; }
+  1283→  .ce-hero-go { width: 38px; height: 38px; }
+  1284→  .ce-hero-label { font-size: 14.5px; }
+  1285→  .ce-tt { min-width: min(64vw, 252px); }
+  1286→}
+  1287→
+  1288→/* ---------- 13 · Reduced motion ---------- */
+  1289→@media (prefers-reduced-motion: reduce) {
+  1290→  .comboni-entry :is(.ce-hero, .ce-role, .ce-tt, .ce-sheet-go) {
+  1291→    transition: none;
+  1292→  }
+  1293→  .comboni-entry :is(.ce-hero, .ce-role, .ce-tt):active {
+  1294→    transform: none;
+  1295→  }
+  1296→  .ce-rise, .ce-veil, .ce-sheet { animation: none; opacity: 1; }
+  1297→  .comboni-entry .animate-spin { animation-duration: 1.4s; }
+  1298→}
+  1299→
+  1300→/* full-width wrapper for the hero rise group */
+  1301→.ce-stretch { width: 100%; }
+  1302→

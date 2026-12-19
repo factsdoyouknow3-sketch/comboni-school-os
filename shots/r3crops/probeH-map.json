@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1. **Band 1 (0–20%):** \"DIGITAL CAMPUS\" title (~13–16%); top of school crest/shield emblem begins at very bottom (~17–20%); decorative purple sphere right (~10%), small gold sphere left (~16%), lavender gradient background blobs.\n2. **Band 2 (20–40%):** School crest/badge with laurel wreath and \"COUNTRY\" text (~20–27%); large purple \"COMBONI\" wordmark (~30–36%); \"SCHOOL OS\" subtitle (~37–39%).\n3. **Band 3 (40–60%):** Pill-shaped purple \"STUDENT ACCESS\" button with gold lightning-bolt medal/icon on left and round chevron button on right (~44–54%); top edges of the two role cards begin at bottom (~57–60%), showing a purple graduation-cap tile (left) and a gold crown tile (right).\n4. **Band 4 (60–80%):** Two role cards fully visible — left card with graduation cap labeled \"TEACHER\" (~60–72%), right card with crown labeled \"DIRECTOR\" (~60–72%); top of \"CLASS TIMETABLE\" pill/tile appears at very bottom (~77–80%), with purple calendar icon and gold circle button partially visible.\n5. **Band 5 (80–100%):** Completion of \"CLASS TIMETABLE\" tile with calendar icon and gold chevron button (~80–84%); small purple sphere (~87%); wavy lavender/tan decorative bands (~85–100%); footer text \"EST. 1991 · HAWASSA\" (~91–94%).\n\n**Note:** A credential sheet with input fields (email/password inputs, login button) does **not** appear in any of the five bands — this screenshot only shows the role-selection screen up to the footer.",
+        "reasoning_content": "Note: band 3 says medal + round button on STUDENT ACCESS row; band 4 has cards labeled TEACHER (grad cap) and DIRECTOR (crown). Credential sheet with input fields not actually visible—say not present.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797667368,
+  "id": "202612191602397b17f56daaa5469b",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612191602397b17f56daaa5469b",
+  "usage": {
+    "completion_tokens": 448,
+    "completion_tokens_details": {
+      "reasoning_tokens": 49
+    },
+    "prompt_tokens": 673,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 1121
+  }
+}

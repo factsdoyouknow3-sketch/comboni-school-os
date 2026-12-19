@@ -1,7 +1,7 @@
 var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/api/teacher-ai/chat/route.js")
 R.c("server/chunks/[root-of-the-server]__0fqajin1_q0no._.js")
 R.c("server/chunks/_16iinvjass4d1._.js")
-R.c("server/chunks/[root-of-the-server]__1e0d2s91lxo_o._.js")
+R.c("server/chunks/[root-of-the-server]__0kf-6av9-5emc._.js")
 R.c("server/chunks/[root-of-the-server]__189cpoqm8jved._.js")
 R.c("server/chunks/_1ovbm-78a2nqb._.js")
 R.c("server/chunks/[root-of-the-server]__03a35k34lomm6._.js")
