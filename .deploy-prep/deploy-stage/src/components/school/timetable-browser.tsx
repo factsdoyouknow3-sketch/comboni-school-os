@@ -228,21 +228,24 @@ export function TimetableBrowser({ preselectedSection }: { preselectedSection?: 
                               </span>
                             )}
                           </div>
-                          <div className="flex items-center gap-3 mt-1">
+                          {/* meta — time and teacher stack on two lines so names always fit */}
+                          <div className="flex flex-col gap-1 mt-1.5 min-w-0">
                             <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
-                              <Clock className="h-3 w-3" />
-                              <span className="op-num tabular-nums">{fmt(l.startMinutes)} – {fmt(l.endMinutes)}</span>
+                              <Clock className="h-3 w-3 shrink-0" />
+                              <span className="op-num tabular-nums whitespace-nowrap">{fmt(l.startMinutes)} – {fmt(l.endMinutes)}</span>
                             </span>
                             {l.teacher && (
-                              <span className="inline-flex items-center gap-1 text-[11px] truncate text-muted-foreground">
-                                <User className="h-3 w-3" /> {l.teacher.title} {l.teacher.fullName.split(" ").slice(-1)}
+                              <span className="inline-flex items-center gap-1 min-w-0 text-[11px] text-muted-foreground">
+                                <User className="h-3 w-3 shrink-0" />
+                                <span className="truncate">{l.teacher.title} {l.teacher.fullName.split(" ").slice(-1)}</span>
                               </span>
                             )}
                           </div>
                         </div>
                         {l.room && (
-                          <span className="op-chip rounded-xl py-1.5 px-2.5 text-[10px] font-bold shrink-0">
-                            <DoorOpen className="h-3 w-3" />{l.room}
+                          <span className="op-chip rounded-xl py-1.5 px-2.5 text-[10px] font-bold shrink-0 min-w-0 max-w-[112px] overflow-hidden">
+                            <DoorOpen className="h-3 w-3 shrink-0" />
+                            <span className="truncate">{l.room}</span>
                           </span>
                         )}
                       </motion.div>
