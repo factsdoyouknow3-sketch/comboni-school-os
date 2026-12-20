@@ -1,18 +1,20 @@
 "use client";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   motion, AnimatePresence, useReducedMotion,
 } from "framer-motion";
 import {
   CalendarClock, BookOpen, Newspaper, PenSquare, ClipboardCheck, BookUser, FileQuestion,
   UserPlus, Landmark, Activity, Flag, ScrollText, CalendarCheck, ChartSpline, Grid3x3,
-  Settings, LogOut, Bell, ChevronRight, X,
+  Settings, LogOut, Bell, CheckCheck, ChevronRight, X,
 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNav, api, type Module, type NavParams } from "@/lib/store";
 import { CrestMark, InitialsAvatar } from "@/components/school/atoms";
 import { ChatScreen } from "@/components/screens/chat";
-import { NotificationsScreen } from "@/components/screens/notifications";
+import { NotificationsSheetBody } from "@/components/screens/notifications";
+import { useToast } from "@/hooks/use-toast";
 import type { SessionUser } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
@@ -498,12 +500,23 @@ export function ManageHub() {
    ============================================================ */
 export function InboxScreen() {
   const params = useNav((s) => s.params);
+  const { toast } = useToast();
+  const qc = useQueryClient();
 
   const { data: boot } = useQuery<{ unreadNotifications: number }>({
     queryKey: ["bootstrap"],
     queryFn: () => api<{ unreadNotifications: number }>("/api/bootstrap"),
   });
   const unread = boot?.unreadNotifications ?? 0;
+
+  const markAllRead = useMutation<{ success: boolean }, Error>({
+    mutationFn: () => api<{ success: boolean }>("/api/notifications", { method: "POST", body: JSON.stringify({ all: true }) }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["notifications"] });
+      qc.invalidateQueries({ queryKey: ["bootstrap"] });
+      toast({ title: "All caught up", description: "Everything is marked read." });
+    },
+  });
 
   /* sheet-open state is derived, never set in an effect: the topbar bell
      arrives as { focus: "notifications" } — every navigate() mints a fresh
@@ -529,6 +542,14 @@ export function InboxScreen() {
     return () => window.removeEventListener("keydown", onKey);
   }, [sheet]);
 
+  /* the sheet portals to <body>: the app shell's animated <main> keeps a
+     transform (screen-enter fill) and therefore its own stacking context —
+     any fixed sheet inside it would paint BELOW the fixed bottom dock
+     (z-40), leaving the last alerts covered by the navigation buttons.
+     Portaled to the body the backdrop (z-60) dims the whole screen —
+     dock included — and the sheet (z-70) floats above everything. */
+  const [portalHost] = useState(() => (typeof document === "undefined" ? null : document.body));
+
   return (
     <div className="relative op-acc-green">
       <div className="px-4 pt-6 pb-2 max-w-xl mx-auto">
@@ -552,49 +573,81 @@ export function InboxScreen() {
 
       <ChatScreen embedded />
 
-      <AnimatePresence>
-        {sheet && (
-          <>
-            <motion.div
-              key="notif-backdrop"
-              className="fixed inset-0 z-[60] bg-black/45"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={closeSheet}
-              aria-hidden
-            />
-            <motion.div
-              key="notif-sheet"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Notifications"
-              className="fixed inset-x-0 bottom-0 z-[70] mx-auto w-full max-w-xl"
-              initial={{ y: "104%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "104%" }}
-              transition={{ type: "spring", stiffness: 380, damping: 40 }}
-            >
-              <div className="op-sheet flex max-h-[70dvh] flex-col">
-                <div className="flex items-center justify-between px-5 pt-3.5 pb-1.5">
-                  <p className="op-rail-sub">Notifications</p>
-                  <button
-                    onClick={closeSheet}
-                    aria-label="Close notifications"
-                    className="grid h-9 w-9 place-items-center rounded-full animate-micro active:scale-90"
-                    style={{ background: "var(--acc-soft)", color: "var(--acc-deep)" }}
-                  >
-                    <X className="h-[18px] w-[18px]" strokeWidth={2.25} />
-                  </button>
+      {portalHost && createPortal(
+        <AnimatePresence>
+          {sheet && (
+            <>
+              <motion.div
+                key="notif-backdrop"
+                className="fixed inset-0 z-[60] bg-black/50"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={closeSheet}
+                aria-hidden
+              />
+              <motion.div
+                key="notif-sheet"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Notifications"
+                className="fixed inset-x-0 bottom-0 z-[70] mx-auto w-full max-w-xl"
+                initial={{ y: "104%" }}
+                animate={{ y: 0 }}
+                exit={{ y: "104%" }}
+                transition={{ type: "spring", stiffness: 380, damping: 40 }}
+              >
+                <div className="op-sheet flex max-h-[72dvh] flex-col overflow-hidden">
+                  {/* grab handle */}
+                  <div
+                    className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full"
+                    style={{ background: "var(--op-edge)" }}
+                    aria-hidden
+                  />
+                  {/* clean header — title + unread line, quiet actions */}
+                  <div className="op-acc-coral flex items-center gap-3 px-5 pt-2 pb-3">
+                    <span className="op-gem-sm shrink-0">
+                      <Bell className="h-[16px] w-[16px]" strokeWidth={2} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[14.5px] font-bold leading-tight">Notifications</p>
+                      <p className="mt-0.5 text-[11px]" style={{ color: "var(--muted-foreground)" }}>
+                        {unread > 0 ? `${unread} unread · tap one to open it` : "All caught up"}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => markAllRead.mutate()}
+                      disabled={unread === 0 || markAllRead.isPending}
+                      aria-label="Mark all read"
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full animate-micro active:scale-90 disabled:cursor-not-allowed disabled:opacity-40"
+                      style={{ background: "var(--acc-soft)", color: "var(--acc-deep)" }}
+                    >
+                      <CheckCheck className="h-4 w-4" strokeWidth={2.1} />
+                    </button>
+                    <button
+                      onClick={closeSheet}
+                      aria-label="Close notifications"
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full animate-micro active:scale-90"
+                      style={{ background: "var(--acc-soft)", color: "var(--acc-deep)" }}
+                    >
+                      <X className="h-4 w-4" strokeWidth={2.25} />
+                    </button>
+                  </div>
+                  <div className="h-px shrink-0" style={{ background: "var(--op-edge)" }} aria-hidden />
+                  {/* feed — bottom padding keeps the last alert clear of the
+                      iOS home indicator even when the sheet is fully open */}
+                  <div className="scroll-slim flex-1 overflow-y-auto overscroll-contain">
+                    <div className="op-acc-coral px-4 pt-3 pb-[calc(18px+env(safe-area-inset-bottom))]">
+                      <NotificationsSheetBody />
+                    </div>
+                  </div>
                 </div>
-                <div className="scroll-slim flex-1 overflow-y-auto overscroll-contain pb-2">
-                  <NotificationsScreen />
-                </div>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>,
+        portalHost
+      )}
     </div>
   );
 }
