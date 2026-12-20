@@ -6792,58 +6792,33 @@ html.tg-chat-open { overflow: hidden; }
 }
 .dark .mk-glass::after { opacity: .35; }
 
-/* ---------- 3 · TYPE PILLS — distinct harmonious accents ---------- */
-.mk-pill {
-  --mk-acc: #6ee7b7;
-  display: inline-flex;
-  align-items: center;
-  gap: .32rem;
-  border-radius: 999px;
-  padding: .22rem .6rem;
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--mk-acc) 72%, var(--foreground));
-  background:
-    linear-gradient(180deg,
-      color-mix(in srgb, var(--mk-acc) 26%, transparent) 0%,
-      color-mix(in srgb, var(--mk-acc) 14%, transparent) 100%);
-  border: 1px solid color-mix(in srgb, var(--mk-acc) 42%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, #fff 40%, transparent),
-    inset 0 -2px 4px -2px color-mix(in srgb, var(--mk-acc) 30%, transparent),
-    0 2px 5px -2px color-mix(in srgb, var(--mk-acc) 32%, transparent);
-}
-.mk-type-QUIZ    { --mk-acc: #2dd4bf; }  /* tide teal */
-.mk-type-TEST    { --mk-acc: #f5b342; }  /* amber gold  */
-.mk-type-ASSIGNMENT { --mk-acc: #f472b6; } /* petal rose */
-.mk-type-EXAM    { --mk-acc: #a78bfa; }  /* royal violet */
-.mk-type-MIDTERM { --mk-acc: #a78bfa; }
-.mk-type-FINAL   { --mk-acc: #a78bfa; }
-.mk-type-PRACTICAL { --mk-acc: #94d03d; }
-.mk-type-PROJECT { --mk-acc: #38bdf8; }
-.dark .mk-type-QUIZ   , .dark .mk-pill .mk-type-QUIZ    { --mk-acc: #5eead4; }
-.dark .mk-type-TEST   , .dark .mk-pill .mk-type-TEST    { --mk-acc: #fbbf24; }
-.dark .mk-type-ASSIGNMENT, .dark .mk-pill .mk-type-ASSIGNMENT { --mk-acc: #f9a8d4; }
-.dark .mk-type-EXAM   , .dark .mk-pill .mk-type-EXAM    { --mk-acc: #c4b5fd; }
-.dark .mk-pill { color: color-mix(in srgb, var(--mk-acc) 78%, var(--foreground)); }
-
-/* status tag on hub cards — Published / Draft / Edited */
+/* ---------- 3 · STATUS TAGS — Published / Draft / Updated ---------- */
 .mk-tag {
   display: inline-flex;
   align-items: center;
   gap: .28rem;
   border-radius: 999px;
-  padding: .18rem .58rem;
-  font-size: 8.5px;
+  padding: .2rem .62rem;
+  font-size: 9px;
   font-weight: 800;
   letter-spacing: .1em;
   text-transform: uppercase;
 }
-.mk-tag-draft { background: color-mix(in srgb, var(--muted-foreground) 13%, transparent); color: var(--muted-foreground); }
-.mk-tag-pub   { background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--ink-lime, #4d7c0f); }
-.mk-tag-edit  { background: color-mix(in srgb, #f5b342 20%, transparent); color: #b45309; }
+.mk-tag-draft {
+  background: color-mix(in srgb, var(--muted-foreground) 13%, transparent);
+  color: var(--muted-foreground);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted-foreground) 16%, transparent);
+}
+.mk-tag-pub {
+  background: color-mix(in srgb, var(--success) 20%, transparent);
+  color: color-mix(in srgb, var(--ink-lime, #4d7c0f) 86%, #000);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--success) 34%, transparent);
+}
+.mk-tag-edit {
+  background: color-mix(in srgb, #f5b342 22%, transparent);
+  color: #b45309;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #f5b342 45%, transparent);
+}
 .dark .mk-tag-edit { color: #fcd34d; }
 .dark .mk-tag-pub { color: #9fce55; }
 
@@ -6904,8 +6879,8 @@ html.tg-chat-open { overflow: hidden; }
   text-shadow: 0 1px 2px rgba(0, 0, 0, .28);
   background:
     linear-gradient(163deg,
-      color-mix(in srgb, var(--mk-cta, #10b981) 46%, #fff 24%) 0%,
-      var(--mk-cta, #10b981) 44%,
+      color-mix(in srgb, var(--mk-cta, #10b981) 70%, #fff 12%) 0%,
+      var(--mk-cta, #10b981) 46%,
       color-mix(in srgb, var(--mk-cta, #10b981) 64%, #000 14%) 100%);
   border: 1px solid color-mix(in srgb, var(--mk-cta, #10b981) 78%, #000 8%);
   box-shadow:
@@ -7010,28 +6985,120 @@ html.tg-chat-open { overflow: hidden; }
       color-mix(in srgb, #f5b342 5%, var(--card)) 100%);
 }
 
-/* ---------- 8 · HUB SUMMARY PILL — glass progress ---------- */
-.mk-summary {
-  border-radius: 999px;
-  padding: .32rem .8rem .32rem .4rem;
+/* ---------- 8 · THE HERO — the colored class identity card ---------- */
+/* The one saturated surface on the marks screen: a clay slab glazed in
+   the subject's own color, lit from within, white ink. Everything below
+   it stays neutral so the hero owns the color. */
+.mk-hero {
+  --mk-hero: #4E5D78;
+  position: relative;
+  border-radius: 28px;
+  overflow: hidden;
+  color: #fff;
+  text-shadow: 0 1px 2px color-mix(in srgb, #000 45%, transparent);
+  background:
+    radial-gradient(130% 110% at 8% -14%, color-mix(in srgb, var(--mk-hero) 76%, #fff 24%) 0%, transparent 56%),
+    linear-gradient(158deg,
+      color-mix(in srgb, var(--mk-hero) 88%, #fff 12%) 0%,
+      var(--mk-hero) 46%,
+      color-mix(in srgb, var(--mk-hero) 74%, #000 26%) 100%);
+  border: 1px solid color-mix(in srgb, var(--mk-hero) 58%, #000 20%);
+  box-shadow:
+    inset 0 2.5px 0 rgba(255, 255, 255, .32),
+    inset 0 -9px 18px -8px color-mix(in srgb, #000 46%, transparent),
+    0 3px 0 -1px color-mix(in srgb, var(--mk-hero) 50%, #000 32%),
+    0 24px 46px -16px color-mix(in srgb, var(--mk-hero) 66%, transparent),
+    0 10px 22px -10px rgba(26, 24, 17, .34);
+}
+.dark .mk-hero {
+  background:
+    radial-gradient(130% 110% at 8% -14%, color-mix(in srgb, var(--mk-hero) 62%, #fff 10%) 0%, transparent 58%),
+    linear-gradient(158deg,
+      color-mix(in srgb, var(--mk-hero) 82%, #2b2f36) 0%,
+      color-mix(in srgb, var(--mk-hero) 52%, #13161a) 50%,
+      color-mix(in srgb, var(--mk-hero) 30%, #0b0d0f) 100%);
+  border-color: color-mix(in srgb, var(--mk-hero) 34%, #fff 9%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .16),
+    inset 0 -9px 20px -8px rgba(0, 0, 0, .58),
+    0 24px 52px -14px color-mix(in srgb, var(--mk-hero) 50%, transparent),
+    0 10px 26px -10px rgba(0, 0, 0, .62);
+}
+/* light blooming from the top-left corner */
+.mk-hero-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(42% 56% at 16% 8%, rgba(255, 255, 255, .34) 0%, transparent 68%);
+  pointer-events: none;
+}
+.dark .mk-hero-glow { background: radial-gradient(42% 56% at 16% 8%, rgba(255, 255, 255, .17) 0%, transparent 68%); }
+/* the glassy specular sweep across the slab */
+.mk-hero-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(114deg, transparent 32%, rgba(255, 255, 255, .18) 45%, rgba(255, 255, 255, .05) 53%, transparent 68%);
+  pointer-events: none;
+}
+.dark .mk-hero-sheen { background: linear-gradient(114deg, transparent 32%, rgba(255, 255, 255, .09) 45%, rgba(255, 255, 255, .03) 53%, transparent 68%); }
+
+/* glass chips riding on the hero */
+.mk-hero-chip {
   display: inline-flex;
   align-items: center;
-  gap: .5rem;
+  gap: .38rem;
+  border-radius: 999px;
+  padding: .42rem .9rem;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  color: #fff;
+  text-shadow: 0 1px 2px color-mix(in srgb, #000 40%, transparent);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, .12));
+  border: 1px solid rgba(255, 255, 255, .4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .36), 0 5px 12px -5px rgba(0, 0, 0, .4);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: transform .24s cubic-bezier(.34, 1.4, .5, 1), background .2s ease;
+}
+.mk-hero-chip:hover { background: linear-gradient(180deg, rgba(255, 255, 255, .36), rgba(255, 255, 255, .18)); }
+.mk-hero-chip:active { transform: scale(.94); }
+
+/* the count pill — frosted smoke */
+.mk-hero-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: .36rem .85rem;
+  color: #fff;
+  text-shadow: 0 1px 2px color-mix(in srgb, #000 40%, transparent);
+  background: linear-gradient(180deg, rgba(0, 0, 0, .2), rgba(0, 0, 0, .08));
+  border: 1px solid rgba(255, 255, 255, .26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* the frosted gem holding the subject icon — dark glass so the white
+   glyph pops against it (light glass washed the icon out) */
+.mk-hero-gem {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 38%;
+  color: #fff;
   background:
-    linear-gradient(180deg,
-      color-mix(in srgb, var(--card) 60%, transparent) 0%,
-      color-mix(in srgb, var(--card) 34%, transparent) 100%);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border: 1px solid color-mix(in srgb, #fff 26%, transparent);
+    radial-gradient(90% 90% at 30% 18%, rgba(255, 255, 255, .3), transparent 60%),
+    linear-gradient(180deg, rgba(0, 0, 0, .26), rgba(0, 0, 0, .1));
+  border: 1px solid rgba(255, 255, 255, .42);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .5),
-    0 6px 16px -8px rgba(26, 24, 17, .28);
+    inset 0 1.5px 0 rgba(255, 255, 255, .3),
+    0 8px 16px -7px rgba(0, 0, 0, .5);
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .42));
 }
-.dark .mk-summary {
-  border-color: color-mix(in srgb, #fff 10%, transparent);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 8px 18px -8px rgba(0, 0, 0, .6);
-}
+
+/* ---------- 8b · RINGS — conic progress dials ---------- */
 .mk-ring {
   --mk-fill: 30%;
   position: relative;
@@ -7051,9 +7118,30 @@ html.tg-chat-open { overflow: hidden; }
   background: var(--card);
   box-shadow: inset 0 1px 2px rgba(26, 24, 17, .18);
 }
+/* the hero variant — white dial, glazed core */
+.mk-ring-hero {
+  width: 54px;
+  height: 54px;
+  background: conic-gradient(#fff var(--mk-fill), rgba(255, 255, 255, .22) 0);
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .3));
+}
+.mk-ring-hero::before {
+  inset: 5px;
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--mk-hero, #4E5D78) 60%, #000 26%) 0%,
+      color-mix(in srgb, var(--mk-hero, #4E5D78) 76%, #000 18%) 100%);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, .42), inset 0 -1px 0 rgba(255, 255, 255, .24);
+}
+.dark .mk-ring-hero::before {
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--mk-hero, #4E5D78) 64%, #101214) 0%,
+      color-mix(in srgb, var(--mk-hero, #4E5D78) 36%, #0a0c0e) 100%);
+}
 
 /* reduced motion — flatten all springy bits */
 @media (prefers-reduced-motion: reduce) {
-  .mk-clay, .mk-cta, .mk-chip, .mk-score, .mk-assess-card { transition: none; }
-  .mk-clay:active, .mk-cta:active { transform: none; }
+  .mk-clay, .mk-cta, .mk-chip, .mk-score, .mk-assess-card, .mk-hero-chip { transition: none; }
+  .mk-clay:active, .mk-cta:active, .mk-hero-chip:active { transform: none; }
 }

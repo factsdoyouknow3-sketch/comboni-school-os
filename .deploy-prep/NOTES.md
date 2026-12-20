@@ -1,5 +1,28 @@
 
 
+## v7.8 (v53-live) MARKS HUB HERO — CLASS AVERAGE + NO PRE-MADE DRAFTS — DEPLOYED + LIVE-VERIFIED 2026-12-20 ~20:19 +08 (function v53, deployment 2134624540332945408)
+User feedback pass on the marks overhaul hub: (1) class average % on the 11A header card —
+every published result as a share of its own max, averaged; visible at 1dp so publishes move
+it (77.1 → 77.3 → 77.4 verified live); drafts never count; hub invalidation on publish makes
+it refresh on return. (2) Header card recolored: mk-hero — saturated subject-color clay slab
+(copper for Physics), white ink, glass chips (mk-hero-chip/pill), frosted gem with dark glass
+so the white icon pops, white conic class-avg ring (mk-ring-hero, glazed core), light bloom +
+specular sweep; dark mode keeps the color glowing at 52%→30% mixes. (3) Coloring polish both
+modes: CTA takes subject color + richer top stop, tags gain inset rings + 9px, pub text
+deepened, Add New Test subtitle white/95, meta line white/90. (4) NO pre-made drafts: seed
+now ships only PUBLISHED assessments (Test 2 always published, Midterm Exam DRAFT removed);
+74 seeded/QA non-published assessments purged from the live db (206 published remain, 8177
+results). mk-summary/mk-pill/mk-type-* CSS removed (dead after types were dropped).
+FILES: 4 source (assessments route + teacher-results.tsx + globals.css + seed.ts) + fresh
+db snapshot + regenerated src zip (17.8MB, 420 entries).
+PIPELINE: sync → npx next build → assemble-v77.py (2193 files, 177.2MB, shim 2c3a283f…) →
+smoke 8/9 (section-results FAIL = known false positive, valid JSON shape) → deploy v53 →
+live: login 200, classAverage 77.1 Math / 77.2 Physics, 0 drafts, zip 200, browser E2E
+hero verified light+dark (VLM verdict: premium and polished in both modes).
+GITHUB: commit c3b035e on main (5 files, +234/-99) — verified via raw.githubusercontent.
+LIVE LINK: https://comboni-school-mtg7.zai-ai.site
+
+
 ## v7.6 (v3-clay-bento + FULL IMAGE FIX) SCULPTED CLAY BENTO COCKPIT + ALL-BROKEN-IMAGES FIX — DEPLOYED + LIVE-VERIFIED 2026-12-14 ~00:04 +08 (function v44, deployment 2132144449850081280)
 Supersedes v7.5. User's refined master prompt: strictly-above-HOMEROOM-PULSE upgrade to the four
 bento sections + fix EVERY broken/unloaded image app-wide, then redeploy and hand back the live link.

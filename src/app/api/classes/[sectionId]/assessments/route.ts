@@ -40,8 +40,26 @@ export const GET = route<Ctx>(async (req, ctx) => {
 
   const enrollment = await db.studentEnrollment.count({ where: { sectionId, isCurrent: true } });
 
+  /* ---------- class performance — the hero stat ----------
+     How the class is doing on this subject: every published result
+     measured as a share of its own maximum, averaged. Drafts never
+     count, and the number moves on every publish / resubmit. */
+  const published = assessments.filter((x) => x.status === "PUBLISHED");
+  let classAverage: number | null = null;
+  if (published.length > 0) {
+    const marks = await db.result.findMany({
+      where: { assessmentId: { in: published.map((x) => x.id) } },
+      select: { score: true, assessment: { select: { maxScore: true } } },
+    });
+    if (marks.length > 0) {
+      const sum = marks.reduce((acc, m) => acc + (m.score / Math.max(m.assessment.maxScore, 1)) * 100, 0);
+      classAverage = Math.round((sum / marks.length) * 10) / 10;
+    }
+  }
+
   return ok({
     roster: enrollment,
+    classAverage,
     sectionLabel: assignments[0] ? `Grade ${assignments[0].section.grade.level}${assignments[0].section.name}` : "",
     subjects: assignments.map((a) => ({
       id: a.id,

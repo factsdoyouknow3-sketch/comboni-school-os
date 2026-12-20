@@ -518,13 +518,13 @@ async function main() {
       return row;
     };
     if (isGrade11) {
+      // everything the demo school ships is already published — drafts are
+      // born only from a teacher's own hand (Add New Test), so the hub
+      // never shows assessments nobody created
       mk("Assignment 1", "ASSIGNMENT", 10, "2026-09-11", "PUBLISHED");
       mk("Quiz 1", "QUIZ", 10, "2026-09-14", "PUBLISHED");
       mk("Test 1", "TEST", 20, "2026-09-18", "PUBLISHED");
-      const r = rng(`t2-${a.id}`);
-      const t2status = r() < 0.25 ? "REVIEW" : r() < 0.6 ? "DRAFT" : "PUBLISHED";
-      mk("Test 2", "TEST", 20, "2026-09-24", t2status);
-      mk("Midterm Exam", "MIDTERM", 50, "2026-10-05", "DRAFT");
+      mk("Test 2", "TEST", 20, "2026-09-24", "PUBLISHED");
     } else {
       mk("Test 1", "TEST", 20, "2026-09-18", "PUBLISHED");
     }

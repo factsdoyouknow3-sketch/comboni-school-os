@@ -704,7 +704,7 @@ type HubAssessment = {
   subject: Subject | null; graded: number; roster: number;
 };
 type HubData = {
-  roster: number; sectionLabel: string;
+  roster: number; classAverage: number | null; sectionLabel: string;
   subjects: { id: string; subject: Subject }[];
   assessments: HubAssessment[];
 };
@@ -1645,10 +1645,9 @@ function AssessmentHub({ assignmentId }: { assignmentId: string }) {
 
   const assessments = data?.assessments ?? [];
   const roster = data?.roster ?? 0;
+  const classAverage = data?.classAverage ?? null;
   const classLabel = (data?.sectionLabel ?? current?.sectionLabel ?? "Class").replace("Grade ", "");
   const subject = current?.subject ?? data?.subjects.find((s) => s.id === assignmentId)?.subject ?? null;
-  const totalGraded = assessments.reduce((s, x) => s + x.graded, 0);
-  const completion = assessments.length > 0 && roster > 0 ? Math.round((totalGraded / (assessments.length * roster)) * 100) : 0;
 
   function openAssessment(a: HubAssessment) {
     nav.navigate("teacher-results", { assessmentId: a.id, quick: 1, hub: assignmentId, section: sectionId ?? undefined });
@@ -1656,36 +1655,65 @@ function AssessmentHub({ assignmentId }: { assignmentId: string }) {
 
   return (
     <div className="op-acc-violet relative mx-auto w-full max-w-xl px-4 pb-8 pt-5">
-      {/* ============ the hub top bar — liquid glass ============ */}
-      <header className="mk-glass op-rise relative p-4">
-        <div className="relative flex items-center justify-between gap-2">
-          <button
-            onClick={() => nav.navigate("teacher-results", { quick: 1 })}
-            className="op-chip-ghost op-chip inline-flex py-1.5 px-3 text-[10px] font-bold"
-            aria-label="Back to classes"
-          >
-            <ArrowLeft className="h-3 w-3" strokeWidth={2.5} /> Back to Classes
-          </button>
-          {/* summary pill — assessments + graded progress ring */}
-          <span className="mk-summary" aria-label={`${assessments.length} assessments, ${completion}% of marks graded`}>
-            <span className="mk-ring" style={{ "--mk-fill": `${completion}%`, "--mk-ring-acc": subject?.color ?? "var(--acc)" } as React.CSSProperties}>
-              <span className="op-num relative z-[1] text-[8.5px] font-extrabold">{completion}%</span>
-            </span>
-            <span className="op-num text-[11px] font-bold">
-              {assessments.length} assessment{assessments.length === 1 ? "" : "s"}
-            </span>
-          </span>
-        </div>
+      {/* ============ THE HERO — the class identity card ============ */}
+      <header
+        className="mk-hero op-rise relative"
+        style={{ "--mk-hero": subject?.color ?? "#4E5D78" } as React.CSSProperties}
+      >
+        <span className="mk-hero-glow" aria-hidden />
+        <span className="mk-hero-sheen" aria-hidden />
 
-        <div className="mt-3 flex items-center gap-3.5">
-          <span className="op-gem shrink-0" style={gemVars(subject?.color ?? "#10b981")}>
-            <SubjectIcon icon={subject?.icon ?? "book"} className="h-[18px] w-[18px]" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h1 className="font-bricolage text-[clamp(1.6rem,6.4vw,2.1rem)] font-extrabold leading-[1.05]">{classLabel}</h1>
-            <p className="op-num mt-0.5 truncate text-[11px] font-semibold text-muted-foreground">
-              {subject?.name ?? "Subject"} · {roster} students
-            </p>
+        <div className="relative z-[1] p-4">
+          <div className="flex items-center justify-between gap-2">
+            <button
+              onClick={() => nav.navigate("teacher-results", { quick: 1 })}
+              className="mk-hero-chip"
+              aria-label="Back to classes"
+            >
+              <ArrowLeft className="h-3 w-3" strokeWidth={2.5} /> Back to Classes
+            </button>
+            <span className="mk-hero-pill" aria-label={`${assessments.length} assessments`}>
+              <span className="op-num text-[11px] font-extrabold">
+                {assessments.length} test{assessments.length === 1 ? "" : "s"}
+              </span>
+            </span>
+          </div>
+
+          <div className="mt-3.5 flex items-center gap-4">
+            <span className="mk-hero-gem shrink-0" aria-hidden>
+              <SubjectIcon icon={subject?.icon ?? "book"} className="h-[19px] w-[19px]" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h1 className="font-bricolage text-[clamp(1.65rem,6.6vw,2.15rem)] font-extrabold leading-[1.02] tracking-[-0.01em]">
+                {classLabel}
+              </h1>
+              <p className="op-num mt-0.5 truncate text-[11.5px] font-bold text-white/90">
+                {subject?.name ?? "Subject"} · {roster} students
+              </p>
+            </div>
+            {/* the class average — how the whole class is doing */}
+            <div
+              className="shrink-0 text-center"
+              aria-label={
+                classAverage != null
+                  ? `Class average ${classAverage}% across all published tests`
+                  : "No published results yet"
+              }
+            >
+              <span
+                className="mk-ring mk-ring-hero"
+                style={{ "--mk-fill": `${classAverage != null ? Math.min(Math.max(classAverage, 0), 100) : 0}%` } as React.CSSProperties}
+              >
+                <span className="op-num relative z-[1] text-[12.5px] font-extrabold">
+                  {classAverage != null
+                    ? `${classAverage % 1 === 0 ? classAverage : classAverage.toFixed(1)}%`
+                    : "—"}
+                </span>
+              </span>
+              <span className="op-num mt-1 block text-[8.5px] font-extrabold uppercase tracking-[0.16em] text-white/90">
+                class avg
+              </span>
+            </div>
           </div>
         </div>
       </header>
@@ -1767,6 +1795,7 @@ function AssessmentHub({ assignmentId }: { assignmentId: string }) {
         transition={{ delay: 0.12, type: "spring", stiffness: 320, damping: 26 }}
         whileTap={{ scale: 0.97 }}
         className="mk-cta mt-4 flex w-full items-center gap-4 p-4 text-left"
+        style={{ "--mk-cta": subject?.color ?? "#10b981" } as React.CSSProperties}
         aria-label="Add new test"
       >
         <span
@@ -1777,7 +1806,7 @@ function AssessmentHub({ assignmentId }: { assignmentId: string }) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="font-bricolage block text-[19px] font-extrabold leading-tight">Add New Test</span>
-          <span className="op-num mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.14em] opacity-80">
+          <span className="op-num mt-0.5 block text-[10.5px] font-semibold uppercase tracking-[0.14em] text-white/95">
             Name it · set the max · enter marks
           </span>
         </span>
