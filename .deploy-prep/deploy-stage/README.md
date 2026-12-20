@@ -11,6 +11,10 @@ Guardian) with a five-level role system and audit logging.
 - **Design** — the "Opaline + Lumina" tactile system: beveled gem buttons,
   squircle chips, a distinct layout skeleton per hub. Light & dark themes,
   reduced-motion respected. Built mobile-first for 390×844.
+- **Entry Canvas** — the sign-in screen is a luxury, tactile 3D experience:
+  brushed-metal edges, a diagonal glass sheen, gold extruded lettering and a
+  crest with blend-mode highlights (light: ivory + champagne gold; dark:
+  obsidian + teal edge-lighting).
 - **Scope** — one route (`/`) with client-side module navigation and 40+ API
   endpoints behind a session + role gate.
 
@@ -74,6 +78,11 @@ back to the seeded snapshot. The school-media photos are rebuilt from
 | `scripts/` | Seed helpers, asset decoder, source packager |
 | `vercel.json` | Vercel build command (`npm run vercel-build`) |
 | `SETUP.md` | Original source-package notes |
+
+> **Source download zip** — the in-app "download source" feature serves
+> `public/downloads/comboni-school-os-src.zip`, which is excluded from this
+> repository (it is a packaged snapshot of this very source). Regenerate it
+> any time with `bun scripts/package-source.mjs`.
 
 ## Student News — a 3D "coverflow" stage
 

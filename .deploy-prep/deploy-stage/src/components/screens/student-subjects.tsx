@@ -20,7 +20,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Textarea } from "@/components/ui/textarea";
 
 // ---------- API payload types ----------
-type ScoreItem = { score: number; max: number; name: string; date: string; assessmentId: string };
+type ScoreItem = { score: number; max: number; name: string; date: string; assessmentId: string; updatedAt?: string; version?: number };
 
 type SubjectEntry = {
   assignmentId: string;
@@ -699,9 +699,19 @@ function SubjectSheet({ entry, resources, yearLabel, onClose, onAsk, onOpenRepor
                               style={{ background: `color-mix(in srgb, ${heat} 7%, var(--card))` }}
                             >
                               <div className="min-w-0 flex-1">
-                                <p className="truncate text-[12.5px] font-semibold">{it.name}</p>
+                                <p className="truncate text-[12.5px] font-semibold">
+                                  {it.name}
+                                  {(it.version ?? 1) > 1 && (
+                                    <span
+                                      className="op-num ml-1.5 inline-flex -translate-y-px items-center rounded-full px-1.5 py-px text-[8px] font-bold uppercase tracking-[0.1em] align-middle"
+                                      style={{ background: `color-mix(in srgb, ${heat} 14%, transparent)`, color: heat }}
+                                    >
+                                      Updated v{it.version}
+                                    </span>
+                                  )}
+                                </p>
                                 <p className="op-num mt-0.5 text-[8.5px] font-semibold tracking-[0.12em] uppercase text-muted-foreground">
-                                  {new Date(it.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+                                  {new Date(it.updatedAt ?? it.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
                                 </p>
                                 {/* score bar */}
                                 <div className="mt-2 h-[6px] w-full overflow-hidden rounded-full" style={{ background: "color-mix(in srgb, var(--muted-foreground) 15%, transparent)" }}>

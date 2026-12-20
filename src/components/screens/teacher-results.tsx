@@ -4,9 +4,9 @@ import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion, useReducedMotion } from "framer-motion";
 import {
-  AlertTriangle, ArrowLeft, BookOpenCheck, ChartColumn, Check, ChevronRight, ClipboardCheck, ClipboardPaste,
-  FlaskConical, GraduationCap, Loader2, Lock, Megaphone, Microscope, PenSquare, Plus, SlidersHorizontal, Stamp,
-  Trash2, Upload, UserX, Users, X, Zap,
+  AlertTriangle, ArrowLeft, ChartColumn, Check, ChevronRight, ClipboardPaste,
+  Loader2, Lock, Megaphone, PenSquare, Plus, SlidersHorizontal, Stamp,
+  Trash2, Upload, UserX, Users, X,
 } from "lucide-react";
 import { api, useNav } from "@/lib/store";
 import {
@@ -54,7 +54,6 @@ type AssessmentDetail = {
   students: { studentId: string; rollNumber: number; fullName: string; score: number | null; originalScore: number | null; comment: string | null }[];
 };
 
-const ASSESSMENT_TYPES = ["TEST", "QUIZ", "ASSIGNMENT", "MIDTERM", "FINAL", "PRACTICAL", "PROJECT"] as const;
 type StatusFilter = "ALL" | "DRAFT" | "REVIEW" | "PUBLISHED";
 const FILTERS: { key: StatusFilter; label: string }[] = [
   { key: "ALL", label: "All" },
@@ -543,17 +542,9 @@ function ListView() {
                     />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <p className="font-bricolage truncate text-[14.5px] font-bold">{a.name}</p>
-                      <span
-                        className="op-num shrink-0 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em]"
-                        style={{ background: `color-mix(in srgb, ${a.subject.color} 10%, transparent)`, color: a.subject.color }}
-                      >
-                        {a.type}
-                      </span>
-                    </div>
+                    <p className="font-bricolage truncate text-[15px] font-bold">{a.name}</p>
                     <p className="op-num mt-0.5 truncate text-[10px] text-muted-foreground">
-                      {a.sectionLabel.replace("Grade ", "")} · {new Date(a.date).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} · max {a.maxScore}
+                      {a.sectionLabel.replace("Grade ", "")} · {new Date(a.date).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} · out of {a.maxScore}
                     </p>
                     {/* the slider rail */}
                     <div className="mt-2 flex items-center gap-2.5">
@@ -613,7 +604,6 @@ function NewAssessmentDialog({
   const { toast } = useToast();
   const [assignmentId, setAssignmentId] = useState(assignments[0]?.id ?? "");
   const [name, setName] = useState("");
-  const [type, setType] = useState<string>("TEST");
   const [maxScore, setMaxScore] = useState("20");
   const [date, setDate] = useState(todayISO());
   const [formError, setFormError] = useState<string | null>(null);
@@ -622,7 +612,7 @@ function NewAssessmentDialog({
     mutationFn: () =>
       api<{ assessment: { id: string; name: string } }>("/api/teacher/assessments", {
         method: "POST",
-        body: JSON.stringify({ assignmentId, name: name.trim(), type, maxScore: Number(maxScore), date }),
+        body: JSON.stringify({ assignmentId, name: name.trim(), maxScore: Number(maxScore), date }),
       }),
     onSuccess: (d) => {
       qc.invalidateQueries({ queryKey: ["teacher-assessments"] });
@@ -674,26 +664,13 @@ function NewAssessmentDialog({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="asg-type">Type</Label>
-              <Select value={type} onValueChange={setType}>
-                <SelectTrigger id="asg-type" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {ASSESSMENT_TYPES.map((t) => (
-                    <SelectItem key={t} value={t}>{t.charAt(0) + t.slice(1).toLowerCase()}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="asg-max">Maximum score</Label>
+              <Label htmlFor="asg-max">Out of</Label>
               <Input id="asg-max" type="number" inputMode="numeric" min={1} max={500} value={maxScore} onChange={(e) => setMaxScore(e.target.value)} className="op-num" />
             </div>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="asg-date">Date</Label>
-            <Input id="asg-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            <div className="space-y-1.5">
+              <Label htmlFor="asg-date">Date</Label>
+              <Input id="asg-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            </div>
           </div>
           {formError && (
             <p className="flex items-start gap-2 text-[13px] font-semibold" style={{ color: "var(--danger)" }}>
@@ -744,13 +721,6 @@ type PublishResult = {
   graded: number; roster: number; capped: number; average: number | null;
 };
 
-const HUB_TYPES: { key: string; label: string }[] = [
-  { key: "QUIZ", label: "Quiz" },
-  { key: "TEST", label: "Test" },
-  { key: "ASSIGNMENT", label: "Assignment" },
-  { key: "EXAM", label: "Exam" },
-];
-const MORE_TYPES = ["MIDTERM", "FINAL", "PRACTICAL", "PROJECT"];
 const MAX_CHIPS = [10, 20, 25, 30, 50, 100];
 
 /** live %/letter preview ink — A lime, B amber, C/D rose */
@@ -1147,7 +1117,6 @@ function EntryView({ id, readOnly = false, quick = false }: { id: string; readOn
               />
             )}
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-              <span className={`mk-pill mk-type-${a.type}`}>{a.type}</span>
               <span className={tag.cls}>{tag.label}</span>
               <span className="op-num text-[9.5px] font-semibold text-muted-foreground">
                 {a.sectionLabel.replace("Grade ", "")} · {a.subject.name} · {new Date(a.date).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
@@ -1680,7 +1649,6 @@ function AssessmentHub({ assignmentId }: { assignmentId: string }) {
   const subject = current?.subject ?? data?.subjects.find((s) => s.id === assignmentId)?.subject ?? null;
   const totalGraded = assessments.reduce((s, x) => s + x.graded, 0);
   const completion = assessments.length > 0 && roster > 0 ? Math.round((totalGraded / (assessments.length * roster)) * 100) : 0;
-  const publishedCount = assessments.filter((x) => x.status === "PUBLISHED").length;
 
   function openAssessment(a: HubAssessment) {
     nav.navigate("teacher-results", { assessmentId: a.id, quick: 1, hub: assignmentId, section: sectionId ?? undefined });
@@ -1716,7 +1684,7 @@ function AssessmentHub({ assignmentId }: { assignmentId: string }) {
           <div className="min-w-0 flex-1">
             <h1 className="font-bricolage text-[clamp(1.6rem,6.4vw,2.1rem)] font-extrabold leading-[1.05]">{classLabel}</h1>
             <p className="op-num mt-0.5 truncate text-[11px] font-semibold text-muted-foreground">
-              {subject?.name ?? "Subject"} · {publishedCount}/{assessments.length} published · {roster} students
+              {subject?.name ?? "Subject"} · {roster} students
             </p>
           </div>
         </div>
@@ -1756,40 +1724,29 @@ function AssessmentHub({ assignmentId }: { assignmentId: string }) {
               >
                 <button
                   onClick={() => openAssessment(a)}
-                  className={cn("mk-clay mk-clay-tint mk-assess-card op-press-flat w-full p-4 text-left")}
+                  className="mk-clay mk-clay-tint mk-assess-card op-press-flat w-full p-4 text-left"
                   style={{ "--mk-acc": subject?.color ?? "#10b981" } as React.CSSProperties}
                   aria-label={`Open ${a.name} — ${a.graded} of ${a.roster} graded`}
                 >
                   <span className="mk-sheen" aria-hidden />
-                  <span className="relative z-[1] flex items-center gap-3.5">
-                    {/* the type medallion — tinted clay gem */}
-                    <span className={cn("mk-pill mk-type-" + a.type, "shrink-0 self-start")}>
-                      <TypeIcon type={a.type} />
-                      {a.type}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="font-bricolage block truncate text-[16px] font-extrabold leading-tight">{a.name}</span>
-                      <span className="op-num mt-0.5 block truncate text-[10.5px] font-semibold text-muted-foreground">
-                        out of {a.maxScore} · {new Date(a.date).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+                  <span className="relative z-[1] block">
+                    {/* the hero — one clean title, nothing competing with it */}
+                    <span className="flex items-baseline justify-between gap-3">
+                      <span className="font-bricolage min-w-0 truncate text-[20px] font-extrabold leading-tight tracking-[-0.01em]">
+                        {a.name}
                       </span>
-                      {/* graded progress */}
-                      <span className="mt-2 flex items-center gap-2.5">
-                        <span className="h-[5px] flex-1 overflow-hidden rounded-full" style={{ background: "var(--op-edge)" }} aria-hidden>
-                          <span
-                            className="block h-full rounded-full transition-all"
-                            style={{ width: `${pct}%`, background: a.status === "PUBLISHED" ? "var(--success)" : "var(--acc)" }}
-                          />
-                        </span>
-                        <span className="op-num shrink-0 text-[11px] font-bold">
-                          <span style={{ color: a.status === "PUBLISHED" ? INK_LIME : "var(--acc-deep)" }}>{a.graded}</span>
-                          <span className="text-muted-foreground">/{a.roster}</span>
-                          <span className="ml-1 text-[9.5px] font-semibold text-muted-foreground">graded</span>
-                        </span>
-                      </span>
+                      <span className={cn(tag.cls, "shrink-0")}>{tag.label}</span>
                     </span>
-                    <span className="flex shrink-0 flex-col items-end gap-1.5">
-                      <span className={tag.cls}>{tag.label}</span>
-                      <ChevronRight className="h-4 w-4 text-muted-foreground" strokeWidth={2.4} aria-hidden />
+                    {/* one quiet meta line */}
+                    <span className="op-num mt-1 block text-[10.5px] font-semibold text-muted-foreground">
+                      out of {a.maxScore} · {a.graded}/{a.roster} graded
+                    </span>
+                    {/* the thin graded rail — progress without prose */}
+                    <span className="mt-2.5 block h-[5px] w-full overflow-hidden rounded-full" style={{ background: "var(--op-edge)" }} aria-hidden>
+                      <span
+                        className="block h-full rounded-full transition-all"
+                        style={{ width: `${pct}%`, background: a.status === "PUBLISHED" ? "var(--success)" : "var(--acc)" }}
+                      />
                     </span>
                   </span>
                 </button>
@@ -1839,18 +1796,8 @@ function AssessmentHub({ assignmentId }: { assignmentId: string }) {
   );
 }
 
-/** the type glyph inside a hub pill */
-function TypeIcon({ type }: { type: string }) {
-  if (type === "QUIZ") return <Zap className="h-3 w-3" strokeWidth={2.5} aria-hidden />;
-  if (type === "TEST") return <FlaskConical className="h-3 w-3" strokeWidth={2.5} aria-hidden />;
-  if (type === "ASSIGNMENT") return <BookOpenCheck className="h-3 w-3" strokeWidth={2.5} aria-hidden />;
-  if (type === "EXAM" || type === "MIDTERM" || type === "FINAL") return <GraduationCap className="h-3 w-3" strokeWidth={2.5} aria-hidden />;
-  if (type === "PRACTICAL") return <Microscope className="h-3 w-3" strokeWidth={2.5} aria-hidden />;
-  return <ClipboardCheck className="h-3 w-3" strokeWidth={2.5} aria-hidden />;
-}
-
 /** smart next-in-series suggestion for the Add New Test modal */
-function suggestNext(list: HubAssessment[]): { name: string; type: string; maxScore: number } {
+function suggestNext(list: HubAssessment[]): { name: string; maxScore: number } {
   type Rec = { count: number; maxN: number; recent: HubAssessment };
   const bases = new Map<string, Rec>();
   for (const a of list) {
@@ -1872,33 +1819,26 @@ function suggestNext(list: HubAssessment[]): { name: string; type: string; maxSc
   }
   if (best) {
     const baseName = best.recent.name.trim().replace(/\s\d+$/, "");
-    return {
-      name: `${baseName} ${best.maxN + 1}`,
-      type: best.recent.type,
-      maxScore: best.recent.maxScore,
-    };
+    return { name: `${baseName} ${best.maxN + 1}`, maxScore: best.recent.maxScore };
   }
   const last = list[0];
-  return last
-    ? { name: "Test 1", type: last.type, maxScore: last.maxScore }
-    : { name: "Test 1", type: "TEST", maxScore: 20 };
+  return last ? { name: "Test 1", maxScore: last.maxScore } : { name: "Test 1", maxScore: 20 };
 }
 
 /* ============================================================
-   ADD NEW TEST — the pop-up (name · max · type · Add Marks)
+   ADD NEW TEST — the pop-up (name · out of · Add Marks)
    ============================================================ */
 function AddTestDialog({
   open, onOpenChange, assignmentId, sectionId, suggestion,
 }: {
   open: boolean; onOpenChange: (o: boolean) => void;
   assignmentId: string; sectionId: string;
-  suggestion: { name: string; type: string; maxScore: number };
+  suggestion: { name: string; maxScore: number };
 }) {
   const qc = useQueryClient();
   const { toast } = useToast();
   const [name, setName] = useState(suggestion.name);
   const [maxScore, setMaxScore] = useState(String(suggestion.maxScore));
-  const [type, setType] = useState<string>(suggestion.type);
   const [formError, setFormError] = useState<string | null>(null);
 
   const parsedMax = Number(maxScore);
@@ -1908,7 +1848,7 @@ function AddTestDialog({
     mutationFn: () =>
       api<{ assessment: { id: string; name: string } }>(`/api/classes/${encodeURIComponent(sectionId)}/assessments`, {
         method: "POST",
-        body: JSON.stringify({ assignmentId, name: name.trim(), type, maxScore: parsedMax, date: todayISO() }),
+        body: JSON.stringify({ assignmentId, name: name.trim(), maxScore: parsedMax, date: todayISO() }),
       }),
     onSuccess: (d) => {
       qc.invalidateQueries({ queryKey: ["hub-assessments"] });
@@ -1954,7 +1894,7 @@ function AddTestDialog({
           {/* max score + quick chips */}
           <div className="space-y-1.5">
             <Label htmlFor="nt-max" className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-              Max score · out of
+              Out of
             </Label>
             <div className="flex items-center gap-2.5">
               <Input
@@ -1981,35 +1921,6 @@ function AddTestDialog({
                   </button>
                 ))}
               </div>
-            </div>
-          </div>
-
-          {/* type chips */}
-          <div className="space-y-1.5">
-            <span className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Type</span>
-            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Assessment type">
-              {HUB_TYPES.map((t) => (
-                <button
-                  key={t.key}
-                  type="button"
-                  className="mk-chip"
-                  data-on={type === t.key}
-                  onClick={() => setType(t.key)}
-                  aria-pressed={type === t.key}
-                >
-                  {t.label}
-                </button>
-              ))}
-              <Select value={MORE_TYPES.includes(type) ? type : ""} onValueChange={(v) => v && setType(v)}>
-                <SelectTrigger className="h-9 w-[122px] rounded-full text-[11.5px] font-bold" aria-label="More types">
-                  <SelectValue placeholder="More…" />
-                </SelectTrigger>
-                <SelectContent>
-                  {MORE_TYPES.map((t) => (
-                    <SelectItem key={t} value={t}>{t.charAt(0) + t.slice(1).toLowerCase()}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
             </div>
           </div>
 

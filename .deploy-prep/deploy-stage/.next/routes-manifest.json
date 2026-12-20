@@ -63,6 +63,22 @@
       "namedRegex": "^/api/admin/teachers/(?<nxtPid>[^/]+?)(?:/)?$"
     },
     {
+      "page": "/api/assessments/[id]/marks",
+      "regex": "^/api/assessments/([^/]+?)/marks(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/assessments/(?<nxtPid>[^/]+?)/marks(?:/)?$"
+    },
+    {
+      "page": "/api/assessments/[id]/publish",
+      "regex": "^/api/assessments/([^/]+?)/publish(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/assessments/(?<nxtPid>[^/]+?)/publish(?:/)?$"
+    },
+    {
       "page": "/api/chat/conversations/[id]/messages",
       "regex": "^/api/chat/conversations/([^/]+?)/messages(?:/)?$",
       "routeKeys": {
@@ -77,6 +93,14 @@
         "nxtPid": "nxtPid"
       },
       "namedRegex": "^/api/chat/messages/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/classes/[sectionId]/assessments",
+      "regex": "^/api/classes/([^/]+?)/assessments(?:/)?$",
+      "routeKeys": {
+        "nxtPsectionId": "nxtPsectionId"
+      },
+      "namedRegex": "^/api/classes/(?<nxtPsectionId>[^/]+?)/assessments(?:/)?$"
     },
     {
       "page": "/api/files/[id]",

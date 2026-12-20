@@ -62,7 +62,19 @@ export async function studentSubjectAverages(studentId: string) {
   });
   return assignments
     .map((a) => {
-      const items = a.assessments.flatMap((asm) => asm.results.map((r) => ({ score: r.score, max: asm.maxScore, name: asm.name, date: asm.date, assessmentId: asm.id })));
+      const items = a.assessments.flatMap((asm) =>
+        asm.results.map((r) => ({
+          score: r.score,
+          max: asm.maxScore,
+          name: asm.name,
+          date: asm.date,
+          assessmentId: asm.id,
+          /* marks-overhaul: resubmit visibility — students see when a mark
+             was last updated and which resubmit version it is */
+          updatedAt: asm.updatedAt,
+          version: asm.version,
+        })),
+      );
       const totalScore = items.reduce((s, i) => s + i.score, 0);
       const totalMax = items.reduce((s, i) => s + i.max, 0);
       return {

@@ -95,3 +95,29 @@ export const PUT = route<Ctx>(async (req, ctx) => {
   await audit(user.id, "RESULT_ENTER", "Assessment", id, `Saved marks for ${renamed ? (body.name ?? "").trim() : assessment.name} (${body.scores?.length ?? 0} entries) — status ${body.status ?? assessment.status}${renamed ? " — renamed" : ""}`);
   return ok({ saved: true });
 });
+
+/** Marks-overhaul — guarded delete of an accidental assessment (results cascade). */
+export const DELETE = route<Ctx>(async (_req, ctx) => {
+  const user = await requireUser();
+  const { id } = await ctx.params;
+  if (user.role === "DIRECTOR") throw new ApiError(403, "Directors view results — deletions are reserved for teachers");
+  const assessment = await db.assessment.findUnique({
+    where: { id },
+    include: { subjectAssignment: { include: { subject: true } }, _count: { select: { results: true } } },
+  });
+  if (!assessment) throw new ApiError(404, "Assessment not found");
+  const admin = user.role === "ACADEMIC_ADMIN" || user.role === "SUPER_ADMIN";
+  if (!user.teacher && !admin) throw new ApiError(403, "Teachers only");
+  if (user.teacher && assessment.subjectAssignment.teacherId !== user.teacher.id && !admin) {
+    throw new ApiError(403, "Not your assessment");
+  }
+  await db.assessment.delete({ where: { id } });
+  await audit(
+    user.id,
+    "ASSESSMENT_DELETE",
+    "Assessment",
+    id,
+    `Deleted ${assessment.subjectAssignment.subject.name} ${assessment.name} (out of ${assessment.maxScore}, ${assessment._count.results} marks removed)`,
+  );
+  return ok({ deleted: true });
+});

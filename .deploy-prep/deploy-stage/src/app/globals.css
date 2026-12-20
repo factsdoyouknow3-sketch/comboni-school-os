@@ -6684,3 +6684,376 @@ html.tg-chat-open { overflow: hidden; }
   .tc8-tile:hover .tc8-badge, .tc8-tile:hover .tc8-badge-diamond { transform: none; }
   .tc8-tile:hover .tc8-chev, .tc8-lesson:hover .tc8-chev, .tc8-update:hover .tc8-chev { transform: none; }
 }
+
+/* ============================================================
+   MARKS OVERHAUL — "Kiln & Ichor" clay + liquid-glass system
+   Tactile claymorphic slabs and glass panels for the class
+   assessment hub, add-test modal and grading workspace.
+   Namespaced under .mk-* — no global leaks, dark-mode aware.
+   ============================================================ */
+
+/* ---------- 1 · CLAY SLAB — the inflated card ---------- */
+.mk-clay {
+  position: relative;
+  border-radius: 26px;
+  background:
+    linear-gradient(165deg,
+      color-mix(in srgb, var(--card) 86%, #fff 14%) 0%,
+      var(--card) 42%,
+      color-mix(in srgb, var(--card) 92%, #000 4%) 100%);
+  border: 1px solid color-mix(in srgb, var(--op-edge) 80%, transparent);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, .72),
+    inset 0 -7px 14px -8px rgba(26, 24, 17, .18),
+    0 10px 22px -10px rgba(26, 24, 17, .22),
+    0 2px 5px -2px rgba(26, 24, 17, .12);
+  transition: transform .34s cubic-bezier(.34, 1.4, .5, 1), box-shadow .34s ease;
+}
+.mk-clay:active { transform: scale(.975); }
+.dark .mk-clay {
+  background:
+    linear-gradient(165deg,
+      color-mix(in srgb, var(--card) 90%, #fff 3%) 0%,
+      var(--card) 45%,
+      color-mix(in srgb, var(--card) 88%, #000 12%) 100%);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, .07),
+    inset 0 -7px 14px -8px rgba(0, 0, 0, .55),
+    0 12px 26px -10px rgba(0, 0, 0, .68);
+}
+
+/* clay tinted by the assessment-type accent */
+.mk-clay-tint { position: relative; overflow: hidden; }
+.mk-clay-tint::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(120% 90% at 14% 0%, color-mix(in srgb, var(--mk-acc, #10b981) 20%, transparent) 0%, transparent 52%),
+    radial-gradient(90% 80% at 100% 100%, color-mix(in srgb, var(--mk-acc, #10b981) 12%, transparent) 0%, transparent 58%);
+  pointer-events: none;
+}
+
+/* the puffy pressable assessment card */
+.mk-assess-card { border-radius: 24px; }
+.mk-assess-card .mk-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(118deg, transparent 44%, rgba(255, 255, 255, .38) 50%, transparent 57%);
+  opacity: 0;
+  transition: opacity .5s ease;
+  pointer-events: none;
+}
+.mk-assess-card:hover .mk-sheen,
+.mk-assess-card:focus-visible .mk-sheen { opacity: 1; }
+.dark .mk-assess-card .mk-sheen {
+  background: linear-gradient(118deg, transparent 44%, rgba(255, 255, 255, .1) 50%, transparent 57%);
+}
+
+/* ---------- 2 · LIQUID GLASS — frosted panels ---------- */
+.mk-glass {
+  position: relative;
+  border-radius: 22px;
+  background:
+    linear-gradient(150deg,
+      color-mix(in srgb, var(--card) 72%, transparent) 0%,
+      color-mix(in srgb, var(--card) 52%, transparent) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(1.45);
+  backdrop-filter: blur(18px) saturate(1.45);
+  border: 1px solid color-mix(in srgb, #fff 34%, transparent);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, .55),
+    inset 0 -1px 0 rgba(255, 255, 255, .12),
+    0 16px 34px -16px rgba(26, 24, 17, .3);
+  overflow: hidden;
+}
+.dark .mk-glass {
+  background:
+    linear-gradient(150deg,
+      color-mix(in srgb, var(--card) 66%, transparent) 0%,
+      color-mix(in srgb, var(--card) 40%, transparent) 100%);
+  border-color: color-mix(in srgb, #fff 12%, transparent);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, .1),
+    0 18px 40px -16px rgba(0, 0, 0, .72);
+}
+/* the travelling specular edge on glass headers */
+.mk-glass::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 40%;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .9), transparent);
+  pointer-events: none;
+}
+.dark .mk-glass::after { opacity: .35; }
+
+/* ---------- 3 · TYPE PILLS — distinct harmonious accents ---------- */
+.mk-pill {
+  --mk-acc: #6ee7b7;
+  display: inline-flex;
+  align-items: center;
+  gap: .32rem;
+  border-radius: 999px;
+  padding: .22rem .6rem;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--mk-acc) 72%, var(--foreground));
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--mk-acc) 26%, transparent) 0%,
+      color-mix(in srgb, var(--mk-acc) 14%, transparent) 100%);
+  border: 1px solid color-mix(in srgb, var(--mk-acc) 42%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 40%, transparent),
+    inset 0 -2px 4px -2px color-mix(in srgb, var(--mk-acc) 30%, transparent),
+    0 2px 5px -2px color-mix(in srgb, var(--mk-acc) 32%, transparent);
+}
+.mk-type-QUIZ    { --mk-acc: #2dd4bf; }  /* tide teal */
+.mk-type-TEST    { --mk-acc: #f5b342; }  /* amber gold  */
+.mk-type-ASSIGNMENT { --mk-acc: #f472b6; } /* petal rose */
+.mk-type-EXAM    { --mk-acc: #a78bfa; }  /* royal violet */
+.mk-type-MIDTERM { --mk-acc: #a78bfa; }
+.mk-type-FINAL   { --mk-acc: #a78bfa; }
+.mk-type-PRACTICAL { --mk-acc: #94d03d; }
+.mk-type-PROJECT { --mk-acc: #38bdf8; }
+.dark .mk-type-QUIZ   , .dark .mk-pill .mk-type-QUIZ    { --mk-acc: #5eead4; }
+.dark .mk-type-TEST   , .dark .mk-pill .mk-type-TEST    { --mk-acc: #fbbf24; }
+.dark .mk-type-ASSIGNMENT, .dark .mk-pill .mk-type-ASSIGNMENT { --mk-acc: #f9a8d4; }
+.dark .mk-type-EXAM   , .dark .mk-pill .mk-type-EXAM    { --mk-acc: #c4b5fd; }
+.dark .mk-pill { color: color-mix(in srgb, var(--mk-acc) 78%, var(--foreground)); }
+
+/* status tag on hub cards — Published / Draft / Edited */
+.mk-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+  border-radius: 999px;
+  padding: .18rem .58rem;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.mk-tag-draft { background: color-mix(in srgb, var(--muted-foreground) 13%, transparent); color: var(--muted-foreground); }
+.mk-tag-pub   { background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--ink-lime, #4d7c0f); }
+.mk-tag-edit  { background: color-mix(in srgb, #f5b342 20%, transparent); color: #b45309; }
+.dark .mk-tag-edit { color: #fcd34d; }
+.dark .mk-tag-pub { color: #9fce55; }
+
+/* ---------- 4 · CLAY INPUT — the chunky score field ---------- */
+.mk-score {
+  border-radius: 18px;
+  border: 1.5px solid var(--op-edge);
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--surface-sunken, #f1efe8) 88%, #fff) 0%,
+      color-mix(in srgb, var(--surface-sunken, #f1efe8) 96%, #000) 100%);
+  box-shadow:
+    inset 0 3px 6px rgba(26, 24, 17, .1),
+    inset 0 10px 18px -12px rgba(26, 24, 17, .16),
+    0 1.5px 0 rgba(255, 255, 255, .6);
+  transition: box-shadow .18s ease, border-color .18s ease, transform .18s cubic-bezier(.34, 1.4, .5, 1);
+}
+.mk-score:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--mk-focus, #10b981) 62%, transparent);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 2px 5px rgba(26, 24, 17, .07),
+    0 0 0 3.5px color-mix(in srgb, var(--mk-focus, #10b981) 22%, transparent),
+    0 8px 20px -8px color-mix(in srgb, var(--mk-focus, #10b981) 55%, transparent);
+}
+.dark .mk-score {
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--surface-sunken, #14161a) 92%, #fff) 0%,
+      color-mix(in srgb, var(--surface-sunken, #14161a) 96%, #000) 100%);
+  box-shadow:
+    inset 0 3px 8px rgba(0, 0, 0, .5),
+    0 1.5px 0 rgba(255, 255, 255, .05);
+}
+
+/* header meta inputs (title / out-of) on the glass header */
+.mk-meta-input {
+  border-radius: 16px;
+  border: 1.5px dashed transparent;
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.mk-meta-input:hover { border-color: color-mix(in srgb, var(--foreground) 18%, transparent); }
+.mk-meta-input:focus {
+  outline: none;
+  border: 1.5px solid color-mix(in srgb, var(--mk-focus, #10b981) 58%, transparent);
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--mk-focus, #10b981) 18%, transparent);
+}
+
+/* ---------- 5 · THE CTA — Add New Test, a warm kiln button ---------- */
+.mk-cta {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .28);
+  background:
+    linear-gradient(163deg,
+      color-mix(in srgb, var(--mk-cta, #10b981) 46%, #fff 24%) 0%,
+      var(--mk-cta, #10b981) 44%,
+      color-mix(in srgb, var(--mk-cta, #10b981) 64%, #000 14%) 100%);
+  border: 1px solid color-mix(in srgb, var(--mk-cta, #10b981) 78%, #000 8%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .5),
+    inset 0 -6px 10px rgba(0, 0, 0, .2),
+    0 7px 0 -3px color-mix(in srgb, var(--mk-cta, #10b981) 55%, #000 18%),
+    0 18px 34px -12px color-mix(in srgb, var(--mk-cta, #10b981) 58%, transparent);
+  transition: transform .3s cubic-bezier(.34, 1.4, .5, 1), box-shadow .3s ease, filter .2s ease;
+}
+.mk-cta:hover { filter: brightness(1.05); }
+.mk-cta:active {
+  transform: translateY(3px) scale(.985);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .4),
+    inset 0 -4px 8px rgba(0, 0, 0, .22),
+    0 3px 0 -2px color-mix(in srgb, var(--mk-cta, #10b981) 55%, #000 20%),
+    0 8px 18px -10px color-mix(in srgb, var(--mk-cta, #10b981) 45%, transparent);
+}
+.mk-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 40%, rgba(255, 255, 255, .34) 49%, transparent 58%);
+  pointer-events: none;
+}
+.dark .mk-cta {
+  color: #fff;
+  background:
+    linear-gradient(163deg,
+      color-mix(in srgb, var(--mk-cta, #10b981) 52%, #fff 16%) 0%,
+      color-mix(in srgb, var(--mk-cta, #10b981) 86%, #0c0e10 4%) 46%,
+      color-mix(in srgb, var(--mk-cta, #10b981) 44%, #0a0c0e) 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .22),
+    inset 0 -6px 10px rgba(0, 0, 0, .42),
+    0 7px 0 -3px color-mix(in srgb, var(--mk-cta, #10b981) 26%, #050607),
+    0 20px 38px -12px color-mix(in srgb, var(--mk-cta, #10b981) 48%, transparent);
+}
+
+/* submit / resubmit — the kiln green primary */
+.mk-submit {
+  --mk-cta: #10b981;
+}
+/* the danger clay (delete confirm) */
+.mk-danger {
+  --mk-cta: #e11d48;
+}
+
+/* ---------- 6 · QUICK CHIPS — max-score presets ---------- */
+.mk-chip {
+  border-radius: 999px;
+  padding: .34rem .74rem;
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--card) 84%, #fff) 0%,
+      var(--card) 100%);
+  border: 1px solid var(--op-edge);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, .6),
+    inset 0 -3px 6px -3px rgba(26, 24, 17, .16),
+    0 2px 4px -1px rgba(26, 24, 17, .1);
+  transition: transform .22s cubic-bezier(.34, 1.4, .5, 1), color .18s ease, box-shadow .18s ease;
+}
+.mk-chip:active { transform: scale(.93); }
+.dark .mk-chip {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--card) 90%, #fff 2%) 0%, var(--card) 100%);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .08), inset 0 -3px 6px -3px rgba(0, 0, 0, .5);
+}
+.mk-chip[data-on="true"] {
+  color: #fff;
+  border-color: color-mix(in srgb, var(--mk-acc2, #10b981) 68%, transparent);
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--mk-acc2, #10b981) 82%, #fff 18%) 0%,
+      var(--mk-acc2, #10b981) 100%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, .44),
+    inset 0 -4px 8px -3px rgba(0, 0, 0, .26),
+    0 3px 10px -3px color-mix(in srgb, var(--mk-acc2, #10b981) 60%, transparent);
+}
+
+/* ---------- 7 · GUARDRAIL BANNER — rescale warning ---------- */
+.mk-guard {
+  border-radius: 18px;
+  background:
+    linear-gradient(165deg,
+      color-mix(in srgb, #f5b342 16%, var(--card)) 0%,
+      color-mix(in srgb, #f5b342 7%, var(--card)) 100%);
+  border: 1.5px dashed color-mix(in srgb, #f5b342 55%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .5),
+    0 8px 20px -12px rgba(180, 83, 9, .4);
+}
+.dark .mk-guard {
+  background:
+    linear-gradient(165deg,
+      color-mix(in srgb, #f5b342 12%, var(--card)) 0%,
+      color-mix(in srgb, #f5b342 5%, var(--card)) 100%);
+}
+
+/* ---------- 8 · HUB SUMMARY PILL — glass progress ---------- */
+.mk-summary {
+  border-radius: 999px;
+  padding: .32rem .8rem .32rem .4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--card) 60%, transparent) 0%,
+      color-mix(in srgb, var(--card) 34%, transparent) 100%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid color-mix(in srgb, #fff 26%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .5),
+    0 6px 16px -8px rgba(26, 24, 17, .28);
+}
+.dark .mk-summary {
+  border-color: color-mix(in srgb, #fff 10%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 8px 18px -8px rgba(0, 0, 0, .6);
+}
+.mk-ring {
+  --mk-fill: 30%;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background:
+    conic-gradient(var(--mk-ring-acc, #10b981) var(--mk-fill), color-mix(in srgb, var(--muted-foreground) 16%, transparent) 0);
+}
+.mk-ring::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: inset 0 1px 2px rgba(26, 24, 17, .18);
+}
+
+/* reduced motion — flatten all springy bits */
+@media (prefers-reduced-motion: reduce) {
+  .mk-clay, .mk-cta, .mk-chip, .mk-score, .mk-assess-card { transition: none; }
+  .mk-clay:active, .mk-cta:active { transform: none; }
+}

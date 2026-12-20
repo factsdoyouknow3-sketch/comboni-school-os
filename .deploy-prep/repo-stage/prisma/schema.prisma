@@ -285,6 +285,10 @@ model Assessment {
   createdByTeacher    Teacher?  @relation("AssessmentCreator", fields: [createdByTeacherId], references: [id])
   publishedAt         DateTime?
   createdAt           DateTime @default(now())
+  /* marks-overhaul: resubmit bookkeeping — version increments on every
+     published resubmit (v1 = first publish), updatedAt tracks the edit */
+  version             Int      @default(1)
+  updatedAt           DateTime @default(now()) @updatedAt
 
   subjectAssignment SubjectAssignment @relation(fields: [subjectAssignmentId], references: [id])
   results           Result[]
