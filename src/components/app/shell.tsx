@@ -360,9 +360,11 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
                     style={{ border: "1px solid var(--op-edge)", boxShadow: "var(--op-e1)" }}
                   >
                     <Bell className="h-[17px] w-[17px]" strokeWidth={1.75} style={{ color: "#e11d48" }} />
-                    {((boot?.unreadChat ?? 0) + (boot?.unreadNotifications ?? 0)) > 0 && (
+                    {/* the badge IS the panel: it always equals the number of
+                        alerts inside the sheet and falls as they are read */}
+                    {(boot?.unreadNotifications ?? 0) > 0 && (
                       <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 flex items-center justify-center rounded-full text-[9px] font-bold text-white" style={{ background: "#d23849" }}>
-                        {((boot?.unreadChat ?? 0) + (boot?.unreadNotifications ?? 0)) > 9 ? "9+" : (boot?.unreadChat ?? 0) + (boot?.unreadNotifications ?? 0)}
+                        {(boot?.unreadNotifications ?? 0) > 9 ? "9+" : boot?.unreadNotifications}
                       </span>
                     )}
                   </button>

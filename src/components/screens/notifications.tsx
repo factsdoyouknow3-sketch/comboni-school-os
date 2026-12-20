@@ -40,7 +40,35 @@ const KINDS: Record<string, { icon: LucideIcon; color: string }> = {
 
 const FALLBACK_KIND: { icon: LucideIcon; color: string } = { icon: Bell, color: "#64748b" };
 
-const LINK_MODULES: Module[] = ["subjects", "attendance", "announcements", "events", "chat", "requests"];
+/* role-aware fallbacks: every alert opens a screen its viewer can
+   actually open — leadership/guardians land on hubs they own, and bare
+   links like "home" or "admin-results" are honored as-is */
+function fallbackFor(type: string, role: string): Module | null {
+  const leadership = role === "DIRECTOR" || role === "ACADEMIC_ADMIN" || role === "SUPER_ADMIN";
+  const guardian = role === "GUARDIAN";
+  switch (type) {
+    case "RESULT_PUBLISHED":
+    case "RESULT_UPDATED":
+    case "RESULT_CORRECTED":
+      return leadership ? "admin-results" : guardian ? "me-hub" : "report-card";
+    case "ANNOUNCEMENT":
+      return "announcements";
+    case "EVENT":
+      return "feed"; // events are woven into the feed river, no standalone screen
+    case "MESSAGE":
+      return "chat";
+    case "ATTENDANCE":
+      return leadership ? "admin-attendance" : guardian ? "me-hub" : "attendance";
+    case "REQUEST_UPDATE":
+      return leadership ? "manage-hub" : guardian ? "me-hub" : "requests";
+    case "ACHIEVEMENT":
+      return guardian ? "me-hub" : "progress";
+    case "GUARDIAN_LINK":
+      return "me-hub";
+    default:
+      return null;
+  }
+}
 
 /* ============================== helpers ============================== */
 
@@ -173,16 +201,20 @@ function NotificationsFeed({ compact = false }: { compact?: boolean }) {
       old ? { ...old, unreadNotifications: Math.max(0, (old.unreadNotifications ?? 0) - 1) } : old,
     );
     markRead.mutate({ ids: [n.id] });
-    if (n.link) {
-      const [mod, arg] = n.link.split(":");
-      if (LINK_MODULES.includes(mod as Module)) {
-        const params: NavParams = {};
-        if (arg) {
-          if (mod === "chat") params.conversationId = arg;
-          else if (mod === "subjects") params.subject = arg;
-        }
-        nav.navigate(mod as Module, params);
+
+    // tap-through: honor the stored link (bare "home" included), otherwise
+    // fall back to the screen that shows this alert type's info for THIS viewer
+    const viewerRole =
+      qc.getQueryData<{ user?: { role?: string } }>(["bootstrap"])?.user?.role ?? "STUDENT";
+    const [mod, arg] = (n.link ?? "").split(":");
+    const target = n.link ? (mod as Module) : fallbackFor(n.type, viewerRole);
+    if (target) {
+      const params: NavParams = {};
+      if (arg) {
+        if (mod === "chat") params.conversationId = arg;
+        else if (mod === "subjects") params.subject = arg;
       }
+      nav.navigate(target, params);
     }
   }
 
