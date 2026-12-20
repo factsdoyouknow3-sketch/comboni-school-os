@@ -3,9 +3,12 @@ import { getSessionUser, type SessionUser } from "@/lib/auth";
 
 export class ApiError extends Error {
   status: number;
-  constructor(status: number, message: string) {
+  /** optional structured detail (e.g. rescale-guardrail conflicts) */
+  payload?: unknown;
+  constructor(status: number, message: string, payload?: unknown) {
     super(message);
     this.status = status;
+    this.payload = payload;
   }
 }
 
@@ -13,8 +16,8 @@ export function ok<T>(data: T, status = 200) {
   return NextResponse.json(data as object, { status });
 }
 
-export function fail(status: number, message: string) {
-  return NextResponse.json({ error: message }, { status });
+export function fail(status: number, message: string, payload?: unknown) {
+  return NextResponse.json({ error: message, ...(payload != null ? { payload } : {}) }, { status });
 }
 
 /** Wraps a route handler with uniform error handling. */
@@ -23,7 +26,7 @@ export function route<Ctx>(fn: (req: Request, ctx: Ctx) => Promise<Response>) {
     try {
       return await fn(req, ctx);
     } catch (e) {
-      if (e instanceof ApiError) return fail(e.status, e.message);
+      if (e instanceof ApiError) return fail(e.status, e.message, e.payload);
       console.error("[api]", e);
       return fail(500, "Something went wrong on our side. Please retry.");
     }
