@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Award, Bell, CalendarHeart, CalendarX, CheckCheck, FileQuestion, HeartHandshake, Megaphone,
@@ -22,7 +22,7 @@ type Notif = {
   createdAt: string;
 };
 
-type NotifsData = { notifications: Notif[]; unread: number };
+export type NotifsData = { notifications: Notif[]; unread: number };
 
 /* ============================== type → look ============================== */
 
@@ -141,16 +141,17 @@ function NotifRow({ n, onOpen, compact }: { n: Notif; onOpen: () => void; compac
 function NotificationsFeed({ compact = false }: { compact?: boolean }) {
   const nav = useNav();
   const { toast } = useToast();
+  const qc = useQueryClient();
   const { query: notifsQuery, markRead } = useNotificationsData();
-  const [filter, setFilter] = useState<"all" | "unread">("all");
 
+  /* the list IS the unread queue — the API no longer returns read alerts,
+     so opening one makes it vanish from every surface (sheet + page) */
   const notifications = notifsQuery.data?.notifications ?? [];
-  const unread = notifsQuery.data?.unread ?? notifications.filter((n) => !n.read).length;
-  const visible = filter === "unread" ? notifications.filter((n) => !n.read) : notifications;
+  const unread = notifsQuery.data?.unread ?? notifications.length;
 
   // group by calendar day, preserving the API's newest-first order
   const dayGroups: { day: string; items: Notif[] }[] = [];
-  for (const n of visible) {
+  for (const n of notifications) {
     const bucket = dayBucket(n.createdAt);
     const last = dayGroups[dayGroups.length - 1];
     if (last && last.day === bucket) last.items.push(n);
@@ -158,7 +159,20 @@ function NotificationsFeed({ compact = false }: { compact?: boolean }) {
   }
 
   function open(n: Notif) {
-    if (!n.read) markRead.mutate({ ids: [n.id] });
+    // read = gone: lift the alert out of the queue instantly (optimistic),
+    // drop the bell badge, then persist the read flag in the background
+    qc.setQueryData<NotifsData>(["notifications"], (old) =>
+      old
+        ? {
+            notifications: old.notifications.filter((x) => x.id !== n.id),
+            unread: Math.max(0, old.unread - 1),
+          }
+        : old,
+    );
+    qc.setQueryData<{ unreadNotifications: number }>(["bootstrap"], (old) =>
+      old ? { ...old, unreadNotifications: Math.max(0, (old.unreadNotifications ?? 0) - 1) } : old,
+    );
+    markRead.mutate({ ids: [n.id] });
     if (n.link) {
       const [mod, arg] = n.link.split(":");
       if (LINK_MODULES.includes(mod as Module)) {
@@ -173,6 +187,12 @@ function NotificationsFeed({ compact = false }: { compact?: boolean }) {
   }
 
   function markAll() {
+    qc.setQueryData<NotifsData>(["notifications"], (old) =>
+      old ? { notifications: [], unread: 0 } : old,
+    );
+    qc.setQueryData<{ unreadNotifications: number }>(["bootstrap"], (old) =>
+      old ? { ...old, unreadNotifications: 0 } : old,
+    );
     markRead.mutate(
       { all: true },
       {
@@ -184,46 +204,15 @@ function NotificationsFeed({ compact = false }: { compact?: boolean }) {
 
   return (
     <div className={compact ? "space-y-3" : "space-y-4"}>
-      {/* filter chips */}
-      <div className={cn("flex gap-2 px-1", compact ? "op-rise-1" : "op-rise-1 pt-1")}>
-        {(["all", "unread"] as const).map((f) => {
-          const on = filter === f;
-          return (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              className={cn("op-chip", on ? "op-chip-on" : "op-chip-ghost")}
-              style={{ fontSize: "11px", padding: compact ? "0.3rem 0.75rem" : undefined }}
-              aria-pressed={on}
-            >
-              {f === "all" ? "All" : "Unread"}
-              {f === "unread" && unread > 0 ? ` (${unread})` : ""}
-            </button>
-          );
-        })}
-        {/* mark-all lives next to the chips on compact surfaces */}
-        {compact && (
-          <button
-            onClick={markAll}
-            disabled={unread === 0 || markRead.isPending}
-            aria-label="Mark all read"
-            className="ml-auto grid h-7 w-7 place-items-center rounded-full animate-micro active:scale-90 disabled:cursor-not-allowed disabled:opacity-40"
-            style={{ background: "var(--acc-soft)", color: "var(--acc-deep)" }}
-          >
-            <CheckCheck className="h-3.5 w-3.5" strokeWidth={2.1} />
-          </button>
-        )}
-      </div>
-
       {/* feed — op-card rows with gem type icons */}
       {notifsQuery.isLoading ? (
         <NotificationsSkeleton compact={compact} />
       ) : notifsQuery.error ? (
         <ErrorState message={notifsQuery.error.message} onRetry={() => notifsQuery.refetch()} />
-      ) : visible.length === 0 ? (
-        <AllCaughtUp hasUnread={notifications.length > 0} compact={compact} />
+      ) : notifications.length === 0 ? (
+        <AllCaughtUp compact={compact} />
       ) : (
-        <div className={compact ? "op-rise-2 space-y-1" : "op-rise-2 space-y-1.5"}>
+        <div className="op-rise-2">
           {dayGroups.map((group) => (
             <section key={group.day} aria-label={group.day}>
               <div className={cn("flex items-center gap-3", compact ? "pt-2.5 pb-1.5" : "pt-4 pb-2")}>
@@ -236,11 +225,28 @@ function NotificationsFeed({ compact = false }: { compact?: boolean }) {
                 </span>
               </div>
               <ol className={compact ? "space-y-1.5" : "space-y-2"}>
-                {group.items.map((n) => (
-                  <li key={n.id}>
-                    <NotifRow n={n} onOpen={() => open(n)} compact={compact} />
-                  </li>
-                ))}
+                <AnimatePresence initial={false}>
+                  {group.items.map((n) => (
+                    <motion.li
+                      key={n.id}
+                      layout
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{
+                        opacity: 1,
+                        y: 0,
+                        transition: { type: "spring", stiffness: 420, damping: 34 },
+                      }}
+                      exit={{
+                        opacity: 0,
+                        height: 0,
+                        overflow: "hidden",
+                        transition: { duration: 0.24, ease: [0.4, 0, 0.2, 1] },
+                      }}
+                    >
+                      <NotifRow n={n} onOpen={() => open(n)} compact={compact} />
+                    </motion.li>
+                  ))}
+                </AnimatePresence>
               </ol>
             </section>
           ))}
@@ -302,7 +308,7 @@ export function NotificationsSheetBody() {
 
 /* ============================== empty state ============================== */
 
-function AllCaughtUp({ hasUnread, compact }: { hasUnread: boolean; compact?: boolean }) {
+function AllCaughtUp({ compact }: { compact?: boolean }) {
   return (
     <div
       className={cn(
@@ -314,9 +320,9 @@ function AllCaughtUp({ hasUnread, compact }: { hasUnread: boolean; compact?: boo
         <Bell className="h-6 w-6" strokeWidth={1.9} />
       </span>
       <div>
-        <p className="type-h3">{hasUnread ? "Nothing unread" : "All caught up"}</p>
+        <p className="type-h3">All caught up</p>
         <p className="type-body-sm mt-1" style={{ color: "var(--muted-foreground)" }}>
-          Always more, always better.
+          Read alerts leave the list — new ones land here.
         </p>
       </div>
     </div>

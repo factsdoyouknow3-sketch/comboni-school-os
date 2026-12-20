@@ -13,7 +13,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNav, api, type Module, type NavParams } from "@/lib/store";
 import { CrestMark, InitialsAvatar } from "@/components/school/atoms";
 import { ChatScreen } from "@/components/screens/chat";
-import { NotificationsSheetBody } from "@/components/screens/notifications";
+import { NotificationsSheetBody, type NotifsData } from "@/components/screens/notifications";
 import { useToast } from "@/hooks/use-toast";
 import type { SessionUser } from "@/lib/auth";
 import { cn } from "@/lib/utils";
@@ -511,6 +511,15 @@ export function InboxScreen() {
 
   const markAllRead = useMutation<{ success: boolean }, Error>({
     mutationFn: () => api<{ success: boolean }>("/api/notifications", { method: "POST", body: JSON.stringify({ all: true }) }),
+    onMutate: () => {
+      // read = gone: clear the queue and the badge instantly, persist after
+      qc.setQueryData<NotifsData>(["notifications"], (old) =>
+        old ? { notifications: [], unread: 0 } : old,
+      );
+      qc.setQueryData<{ unreadNotifications: number }>(["bootstrap"], (old) =>
+        old ? { ...old, unreadNotifications: 0 } : old,
+      );
+    },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["notifications"] });
       qc.invalidateQueries({ queryKey: ["bootstrap"] });
