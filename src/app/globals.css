@@ -6792,6 +6792,93 @@ html.tg-chat-open { overflow: hidden; }
 }
 .dark .mk-glass::after { opacity: .35; }
 
+/* ---------- 2b · MK TEST HERO — the premium aurora test header ----------
+   A subject-tinted aurora card: champagne glass in daylight, a deep
+   accent-lit obsidian at night. Tinted by --mk-focus (the subject color),
+   with a diagonal sheen sweep and an accent specular edge on top. */
+.mk-test-hero {
+  position: relative;
+  border-radius: 28px;
+  overflow: hidden;
+  background:
+    radial-gradient(150% 140% at 10% -18%,
+      color-mix(in srgb, var(--mk-focus, #10b981) 30%, #ffffff) 0%, transparent 56%),
+    radial-gradient(120% 120% at 104% 6%,
+      color-mix(in srgb, var(--mk-focus, #10b981) 20%, transparent) 0%, transparent 52%),
+    linear-gradient(168deg,
+      color-mix(in srgb, #ffffff 90%, var(--mk-focus, #10b981) 10%) 0%,
+      color-mix(in srgb, #fdfbf5 84%, var(--mk-focus, #10b981) 16%) 52%,
+      color-mix(in srgb, #f8f4ec 72%, var(--mk-focus, #10b981) 28%) 100%);
+  border: 1px solid color-mix(in srgb, var(--mk-focus, #10b981) 40%, #fff 8%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .9),
+    inset 0 -12px 26px -16px color-mix(in srgb, var(--mk-focus, #10b981) 58%, transparent),
+    0 20px 38px -16px color-mix(in srgb, var(--mk-focus, #10b981) 52%, rgba(26, 24, 17, .38)),
+    0 2px 6px -2px rgba(26, 24, 17, .16);
+}
+/* the diagonal glass sheen across the card */
+.mk-test-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(118deg,
+    transparent 40%,
+    rgba(255, 255, 255, .5) 47%,
+    rgba(255, 255, 255, .12) 53%,
+    transparent 60%);
+  pointer-events: none;
+}
+/* accent specular edge across the crown */
+.mk-test-hero::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 9%;
+  right: 36%;
+  height: 2px;
+  background: linear-gradient(90deg,
+    transparent,
+    color-mix(in srgb, var(--mk-focus, #10b981) 74%, #fff 26%),
+    transparent);
+  pointer-events: none;
+}
+.dark .mk-test-hero {
+  background:
+    radial-gradient(150% 140% at 8% -16%,
+      color-mix(in srgb, var(--mk-focus, #10b981) 34%, #0c0e11) 0%, transparent 58%),
+    radial-gradient(120% 120% at 106% 8%,
+      color-mix(in srgb, var(--mk-focus, #10b981) 18%, transparent) 0%, transparent 50%),
+    linear-gradient(168deg, #14171b 0%, #0f1215 58%, #0c0e10 100%);
+  border-color: color-mix(in srgb, var(--mk-focus, #10b981) 38%, transparent);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, .16),
+    inset 0 -12px 28px -14px color-mix(in srgb, var(--mk-focus, #10b981) 38%, transparent),
+    0 22px 44px -18px color-mix(in srgb, var(--mk-focus, #10b981) 42%, rgba(0, 0, 0, .72)),
+    0 3px 8px -3px rgba(0, 0, 0, .5);
+}
+.dark .mk-test-hero::before {
+  background: linear-gradient(118deg,
+    transparent 40%,
+    rgba(255, 255, 255, .13) 47%,
+    rgba(255, 255, 255, .04) 53%,
+    transparent 60%);
+}
+.dark .mk-test-hero::after {
+  height: 1.5px;
+  opacity: .7;
+  background: linear-gradient(90deg,
+    transparent,
+    color-mix(in srgb, var(--mk-focus, #10b981) 64%, #fff 14%),
+    transparent);
+}
+/* the meta inputs ride on the aurora — keep them frosted, not flat */
+.mk-test-hero .mk-meta-input {
+  background: color-mix(in srgb, #fff 42%, transparent);
+}
+.dark .mk-test-hero .mk-meta-input {
+  background: color-mix(in srgb, #0b0d10 46%, transparent);
+}
+
 /* ---------- 3 · STATUS TAGS — Published / Draft / Updated ---------- */
 .mk-tag {
   display: inline-flex;

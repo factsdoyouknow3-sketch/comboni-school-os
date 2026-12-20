@@ -1,0 +1,2002 @@
+     1→"use client";
+     2→import { useEffect, useMemo, useRef, useState } from "react";
+     3→import { createPortal } from "react-dom";
+     4→import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+     5→import { motion, useReducedMotion } from "framer-motion";
+     6→import {
+     7→  AlertTriangle, ArrowLeft, ChartColumn, Check, ChevronRight, ClipboardPaste,
+     8→  Loader2, Lock, Megaphone, PenSquare, Plus, SlidersHorizontal, Stamp,
+     9→  Trash2, Upload, UserX, Users, X,
+    10→} from "lucide-react";
+    11→import { api, useNav } from "@/lib/store";
+    12→import {
+    13→  EmptyState, ErrorState, SkeletonBlock, SubjectIcon, titleCaseName,
+    14→} from "@/components/school/atoms";
+    15→import {
+    16→  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+    17→} from "@/components/ui/dialog";
+    18→import { Input } from "@/components/ui/input";
+    19→import { Label } from "@/components/ui/label";
+    20→import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+    21→import { Textarea } from "@/components/ui/textarea";
+    22→import { ToastAction } from "@/components/ui/toast";
+    23→import { useToast } from "@/hooks/use-toast";
+    24→import { cn } from "@/lib/utils";
+    25→
+    26→/* ---------- exact API payload shapes (verified against routes) ---------- */
+    27→type Subject = { id: string; name: string; color: string; icon: string };
+    28→type AssessmentSummary = {
+    29→  id: string; name: string; type: string; maxScore: number; date: string; status: string;
+    30→  publishedAt: string | null; subject: Subject; sectionLabel: string; sectionId: string;
+    31→  completed: number; roster: number;
+    32→};
+    33→type AssignmentOption = { id: string; subject: Subject; sectionLabel: string; sectionId: string };
+    34→type AssessmentsData = { assessments: AssessmentSummary[]; assignments: AssignmentOption[] };
+    35→type SectionResultsData = {
+    36→  section: { id: string; label: string; room: string | null; studentCount: number } | null;
+    37→  termId: string;
+    38→  subjects: {
+    39→    assignmentId: string;
+    40→    subject: { id: string; name: string; code: string; color: string; icon: string };
+    41→    teacher: string | null;
+    42→    classAverage: number | null;
+    43→    finished: boolean;
+    44→    finishedAt: string | null;
+    45→    finishedBy: string | null;
+    46→  }[];
+    47→  students: { id: string; fullName: string; rollNumber: number; scores: (number | null)[]; average: number | null }[];
+    48→};
+    49→type AssessmentDetail = {
+    50→  assessment: {
+    51→    id: string; name: string; type: string; maxScore: number; date: string; status: string;
+    52→    subject: Subject; sectionLabel: string; teacher: { fullName: string } | null;
+    53→  };
+    54→  students: { studentId: string; rollNumber: number; fullName: string; score: number | null; originalScore: number | null; comment: string | null }[];
+    55→};
+    56→
+    57→type StatusFilter = "ALL" | "DRAFT" | "REVIEW" | "PUBLISHED";
+    58→const FILTERS: { key: StatusFilter; label: string }[] = [
+    59→  { key: "ALL", label: "All" },
+    60→  { key: "DRAFT", label: "Draft" },
+    61→  { key: "REVIEW", label: "Review" },
+    62→  { key: "PUBLISHED", label: "Published" },
+    63→];
+    64→
+    65→/* ---------- the ledger inks ---------- */
+    66→const INK_LIME = "var(--ink-lime)";
+    67→const INK_AMBER = "var(--ink-amber)";
+    68→const INK_ROSE = "var(--ink-rose)";
+    69→
+    70→/** status → dot + badge colors (REVIEW amber, PUBLISHED lime) */
+    71→const STATUS_STYLE: Record<string, { dot: string; bg: string; fg: string; label: string }> = {
+    72→  DRAFT: { dot: "#a8a29e", bg: "color-mix(in srgb, var(--muted-foreground) 13%, transparent)", fg: "var(--muted-foreground)", label: "Draft" },
+    73→  REVIEW: { dot: INK_AMBER, bg: "var(--warning-soft)", fg: INK_AMBER, label: "In review" },
+    74→  PUBLISHED: { dot: INK_LIME, bg: "color-mix(in srgb, var(--success) 15%, transparent)", fg: INK_LIME, label: "Published" },
+    75→};
+    76→
+    77→/** per-cell heat ink: share of maximum → lime / amber / rose */
+    78→function heatInk(score: number, maxScore: number): string {
+    79→  const pct = maxScore > 0 ? (score / maxScore) * 100 : 0;
+    80→  if (pct >= 80) return INK_LIME;
+    81→  if (pct >= 60) return INK_AMBER;
+    82→  return INK_ROSE;
+    83→}
+    84→
+    85→function todayISO(): string {
+    86→  const d = new Date();
+    87→  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    88→}
+    89→
+    90→/* ---------- session-local caches shared across entry views ----------
+    91→   (term-completion toggles survive in-app navigation) */
+    92→const termDone = new Map<string, { finished: boolean; completedAt: string | null }>();
+    93→
+    94→function gemVars(color: string): React.CSSProperties {
+    95→  return {
+    96→    "--acc": color,
+    97→    "--acc-2": color,
+    98→    "--acc-deep": color,
+    99→    "--acc-soft": `color-mix(in srgb, ${color} 12%, transparent)`,
+   100→  } as React.CSSProperties;
+   101→}
+   102→
+   103→type ScoreState = { value: number | null; empty: boolean; invalid: boolean; reason: string | null };
+   104→function scoreState(raw: string | undefined, maxScore: number): ScoreState {
+   105→  const t = (raw ?? "").trim();
+   106→  if (t === "") return { value: null, empty: true, invalid: false, reason: null };
+   107→  const n = Number(t);
+   108→  if (!Number.isFinite(n)) return { value: null, empty: false, invalid: true, reason: "Not a number" };
+   109→  if (n > maxScore) return { value: null, empty: false, invalid: true, reason: `Above maximum (${maxScore})` };
+   110→  if (n < 0) return { value: null, empty: false, invalid: true, reason: "Below zero" };
+   111→  return { value: n, empty: false, invalid: false, reason: null };
+   112→}
+   113→
+   114→/* ---------- lightweight bottom sheet (op-sheet) ---------- */
+   115→function BottomSheet({ onClose, label, children }: { onClose: () => void; label: string; children: React.ReactNode }) {
+   116→  useEffect(() => {
+   117→    function onKey(e: KeyboardEvent) {
+   118→      if (e.key === "Escape") onClose();
+   119→    }
+   120→    window.addEventListener("keydown", onKey);
+   121→    return () => window.removeEventListener("keydown", onKey);
+   122→  }, [onClose]);
+   123→  if (typeof document === "undefined") return null;
+   124→  /* PORTAL — the shell's animated <main> keeps a transform after the screen-enter
+   125→     animation, making it the containing block for fixed children: in-tree sheets
+   126→     hang ~33px below the viewport and clip their last rows. Rendering into
+   127→     document.body restores true viewport anchoring (see worklog 4-c). */
+   128→  return createPortal(
+   129→    <div className="fixed inset-0 z-50 flex items-end justify-center">
+   130→      <motion.div
+   131→        className="absolute inset-0"
+   132→        style={{ background: "color-mix(in srgb, #0f1214 45%, transparent)" }}
+   133→        initial={{ opacity: 0 }}
+   134→        animate={{ opacity: 1 }}
+   135→        transition={{ duration: 0.18 }}
+   136→        onClick={onClose}
+   137→        aria-hidden
+   138→      />
+   139→      <motion.div
+   140→        role="dialog"
+   141→        aria-modal="true"
+   142→        aria-label={label}
+   143→        className="op-sheet relative z-10 mx-auto w-full max-w-xl"
+   144→        initial={{ y: 140 }}
+   145→        animate={{ y: 0 }}
+   146→        transition={{ type: "spring", stiffness: 380, damping: 36 }}
+   147→        style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom, 0px))" }}
+   148→      >
+   149→        {children}
+   150→      </motion.div>
+   151→    </div>,
+   152→    document.body,
+   153→  );
+   154→}
+   155→
+   156→/* ============================================================
+   157→   ROOT — routes between quick picker, list view and entry view
+   158→   ============================================================ */
+   159→export function TeacherResults({ readOnly = false, quick = false }: { readOnly?: boolean; quick?: boolean }) {
+   160→  const assessmentId = useNav((s) => (s.params.assessmentId != null ? String(s.params.assessmentId) : null));
+   161→  const hub = useNav((s) => (s.params.hub != null ? String(s.params.hub) : null));
+   162→  if (assessmentId) return <EntryView key={assessmentId} id={assessmentId} readOnly={readOnly} quick={quick} />;
+   163→  if (hub && !readOnly) return <AssessmentHub key={hub} assignmentId={hub} />;
+   164→  if (quick && !readOnly) return <QuickPicker />;
+   165→  return <ListView />;
+   166→}
+   167→
+   168→/* ============================================================
+   169→   QUICK PICKER — marks in 3 taps (class → checklist → publish)
+   170→   ============================================================ */
+   171→function QuickPicker() {
+   172→  const nav = useNav();
+   173→  const [sheetOpen, setSheetOpen] = useState(false);
+   174→  const [pickedSection, setPickedSection] = useState<string | null>(null);
+   175→  const { data, isLoading, error, refetch } = useQuery<AssessmentsData>({
+   176→    queryKey: ["teacher-assessments"],
+   177→    queryFn: () => api<AssessmentsData>("/api/teacher/assessments"),
+   178→  });
+   179→
+   180→  /* assessments that belong to one class+subject */
+   181→  function priorFor(assignment: AssignmentOption): AssessmentSummary[] {
+   182→    return (data?.assessments ?? []).filter(
+   183→      (a) => a.sectionId === assignment.sectionId && a.subject.id === assignment.subject.id,
+   184→    );
+   185→  }
+   186→
+   187→  /* marks-overhaul: tapping a class now opens its Assessment Hub —
+   188→     every prior assessment of that class lives on the hub board, and
+   189→     new tests are created from there (never a silent auto-create) */
+   190→  function openAssignment(assignment: AssignmentOption) {
+   191→    nav.navigate("teacher-results", { quick: 1, hub: assignment.id, section: assignment.sectionId });
+   192→  }
+   193→
+   194→  const rosterBySection = useMemo(() => {
+   195→    const m = new Map<string, number>();
+   196→    for (const a of data?.assessments ?? []) if (!m.has(a.sectionId)) m.set(a.sectionId, a.roster);
+   197→    return m;
+   198→  }, [data]);
+   199→
+   200→  /* one tile per Grade+Section — a subject step only appears when this
+   201→     teacher teaches more than one subject in that section (auto-skip otherwise) */
+   202→  const sections = useMemo(() => {
+   203→    const map = new Map<string, { sectionId: string; sectionLabel: string; subjects: AssignmentOption[] }>();
+   204→    for (const a of data?.assignments ?? []) {
+   205→      const s = map.get(a.sectionId) ?? { sectionId: a.sectionId, sectionLabel: a.sectionLabel, subjects: [] };
+   206→      s.subjects.push(a);
+   207→      map.set(a.sectionId, s);
+   208→    }
+   209→    return [...map.values()];
+   210→  }, [data]);
+   211→
+   212→  if (isLoading) return <ListSkeleton />;
+   213→  if (error) return <div className="op-acc-violet mx-auto w-full max-w-xl p-6"><ErrorState message={error.message} onRetry={refetch} /></div>;
+   214→
+   215→  const unpublished = (data?.assessments ?? []).filter((a) => a.status !== "PUBLISHED");
+   216→  const picked = pickedSection ? sections.find((s) => s.sectionId === pickedSection) ?? null : null;
+   217→
+   218→  return (
+   219→    <div className="op-acc-violet relative mx-auto w-full max-w-xl px-4 pb-6 pt-7">
+   220→      {/* ============ masthead ============ */}
+   221→      <header className="op-rise relative overflow-hidden px-1 pb-5">
+   222→        <div className="op-rail relative">
+   223→          <div className="min-w-0">
+   224→            <p className="op-rail-sub">Marks</p>
+   225→            <h1 className="font-bricolage mt-1 text-[clamp(1.9rem,7.4vw,2.5rem)] font-extrabold leading-[1.02]">
+   226→              {picked ? "Pick subject" : "Pick class"}
+   227→            </h1>
+   228→          </div>
+   229→          <div className="flex shrink-0 items-center gap-2">
+   230→            <button
+   231→              onClick={() => (picked ? setPickedSection(null) : nav.navigate("home"))}
+   232→              className="op-chip-ghost op-chip grid place-items-center"
+   233→              style={{ width: 36, height: 36, padding: 0 }}
+   234→              aria-label={picked ? "Back to classes" : "Back to home"}
+   235→            >
+   236→              <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.5} />
+   237→            </button>
+   238→            <button
+   239→              onClick={() => setSheetOpen(true)}
+   240→              className="op-chip-ghost op-chip grid place-items-center"
+   241→              style={{ width: 36, height: 36, padding: 0 }}
+   242→              aria-label="Assessment options"
+   243→            >
+   244→              <SlidersHorizontal className="h-4 w-4" strokeWidth={2.25} />
+   245→            </button>
+   246→          </div>
+   247→        </div>
+   248→        {picked && (
+   249→          <p className="op-num mt-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+   250→            {picked.sectionLabel}
+   251→          </p>
+   252→        )}
+   253→      </header>
+   254→
+   255→      {/* ============ the large class tiles ============ */}
+   256→      {sections.length === 0 ? (
+   257→        <div className="op-card op-rise-2 p-2">
+   258→          <EmptyState icon={Users} title="No classes assigned" hint="You have no classes to mark yet." />
+   259→        </div>
+   260→      ) : picked ? (
+   261→        /* ---- subject step (only when a section has several subjects) ---- */
+   262→        <ul className="space-y-3">
+   263→          {picked.subjects.map((a, idx) => {
+   264→            const roster = rosterBySection.get(a.sectionId);
+   265→            const priors = priorFor(a);
+   266→            return (
+   267→              <motion.li
+   268→                key={a.id}
+   269→                initial={{ opacity: 0, y: 14 }}
+   270→                animate={{ opacity: 1, y: 0 }}
+   271→                transition={{ delay: Math.min(idx * 0.05, 0.3), type: "spring", stiffness: 340, damping: 28 }}
+   272→              >
+   273→                <button
+   274→                  onClick={() => openAssignment(a)}
+   275→                  className="op-bevel op-press-flat flex w-full items-center gap-4 p-5 text-left"
+   276→                  aria-label={`Add marks for ${a.sectionLabel} ${a.subject.name}`}
+   277→                >
+   278→                  <span className="op-gem shrink-0" style={gemVars(a.subject.color)}>
+   279→                    <SubjectIcon icon={a.subject.icon} className="h-[18px] w-[18px]" />
+   280→                  </span>
+   281→                  <div className="min-w-0 flex-1">
+   282→                    <p className="font-bricolage truncate text-[17px] font-extrabold leading-tight">{a.subject.name}</p>
+   283→                    <p className="op-num mt-0.5 truncate text-[10px] font-bold text-muted-foreground">
+   284→                      {a.sectionLabel.replace("Grade ", "")} · {priors.length} assessment{priors.length === 1 ? "" : "s"}
+   285→                    </p>
+   286→                  </div>
+   287→                  <div className="shrink-0 text-right">
+   288→                    {roster != null ? (
+   289→                      <>
+   290→                        <p className="op-num text-[24px] font-extrabold leading-none">{roster}</p>
+   291→                        <p className="op-num mt-0.5 text-[8.5px] font-bold uppercase tracking-[0.14em] text-muted-foreground">students</p>
+   292→                      </>
+   293→                    ) : (
+   294→                      <p className="op-num text-[12px] text-muted-foreground">—</p>
+   295→                    )}
+   296→                  </div>
+   297→                </button>
+   298→              </motion.li>
+   299→            );
+   300→          })}
+   301→        </ul>
+   302→      ) : (
+   303→        /* ---- section tiles — roster in one tap when the subject is unique ---- */
+   304→        <ul className="space-y-3">
+   305→          {sections.map((s, idx) => {
+   306→            const roster = rosterBySection.get(s.sectionId);
+   307→            const only = s.subjects.length === 1 ? s.subjects[0] : null;
+   308→            const priors = only ? priorFor(only) : [];
+   309→            const multi = s.subjects.length > 1;
+   310→            return (
+   311→              <motion.li
+   312→                key={s.sectionId}
+   313→                initial={{ opacity: 0, y: 14 }}
+   314→                animate={{ opacity: 1, y: 0 }}
+   315→                transition={{ delay: Math.min(idx * 0.05, 0.3), type: "spring", stiffness: 340, damping: 28 }}
+   316→              >
+   317→                <button
+   318→                  onClick={() => (only ? openAssignment(only) : setPickedSection(s.sectionId))}
+   319→                  className="op-bevel op-press-flat flex w-full items-center gap-4 p-5 text-left"
+   320→                  aria-label={
+   321→                    multi
+   322→                      ? `Pick a subject in ${s.sectionLabel}`
+   323→                      : `Add marks for ${s.sectionLabel} ${only?.subject.name}`
+   324→                  }
+   325→                >
+   326→                  <span className="op-gem shrink-0" style={gemVars(s.subjects[0].subject.color)}>
+   327→                    <SubjectIcon icon={s.subjects[0].subject.icon} className="h-[18px] w-[18px]" />
+   328→                  </span>
+   329→                  <div className="min-w-0 flex-1">
+   330→                    <p className="font-bricolage truncate text-[17px] font-extrabold leading-tight">
+   331→                      {s.sectionLabel.replace("Grade ", "")}
+   332→                    </p>
+   333→                    <p className="truncate text-[12.5px] font-semibold text-muted-foreground">
+   334→                      {multi ? `${s.subjects[0].subject.name} +${s.subjects.length - 1}` : only?.subject.name}
+   335→                    </p>
+   336→                    {only && (
+   337→                      <p className="op-num mt-0.5 truncate text-[10px] font-bold text-muted-foreground">
+   338→                        {priors.length} assessment{priors.length === 1 ? "" : "s"}
+   339→                      </p>
+   340→                    )}
+   341→                  </div>
+   342→                  <div className="shrink-0 text-right">
+   343→                    {roster != null ? (
+   344→                      <>
+   345→                        <p className="op-num text-[24px] font-extrabold leading-none">{roster}</p>
+   346→                        <p className="op-num mt-0.5 text-[8.5px] font-bold uppercase tracking-[0.14em] text-muted-foreground">students</p>
+   347→                      </>
+   348→                    ) : (
+   349→                      <p className="op-num text-[12px] text-muted-foreground">—</p>
+   350→                    )}
+   351→                  </div>
+   352→                  {multi ? (
+   353→                    <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={2.4} aria-hidden />
+   354→                  ) : null}
+   355→                </button>
+   356→              </motion.li>
+   357→            );
+   358→          })}
+   359→        </ul>
+   360→      )}
+   361→
+   362→      {/* ============ power-user options sheet ============ */}
+   363→      {sheetOpen && (
+   364→        <BottomSheet onClose={() => setSheetOpen(false)} label="Assessment options">
+   365→          <div className="p-5">
+   366→            <div className="flex items-center justify-between gap-2">
+   367→              <p className="font-bricolage text-[16px] font-bold">Assessment options</p>
+   368→              <button
+   369→                type="button"
+   370→                onClick={() => setSheetOpen(false)}
+   371→                className="op-chip-ghost op-chip grid place-items-center"
+   372→                style={{ width: 32, height: 32, padding: 0 }}
+   373→                aria-label="Close options"
+   374→              >
+   375→                <X className="h-4 w-4" strokeWidth={2.5} />
+   376→              </button>
+   377→            </div>
+   378→            <p className="mt-2 text-[11.5px] text-muted-foreground">
+   379→              Pick a class to see its assessment board — every test, quiz and
+   380→              assignment for that class in one scrollable list.
+   381→            </p>
+   382→
+   383→            {unpublished.length > 0 && (
+   384→              <>
+   385→                <p className="op-rail-sub mt-5">Open assessments</p>
+   386→                <ul className="mt-2 space-y-2">
+   387→                  {unpublished.slice(0, 6).map((a) => (
+   388→                    <li key={a.id}>
+   389→                      <button
+   390→                        onClick={() => nav.navigate("teacher-results", { assessmentId: a.id, quick: 1 })}
+   391→                        className="op-press flex w-full items-center gap-3 rounded-2xl border p-3 text-left"
+   392→                        style={{ borderColor: "var(--op-edge)" }}
+   393→                      >
+   394→                        <span className="op-gem-sm shrink-0" style={gemVars(a.subject.color)}>
+   395→                          <SubjectIcon icon={a.subject.icon} className="h-4 w-4" />
+   396→                        </span>
+   397→                        <div className="min-w-0 flex-1">
+   398→                          <p className="truncate text-[13.5px] font-bold">{a.name}</p>
+   399→                          <p className="op-num mt-0.5 truncate text-[10px] text-muted-foreground">
+   400→                            {a.sectionLabel} · {a.completed}/{a.roster} · max {a.maxScore}
+   401→                          </p>
+   402→                        </div>
+   403→                        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={2.4} />
+   404→                      </button>
+   405→                    </li>
+   406→                  ))}
+   407→                </ul>
+   408→              </>
+   409→            )}
+   410→          </div>
+   411→        </BottomSheet>
+   412→      )}
+   413→    </div>
+   414→  );
+   415→}
+   416→
+   417→/* ============================================================
+   418→   LIST VIEW — the violet ledger of medallion rows (default)
+   419→   ============================================================ */
+   420→function ListView() {
+   421→  const nav = useNav();
+   422→  const [filter, setFilter] = useState<StatusFilter>("ALL");
+   423→  const [newOpen, setNewOpen] = useState(false);
+   424→  const [newSeq, setNewSeq] = useState(0); // remounts the dialog form → fresh fields each open
+   425→  function openNew() {
+   426→    setNewSeq((s) => s + 1);
+   427→    setNewOpen(true);
+   428→  }
+   429→  const { data, isLoading, error, refetch } = useQuery<AssessmentsData>({
+   430→    queryKey: ["teacher-assessments"],
+   431→    queryFn: () => api<AssessmentsData>("/api/teacher/assessments"),
+   432→  });
+   433→
+   434→  if (isLoading) return <ListSkeleton />;
+   435→  if (error) return <div className="op-acc-violet mx-auto w-full max-w-xl p-6"><ErrorState message={error.message} onRetry={refetch} /></div>;
+   436→
+   437→  const all = data?.assessments ?? [];
+   438→  const canNew = !!data && data.assignments.length > 0;
+   439→  const counts: Record<StatusFilter, number> = {
+   440→    ALL: all.length,
+   441→    DRAFT: all.filter((a) => a.status === "DRAFT").length,
+   442→    REVIEW: all.filter((a) => a.status === "REVIEW").length,
+   443→    PUBLISHED: all.filter((a) => a.status === "PUBLISHED").length,
+   444→  };
+   445→  const visible = filter === "ALL" ? all : all.filter((a) => a.status === filter);
+   446→
+   447→  return (
+   448→    <div className="op-acc-violet relative mx-auto w-full max-w-xl px-4 pb-6 pt-7">
+   449→      {/* ============ masthead ============ */}
+   450→      <header className="op-rise relative overflow-hidden px-1 pb-5">
+   451→        <div className="op-rail relative">
+   452→          <div className="min-w-0">
+   453→            <p className="op-rail-sub">Marks</p>
+   454→            <h1 className="font-bricolage mt-1 text-[clamp(1.9rem,7.4vw,2.5rem)] font-extrabold leading-[1.02]">
+   455→              Results{" "}
+   456→              <span className="op-num op-text-grad ml-1 align-middle text-[1.7rem]">{all.length}</span>
+   457→            </h1>
+   458→          </div>
+   459→          {canNew && (
+   460→            <button
+   461→              onClick={openNew}
+   462→              className="op-chip-ghost op-chip grid place-items-center"
+   463→              style={{ width: 40, height: 40, padding: 0 }}
+   464→              aria-label="New assessment"
+   465→            >
+   466→              <Plus className="h-4 w-4" strokeWidth={2.5} />
+   467→            </button>
+   468→          )}
+   469→        </div>
+   470→      </header>
+   471→
+   472→      {/* ============ filter rail — violet chip pills ============ */}
+   473→      {all.length > 0 && (
+   474→        <div className="op-rise-1 -mx-1 overflow-x-auto scroll-x-hidden" role="tablist" aria-label="Filter assessments">
+   475→          <div className="flex w-max gap-2 px-1 pb-1">
+   476→            {FILTERS.map((f) => {
+   477→              const on = filter === f.key;
+   478→              return (
+   479→                <button
+   480→                  key={f.key}
+   481→                  role="tab"
+   482→                  aria-selected={on}
+   483→                  onClick={() => setFilter(f.key)}
+   484→                  className={cn("op-chip op-press whitespace-nowrap", on ? "op-chip-on" : "op-chip-ghost")}
+   485→                >
+   486→                  {f.label}
+   487→                  <span className={cn("op-num text-[10px]", on ? "text-white/80" : "text-muted-foreground")}>
+   488→                    {counts[f.key]}
+   489→                  </span>
+   490→                </button>
+   491→              );
+   492→            })}
+   493→          </div>
+   494→        </div>
+   495→      )}
+   496→
+   497→      {/* ============ the medallion rows ============ */}
+   498→      {all.length === 0 ? (
+   499→        <div className="op-card op-rise-2 p-2">
+   500→          <EmptyState
+   501→            icon={PenSquare}
+   502→            title="No assessments yet"
+   503→            hint="Create one, add marks, publish."
+   504→            action={canNew ? (
+   505→              <button onClick={openNew} className="op-btn h-11 px-5 text-[13px]">
+   506→                <Plus className="h-4 w-4" strokeWidth={2.5} /> New assessment
+   507→              </button>
+   508→            ) : undefined}
+   509→          />
+   510→        </div>
+   511→      ) : visible.length === 0 ? (
+   512→        <div className="op-card op-rise-2 p-2">
+   513→          <EmptyState icon={Check} title={`No ${FILTERS.find((f) => f.key === filter)?.label.toLowerCase()} assessments`} hint="Try another filter." />
+   514→        </div>
+   515→      ) : (
+   516→        <ul className="space-y-3.5">
+   517→          {visible.map((a, idx) => {
+   518→            const pctDone = a.roster > 0 ? Math.round((a.completed / a.roster) * 100) : 0;
+   519→            const published = a.status === "PUBLISHED";
+   520→            const ss = STATUS_STYLE[a.status] ?? STATUS_STYLE.DRAFT;
+   521→            return (
+   522→              <motion.li
+   523→                key={a.id}
+   524→                initial={{ opacity: 0, y: 14 }}
+   525→                animate={{ opacity: 1, y: 0 }}
+   526→                transition={{ delay: Math.min(idx * 0.05, 0.3), type: "spring", stiffness: 340, damping: 28 }}
+   527→              >
+   528→                <button
+   529→                  onClick={() => nav.navigate("teacher-results", { assessmentId: a.id })}
+   530→                  className="op-bevel op-press-flat flex w-full items-center gap-3.5 p-4 text-left"
+   531→                  aria-label={`Open ${a.name} for ${a.sectionLabel}`}
+   532→                >
+   533→                  {/* the medallion — 3D gem + status dot */}
+   534→                  <span className="relative shrink-0">
+   535→                    <span className="op-gem" style={gemVars(a.subject.color)}>
+   536→                      <SubjectIcon icon={a.subject.icon} className="h-[18px] w-[18px]" />
+   537→                    </span>
+   538→                    <span
+   539→                      className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full border-[3px] bg-card"
+   540→                      style={{ borderColor: ss.dot }}
+   541→                      aria-hidden
+   542→                    />
+   543→                  </span>
+   544→                  <div className="min-w-0 flex-1">
+   545→                    <p className="font-bricolage truncate text-[15px] font-bold">{a.name}</p>
+   546→                    <p className="op-num mt-0.5 truncate text-[10px] text-muted-foreground">
+   547→                      {a.sectionLabel.replace("Grade ", "")} · {new Date(a.date).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} · out of {a.maxScore}
+   548→                    </p>
+   549→                    {/* the slider rail */}
+   550→                    <div className="mt-2 flex items-center gap-2.5">
+   551→                      <div className="h-[5px] flex-1 overflow-hidden rounded-full" style={{ background: "var(--op-edge)" }} aria-hidden>
+   552→                        <div
+   553→                          className="h-full rounded-full transition-all"
+   554→                          style={{
+   555→                            width: `${pctDone}%`,
+   556→                            background: published ? "var(--success)" : "var(--acc)",
+   557→                          }}
+   558→                        />
+   559→                      </div>
+   560→                      <span className="op-num shrink-0 text-[11px] font-bold">
+   561→                        <span style={{ color: published ? INK_LIME : "var(--foreground)" }}>{a.completed}</span>
+   562→                        <span className="text-muted-foreground">/{a.roster}</span>
+   563→                      </span>
+   564→                    </div>
+   565→                  </div>
+   566→                  <div className="flex shrink-0 flex-col items-end gap-1.5">
+   567→                    <span
+   568→                      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-wide"
+   569→                      style={{ background: ss.bg, color: ss.fg }}
+   570→                    >
+   571→                      <span className="h-1.5 w-1.5 rounded-full" style={{ background: ss.dot }} />
+   572→                      {ss.label}
+   573→                    </span>
+   574→                    <ChevronRight className="h-4 w-4 text-muted-foreground" strokeWidth={2.4} />
+   575→                  </div>
+   576→                </button>
+   577→              </motion.li>
+   578→            );
+   579→          })}
+   580→        </ul>
+   581→      )}
+   582→
+   583→      <NewAssessmentDialog
+   584→        key={newSeq}
+   585→        open={newOpen}
+   586→        onOpenChange={setNewOpen}
+   587→        assignments={data?.assignments ?? []}
+   588→        onCreated={(id) => nav.navigate("teacher-results", { assessmentId: id })}
+   589→      />
+   590→    </div>
+   591→  );
+   592→}
+   593→
+   594→/* ============================================================
+   595→   NEW ASSESSMENT DIALOG — opaline accents on porcelain (power users)
+   596→   ============================================================ */
+   597→function NewAssessmentDialog({
+   598→  open, onOpenChange, assignments, onCreated,
+   599→}: {
+   600→  open: boolean; onOpenChange: (o: boolean) => void;
+   601→  assignments: AssignmentOption[]; onCreated: (id: string) => void;
+   602→}) {
+   603→  const qc = useQueryClient();
+   604→  const { toast } = useToast();
+   605→  const [assignmentId, setAssignmentId] = useState(assignments[0]?.id ?? "");
+   606→  const [name, setName] = useState("");
+   607→  const [maxScore, setMaxScore] = useState("20");
+   608→  const [date, setDate] = useState(todayISO());
+   609→  const [formError, setFormError] = useState<string | null>(null);
+   610→
+   611→  const createMutation = useMutation({
+   612→    mutationFn: () =>
+   613→      api<{ assessment: { id: string; name: string } }>("/api/teacher/assessments", {
+   614→        method: "POST",
+   615→        body: JSON.stringify({ assignmentId, name: name.trim(), maxScore: Number(maxScore), date }),
+   616→      }),
+   617→    onSuccess: (d) => {
+   618→      qc.invalidateQueries({ queryKey: ["teacher-assessments"] });
+   619→      toast({ title: `${d.assessment.name} created`, description: "The entry grid is ready — add the scores next." });
+   620→      onOpenChange(false);
+   621→      onCreated(d.assessment.id);
+   622→    },
+   623→    onError: (e: Error) => setFormError(e.message),
+   624→  });
+   625→
+   626→  function submit() {
+   627→    if (!assignmentId) return setFormError("Choose the class this assessment belongs to.");
+   628→    if (!name.trim()) return setFormError("Give the assessment a name (e.g. Test 2).");
+   629→    const max = Number(maxScore);
+   630→    if (!Number.isFinite(max) || max <= 0 || max > 500) return setFormError("Maximum score must be between 1 and 500.");
+   631→    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return setFormError("Pick a valid date.");
+   632→    setFormError(null);
+   633→    createMutation.mutate();
+   634→  }
+   635→
+   636→  return (
+   637→    <Dialog open={open} onOpenChange={onOpenChange}>
+   638→      <DialogContent className="op-acc-violet sm:max-w-md">
+   639→        <DialogHeader>
+   640→          <DialogTitle className="font-bricolage tracking-[-0.01em]">New assessment</DialogTitle>
+   641→          <DialogDescription>Created as a draft — marks go in on the next screen.</DialogDescription>
+   642→        </DialogHeader>
+   643→        <div className="space-y-4">
+   644→          <div className="space-y-1.5">
+   645→            <Label htmlFor="asg-select" className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+   646→              Class
+   647→            </Label>
+   648→            <Select value={assignmentId} onValueChange={setAssignmentId}>
+   649→              <SelectTrigger id="asg-select" className="w-full">
+   650→                <SelectValue placeholder="Choose class" />
+   651→              </SelectTrigger>
+   652→              <SelectContent>
+   653→                {assignments.map((a) => (
+   654→                  <SelectItem key={a.id} value={a.id}>
+   655→                    {a.sectionLabel} — {a.subject.name}
+   656→                  </SelectItem>
+   657→                ))}
+   658→              </SelectContent>
+   659→            </Select>
+   660→          </div>
+   661→          <div className="space-y-1.5">
+   662→            <Label htmlFor="asg-name">Name</Label>
+   663→            <Input id="asg-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Test 2" maxLength={60} />
+   664→          </div>
+   665→          <div className="grid grid-cols-2 gap-3">
+   666→            <div className="space-y-1.5">
+   667→              <Label htmlFor="asg-max">Out of</Label>
+   668→              <Input id="asg-max" type="number" inputMode="numeric" min={1} max={500} value={maxScore} onChange={(e) => setMaxScore(e.target.value)} className="op-num" />
+   669→            </div>
+   670→            <div className="space-y-1.5">
+   671→              <Label htmlFor="asg-date">Date</Label>
+   672→              <Input id="asg-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+   673→            </div>
+   674→          </div>
+   675→          {formError && (
+   676→            <p className="flex items-start gap-2 text-[13px] font-semibold" style={{ color: "var(--danger)" }}>
+   677→              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} /> {formError}
+   678→            </p>
+   679→          )}
+   680→        </div>
+   681→        <DialogFooter>
+   682→          <button type="button" onClick={() => onOpenChange(false)} className="op-chip-ghost op-chip h-10 px-4 text-[13px] font-bold">Cancel</button>
+   683→          <button
+   684→            type="button"
+   685→            onClick={submit}
+   686→            disabled={createMutation.isPending}
+   687→            className="op-btn h-10 px-5 text-[13px] disabled:opacity-50 disabled:pointer-events-none"
+   688→          >
+   689→            {createMutation.isPending ? "Creating…" : "Create assessment"}
+   690→          </button>
+   691→        </DialogFooter>
+   692→      </DialogContent>
+   693→    </Dialog>
+   694→  );
+   695→}
+   696→
+   697→/* ============================================================
+   698→   MARKS OVERHAUL — types, helpers and the unified grading
+   699→   workspace (create & edit in one tactile clay/glass canvas)
+   700→   ============================================================ */
+   701→type HubAssessment = {
+   702→  id: string; name: string; type: string; maxScore: number; date: string; status: string;
+   703→  publishedAt: string | null; updatedAt: string; version: number;
+   704→  subject: Subject | null; graded: number; roster: number;
+   705→};
+   706→type HubData = {
+   707→  roster: number; classAverage: number | null; sectionLabel: string;
+   708→  subjects: { id: string; subject: Subject }[];
+   709→  assessments: HubAssessment[];
+   710→};
+   711→type MarksDetail = {
+   712→  assessment: {
+   713→    id: string; name: string; type: string; maxScore: number; date: string; status: string;
+   714→    publishedAt: string | null; updatedAt: string; version: number;
+   715→    subject: Subject; sectionLabel: string; sectionId: string; teacher: { fullName: string } | null;
+   716→  };
+   717→  students: { studentId: string; rollNumber: number; fullName: string; score: number | null; originalScore: number | null }[];
+   718→};
+   719→type PublishResult = {
+   720→  published: boolean; resubmitted: boolean; version: number;
+   721→  graded: number; roster: number; capped: number; average: number | null;
+   722→};
+   723→
+   724→const MAX_CHIPS = [10, 20, 25, 30, 50, 100];
+   725→
+   726→/** live %/letter preview ink — A lime, B amber, C/D rose */
+   727→function gradePreview(score: number, max: number): { pct: number; letter: string; tone: string } {
+   728→  const pct = max > 0 ? Math.round((score / max) * 100) : 0;
+   729→  if (pct >= 80) return { pct, letter: "A", tone: INK_LIME };
+   730→  if (pct >= 60) return { pct, letter: "B", tone: INK_AMBER };
+   731→  if (pct >= 40) return { pct, letter: "C", tone: INK_ROSE };
+   732→  return { pct, letter: "D", tone: INK_ROSE };
+   733→}
+   734→
+   735→/** the status tag for hub cards + workspace chips */
+   736→function mkTag(status: string, version: number): { cls: string; label: string } {
+   737→  if (status === "PUBLISHED") {
+   738→    return version > 1 ? { cls: "mk-tag mk-tag-edit", label: `Updated · v${version}` } : { cls: "mk-tag mk-tag-pub", label: "Published" };
+   739→  }
+   740→  if (status === "REVIEW") return { cls: "mk-tag mk-tag-draft", label: "In review" };
+   741→  return { cls: "mk-tag mk-tag-draft", label: "Draft" };
+   742→}
+   743→
+   744→function EntryView({ id, readOnly = false, quick = false }: { id: string; readOnly?: boolean; quick?: boolean }) {
+   745→  const nav = useNav();
+   746→  const qc = useQueryClient();
+   747→  const { toast } = useToast();
+   748→  const hubAssignmentId = useNav((s) => (s.params.hub != null ? String(s.params.hub) : null));
+   749→  const hubSectionId = useNav((s) => (s.params.section != null ? String(s.params.section) : null));
+   750→
+   751→  const { data, isLoading, error, refetch } = useQuery<MarksDetail>({
+   752→    queryKey: ["assessment-marks", id],
+   753→    queryFn: () => api<MarksDetail>(`/api/assessments/${id}/marks`),
+   754→  });
+   755→
+   756→  /* owning assignment — hub param first, then the assignments cache */
+   757→  const assignmentsQuery = useQuery<AssessmentsData>({
+   758→    queryKey: ["teacher-assessments"],
+   759→    queryFn: () => api<AssessmentsData>("/api/teacher/assessments"),
+   760→    enabled: !readOnly,
+   761→  });
+   762→  const myAssignment = useMemo(() => {
+   763→    const list = assignmentsQuery.data;
+   764→    if (!list) return null;
+   765→    if (hubAssignmentId) {
+   766→      const hit = list.assignments.find((x) => x.id === hubAssignmentId);
+   767→      if (hit) return hit;
+   768→    }
+   769→    const mine = list.assessments.find((x) => x.id === id);
+   770→    if (!mine) return null;
+   771→    return list.assignments.find((x) => x.sectionId === mine.sectionId && x.subject.id === mine.subject.id) ?? null;
+   772→  }, [assignmentsQuery.data, id, hubAssignmentId]);
+   773→
+   774→  /* ---------- local state ---------- */
+   775→  const [title, setTitle] = useState("");
+   776→  const [maxInput, setMaxInput] = useState("");
+   777→  const [metaSeeded, setMetaSeeded] = useState(false);
+   778→  const [scores, setScores] = useState<Record<string, string>>({});
+   779→  const [absent, setAbsent] = useState<Record<string, boolean>>({});
+   780→  const [pasteOpen, setPasteOpen] = useState(false);
+   781→  const [pasteText, setPasteText] = useState("");
+   782→  const [pasteError, setPasteError] = useState<string | null>(null);
+   783→  const [confirmOpen, setConfirmOpen] = useState(false);
+   784→  const [confirmError, setConfirmError] = useState<string | null>(null);
+   785→  const [deleteOpen, setDeleteOpen] = useState(false);
+   786→  const [deleteStep, setDeleteStep] = useState(1);
+   787→  const [done, setDone] = useState<PublishResult | null>(null);
+   788→  const [savedTick, setSavedTick] = useState(0);
+   789→  const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+   790→  const csvInputRef = useRef<HTMLInputElement | null>(null);
+   791→
+   792→  /* seed editable meta once per load */
+   793→  useEffect(() => {
+   794→    if (!data || metaSeeded) return;
+   795→    setTitle(data.assessment.name);
+   796→    setMaxInput(String(data.assessment.maxScore));
+   797→    setMetaSeeded(true);
+   798→  }, [data, metaSeeded]);
+   799→
+   800→  const a = data?.assessment;
+   801→  const serverMax = a?.maxScore ?? 0;
+   802→  const parsedMax = Number(maxInput);
+   803→  const maxValid = Number.isFinite(parsedMax) && parsedMax >= 1 && parsedMax <= 500;
+   804→  const newMax = maxValid ? parsedMax : serverMax;
+   805→  const isPublished = a?.status === "PUBLISHED";
+   806→  const locked = readOnly;
+   807→  const titleTrim = title.trim();
+   808→
+   809→  const rows = useMemo(() => {
+   810→    if (!data) return [];
+   811→    return data.students.map((s) => ({
+   812→      ...s,
+   813→      st: scoreState(
+   814→        absent[s.studentId]
+   815→          ? undefined
+   816→          : s.studentId in scores
+   817→            ? scores[s.studentId]
+   818→            : s.score != null
+   819→              ? String(s.score)
+   820→              : undefined,
+   821→        newMax,
+   822→      ),
+   823→    }));
+   824→  }, [data, scores, absent, newMax]);
+   825→
+   826→  const entered = rows.filter((r) => !r.st.empty && !r.st.invalid).length;
+   827→  const invalidCount = rows.filter((r) => r.st.invalid).length;
+   828→  const missing = rows.length - entered - invalidCount;
+   829→  const average = entered > 0 ? rows.reduce((acc, r) => acc + (r.st.value ?? 0), 0) / entered : null;
+   830→
+   831→  /* rescale guardrail — server-stored scores that tower over the new max */
+   832→  const overMax = useMemo(() => {
+   833→    if (!data || !maxValid || newMax >= serverMax) return [];
+   834→    return data.students
+   835→      .filter((s) => s.score != null && (s.score as number) > newMax)
+   836→      .map((s) => ({ fullName: s.fullName, score: s.score as number }));
+   837→  }, [data, newMax, serverMax, maxValid]);
+   838→
+   839→  /* ---------- silent draft autosave (pure score entry, draft only) ---------- */
+   840→  const saveDraft = useMutation({
+   841→    mutationFn: (payload: { scores: { studentId: string; score: number | null }[] }) =>
+   842→      api(`/api/teacher/assessments/${id}`, {
+   843→        method: "PUT",
+   844→        body: JSON.stringify({ status: "DRAFT", scores: payload.scores, name: titleTrim || a?.name }),
+   845→      }),
+   846→    onSuccess: () => setSavedTick(Date.now()),
+   847→    onError: () => { /* silent — the submit is the real save */ },
+   848→  });
+   849→  const autosaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+   850→  const pendingRef = useRef(false);
+   851→  useEffect(() => {
+   852→    pendingRef.current = saveDraft.isPending;
+   853→  }, [saveDraft.isPending]);
+   854→  useEffect(() => () => {
+   855→    if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
+   856→  }, []);
+   857→  function scheduleAutosave() {
+   858→    if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
+   859→    autosaveTimer.current = setTimeout(() => {
+   860→      autosaveTimer.current = null;
+   861→      // meta edits are NOT autosaved — they ride along with the submit instead
+   862→      if (locked || isPublished || !maxValid || newMax !== serverMax) return;
+   863→      if (invalidCount > 0 || entered === 0 || pendingRef.current) return;
+   864→      saveDraft.mutate({
+   865→        scores: rows.map((r) => ({ studentId: r.studentId, score: absent[r.studentId] ? null : r.st.value })),
+   866→      });
+   867→    }, 1400);
+   868→  }
+   869→
+   870→  /* ---------- the ONE atomic submit / resubmit ---------- */
+   871→  const submitMutation = useMutation({
+   872→    mutationFn: (confirmRescale: boolean) =>
+   873→      api<PublishResult>(`/api/assessments/${id}/publish`, {
+   874→        method: "PATCH",
+   875→        body: JSON.stringify({
+   876→          name: (titleTrim || a?.name || "").slice(0, 80),
+   877→          maxScore: newMax,
+   878→          scores: rows.map((r) => ({ studentId: r.studentId, score: absent[r.studentId] ? null : r.st.value })),
+   879→          confirmRescale,
+   880→        }),
+   881→      }),
+   882→    onSuccess: (res) => {
+   883→      setDone(res);
+   884→      setConfirmOpen(false);
+   885→      qc.invalidateQueries({ queryKey: ["assessment-marks", id] });
+   886→      qc.invalidateQueries({ queryKey: ["hub-assessments"] });
+   887→      qc.invalidateQueries({ queryKey: ["teacher-assessments"] });
+   888→      qc.invalidateQueries({ queryKey: ["teacher-home"] });
+   889→      qc.invalidateQueries({ queryKey: ["teacher-section-results"] });
+   890→    },
+   891→    onError: (e: Error) => setConfirmError(e.message),
+   892→  });
+   893→
+   894→  /* celebration → auto-return to the hub (or picker) */
+   895→  useEffect(() => {
+   896→    if (!done) return;
+   897→    const t = setTimeout(() => {
+   898→      setDone(null);
+   899→      if (hubAssignmentId && hubSectionId) nav.navigate("teacher-results", { quick: 1, hub: hubAssignmentId, section: hubSectionId });
+   900→      else if (quick) nav.navigate("teacher-results", { quick: 1 });
+   901→      else nav.navigate("teacher-results", {});
+   902→    }, 2700);
+   903→    return () => clearTimeout(t);
+   904→  }, [done, nav, quick, hubAssignmentId, hubSectionId]);
+   905→
+   906→  /* ---------- guarded delete ---------- */
+   907→  const deleteMutation = useMutation({
+   908→    mutationFn: () => api(`/api/teacher/assessments/${id}`, { method: "DELETE" }),
+   909→    onSuccess: () => {
+   910→      toast({
+   911→        title: "Assessment deleted",
+   912→        description: `${titleTrim || a?.name} and its marks were removed.`,
+   913→      });
+   914→      qc.invalidateQueries({ queryKey: ["hub-assessments"] });
+   915→      qc.invalidateQueries({ queryKey: ["teacher-assessments"] });
+   916→      qc.invalidateQueries({ queryKey: ["teacher-home"] });
+   917→      if (hubAssignmentId && hubSectionId) nav.navigate("teacher-results", { quick: 1, hub: hubAssignmentId, section: hubSectionId });
+   918→      else if (quick) nav.navigate("teacher-results", { quick: 1 });
+   919→      else nav.navigate("teacher-results", {});
+   920→    },
+   921→    onError: (e: Error) => toast({ title: "Could not delete", description: e.message, variant: "destructive" }),
+   922→  });
+   923→
+   924→  /* ---------- keyboard navigation ---------- */
+   925→  function focusStudent(index: number) {
+   926→    if (!rows[index]) return;
+   927→    const el = inputRefs.current[rows[index].studentId];
+   928→    if (el) {
+   929→      el.focus();
+   930→      el.select();
+   931→    }
+   932→  }
+   933→
+   934→  /* ---------- bulk paste ---------- */
+   935→  function applyPasted() {
+   936→    if (!data) return;
+   937→    const lines = pasteText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+   938→    if (lines.length === 0) return setPasteError("Paste at least one number first.");
+   939→    const cells = lines.map((line) => line.split(/[\t,;]+|\s{2,}/).map((c) => c.trim()).filter(Boolean));
+   940→    const numeric = cells.map((cs) => cs.map((c) => Number(c)));
+   941→    const pairMode =
+   942→      cells.length > 0 &&
+   943→      cells.every((cs) => cs.length >= 2) &&
+   944→      numeric.every((ns) => ns.length >= 2 && ns.every((n) => Number.isFinite(n)));
+   945→
+   946→    const next: Record<string, string> = { ...scores };
+   947→    const errors: string[] = [];
+   948→    if (pairMode) {
+   949→      let matched = 0;
+   950→      for (const ns of numeric) {
+   951→        const [roll, score] = ns;
+   952→        const student = data.students.find((s) => s.rollNumber === roll);
+   953→        if (!student) {
+   954→          errors.push(`No student with roll ${roll}`);
+   955→          continue;
+   956→        }
+   957→        if (score < 0 || score > newMax) {
+   958→          errors.push(`Roll ${roll}: ${score} is outside 0–${newMax}`);
+   959→          continue;
+   960→        }
+   961→        next[student.studentId] = String(score);
+   962→        matched++;
+   963→      }
+   964→      if (matched === 0) errors.push("No rows matched — check the roll numbers.");
+   965→      setScores(next);
+   966→      setAbsent({});
+   967→      setPasteError(errors.length ? errors.slice(0, 3).join(" · ") + (errors.length > 3 ? ` +${errors.length - 3} more` : "") : null);
+   968→      if (matched > 0) {
+   969→        toast({ title: `Filled ${matched} scores`, description: errors.length ? `${errors.length} row${errors.length > 1 ? "s" : ""} skipped — see the note.` : "Matched by roll number." });
+   970→        setPasteOpen(false);
+   971→        scheduleAutosave();
+   972→      }
+   973→    } else {
+   974→      const values = numeric.map((ns) => ns[0]).filter((n) => Number.isFinite(n));
+   975→      if (values.length > data.students.length) {
+   976→        return setPasteError(`${values.length} values for ${data.students.length} students — paste at most one value per student.`);
+   977→      }
+   978→      let outOfRange = 0;
+   979→      values.forEach((v, i) => {
+   980→        if (v < 0 || v > newMax) {
+   981→          outOfRange++;
+   982→          return;
+   983→        }
+   984→        next[data.students[i].studentId] = String(v);
+   985→      });
+   986→      setScores(next);
+   987→      const filled = values.length - outOfRange;
+   988→      if (outOfRange > 0) setPasteError(`${outOfRange} value${outOfRange > 1 ? "s are" : " is"} outside 0–${newMax} — skipped.`);
+   989→      else setPasteError(null);
+   990→      if (filled > 0) {
+   991→        toast({ title: `Filled ${filled} scores`, description: "Filled in roster order — adjust any row inline." });
+   992→        setPasteOpen(false);
+   993→        scheduleAutosave();
+   994→      }
+   995→    }
+   996→  }
+   997→
+   998→  function importCsv(text: string) {
+   999→    if (!data) return;
+  1000→    const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  1001→    const next: Record<string, string> = { ...scores };
+  1002→    let matched = 0;
+  1003→    let skipped = 0;
+  1004→    for (const line of lines) {
+  1005→      const parts = line.split(/[\t,;]+/).map((c) => c.trim());
+  1006→      if (parts.length < 2) {
+  1007→        skipped++;
+  1008→        continue;
+  1009→      }
+  1010→      const roll = Number(parts[0]);
+  1011→      const score = Number(parts[1]);
+  1012→      if (!Number.isFinite(roll) || !Number.isFinite(score)) {
+  1013→        skipped++;
+  1014→        continue;
+  1015→      }
+  1016→      const student = data.students.find((s) => s.rollNumber === roll);
+  1017→      if (!student || score < 0 || score > newMax) {
+  1018→        skipped++;
+  1019→        continue;
+  1020→      }
+  1021→      next[student.studentId] = String(score);
+  1022→      matched++;
+  1023→    }
+  1024→    setScores(next);
+  1025→    toast({
+  1026→      title: matched > 0 ? `Imported ${matched} scores` : "Nothing imported",
+  1027→      description: matched > 0 ? `${skipped} row${skipped === 1 ? "" : "s"} skipped (unmatched rolls, headers or out-of-range values).` : "Expected two columns: roll number, score.",
+  1028→      variant: matched > 0 ? undefined : "destructive",
+  1029→    });
+  1030→    if (matched > 0) scheduleAutosave();
+  1031→  }
+  1032→
+  1033→  if (isLoading) return <EntrySkeleton />;
+  1034→  if (error) return <div className="op-acc-violet mx-auto w-full max-w-xl p-6"><ErrorState message={error.message} onRetry={refetch} /></div>;
+  1035→  if (!data || !a) return null;
+  1036→
+  1037→  const tag = mkTag(a.status, a.version);
+  1038→  const canSubmit =
+  1039→    !locked && !submitMutation.isPending && maxValid && titleTrim !== "" && invalidCount === 0 && entered > 0;
+  1040→  const absentTotal = rows.filter((r) => absent[r.studentId]).length;
+  1041→
+  1042→  function openSubmit() {
+  1043→    if (!maxValid) return toast({ title: "Fix the maximum", description: "Out of must be between 1 and 500.", variant: "destructive" });
+  1044→    if (titleTrim === "") return toast({ title: "Name it first", description: "Give the assessment a title before submitting.", variant: "destructive" });
+  1045→    if (invalidCount > 0) return toast({ title: "Fix the scores", description: `${invalidCount} value${invalidCount > 1 ? "s are" : " is"} outside 0–${newMax}.`, variant: "destructive" });
+  1046→    setConfirmError(null);
+  1047→    submitMutation.reset();
+  1048→    setConfirmOpen(true);
+  1049→  }
+  1050→
+  1051→  return (
+  1052→    <div className="op-acc-violet relative mx-auto w-full max-w-xl space-y-4 px-4 pb-10 pt-5">
+  1053→      {/* ============ liquid-glass header — live-editable meta ============ */}
+  1054→      <header
+  1055→        className="mk-glass op-rise p-4"
+  1056→        style={{ "--mk-focus": a.subject.color } as React.CSSProperties}
+  1057→      >
+  1058→        <div className="relative flex items-center justify-between gap-2">
+  1059→          <button
+  1060→            onClick={() => {
+  1061→              if (hubAssignmentId && hubSectionId) nav.navigate("teacher-results", { quick: 1, hub: hubAssignmentId, section: hubSectionId });
+  1062→              else if (readOnly) nav.navigate("admin-results");
+  1063→              else nav.navigate("teacher-results", quick ? { quick: 1 } : {});
+  1064→            }}
+  1065→            className="op-chip-ghost op-chip inline-flex py-1.5 px-3 text-[10px] font-bold"
+  1066→          >
+  1067→            <ArrowLeft className="h-3 w-3" strokeWidth={2.5} />
+  1068→            {hubAssignmentId ? "Class hub" : readOnly ? "All results" : quick ? "Classes" : "All assessments"}
+  1069→          </button>
+  1070→          {!locked && (
+  1071→            <div className="flex items-center gap-2">
+  1072→              <button
+  1073→                type="button"
+  1074→                onClick={() => {
+  1075→                  setPasteError(null);
+  1076→                  setPasteOpen(true);
+  1077→                }}
+  1078→                className="op-chip-ghost op-chip grid place-items-center"
+  1079→                style={{ width: 32, height: 32, padding: 0 }}
+  1080→                aria-label="Paste or import scores"
+  1081→                title="Paste / import"
+  1082→              >
+  1083→                <ClipboardPaste className="h-4 w-4" strokeWidth={2.25} />
+  1084→              </button>
+  1085→              <button
+  1086→                type="button"
+  1087→                onClick={() => {
+  1088→                  setDeleteStep(1);
+  1089→                  setDeleteOpen(true);
+  1090→                }}
+  1091→                className="op-chip-ghost op-chip grid place-items-center"
+  1092→                style={{ width: 32, height: 32, padding: 0, color: "var(--danger)" }}
+  1093→                aria-label="Delete assessment"
+  1094→                title="Delete assessment"
+  1095→              >
+  1096→                <Trash2 className="h-4 w-4" strokeWidth={2.25} />
+  1097→              </button>
+  1098→            </div>
+  1099→          )}
+  1100→        </div>
+  1101→
+  1102→        <div className="relative mt-3 flex items-center gap-3.5">
+  1103→          <span className="op-gem shrink-0" style={gemVars(a.subject.color)}>
+  1104→            <SubjectIcon icon={a.subject.icon} className="h-[18px] w-[18px]" />
+  1105→          </span>
+  1106→          <div className="min-w-0 flex-1">
+  1107→            {locked ? (
+  1108→              <h1 className="font-bricolage min-w-0 truncate text-[19px] font-extrabold leading-tight">{title || a.name}</h1>
+  1109→            ) : (
+  1110→              <input
+  1111→                value={title}
+  1112→                onChange={(e) => setTitle(e.target.value)}
+  1113→                maxLength={80}
+  1114→                aria-label="Assessment title"
+  1115→                placeholder="Assessment title"
+  1116→                className="mk-meta-input font-bricolage h-11 w-full px-3 text-[17px] font-extrabold leading-tight"
+  1117→              />
+  1118→            )}
+  1119→            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+  1120→              <span className={tag.cls}>{tag.label}</span>
+  1121→              <span className="op-num text-[9.5px] font-semibold text-muted-foreground">
+  1122→                {a.sectionLabel.replace("Grade ", "")} · {a.subject.name} · {new Date(a.date).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+  1123→              </span>
+  1124→            </div>
+  1125→          </div>
+  1126→          {!locked ? (
+  1127→            <label className="flex shrink-0 flex-col items-center gap-0.5">
+  1128→              <span className="op-num text-[7.5px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Out of</span>
+  1129→              <input
+  1130→                value={maxInput}
+  1131→                onChange={(e) => setMaxInput(e.target.value.replace(/[^\d.]/g, "").slice(0, 5))}
+  1132→                inputMode="decimal"
+  1133→                aria-label="Maximum score"
+  1134→                className={cn("mk-meta-input op-num h-10 w-[74px] text-center text-[19px] font-extrabold", !maxValid && "text-[color:var(--danger)]")}
+  1135→                style={{ borderColor: !maxValid ? "var(--danger)" : undefined }}
+  1136→              />
+  1137→            </label>
+  1138→          ) : (
+  1139→            <span className="op-num shrink-0 text-[18px] font-extrabold text-muted-foreground">/{a.maxScore}</span>
+  1140→          )}
+  1141→        </div>
+  1142→
+  1143→        {/* rescale guardrail — inline, live, impossible to miss */}
+  1144→        {overMax.length > 0 && !locked && (
+  1145→          <div className="mk-guard mt-3 flex items-start gap-2.5 p-3" role="alert">
+  1146→            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2} style={{ color: "#b45309" }} aria-hidden />
+  1147→            <p className="text-[11.5px] font-semibold leading-relaxed">
+  1148→              {overMax.length} saved score{overMax.length > 1 ? "s" : ""} sit above the new maximum of {newMax}
+  1149→              {" "}({overMax.slice(0, 3).map((o) => `${titleCaseName(o.fullName)} ${o.score}`).join(", ")}
+  1150→              {overMax.length > 3 ? ` +${overMax.length - 3}` : ""}). On submit they will be{" "}
+  1151→              <strong>capped at {newMax}</strong> — you will confirm first.
+  1152→            </p>
+  1153→          </div>
+  1154→        )}
+  1155→        {!maxValid && !locked && (
+  1156→          <p className="mt-2 flex items-center gap-1.5 text-[11.5px] font-bold" style={{ color: "var(--danger)" }}>
+  1157→            <AlertTriangle className="h-3.5 w-3.5" strokeWidth={2} aria-hidden /> Maximum must be a number between 1 and 500.
+  1158→          </p>
+  1159→        )}
+  1160→      </header>
+  1161→
+  1162→      {/* ============ fast roster — one clay field per student ============ */}
+  1163→      <section className="mk-clay op-rise-1 overflow-hidden" aria-label="Marks roster">
+  1164→        <div
+  1165→          className="relative flex items-center justify-between border-b px-4 py-2.5"
+  1166→          style={{ background: "var(--acc-soft)", borderColor: "var(--op-edge)" }}
+  1167→        >
+  1168→          <span className="op-num text-[9px] font-bold uppercase tracking-[0.18em]" style={{ color: "var(--acc-deep)" }}>
+  1169→            {rows.length} students
+  1170→          </span>
+  1171→          <span className="op-num text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+  1172→            Enter → next
+  1173→          </span>
+  1174→        </div>
+  1175→        <ul className="relative z-[1] max-h-[62vh] overflow-y-auto scroll-slim">
+  1176→          {rows.map((r, i) => {
+  1177→            const gp = !r.st.empty && !r.st.invalid && r.st.value != null ? gradePreview(r.st.value, newMax) : null;
+  1178→            const isAbsent = !!absent[r.studentId];
+  1179→            return (
+  1180→              <li
+  1181→                key={r.studentId}
+  1182→                className="border-b px-4 py-3 last:border-b-0"
+  1183→                style={{ borderColor: "var(--op-edge)" }}
+  1184→              >
+  1185→                <div className="flex items-center gap-3">
+  1186→                  <span
+  1187→                    className="op-num grid h-9 w-9 shrink-0 place-items-center rounded-full text-[11px] font-bold"
+  1188→                    style={{
+  1189→                      background: isAbsent ? "color-mix(in srgb, var(--danger) 10%, transparent)" : "color-mix(in srgb, var(--acc) 10%, transparent)",
+  1190→                      color: isAbsent ? "var(--danger)" : "var(--acc-deep)",
+  1191→                    }}
+  1192→                    aria-label={`Roll number ${r.rollNumber}`}
+  1193→                  >
+  1194→                    {String(r.rollNumber).padStart(2, "0")}
+  1195→                  </span>
+  1196→                  <div className="min-w-0 flex-1">
+  1197→                    <p className={cn("truncate text-[14px] font-bold", isAbsent && "opacity-60")}>{titleCaseName(r.fullName)}</p>
+  1198→                    <p className="op-num mt-0.5 truncate text-[10px] text-muted-foreground">
+  1199→                      {isAbsent
+  1200→                        ? "Absent · ungraded"
+  1201→                        : r.st.invalid && r.st.reason
+  1202→                          ? r.st.reason
+  1203→                          : !r.st.empty && r.originalScore != null && r.st.value !== r.originalScore
+  1204→                            ? `was ${r.originalScore}`
+  1205→                            : gp
+  1206→                              ? `${gp.pct}%`
+  1207→                              : "\u00A0"}
+  1208→                    </p>
+  1209→                  </div>
+  1210→                  {/* live grade preview */}
+  1211→                  {gp && (
+  1212→                    <span
+  1213→                      className="op-num grid h-9 w-11 shrink-0 place-items-center rounded-xl text-[13px] font-extrabold"
+  1214→                      style={{ background: `color-mix(in srgb, ${gp.tone} 12%, transparent)`, color: gp.tone }}
+  1215→                      aria-label={`${gp.pct} percent, grade ${gp.letter}`}
+  1216→                    >
+  1217→                      {gp.letter}
+  1218→                    </span>
+  1219→                  )}
+  1220→                  {/* absent toggle */}
+  1221→                  {!locked && (
+  1222→                    <button
+  1223→                      type="button"
+  1224→                      onClick={() => {
+  1225→                        setAbsent((prev) => ({ ...prev, [r.studentId]: !isAbsent }));
+  1226→                        if (!isAbsent) setScores((prev) => {
+  1227→                          const next = { ...prev };
+  1228→                          delete next[r.studentId];
+  1229→                          return next;
+  1230→                        });
+  1231→                      }}
+  1232→                      aria-label={isAbsent ? `Mark ${titleCaseName(r.fullName)} as present` : `Mark ${titleCaseName(r.fullName)} absent (clears the score)`}
+  1233→                      aria-pressed={isAbsent}
+  1234→                      className="op-chip-ghost op-chip grid shrink-0 place-items-center"
+  1235→                      style={{ width: 34, height: 34, padding: 0, ...(isAbsent ? { color: "var(--danger)", borderColor: "color-mix(in srgb, var(--danger) 45%, transparent)" } : {}) }}
+  1236→                      title={isAbsent ? "Present" : "Absent"}
+  1237→                    >
+  1238→                      <UserX className="h-4 w-4" strokeWidth={2.25} />
+  1239→                    </button>
+  1240→                  )}
+  1241→                  {locked ? (
+  1242→                    <span
+  1243→                      className="op-num flex h-12 w-[88px] shrink-0 items-center justify-center rounded-2xl text-[20px] font-bold"
+  1244→                      style={{
+  1245→                        background: gp ? `color-mix(in srgb, ${gp.tone} 13%, transparent)` : "color-mix(in srgb, var(--foreground) 4%, transparent)",
+  1246→                        color: gp?.tone ?? "var(--muted-foreground)",
+  1247→                      }}
+  1248→                      aria-label={`Score for ${titleCaseName(r.fullName)}, out of ${a.maxScore}`}
+  1249→                    >
+  1250→                      {isAbsent ? "—" : r.score != null ? r.score : "—"}
+  1251→                    </span>
+  1252→                  ) : (
+  1253→                    <input
+  1254→                      ref={(el) => {
+  1255→                        inputRefs.current[r.studentId] = el;
+  1256→                      }}
+  1257→                      value={isAbsent ? "" : r.studentId in scores ? scores[r.studentId] : r.score != null ? String(r.score) : ""}
+  1258→                      onChange={(e) => {
+  1259→                        setScores((prev) => ({ ...prev, [r.studentId]: e.target.value }));
+  1260→                        if (absent[r.studentId]) setAbsent((prev) => ({ ...prev, [r.studentId]: false }));
+  1261→                        scheduleAutosave();
+  1262→                      }}
+  1263→                      onFocus={(e) => e.currentTarget.select()}
+  1264→                      onKeyDown={(e) => {
+  1265→                        if (e.key === "Enter" || e.key === "ArrowDown" || e.key === "Tab") {
+  1266→                          e.preventDefault();
+  1267→                          focusStudent(i + 1);
+  1268→                        } else if (e.key === "ArrowUp") {
+  1269→                          e.preventDefault();
+  1270→                          focusStudent(i - 1);
+  1271→                        }
+  1272→                      }}
+  1273→                      inputMode="decimal"
+  1274→                      type="text"
+  1275→                      placeholder="—"
+  1276→                      aria-label={`Score for ${titleCaseName(r.fullName)}, out of ${newMax}`}
+  1277→                      aria-invalid={r.st.invalid}
+  1278→                      className="mk-score op-num h-12 w-[88px] shrink-0 text-center text-[22px] font-bold"
+  1279→                      style={{
+  1280→                        "--mk-focus": a.subject.color,
+  1281→                        ...(r.st.invalid
+  1282→                          ? { color: "var(--danger)", borderColor: "var(--danger)" }
+  1283→                          : gp
+  1284→                            ? { color: gp.tone }
+  1285→                            : {}),
+  1286→                        ...(isAbsent ? { opacity: 0.5 } : {}),
+  1287→                      } as React.CSSProperties}
+  1288→                    />
+  1289→                  )}
+  1290→                </div>
+  1291→              </li>
+  1292→            );
+  1293→          })}
+  1294→        </ul>
+  1295→      </section>
+  1296→
+  1297→      {/* ============ live distribution analytics ============ */}
+  1298→      <DistributionPanel rows={rows} maxScore={newMax} subjectColor={a.subject.color} entered={entered} />
+  1299→
+  1300→      {/* ============ finish semester — term sign-off ============ */}
+  1301→      {!readOnly && myAssignment && (
+  1302→        <FinishSemesterBar assignmentId={myAssignment.id} sectionLabel={a.sectionLabel} subject={a.subject} />
+  1303→      )}
+  1304→
+  1305→      {/* ============ sticky summary + the ONE submit action ============ */}
+  1306→      <div className="sticky bottom-4 z-20">
+  1307→        <div className="op-card op-card-e2 flex flex-wrap items-center gap-x-4 gap-y-2.5 p-3.5">
+  1308→          <div className="shrink-0">
+  1309→            <p className="op-num text-[8.5px] font-bold uppercase tracking-[0.24em]" style={{ color: "var(--acc-deep)" }}>Avg</p>
+  1310→            <p className="op-num mt-0.5 text-[1.5rem] leading-none font-extrabold">
+  1311→              {average !== null ? (
+  1312→                <span style={{ color: average / newMax >= 0.6 ? INK_LIME : average / newMax >= 0.4 ? INK_AMBER : INK_ROSE }}>
+  1313→                  {(Math.round(average * 10) / 10).toFixed(1)}
+  1314→                </span>
+  1315→              ) : (
+  1316→                <span style={{ color: "var(--muted-foreground)" }}>—</span>
+  1317→              )}
+  1318→              <span className="ml-0.5 text-[11px] font-bold text-muted-foreground">/{newMax}</span>
+  1319→            </p>
+  1320→          </div>
+  1321→          <div className="w-px self-stretch" style={{ background: "var(--op-edge-strong)" }} aria-hidden />
+  1322→          <div className="op-num text-[12.5px] font-bold leading-snug">
+  1323→            <p>
+  1324→              <span style={{ color: entered === rows.length && rows.length > 0 ? INK_LIME : "var(--acc-deep)" }}>{entered}</span>
+  1325→              <span className="text-muted-foreground">/{rows.length}</span>
+  1326→            </p>
+  1327→            {savedTick > 0 && !saveDraft.isPending && !isPublished && (
+  1328→              <p className="flex items-center gap-1 text-[10px] text-muted-foreground">
+  1329→                <Check className="h-3 w-3" strokeWidth={2.5} /> draft saved
+  1330→              </p>
+  1331→            )}
+  1332→            {missing > 0 && <p style={{ color: INK_AMBER }} className="text-[11px]">{missing} missing</p>}
+  1333→            {invalidCount > 0 && <p style={{ color: INK_ROSE }} className="text-[11px]">{invalidCount} invalid</p>}
+  1334→          </div>
+  1335→
+  1336→          {locked ? (
+  1337→            <p className="ml-auto max-w-[190px] text-right text-[10px] leading-relaxed text-muted-foreground">
+  1338→              Director view — read-only oversight of the published marks.
+  1339→            </p>
+  1340→          ) : (
+  1341→            <button
+  1342→              type="button"
+  1343→              onClick={openSubmit}
+  1344→              disabled={!canSubmit}
+  1345→              className="mk-cta mk-submit ml-auto flex h-12 items-center gap-2 px-5 text-[13px] font-extrabold disabled:opacity-50 disabled:pointer-events-none"
+  1346→              aria-label={isPublished ? "Save changes and re-notify" : "Submit results to students, teachers and directors"}
+  1347→            >
+  1348→              {submitMutation.isPending ? (
+  1349→                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+  1350→              ) : isPublished ? (
+  1351→                <Stamp className="h-4 w-4" strokeWidth={2.25} aria-hidden />
+  1352→              ) : (
+  1353→                <Megaphone className="h-4 w-4" strokeWidth={2.25} aria-hidden />
+  1354→              )}
+  1355→              {submitMutation.isPending ? "Submitting…" : isPublished ? "Save Changes" : "Submit Results"}
+  1356→              {isPublished && !submitMutation.isPending && (
+  1357→                <span className="op-num rounded-full bg-white/20 px-1.5 py-0.5 text-[9px] font-bold">v{a.version + 1}</span>
+  1358→              )}
+  1359→            </button>
+  1360→          )}
+  1361→        </div>
+  1362→        {invalidCount > 0 && !locked && (
+  1363→          <p className="mt-1.5 flex items-center gap-1.5 px-1 text-[12px] font-semibold" style={{ color: "var(--danger)" }}>
+  1364→            <AlertTriangle className="h-3.5 w-3.5" strokeWidth={1.75} />
+  1365→            Fix {invalidCount} invalid value{invalidCount > 1 ? "s" : ""} — scores must be 0–{newMax}.
+  1366→          </p>
+  1367→        )}
+  1368→      </div>
+  1369→
+  1370→      {/* ============ paste / CSV sheet ============ */}
+  1371→      {pasteOpen && !locked && (
+  1372→        <BottomSheet onClose={() => setPasteOpen(false)} label="Paste scores">
+  1373→          <div className="op-acc-violet p-5">
+  1374→            <div className="flex items-center justify-between gap-2">
+  1375→              <p className="font-bricolage text-[16px] font-bold">Paste scores</p>
+  1376→              <div className="flex items-center gap-2">
+  1377→                <button
+  1378→                  type="button"
+  1379→                  onClick={() => csvInputRef.current?.click()}
+  1380→                  className="op-chip-ghost op-chip grid place-items-center"
+  1381→                  style={{ width: 32, height: 32, padding: 0 }}
+  1382→                  aria-label="Import scores from CSV file"
+  1383→                  title="Import CSV"
+  1384→                >
+  1385→                  <Upload className="h-4 w-4" strokeWidth={2.25} />
+  1386→                </button>
+  1387→                <button
+  1388→                  type="button"
+  1389→                  onClick={() => setPasteOpen(false)}
+  1390→                  className="op-chip-ghost op-chip grid place-items-center"
+  1391→                  style={{ width: 32, height: 32, padding: 0 }}
+  1392→                  aria-label="Close paste sheet"
+  1393→                >
+  1394→                  <X className="h-4 w-4" strokeWidth={2.5} />
+  1395→                </button>
+  1396→              </div>
+  1397→            </div>
+  1398→            <p className="mt-1 text-[12px] text-muted-foreground">
+  1399→              One score per line — or two columns of <span className="op-num font-bold">roll&nbsp;&nbsp;score</span>.
+  1400→            </p>
+  1401→            <input
+  1402→              ref={csvInputRef}
+  1403→              type="file"
+  1404→              accept=".csv,text/csv,text/plain"
+  1405→              className="hidden"
+  1406→              aria-label="Import scores from CSV file"
+  1407→              onChange={(e) => {
+  1408→                const file = e.target.files?.[0];
+  1409→                if (!file) return;
+  1410→                const reader = new FileReader();
+  1411→                reader.onload = () => importCsv(String(reader.result ?? ""));
+  1412→                reader.onerror = () => toast({ title: "Could not read the file", variant: "destructive" });
+  1413→                reader.readAsText(file);
+  1414→                e.target.value = "";
+  1415→              }}
+  1416→            />
+  1417→            <Textarea
+  1418→              rows={5}
+  1419→              value={pasteText}
+  1420→              onChange={(e) => setPasteText(e.target.value)}
+  1421→              placeholder={"12\n14.5\n9\n\n07\t15\n08\t12.5"}
+  1422→              className="op-num mt-3 rounded-xl"
+  1423→              aria-label="Pasted scores"
+  1424→              spellCheck={false}
+  1425→            />
+  1426→            {pasteError && (
+  1427→              <p className="mt-2 flex items-start gap-2 text-[13px] font-semibold" style={{ color: "var(--danger)" }}>
+  1428→                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} /> {pasteError}
+  1429→              </p>
+  1430→            )}
+  1431→            <div className="mt-3 flex gap-2">
+  1432→              <button
+  1433→                type="button"
+  1434→                onClick={applyPasted}
+  1435→                disabled={!pasteText.trim()}
+  1436→                className="op-btn h-10 px-5 text-[12.5px] disabled:opacity-50 disabled:pointer-events-none"
+  1437→              >
+  1438→                Fill scores
+  1439→              </button>
+  1440→              <button
+  1441→                type="button"
+  1442→                onClick={() => { setPasteText(""); setPasteError(null); }}
+  1443→                className="op-chip-ghost op-chip h-10 px-4 text-[12px] font-bold"
+  1444→              >
+  1445→                Clear
+  1446→              </button>
+  1447→            </div>
+  1448→          </div>
+  1449→        </BottomSheet>
+  1450→      )}
+  1451→
+  1452→      {/* ============ submit / resubmit confirm — with the rescale guardrail ============ */}
+  1453→      <Dialog open={confirmOpen} onOpenChange={(o) => { if (!submitMutation.isPending && !done) setConfirmOpen(o); }}>
+  1454→        <DialogContent className="op-acc-violet sm:max-w-md">
+  1455→          <DialogHeader>
+  1456→            <DialogTitle className="font-bricolage tracking-[-0.01em]">
+  1457→              {overMax.length > 0 ? "Rescale the maximum?" : isPublished ? "Save changes & re-notify?" : "Submit results?"}
+  1458→            </DialogTitle>
+  1459→            <DialogDescription>
+  1460→              {overMax.length > 0
+  1461→                ? `${overMax.length} saved score${overMax.length > 1 ? "s" : ""} exceed the new maximum of ${newMax}.`
+  1462→                : isPublished
+  1463→                  ? "The existing assessment is updated in place — no duplicate is created."
+  1464→                  : "The assessment publishes to students, teachers and directors."}
+  1465→            </DialogDescription>
+  1466→          </DialogHeader>
+  1467→
+  1468→          {overMax.length > 0 && (
+  1469→            <div className="mk-guard p-3">
+  1470→              <p className="text-[12px] font-bold" style={{ color: "#b45309" }}>
+  1471→                These will be capped at {newMax}:
+  1472→              </p>
+  1473→              <ul className="op-num mt-1.5 space-y-1">
+  1474→                {overMax.slice(0, 6).map((o) => (
+  1475→                  <li key={o.fullName} className="flex items-center justify-between text-[12px] font-semibold">
+  1476→                    <span>{titleCaseName(o.fullName)}</span>
+  1477→                    <span>
+  1478→                      {o.score} → <strong>{newMax}</strong>
+  1479→                    </span>
+  1480→                  </li>
+  1481→                ))}
+  1482→                {overMax.length > 6 && <li className="text-[11px] text-muted-foreground">+{overMax.length - 6} more</li>}
+  1483→              </ul>
+  1484→            </div>
+  1485→          )}
+  1486→
+  1487→          <div className="op-card p-3">
+  1488→            <p className="op-num text-[12.5px] font-bold leading-relaxed">
+  1489→              {titleTrim || a.name} · {a.sectionLabel.replace("Grade ", "")} · out of {newMax}
+  1490→            </p>
+  1491→            <p className="op-num mt-1 text-[11px] text-muted-foreground">
+  1492→              {entered} graded
+  1493→              {missing > 0 ? ` · ${missing} ungraded` : " · full roster"}
+  1494→              {absentTotal > 0 ? ` · ${absentTotal} absent` : ""}
+  1495→              {isPublished ? ` · resubmit as v${a.version + 1}` : ""}
+  1496→            </p>
+  1497→          </div>
+  1498→
+  1499→          {confirmError && (
+  1500→            <p className="flex items-start gap-2 text-[13px] font-semibold" style={{ color: "var(--danger)" }}>
+  1501→              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} /> {confirmError}
+  1502→            </p>
+  1503→          )}
+  1504→
+  1505→          <DialogFooter className="gap-2">
+  1506→            <button
+  1507→              type="button"
+  1508→              onClick={() => setConfirmOpen(false)}
+  1509→              disabled={submitMutation.isPending}
+  1510→              className="op-chip-ghost op-chip h-11 px-4 text-[13px] font-bold"
+  1511→            >
+  1512→              Not yet
+  1513→            </button>
+  1514→            <button
+  1515→              type="button"
+  1516→              disabled={submitMutation.isPending}
+  1517→              onClick={() => submitMutation.mutate(overMax.length > 0)}
+  1518→              className="mk-cta mk-submit flex h-11 flex-1 items-center justify-center gap-2 px-5 text-[13px] font-extrabold disabled:opacity-60 disabled:pointer-events-none"
+  1519→            >
+  1520→              {submitMutation.isPending ? (
+  1521→                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+  1522→              ) : overMax.length > 0 ? (
+  1523→                <AlertTriangle className="h-4 w-4" strokeWidth={2.25} aria-hidden />
+  1524→              ) : (
+  1525→                <Megaphone className="h-4 w-4" strokeWidth={2.25} aria-hidden />
+  1526→              )}
+  1527→              {submitMutation.isPending
+  1528→                ? "Submitting…"
+  1529→                : overMax.length > 0
+  1530→                  ? `Cap at ${newMax} & submit`
+  1531→                  : isPublished
+  1532→                    ? "Save & re-notify"
+  1533→                    : "Submit Results"}
+  1534→            </button>
+  1535→          </DialogFooter>
+  1536→        </DialogContent>
+  1537→      </Dialog>
+  1538→
+  1539→      {/* ============ two-step delete ============ */}
+  1540→      <Dialog open={deleteOpen} onOpenChange={(o) => { if (!deleteMutation.isPending) setDeleteOpen(o); }}>
+  1541→        <DialogContent className="op-acc-rose sm:max-w-sm">
+  1542→          <DialogHeader>
+  1543→            <DialogTitle className="font-bricolage tracking-[-0.01em]">
+  1544→              {deleteStep === 1 ? "Delete this assessment?" : "Permanent — are you sure?"}
+  1545→            </DialogTitle>
+  1546→            <DialogDescription>
+  1547→              {deleteStep === 1
+  1548→                ? `${titleTrim || a.name} (out of ${a.maxScore}) and every mark inside it will be removed.`
+  1549→                : `This deletes ${entered} saved mark${entered === 1 ? "" : "s"} for ${a.sectionLabel.replace("Grade ", "")}. There is no undo.`}
+  1550→            </DialogDescription>
+  1551→          </DialogHeader>
+  1552→          <DialogFooter className="gap-2">
+  1553→            {deleteStep === 1 ? (
+  1554→              <>
+  1555→                <button
+  1556→                  type="button"
+  1557→                  onClick={() => setDeleteOpen(false)}
+  1558→                  className="op-chip-ghost op-chip h-11 px-4 text-[13px] font-bold"
+  1559→                >
+  1560→                  Keep it
+  1561→                </button>
+  1562→                <button
+  1563→                  type="button"
+  1564→                  onClick={() => setDeleteStep(2)}
+  1565→                  className="op-chip h-11 px-4 text-[13px] font-bold"
+  1566→                  style={{ color: "var(--danger)", borderColor: "color-mix(in srgb, var(--danger) 40%, transparent)" }}
+  1567→                >
+  1568→                  Continue
+  1569→                </button>
+  1570→              </>
+  1571→            ) : (
+  1572→              <>
+  1573→                <button
+  1574→                  type="button"
+  1575→                  onClick={() => setDeleteOpen(false)}
+  1576→                  disabled={deleteMutation.isPending}
+  1577→                  className="op-chip-ghost op-chip h-11 px-4 text-[13px] font-bold"
+  1578→                >
+  1579→                  Cancel
+  1580→                </button>
+  1581→                <button
+  1582→                  type="button"
+  1583→                  onClick={() => deleteMutation.mutate()}
+  1584→                  disabled={deleteMutation.isPending}
+  1585→                  className="mk-cta mk-danger flex h-11 items-center gap-2 px-5 text-[13px] font-extrabold disabled:opacity-60 disabled:pointer-events-none"
+  1586→                >
+  1587→                  {deleteMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Trash2 className="h-4 w-4" strokeWidth={2.25} aria-hidden />}
+  1588→                  {deleteMutation.isPending ? "Deleting…" : "Delete permanently"}
+  1589→                </button>
+  1590→              </>
+  1591→            )}
+  1592→          </DialogFooter>
+  1593→        </DialogContent>
+  1594→      </Dialog>
+  1595→
+  1596→      {/* ============ the celebration ============ */}
+  1597→      {done && (
+  1598→        <BottomSheet
+  1599→          onClose={() => {
+  1600→            /* auto-dismisses on return */
+  1601→          }}
+  1602→          label="Results distributed"
+  1603→        >
+  1604→          <PublishCelebration count={done.graded} name={titleTrim || a.name} result={done} />
+  1605→        </BottomSheet>
+  1606→      )}
+  1607→    </div>
+  1608→  );
+  1609→}
+  1610→/* ============================================================
+  1611→   CLASS ASSESSMENT HUB — the per-class assessment board
+  1612→   (marks-overhaul: opens from the class-selection screen)
+  1613→   ============================================================ */
+  1614→function AssessmentHub({ assignmentId }: { assignmentId: string }) {
+  1615→  const nav = useNav();
+  1616→  const sectionParam = useNav((s) => (s.params.section != null ? String(s.params.section) : null));
+  1617→  const [newOpen, setNewOpen] = useState(false);
+  1618→  const [newSeq, setNewSeq] = useState(0);
+  1619→
+  1620→  const assignmentsQuery = useQuery<AssessmentsData>({
+  1621→    queryKey: ["teacher-assessments"],
+  1622→    queryFn: () => api<AssessmentsData>("/api/teacher/assessments"),
+  1623→  });
+  1624→  const current = assignmentsQuery.data?.assignments.find((x) => x.id === assignmentId) ?? null;
+  1625→  const sectionId = sectionParam ?? current?.sectionId ?? null;
+  1626→
+  1627→  const { data, isLoading, error, refetch } = useQuery<HubData>({
+  1628→    queryKey: ["hub-assessments", assignmentId],
+  1629→    queryFn: () =>
+  1630→      api<HubData>(`/api/classes/${encodeURIComponent(sectionId ?? "_")}/assessments?assignmentId=${encodeURIComponent(assignmentId)}`),
+  1631→    enabled: !!sectionId,
+  1632→  });
+  1633→
+  1634→  if (isLoading || (assignmentsQuery.isLoading && !sectionParam)) return <ListSkeleton />;
+  1635→  if (error) return (
+  1636→    <div className="op-acc-violet mx-auto w-full max-w-xl p-6">
+  1637→      <ErrorState message={error.message} onRetry={refetch} />
+  1638→    </div>
+  1639→  );
+  1640→  if (!sectionId) return (
+  1641→    <div className="op-acc-violet mx-auto w-full max-w-xl p-6">
+  1642→      <ErrorState message="Class not found." onRetry={() => nav.navigate("teacher-results", { quick: 1 })} />
+  1643→    </div>
+  1644→  );
+  1645→
+  1646→  const assessments = data?.assessments ?? [];
+  1647→  const roster = data?.roster ?? 0;
+  1648→  const classAverage = data?.classAverage ?? null;
+  1649→  const classLabel = (data?.sectionLabel ?? current?.sectionLabel ?? "Class").replace("Grade ", "");
+  1650→  const subject = current?.subject ?? data?.subjects.find((s) => s.id === assignmentId)?.subject ?? null;
+  1651→
+  1652→  function openAssessment(a: HubAssessment) {
+  1653→    nav.navigate("teacher-results", { assessmentId: a.id, quick: 1, hub: assignmentId, section: sectionId ?? undefined });
+  1654→  }
+  1655→
+  1656→  return (
+  1657→    <div className="op-acc-violet relative mx-auto w-full max-w-xl px-4 pb-8 pt-5">
+  1658→      {/* ============ THE HERO — the class identity card ============ */}
+  1659→      <header
+  1660→        className="mk-hero op-rise relative"
+  1661→        style={{ "--mk-hero": subject?.color ?? "#4E5D78" } as React.CSSProperties}
+  1662→      >
+  1663→        <span className="mk-hero-glow" aria-hidden />
+  1664→        <span className="mk-hero-sheen" aria-hidden />
+  1665→
+  1666→        <div className="relative z-[1] p-4">
+  1667→          <div className="flex items-center justify-between gap-2">
+  1668→            <button
+  1669→              onClick={() => nav.navigate("teacher-results", { quick: 1 })}
+  1670→              className="mk-hero-chip"
+  1671→              aria-label="Back to classes"
+  1672→            >
+  1673→              <ArrowLeft className="h-3 w-3" strokeWidth={2.5} /> Back to Classes
+  1674→            </button>
+  1675→            <span className="mk-hero-pill" aria-label={`${assessments.length} assessments`}>
+  1676→              <span className="op-num text-[11px] font-extrabold">
+  1677→                {assessments.length} test{assessments.length === 1 ? "" : "s"}
+  1678→              </span>
+  1679→            </span>
+  1680→          </div>
+  1681→
+  1682→          <div className="mt-3.5 flex items-center gap-4">
+  1683→            <span className="mk-hero-gem shrink-0" aria-hidden>
+  1684→              <SubjectIcon icon={subject?.icon ?? "book"} className="h-[19px] w-[19px]" />
+  1685→            </span>
+  1686→            <div className="min-w-0 flex-1">
+  1687→              <h1 className="font-bricolage text-[clamp(1.65rem,6.6vw,2.15rem)] font-extrabold leading-[1.02] tracking-[-0.01em]">
+  1688→                {classLabel}
+  1689→              </h1>
+  1690→              <p className="op-num mt-0.5 truncate text-[11.5px] font-bold text-white/90">
+  1691→                {subject?.name ?? "Subject"} · {roster} students
+  1692→              </p>
+  1693→            </div>
+  1694→            {/* the class average — how the whole class is doing */}
+  1695→            <div
+  1696→              className="shrink-0 text-center"
+  1697→              aria-label={
+  1698→                classAverage != null
+  1699→                  ? `Class average ${classAverage}% across all published tests`
+  1700→                  : "No published results yet"
+  1701→              }
+  1702→            >
+  1703→              <span
+  1704→                className="mk-ring mk-ring-hero"
+  1705→                style={{ "--mk-fill": `${classAverage != null ? Math.min(Math.max(classAverage, 0), 100) : 0}%` } as React.CSSProperties}
+  1706→              >
+  1707→                <span className="op-num relative z-[1] text-[12.5px] font-extrabold">
+  1708→                  {classAverage != null
+  1709→                    ? `${classAverage % 1 === 0 ? classAverage : classAverage.toFixed(1)}%`
+  1710→                    : "—"}
+  1711→                </span>
+  1712→              </span>
+  1713→              <span className="op-num mt-1 block text-[8.5px] font-extrabold uppercase tracking-[0.16em] text-white/90">
+  1714→                class avg
+  1715→              </span>
+  1716→            </div>
+  1717→          </div>
+  1718→        </div>
+  1719→      </header>
+  1720→
+  1721→      {/* ============ the scrollable assessment card board ============ */}
+  1722→      {assessments.length === 0 ? (
+  1723→        <div className="mk-clay op-rise-2 mt-4 p-2">
+  1724→          <EmptyState
+  1725→            icon={PenSquare}
+  1726→            title="No assessments yet"
+  1727→            hint="Create the first test for this class below."
+  1728→            action={
+  1729→              <button
+  1730→                onClick={() => {
+  1731→                  setNewSeq((s) => s + 1);
+  1732→                  setNewOpen(true);
+  1733→                }}
+  1734→                className="op-btn h-11 px-5 text-[13px]"
+  1735→              >
+  1736→                <Plus className="h-4 w-4" strokeWidth={2.5} /> New test
+  1737→              </button>
+  1738→            }
+  1739→          />
+  1740→        </div>
+  1741→      ) : (
+  1742→        <ul className="mt-4 space-y-3.5" aria-label="Assessments">
+  1743→          {assessments.map((a, idx) => {
+  1744→            const tag = mkTag(a.status, a.version);
+  1745→            const pct = a.roster > 0 ? Math.round((a.graded / a.roster) * 100) : 0;
+  1746→            return (
+  1747→              <motion.li
+  1748→                key={a.id}
+  1749→                initial={{ opacity: 0, y: 16 }}
+  1750→                animate={{ opacity: 1, y: 0 }}
+  1751→                transition={{ delay: Math.min(idx * 0.05, 0.35), type: "spring", stiffness: 340, damping: 28 }}
+  1752→              >
+  1753→                <button
+  1754→                  onClick={() => openAssessment(a)}
+  1755→                  className="mk-clay mk-clay-tint mk-assess-card op-press-flat w-full p-4 text-left"
+  1756→                  style={{ "--mk-acc": subject?.color ?? "#10b981" } as React.CSSProperties}
+  1757→                  aria-label={`Open ${a.name} — ${a.graded} of ${a.roster} graded`}
+  1758→                >
+  1759→                  <span className="mk-sheen" aria-hidden />
+  1760→                  <span className="relative z-[1] block">
+  1761→                    {/* the hero — one clean title, nothing competing with it */}
+  1762→                    <span className="flex items-baseline justify-between gap-3">
+  1763→                      <span className="font-bricolage min-w-0 truncate text-[20px] font-extrabold leading-tight tracking-[-0.01em]">
+  1764→                        {a.name}
+  1765→                      </span>
+  1766→                      <span className={cn(tag.cls, "shrink-0")}>{tag.label}</span>
+  1767→                    </span>
+  1768→                    {/* one quiet meta line */}
+  1769→                    <span className="op-num mt-1 block text-[10.5px] font-semibold text-muted-foreground">
+  1770→                      out of {a.maxScore} · {a.graded}/{a.roster} graded
+  1771→                    </span>
+  1772→                    {/* the thin graded rail — progress without prose */}
+  1773→                    <span className="mt-2.5 block h-[5px] w-full overflow-hidden rounded-full" style={{ background: "var(--op-edge)" }} aria-hidden>
+  1774→                      <span
+  1775→                        className="block h-full rounded-full transition-all"
+  1776→                        style={{ width: `${pct}%`, background: a.status === "PUBLISHED" ? "var(--success)" : "var(--acc)" }}
+  1777→                      />
+  1778→                    </span>
+  1779→                  </span>
+  1780→                </button>
+  1781→              </motion.li>
+  1782→            );
+  1783→          })}
+  1784→        </ul>
+  1785→      )}
+  1786→
+  1787→      {/* ============ the Add New Test CTA ============ */}
+  1788→      <motion.button
+  1789→        onClick={() => {
+  1790→          setNewSeq((s) => s + 1);
+  1791→          setNewOpen(true);
+  1792→        }}
+  1793→        initial={{ opacity: 0, y: 14 }}
+  1794→        animate={{ opacity: 1, y: 0 }}
+  1795→        transition={{ delay: 0.12, type: "spring", stiffness: 320, damping: 26 }}
+  1796→        whileTap={{ scale: 0.97 }}
+  1797→        className="mk-cta mt-4 flex w-full items-center gap-4 p-4 text-left"
+  1798→        style={{ "--mk-cta": subject?.color ?? "#10b981" } as React.CSSProperties}
+  1799→        aria-label="Add new test"
+  1800→      >
+  1801→        <span
+  1802→          className="grid h-14 w-14 shrink-0 place-items-center rounded-[38%] border"
+  1803→          style={{ background: "rgba(255,255,255,0.16)", borderColor: "rgba(255,255,255,0.3)" }}
+  1804→        >
+  1805→          <Plus className="h-7 w-7" strokeWidth={2.4} />
+  1806→        </span>
+  1807→        <span className="min-w-0 flex-1">
+  1808→          <span className="font-bricolage block text-[19px] font-extrabold leading-tight">Add New Test</span>
+  1809→          <span className="op-num mt-0.5 block text-[10.5px] font-semibold uppercase tracking-[0.14em] text-white/95">
+  1810→            Name it · set the max · enter marks
+  1811→          </span>
+  1812→        </span>
+  1813→      </motion.button>
+  1814→
+  1815→      {/* ============ the Add New Test modal ============ */}
+  1816→      <AddTestDialog
+  1817→        key={newSeq}
+  1818→        open={newOpen}
+  1819→        onOpenChange={setNewOpen}
+  1820→        assignmentId={assignmentId}
+  1821→        sectionId={sectionId}
+  1822→        suggestion={suggestNext(assessments)}
+  1823→      />
+  1824→    </div>
+  1825→  );
+  1826→}
+  1827→
+  1828→/** smart next-in-series suggestion for the Add New Test modal */
+  1829→function suggestNext(list: HubAssessment[]): { name: string; maxScore: number } {
+  1830→  type Rec = { count: number; maxN: number; recent: HubAssessment };
+  1831→  const bases = new Map<string, Rec>();
+  1832→  for (const a of list) {
+  1833→    const m = a.name.trim().match(/^(.*?)\s(\d+)$/);
+  1834→    const base = (m ? m[1] : a.name).trim().toLowerCase();
+  1835→    if (!base) continue;
+  1836→    const rec = bases.get(base);
+  1837→    if (rec) {
+  1838→      rec.count++;
+  1839→      if (m) rec.maxN = Math.max(rec.maxN, Number(m[2]));
+  1840→    } else {
+  1841→      bases.set(base, { count: 1, maxN: m ? Number(m[2]) : 0, recent: a });
+  1842→    }
+  1843→  }
+  1844→  let best: Rec | null = null;
+  1845→  for (const rec of bases.values()) {
+  1846→    if (rec.maxN < 1) continue;
+  1847→    if (!best || rec.count > best.count) best = rec;
+  1848→  }
+  1849→  if (best) {
+  1850→    const baseName = best.recent.name.trim().replace(/\s\d+$/, "");
+  1851→    return { name: `${baseName} ${best.maxN + 1}`, maxScore: best.recent.maxScore };
+  1852→  }
+  1853→  const last = list[0];
+  1854→  return last ? { name: "Test 1", maxScore: last.maxScore } : { name: "Test 1", maxScore: 20 };
+  1855→}
+  1856→
+  1857→/* ============================================================
+  1858→   ADD NEW TEST — the pop-up (name · out of · Add Marks)
+  1859→   ============================================================ */
+  1860→function AddTestDialog({
+  1861→  open, onOpenChange, assignmentId, sectionId, suggestion,
+  1862→}: {
+  1863→  open: boolean; onOpenChange: (o: boolean) => void;
+  1864→  assignmentId: string; sectionId: string;
+  1865→  suggestion: { name: string; maxScore: number };
+  1866→}) {
+  1867→  const qc = useQueryClient();
+  1868→  const { toast } = useToast();
+  1869→  const [name, setName] = useState(suggestion.name);
+  1870→  const [maxScore, setMaxScore] = useState(String(suggestion.maxScore));
+  1871→  const [formError, setFormError] = useState<string | null>(null);
+  1872→
+  1873→  const parsedMax = Number(maxScore);
+  1874→  const maxOk = Number.isFinite(parsedMax) && parsedMax >= 1 && parsedMax <= 500;
+  1875→
+  1876→  const createMutation = useMutation({
+  1877→    mutationFn: () =>
+  1878→      api<{ assessment: { id: string; name: string } }>(`/api/classes/${encodeURIComponent(sectionId)}/assessments`, {
+  1879→        method: "POST",
+  1880→        body: JSON.stringify({ assignmentId, name: name.trim(), maxScore: parsedMax, date: todayISO() }),
+  1881→      }),
+  1882→    onSuccess: (d) => {
+  1883→      qc.invalidateQueries({ queryKey: ["hub-assessments"] });
+  1884→      qc.invalidateQueries({ queryKey: ["teacher-assessments"] });
+  1885→      qc.invalidateQueries({ queryKey: ["teacher-home"] });
+  1886→      onOpenChange(false);
+  1887→      // straight into the roster entry screen for this fresh draft
+  1888→      useNav.getState().navigate("teacher-results", { assessmentId: d.assessment.id, quick: 1, hub: assignmentId, section: sectionId });
+  1889→    },
+  1890→    onError: (e: Error) => setFormError(e.message),
+  1891→  });
+  1892→
+  1893→  function submit() {
+  1894→    if (!name.trim()) return setFormError("Give it a name (e.g. Quiz 1).");
+  1895→    if (!maxOk) return setFormError("Out of must be between 1 and 500.");
+  1896→    setFormError(null);
+  1897→    createMutation.mutate();
+  1898→  }
+  1899→
+  1900→  return (
+  1901→    <Dialog open={open} onOpenChange={onOpenChange}>
+  1902→      <DialogContent className="op-acc-violet sm:max-w-md">
+  1903→        <DialogHeader>
+  1904→          <DialogTitle className="font-bricolage tracking-[-0.01em]">Add New Test</DialogTitle>
+  1905→          <DialogDescription>The roster screen opens next — scores go in there.</DialogDescription>
+  1906→        </DialogHeader>
+  1907→        <div className="space-y-4">
+  1908→          {/* name */}
+  1909→          <div className="space-y-1.5">
+  1910→            <Label htmlFor="nt-name" className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+  1911→              Assessment name
+  1912→            </Label>
+  1913→            <Input
+  1914→              id="nt-name"
+  1915→              value={name}
+  1916→              onChange={(e) => setName(e.target.value)}
+  1917→              placeholder="e.g. Quiz 1, Test 3"
+  1918→              maxLength={60}
+  1919→              autoFocus
+  1920→            />
+  1921→          </div>
+  1922→
+  1923→          {/* max score + quick chips */}
+  1924→          <div className="space-y-1.5">
+  1925→            <Label htmlFor="nt-max" className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+  1926→              Out of
+  1927→            </Label>
+  1928→            <div className="flex items-center gap-2.5">
+  1929→              <Input
+  1930→                id="nt-max"
+  1931→                type="number"
+  1932→                inputMode="numeric"
+  1933→                min={1}
+  1934→                max={500}
+  1935→                value={maxScore}
+  1936→                onChange={(e) => setMaxScore(e.target.value.replace(/[^\d.]/g, "").slice(0, 5))}
+  1937→                className={cn("op-num w-[96px] text-center text-[18px] font-extrabold", !maxOk && "text-[color:var(--danger)]")}
+  1938→              />
+  1939→              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick max-score presets">
+  1940→                {MAX_CHIPS.map((m) => (
+  1941→                  <button
+  1942→                    key={m}
+  1943→                    type="button"
+  1944→                    className="mk-chip"
+  1945→                    data-on={parsedMax === m}
+  1946→                    onClick={() => setMaxScore(String(m))}
+  1947→                    aria-pressed={parsedMax === m}
+  1948→                  >
+  1949→                    /{m}
+  1950→                  </button>
+  1951→                ))}
+  1952→              </div>
+  1953→            </div>
+  1954→          </div>
+  1955→
+  1956→          {formError && (
+  1957→            <p className="flex items-start gap-2 text-[13px] font-semibold" style={{ color: "var(--danger)" }}>
+  1958→              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} /> {formError}
+  1959→            </p>
+  1960→          )}
+  1961→        </div>
+  1962→        <DialogFooter className="gap-2">
+  1963→          <button
+  1964→            type="button"
+  1965→            onClick={() => onOpenChange(false)}
+  1966→            className="op-chip-ghost op-chip h-11 px-4 text-[13px] font-bold"
+  1967→          >
+  1968→            Cancel
+  1969→          </button>
+  1970→          <button
+  1971→            type="button"
+  1972→            onClick={submit}
+  1973→            disabled={createMutation.isPending || !name.trim() || !maxOk}
+  1974→            className="mk-cta mk-submit flex h-11 items-center gap-2 px-6 text-[13px] font-extrabold disabled:opacity-60 disabled:pointer-events-none"
+  1975→          >
+  1976→            {createMutation.isPending ? (
+  1977→              <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+  1978→            ) : (
+  1979→              <PenSquare className="h-4 w-4" strokeWidth={2.25} aria-hidden />
+  1980→            )}
+  1981→            {createMutation.isPending ? "Creating…" : "Add Marks"}
+  1982→          </button>
+  1983→        </DialogFooter>
+  1984→      </DialogContent>
+  1985→    </Dialog>
+  1986→  );
+  1987→}
+  1988→/* ============================================================
+  1989→   FINISH SEMESTER — the class+subject term sign-off (U2G)
+  1990→   There is no teacher-side GET for one's own completions, so the
+  1991→   state lives in the module cache after each toggle (idempotent
+  1992→   server-side) and homeroom teachers get their OWN section's
+  1993→   subjects seeded from /api/teacher/section-results. Unknown = open.
+  1994→   ============================================================ */
+  1995→function FinishSemesterBar({ assignmentId, sectionLabel, subject }: {
+  1996→  assignmentId: string; sectionLabel: string; subject: Subject;
+  1997→}) {
+  1998→  const { toast } = useToast();
+  1999→  const reduce = useReducedMotion();
+  2000→  const [state, setState] = useState<{ finished: boolean; completedAt: string | null } | null>(
+
+[showing lines 1-2000 of 2302; use offset=2001 with limit to continue reading]
