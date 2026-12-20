@@ -9,14 +9,34 @@
 #  - A single successful ping resets the failure counter, so
 #    transient blips never cause a restart.
 #  - Restarts are logged to keepalive.log for transparency.
+#  - Writes .keepalive.pid so boot flows can detect duplicates.
 # ============================================================
 cd /home/z/my-project
 
 FAILS=0
 MAX_FAILS=3
 INTERVAL=20
+PIDFILE=/home/z/my-project/.keepalive.pid
 
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1" >> /home/z/my-project/keepalive.log; }
+
+# refuse to run if another live instance already owns the pidfile
+if [ -f "$PIDFILE" ]; then
+  old=$(cat "$PIDFILE" 2>/dev/null || true)
+  if [ -n "$old" ] && kill -0 "$old" >/dev/null 2>&1 \
+     && tr '\0' ' ' < "/proc/$old/cmdline" 2>/dev/null | grep -q keepalive.sh; then
+    log "another watchdog (pid $old) already running — exiting"
+    exit 0
+  fi
+  rm -f "$PIDFILE"
+fi
+echo $$ > "$PIDFILE"
+
+cleanup() {
+  rm -f "$PIDFILE"
+  log "watchdog (pid $$) exiting"
+}
+trap cleanup EXIT INT TERM
 
 log "watchdog started (pid $$, ping every ${INTERVAL}s, restart after ${MAX_FAILS} consecutive failures)"
 
@@ -38,7 +58,7 @@ while true; do
       lsof -t -i:3000 2>/dev/null | xargs -r kill -9 2>/dev/null
       pkill -9 -f "next dev -p 3000" 2>/dev/null
       sleep 2
-      nohup bun run dev >/dev/null 2>&1 &
+      nohup bun run dev >>/dev/null 2>&1 &
       log "dev server restarted (pid $!)"
       FAILS=0
       # let it boot before the next ping cycle
