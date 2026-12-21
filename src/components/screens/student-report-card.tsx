@@ -1,13 +1,15 @@
 "use client";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Award, BadgeCheck, Printer, ShieldCheck, CalendarDays, Archive, Landmark } from "lucide-react";
+import {
+  Archive, Award, CalendarCheck, CalendarDays, ChevronDown, Gauge, Medal, Printer, Quote,
+  ShieldCheck, Trophy, UserRound, type LucideIcon,
+} from "lucide-react";
 import { api, useNav } from "@/lib/store";
 import type { SessionUser } from "@/lib/auth";
-import { CrestMark, ErrorState, SkeletonBlock, titleCaseName } from "@/components/school/atoms";
-import { HoloRing, SparkleStar } from "@/components/spatial/dimension";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { CrestMark, SubjectIcon, titleCaseName } from "@/components/school/atoms";
 import { cn } from "@/lib/utils";
+import "./student-report-card.css";
 
 /* ---------- exact API payload shape (verified against route) ---------- */
 type ReportData = {
@@ -38,47 +40,34 @@ type ReportData = {
   generatedAt: string;
 };
 
-// document palette — a certificate is printed on paper, light always
-const INK = "#2d2440";
-const VIOLET_DOC = "#6d28d9";
-const GOLD_DOC = "#b47f33";
-const RULE = "#e5ddc9";
+// paper palette — fixed hex, identical in light & dark
+const C = {
+  ink: "#2e2a4d",
+  ink2: "#5e5983",
+  faint: "#8f8a72",
+  gold: "#a37f3e",
+  goldDeep: "#8a6a2f",
+  purple: "#7c6fa8",
+};
+
+const TIER_META: Record<string, { icon: LucideIcon; color: string }> = {
+  GOLD: { icon: Trophy, color: "#a37f3e" },
+  SILVER: { icon: Medal, color: "#7d8894" },
+  BRONZE: { icon: Award, color: "#9a6b45" },
+};
 
 // ============================================================
-// THE SEAL — gold wax seal with a static text ring
-// ============================================================
-function SealStamp() {
-  return (
-    <div className="relative h-[86px] w-[86px]" aria-hidden>
-      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full">
-        <defs>
-          <path id="seal-ring" d="M 50,50 m -36,0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0" />
-        </defs>
-        <circle cx="50" cy="50" r="47" fill="none" stroke={GOLD_DOC} strokeWidth="1.6" opacity="0.55" />
-        <circle cx="50" cy="50" r="29" fill="none" stroke={GOLD_DOC} strokeWidth="1.2" opacity="0.55" />
-        <text fontSize="7.2" fontWeight="700" fill={GOLD_DOC} letterSpacing="1.6" fontFamily="var(--font-data), monospace">
-          <textPath href="#seal-ring" startOffset="2%">ST · DANIEL COMBONI · HAWASSA · CSSS ·</textPath>
-        </text>
-      </svg>
-      <span className="absolute inset-0 flex items-center justify-center">
-        <CrestMark size={34} />
-      </span>
-    </div>
-  );
-}
-
-// ============================================================
-// SCREEN — THE CERTIFICATE VAULT (PRISM v6 · gold world).
-// Gold arcade chrome around a bright paper certificate:
-// passport-edge frame, holographic crest halo, holo big
-// stats, gem-socketed commendations. The paper itself stays
-// print-clean — every decor layer is print:hidden.
+// SCREEN — REPORT CARD · ivory stationery edition
+// A premium academic dashboard on paper: one student card,
+// three summary medallions, a semester rail, a subject ledger
+// and two closing cards — champagne gold + muted violet rules
+// on warm ivory, identical in light and dark mode.
 // ============================================================
 export function StudentReportCard({ studentId }: { studentId?: string }) {
   const nav = useNav();
   const [termId, setTermId] = useState<string | null>(null);
   const [enrollmentId, setEnrollmentId] = useState<string | null>(null);
-  // role-aware back button (shared query cache — no extra fetch in practice)
+  // role-aware navigation (shared query cache — no extra fetch in practice)
   const { data: boot } = useQuery<{ user: SessionUser }>({
     queryKey: ["bootstrap"],
     queryFn: () => api<{ user: SessionUser }>("/api/bootstrap"),
@@ -97,336 +86,406 @@ export function StudentReportCard({ studentId }: { studentId?: string }) {
   });
 
   if (isLoading) return <ReportSkeleton />;
-  if (error) return <div className="p-6"><ErrorState message={error.message} onRetry={refetch} /></div>;
+  if (error) return <ReportError message={error.message} onRetry={refetch} />;
   if (!data) return null;
 
   const isArchived = data.archived?.isArchived === true;
   const hasResults = data.subjects.some((s) => s.assessments.length > 0 || (isArchived && s.average !== null));
-  const viewerRole = boot?.user?.role;
-  const isGuardianViewer = viewerRole === "GUARDIAN";
+  const isGuardianViewer = boot?.user?.role === "GUARDIAN";
+  const isSelf = !studentId;
+  const terms = isArchived ? [] : data.terms ?? [];
+  const sealedLabel = isArchived
+    ? `Sealed ${data.archived.archivedOn ? new Date(data.archived.archivedOn).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "at year-end"}`
+    : "Verified record";
 
   function switchYear(enrId: string | null) {
     setEnrollmentId(enrId);
     setTermId(null);
   }
+  function goProfile() {
+    if (isGuardianViewer) { nav.navigate("home"); return; }
+    if (studentId) { nav.navigate("admin-student", { studentId }); return; }
+    nav.navigate("me-hub");
+  }
 
   return (
-    <div className="op-acc-gold px-4 pt-7 pb-6 max-w-xl mx-auto space-y-4">
-      {/* ---------- toolbar (screen only) — the ONE rail ---------- */}
-      <div className="print:hidden op-rise px-1">
-        <div className="op-rail">
-          <div className="min-w-0">
-            <p className="op-rail-sub">Academic record · {data.enrollment.academicYear}</p>
-            <h1 className="font-bricolage dim-holo mt-1 text-[clamp(1.8rem,7vw,2.3rem)] font-extrabold leading-[1.02]" style={{ "--acc": "#f59e0b", "--acc-2": "#fcd34d" } as React.CSSProperties}>Report card</h1>
+    <div className="rc-root rc-screen w-full flex-1 flex flex-col">
+      <div className="mx-auto w-full max-w-xl px-4 pt-6 pb-12 space-y-3">
+
+        {/* ---------- letterhead (print only) ---------- */}
+        <header className="rc-print-only flex items-center justify-between gap-3 pb-2" style={{ borderBottom: "1px solid rgba(124,111,168,.4)" }}>
+          <div className="flex items-center gap-2.5">
+            <CrestMark size={24} />
+            <div>
+              <p className="font-fraunces text-[12px] font-bold leading-tight" style={{ color: "#4c3f7a" }}>{data.school.name}</p>
+              <p className="font-data text-[7.5px] font-bold uppercase tracking-[.16em]" style={{ color: C.goldDeep }}>{data.school.city}</p>
+            </div>
           </div>
-          <button
-            onClick={() => window.print()}
-            className="op-btn shrink-0 gap-2 py-2.5 px-4 text-[12.5px]"
-          >
-            <Printer className="h-4 w-4" strokeWidth={2} />
+          <div className="text-right">
+            <p className="font-data text-[8px] font-bold uppercase tracking-[.2em]" style={{ color: "#4c3f7a" }}>Report card</p>
+            <p className="font-data text-[10px] font-bold" style={{ color: C.ink }}>{data.enrollment.term} · {data.enrollment.academicYear}</p>
+            <p className="font-data mt-0.5 text-[7.5px]" style={{ color: C.faint }}>
+              Issued {new Date(data.generatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+            </p>
+          </div>
+        </header>
+
+        {/* ---------- rail: year switcher + print (screen only) ---------- */}
+        <div className="rc-no-print flex items-center gap-2">
+          {(data.years?.length ?? 0) > 1 && (
+            <YearMenu years={data.years} value={enrollmentId} onChange={switchYear} />
+          )}
+          <div className="flex-1" />
+          <button className="rc-btn" onClick={() => window.print()}>
+            <Printer className="h-[14px] w-[14px]" strokeWidth={2} />
             Print
           </button>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          {/* ---- year switcher (current + archived years) ---- */}
-          {(data.years?.length ?? 0) > 1 && (
-            <Select
-              value={enrollmentId ?? "CURRENT"}
-              onValueChange={(v) => switchYear(v === "CURRENT" ? null : v)}
-            >
-              <SelectTrigger
-                className="op-chip h-9 w-[200px] rounded-full text-[12px] font-semibold"
-                aria-label="Choose academic year"
-              >
-                <Landmark className="mr-1 h-3.5 w-3.5 shrink-0" strokeWidth={1.9} style={{ color: "var(--acc-deep)" }} />
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {data.years.map((y) => (
-                  <SelectItem key={y.id} value={y.enrollmentId ?? "CURRENT"} className="text-[12.5px]">
-                    {y.label}
-                    {y.isCurrent ? " · current" : ""}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-          {/* ---- term switcher — op-chip pills ---- */}
-          {!isArchived && (data.terms?.length ?? 0) > 1 && (
-            <div className="flex items-center gap-1.5" role="group" aria-label="Choose semester">
-              <CalendarDays className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.9} aria-hidden />
-              {data.terms.map((t) => {
-                const active = data.activeTermId === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    onClick={() => setTermId(t.id)}
-                    aria-pressed={active}
-                    className={cn("op-chip op-press gap-1.5 py-1.5 px-3 text-[11px]", active ? "op-chip-on" : "op-chip-ghost")}
-                  >
-                    {t.name}
-                    {t.isCurrent && !active && (
-                      <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--acc-2)" }} aria-label="current semester" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-          <button
-            onClick={() => nav.navigate(isGuardianViewer ? "home" : studentId ? "admin-student" : "me-hub", studentId && !isGuardianViewer ? { studentId } : undefined)}
-            className="op-btn op-btn-soft ml-auto shrink-0 py-2 px-3.5 text-[12px]"
-          >
-            {isGuardianViewer ? "Back" : studentId ? "Back" : "Profile"}
-          </button>
-        </div>
-      </div>
-
-      {/* ============================================================
-         THE CERTIFICATE — bright paper, violet ink, gold seal
-         ============================================================ */}
-      <article
-        className="op-passport-edge relative mx-auto w-full overflow-hidden rounded-[10px]"
-        style={{
-          background: "#fffcf4",
-          color: INK,
-          /* paper depth + passport-edge inset highlight + gold ambient glow
-             + double slab extrusion — the vault pedestal (screen only) */
-          boxShadow: "var(--op-e3), inset 0 1px 0 rgba(255, 255, 255, .55), 0 0 26px -6px rgba(180, 127, 51, .42), 0 5px 0 -2px var(--slab), 0 8px 0 -3px var(--slab-deep)",
-        }}
-      >
-        {/* double-rule frame + guilloché */}
-        <div className="absolute inset-[9px] border pointer-events-none" style={{ borderColor: VIOLET_DOC }} />
-        <div className="absolute inset-[13px] border pointer-events-none" style={{ borderColor: `color-mix(in srgb, ${GOLD_DOC} 55%, transparent)` }} />
-        <div className="absolute inset-[9px] guilloche pointer-events-none" style={{ opacity: 0.13 }} />
-
-        <div className="relative px-6 py-9 sm:px-10">
-
-          {/* ---------- letterhead ---------- */}
-          <header className="flex items-start justify-between gap-4 pb-5" style={{ borderBottom: `2px solid ${VIOLET_DOC}` }}>
-            <div className="flex items-center gap-4">
-              {/* the crest seated in a rotating holographic halo — screen chrome only */}
-              <span className="relative z-0 inline-grid shrink-0 place-items-center">
-                <span aria-hidden className="pointer-events-none absolute inset-0 print:hidden">
-                  <HoloRing size={110} className="left-1/2 top-1/2 ml-[7px] -translate-x-1/2 -translate-y-1/2" opacity={0.7} />
-                  <SparkleStar color="#fcd34d" size={13} className="-top-1 -right-2" delay={0.9} />
-                </span>
-                <span className="relative z-10">
-                  <CrestMark size={52} />
-                </span>
-              </span>
-              <div className="relative z-10">
-                <h2 className="font-fraunces text-[17px] font-bold leading-snug" style={{ color: VIOLET_DOC }}>
-                  {data.school.name}
-                </h2>
-                <p className="font-data mt-1 text-[9.5px] font-semibold uppercase tracking-[0.16em]" style={{ color: GOLD_DOC }}>
-                  {data.school.city}
-                </p>
-                <p className="font-fraunces mt-0.5 text-[10px] italic" style={{ color: "#7a7160" }}>{data.school.motto}</p>
-              </div>
-            </div>
-            <div className="relative z-10 shrink-0 text-right">
-              <p className="font-data text-[9px] font-bold uppercase tracking-[0.2em]" style={{ color: VIOLET_DOC }}>Report Card</p>
-              <p className="font-data mt-1 text-[11px] font-bold">{data.enrollment.term} · {data.enrollment.academicYear}</p>
-              {isArchived ? (
-                <p className="mt-1 inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 font-data text-[8px] font-bold uppercase tracking-[0.12em]" style={{ borderColor: GOLD_DOC, color: GOLD_DOC, background: "#f7f2e6" }}>
-                  <Archive className="h-2.5 w-2.5" strokeWidth={2.4} /> Archived
-                </p>
-              ) : (
-                <p className="font-data mt-0.5 text-[8.5px]" style={{ color: "#7a7160" }}>
-                  {new Date(data.generatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
-                </p>
-              )}
-            </div>
-          </header>
-
-          {/* ---------- identity ---------- */}
-          <section className="mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-2" aria-label="Student identity">
-            <div className="min-w-0">
-              <p className="font-fraunces text-[22px] font-bold leading-tight">{titleCaseName(data.student.fullName)}</p>
-              <p className="font-data mt-1.5 text-[10px] font-semibold tracking-[0.08em]" style={{ color: "#545064" }}>
-                {data.student.id} · {data.enrollment.sectionLabel}
-                {data.enrollment.stream ? ` · ${data.enrollment.stream}` : ""}
+        {/* ---------- 1 · student card ---------- */}
+        <section className="rc-card p-4" aria-label="Student identity">
+          <span className="rc-ring" aria-hidden />
+          <div className="relative flex items-center gap-3.5">
+            <span className="rc-emblem"><CrestMark size={34} /></span>
+            <div className="min-w-0 flex-1">
+              <h1 className="rc-name truncate">{titleCaseName(data.student.fullName)}</h1>
+              <p className="font-data mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[9.5px] font-semibold tracking-[.05em]" style={{ color: C.ink2 }}>
+                <span>{data.student.id}</span>
+                <span className="rc-dot" aria-hidden />
+                <span>{data.enrollment.sectionLabel}</span>
+                {data.enrollment.stream && (
+                  <>
+                    <span className="rc-dot" aria-hidden />
+                    <span className="truncate">{data.enrollment.stream}</span>
+                  </>
+                )}
+                <span className="rc-dot" aria-hidden />
+                <span>№ {String(data.enrollment.rollNumber).padStart(2, "0")}</span>
+                {isArchived && (
+                  <span className="rc-arch-chip">
+                    <Archive className="h-2.5 w-2.5" strokeWidth={2.2} />
+                    Archived
+                  </span>
+                )}
               </p>
             </div>
-            <dl className="grid grid-cols-3 gap-x-6 self-end">
-              {[
-                { k: "Roll", v: String(data.enrollment.rollNumber).padStart(2, "0") },
-                { k: "Class", v: data.enrollment.sectionLabel.replace("Grade ", "") },
-                { k: "Room", v: data.enrollment.room ?? "—" },
-              ].map((it) => (
-                <div key={it.k} className="text-center">
-                  <dt className="font-data text-[7.5px] font-bold uppercase tracking-[0.18em]" style={{ color: GOLD_DOC }}>{it.k}</dt>
-                  <dd className="font-data text-[15px] font-bold tabular-nums">{it.v}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
+            <div className="shrink-0 text-center pl-1">
+              <p className="rc-micro-cap">Room</p>
+              <p className="font-data mt-1 text-[13px] font-bold tabular-nums" style={{ color: C.ink }}>{data.enrollment.room ?? "—"}</p>
+            </div>
+          </div>
+        </section>
 
-          {/* ---------- summary medallions ---------- */}
-          <section className="mt-6 grid grid-cols-3 gap-2.5" aria-label="Semester summary">
-            <SummaryBlock label="AVERAGE" value={data.average !== null ? data.average.toFixed(1) : "—"} unit="/100" note={data.band ?? "Pending"} />
-            <SummaryBlock label="RANK" value={data.rank ? `${data.rank.position}` : "—"} unit={data.rank ? `/${data.rank.total}` : ""} note={data.rank ? `TOP ${100 - data.rank.percentile}%` : "Pending"} />
-            <SummaryBlock label="ATTENDANCE" value={isArchived ? (data.attendance.rate ? data.attendance.rate.toFixed(1) : "—") : data.attendance.rate.toFixed(1)} unit="%" note={`${data.attendance.total} DAYS`} />
-          </section>
+        {/* ---------- 2 · summary medallions ---------- */}
+        <section className="grid grid-cols-3 gap-3" aria-label="Semester summary">
+          <StatCard
+            icon={Gauge}
+            label="Average"
+            value={data.average !== null ? data.average.toFixed(1) : "—"}
+            unit={data.average !== null ? "%" : ""}
+            note={data.band ?? "Pending"}
+          />
+          <StatCard
+            icon={Trophy}
+            label="Rank"
+            value={data.rank ? String(data.rank.position) : "—"}
+            unit={data.rank ? ` / ${data.rank.total}` : ""}
+            note={data.rank ? `Top ${100 - data.rank.percentile}%` : "Pending"}
+          />
+          <StatCard
+            icon={CalendarCheck}
+            label="Attendance"
+            value={isArchived ? (data.attendance.rate ? data.attendance.rate.toFixed(1) : "—") : data.attendance.rate.toFixed(1)}
+            unit="%"
+            note={`${data.attendance.total} days`}
+          />
+        </section>
 
-          {/* ---------- subjects — bars + grade chips ---------- */}
-          <section className="mt-7" aria-label="Subject results">
-            <h3 className="font-data pb-2 text-[9px] font-bold uppercase tracking-[0.22em]" style={{ color: VIOLET_DOC, borderBottom: `1.5px solid ${RULE}` }}>
-              {isArchived ? "Subject results — year-end" : "Subject results — continuous assessment"}
-            </h3>
+        {/* ---------- 3 · semester rail ---------- */}
+        <nav className="rc-card p-1.5 rc-no-print" aria-label="Choose semester">
+          <span className="rc-ring" aria-hidden />
+          <div className="relative flex items-center gap-1">
+            {terms.length > 0 ? terms.map((t) => {
+              const active = data.activeTermId === t.id;
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => setTermId(t.id)}
+                  aria-pressed={active}
+                  className={cn("rc-term", active && "rc-term-on")}
+                >
+                  <span className="truncate">{t.name}</span>
+                  {t.isCurrent && !active && <span className="rc-dot-live" aria-label="current semester" />}
+                </button>
+              );
+            }) : (
+              <span className="rc-term rc-term-on" style={{ cursor: "default" }}>
+                <span className="truncate">{data.enrollment.term}</span>
+              </span>
+            )}
+            <span className="rc-nav-sep" aria-hidden />
+            <button className="rc-profile-btn" onClick={goProfile}>
+              <UserRound className="h-3.5 w-3.5" strokeWidth={1.9} />
+              <span>{isSelf ? "Profile" : "Back"}</span>
+            </button>
+          </div>
+        </nav>
+
+        {/* ---------- 4 · subject ledger — all subjects, natural page scroll ---------- */}
+        <section className="rc-card p-4" aria-label="Subject results">
+          <span className="rc-ring" aria-hidden />
+          <div className="relative">
+            <header className="flex items-baseline justify-between gap-3">
+              <h2 className="rc-micro-cap">Subjects</h2>
+              <p className="font-data text-[8.5px] font-semibold uppercase tracking-[.12em]" style={{ color: C.faint }}>
+                {data.subjects.length} {data.subjects.length === 1 ? "subject" : "subjects"}
+              </p>
+            </header>
 
             {!hasResults ? (
-              <p className="py-6 text-center text-[12px] italic" style={{ color: "#8a8578" }}>
-                {isArchived ? "No results were recorded in this year's snapshot." : "No published results this semester yet — the ledger fills in as teachers publish assessments."}
+              <p className="py-7 text-center font-fraunces text-[11.5px] italic" style={{ color: C.faint }}>
+                {isArchived
+                  ? "No results were recorded in this year's snapshot."
+                  : "No published results this semester yet — the ledger fills in as teachers publish assessments."}
               </p>
             ) : (
-              <ul className="mt-1">
-                {data.subjects.map((s, i) => (
-                  <li
-                    key={s.subject.id}
-                    className="flex items-center gap-3 py-2.5"
-                    style={{ borderTop: i === 0 ? "none" : `1px solid ${RULE}` }}
-                  >
-                    {/* color comet */}
-                    <span className="h-7 w-[4px] shrink-0 rounded-full" style={{ background: s.subject.color }} aria-hidden />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <p className="truncate text-[12.5px] font-bold">{s.subject.name}</p>
-                        <p className="font-data shrink-0 text-[13.5px] font-bold tabular-nums" style={{ color: s.subject.color }}>
-                          {s.average !== null ? s.average.toFixed(1) : "—"}
-                        </p>
-                      </div>
-                      {/* the score bar — subject color */}
-                      <div className="mt-1.5 h-[6px] w-full overflow-hidden rounded-full" style={{ background: "#efeae0" }}>
-                        <div
-                          className="h-full rounded-full"
-                          style={{ width: `${Math.min(100, s.average ?? 0)}%`, background: s.subject.color }}
-                        />
-                      </div>
-                      {/* assessments — tiny score chips (live ledger only) */}
-                      {!isArchived && s.assessments.length > 0 && (
-                        <div className="mt-1.5 flex flex-wrap gap-x-2.5 gap-y-1">
-                          {s.assessments.map((a, ai) => (
-                            <span key={ai} className="font-data text-[9px] whitespace-nowrap" style={{ color: "#545064" }}>
-                              {a.name} <b>{a.score}</b><span style={{ color: "#8a8578" }}>/{a.max}</span>
-                            </span>
-                          ))}
+              <ul className="rc-subjects mt-1.5">
+                {data.subjects.map((s) => {
+                  const letter = s.band ? s.band.split(" ")[0] : null;
+                  return (
+                    <li key={s.subject.id} style={{ "--c": s.subject.color } as React.CSSProperties}>
+                      <span className="rc-subject-ico" aria-hidden>
+                        <SubjectIcon icon={s.subject.icon} className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline justify-between gap-2.5">
+                          <h3 className="min-w-0 truncate text-[12.5px] font-semibold leading-tight" style={{ color: C.ink }} title={s.subject.name}>
+                            {s.subject.name}
+                          </h3>
+                          <p className="flex shrink-0 items-baseline gap-1.5">
+                            <span className="rc-score">{s.average !== null ? s.average.toFixed(1) : "—"}</span>
+                            {letter && <span className="rc-band">{letter}</span>}
+                          </p>
                         </div>
-                      )}
-                    </div>
-                    {/* the grade chip */}
-                    <span
-                      className="hidden w-[64px] shrink-0 rounded-md px-1.5 py-1 text-center font-data text-[9px] font-bold uppercase tracking-[0.08em] sm:inline-block"
-                      style={{
-                        background: s.band ? `color-mix(in srgb, ${s.subject.color} 13%, white)` : "transparent",
-                        color: s.band ? s.subject.color : "#8a8578",
-                      }}
-                    >
-                      {s.band ?? "—"}
-                    </span>
-                  </li>
-                ))}
+                        <div
+                          className="rc-bar mt-1.5"
+                          role="img"
+                          aria-label={`${s.subject.name}: ${s.average !== null ? s.average.toFixed(1) : 0} out of 100`}
+                        >
+                          <i style={{ width: `${Math.min(100, s.average ?? 0)}%` }} />
+                        </div>
+                        {!isArchived && s.assessments.length > 0 && (
+                          <p className="rc-assess">
+                            {s.assessments.map((a, ai) => (
+                              <span key={ai}>
+                                {a.name} <b>{a.score}/{a.max}</b>
+                              </span>
+                            ))}
+                          </p>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
                 {isArchived && data.archived.teachers.length > 0 && (
-                  <li className="pt-3 font-data text-[9px] leading-relaxed" style={{ color: "#7a7160", borderTop: `1px solid ${RULE}` }}>
-                    <b className="uppercase tracking-[0.14em]" style={{ color: GOLD_DOC }}>Taught by</b>{" "}
-                    {data.archived.teachers.map((t) => titleCaseName(t)).join(" · ")}
+                  <li className="pt-2.5" style={{ borderTop: "1px solid rgba(124,111,168,.18)" }}>
+                    <p className="font-data text-[9px] leading-relaxed" style={{ color: C.faint }}>
+                      <b className="uppercase tracking-[.14em]" style={{ color: C.goldDeep }}>Taught by </b>
+                      {data.archived.teachers.map((t) => titleCaseName(t)).join(" · ")}
+                    </p>
                   </li>
                 )}
               </ul>
             )}
-          </section>
+          </div>
+        </section>
 
-          {/* ---------- achievements ---------- */}
-          {data.achievements.length > 0 && (
-            <section className="mt-6" aria-label="Achievements">
-              <h3 className="font-data pb-2 text-[9px] font-bold uppercase tracking-[0.22em]" style={{ color: VIOLET_DOC, borderBottom: `1.5px solid ${RULE}` }}>
-                Commendations
-              </h3>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {data.achievements.map((a, i) => (
-                  <li key={i} className="inline-flex items-center gap-2 rounded-full border px-3 py-1.5" style={{ borderColor: `color-mix(in srgb, ${GOLD_DOC} 40%, transparent)`, background: "#f9f4e6" }}>
-                    {/* gold gem socket on screen; the flat gold icon stays for print */}
-                    <span aria-hidden className="print:hidden">
-                      <span className="op-gem-sm" style={{ "--acc": "#f59e0b", "--acc-deep": "#b45309" } as React.CSSProperties}>
-                        <Award className="h-4 w-4" strokeWidth={2} />
-                      </span>
-                    </span>
-                    <Award className="hidden h-3.5 w-3.5 shrink-0 print:inline-block!" style={{ color: GOLD_DOC }} strokeWidth={2} />
-                    <span className="text-[11px] font-semibold">{a.title}</span>
-                    <span className="rounded-full px-1.5 py-0.5 font-data text-[8px] font-bold uppercase tracking-wider" style={{ background: "#f3ead8", color: GOLD_DOC }}>
-                      {a.tier}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {/* ---------- remark + seal ---------- */}
-          <section className="mt-7" aria-label="Class teacher remark">
-            <h3 className="font-data pb-2 text-[9px] font-bold uppercase tracking-[0.22em]" style={{ color: VIOLET_DOC, borderBottom: `1.5px solid ${RULE}` }}>
-              Class teacher&apos;s remark
-            </h3>
-            <div className="mt-4 flex items-end justify-between gap-6">
-              <div className="min-w-0">
-                <p className="font-fraunces text-[13.5px] italic leading-relaxed" style={{ color: "#3a3450" }}>
-                  &ldquo;{data.remark}&rdquo;
+        {/* ---------- 5 · closing cards ---------- */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <section className="rc-card p-4" aria-label="Commendations">
+            <span className="rc-ring" aria-hidden />
+            <div className="relative">
+              <header className="flex items-baseline justify-between gap-3">
+                <h2 className="rc-micro-cap">Commendations</h2>
+                {data.achievements.length > 0 && (
+                  <p className="font-data text-[8.5px] font-semibold uppercase tracking-[.12em]" style={{ color: C.faint }}>
+                    {data.achievements.length} this year
+                  </p>
+                )}
+              </header>
+              {data.achievements.length === 0 ? (
+                <p className="py-4 text-center font-fraunces text-[11px] italic" style={{ color: C.faint }}>
+                  No commendations recorded this year.
                 </p>
-                <p className="mt-3 font-data text-[10px] font-bold">{data.enrollment.classTeacher ? titleCaseName(data.enrollment.classTeacher.fullName) : "Class teacher"}</p>
-                <p className="mt-1 inline-block w-44 border-t pt-1 font-data text-[8.5px] uppercase tracking-[0.14em]" style={{ borderColor: "#9aa39c" }}>
-                  Class teacher · {data.enrollment.classTeacher?.subjectTaught ?? ""}
-                </p>
-              </div>
-              <div className="shrink-0 text-center">
-                <SealStamp />
-                <p className="mt-1 font-data text-[7px] uppercase tracking-[0.2em]" style={{ color: GOLD_DOC }}>School seal</p>
-              </div>
+              ) : (
+                <ul className="mt-2 space-y-2.5">
+                  {data.achievements.map((a, i) => {
+                    const meta = TIER_META[a.tier] ?? { icon: Award, color: "#7d8894" };
+                    const Icon = meta.icon;
+                    return (
+                      <li key={i} className="flex items-center gap-2.5" style={{ "--c": meta.color } as React.CSSProperties}>
+                        <span className="rc-ach-ico" aria-hidden>
+                          <Icon className="h-3.5 w-3.5" strokeWidth={1.9} />
+                        </span>
+                        <p className="min-w-0 flex-1 text-[11.5px] font-semibold leading-snug" style={{ color: C.ink }}>
+                          {a.title}
+                        </p>
+                        <span className="rc-tier">{a.tier}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
             </div>
           </section>
 
-          {/* ---------- footer strip ---------- */}
-          <footer className="mt-7 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t pt-3 font-data text-[8px]" style={{ borderTop: `1.5px solid ${RULE}`, color: "#8a8578" }}>
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-3 w-3" style={{ color: VIOLET_DOC }} />
-              {isArchived
-                ? `Sealed ${data.archived.archivedOn ? new Date(data.archived.archivedOn).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "at year-end"} · ${data.student.id}`
-                : `Verified record · ${data.student.id}`}
-            </span>
-            <span>{data.school.principal}</span>
-            <span className="inline-flex items-center gap-1.5">
-              <BadgeCheck className="h-3 w-3" style={{ color: VIOLET_DOC }} />
-              {data.school.short} OS
-            </span>
-          </footer>
+          <section className="rc-card p-4" aria-label="Class teacher's remark">
+            <span className="rc-ring" aria-hidden />
+            <div className="relative">
+              <header className="flex items-center justify-between">
+                <h2 className="rc-micro-cap">Teacher's remark</h2>
+                <Quote className="h-3 w-3" style={{ color: C.gold, opacity: 0.75 }} aria-hidden />
+              </header>
+              <div className="mt-2.5 flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="font-fraunces text-[12.5px] italic leading-relaxed" style={{ color: "#453f68" }}>
+                    &ldquo;{data.remark}&rdquo;
+                  </p>
+                  <p className="mt-2.5 font-data text-[10px] font-bold" style={{ color: C.ink }}>
+                    {data.enrollment.classTeacher ? titleCaseName(data.enrollment.classTeacher.fullName) : "Class teacher"}
+                  </p>
+                  <p className="mt-1 font-data text-[7.5px] font-semibold uppercase tracking-[.14em]" style={{ color: C.faint }}>
+                    Class teacher{data.enrollment.classTeacher?.subjectTaught ? ` · ${data.enrollment.classTeacher.subjectTaught}` : ""}
+                  </p>
+                </div>
+                <span className="shrink-0 pt-0.5"><SealStamp /></span>
+              </div>
+            </div>
+          </section>
         </div>
-      </article>
 
-      {/* screen-only hint */}
-      <p className="print:hidden op-rise op-rise-2 text-center text-[11px] text-muted-foreground">
-        {isArchived ? "Archived snapshot — frozen exactly as recorded then." : "Every figure traces to a published assessment."}
-      </p>
+        {/* ---------- colophon ---------- */}
+        <footer className="pt-1 text-center">
+          <p className="font-fraunces text-[10px] italic" style={{ color: C.ink2 }}>
+            &ldquo;{data.school.motto}&rdquo;
+          </p>
+          <p className="font-data mt-1.5 text-[7.5px] font-semibold uppercase tracking-[.16em]" style={{ color: "#857e62" }}>
+            {data.school.name} · {data.school.city} · {data.enrollment.academicYear}
+          </p>
+          <p className="font-data mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[7.5px] font-semibold uppercase tracking-[.14em]" style={{ color: "#7d7557" }}>
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="h-2.5 w-2.5" style={{ color: C.gold }} strokeWidth={2} />
+              {sealedLabel} · {data.student.id}
+            </span>
+            <span className="rc-dot" aria-hidden />
+            <span>{data.school.principal}</span>
+            <span className="rc-dot" aria-hidden />
+            <span>{data.school.short} OS</span>
+          </p>
+        </footer>
+      </div>
     </div>
   );
 }
 
 // ---------- one summary medallion ----------
-function SummaryBlock({ label, value, unit, note }: { label: string; value: string; unit?: string; note: string }) {
+function StatCard({ icon: Icon, label, value, unit, note }: {
+  icon: LucideIcon; label: string; value: string; unit?: string; note: string;
+}) {
   return (
-    <div
-      className="rounded-2xl px-3 py-3 text-center"
-      style={{ background: "#f8f3e6", boxShadow: `inset 0 0 0 1px ${RULE}` }}
-    >
-      <p className="font-data text-[7.5px] font-bold uppercase tracking-[0.2em]" style={{ color: GOLD_DOC }}>{label}</p>
-      <p
-        className="op-num dim-holo font-fraunces mt-1.5 text-[24px] font-bold leading-none print:text-[#b47f33]!"
-        style={{ "--acc": "#f59e0b", "--acc-2": "#fcd34d" } as React.CSSProperties}
+    <section className="rc-card p-3 text-center">
+      <span className="rc-ring" aria-hidden />
+      <div className="relative">
+        <p className="flex items-center justify-center gap-1.5">
+          <Icon className="h-3 w-3" strokeWidth={2} style={{ color: C.gold }} aria-hidden />
+          <span className="rc-micro-cap">{label}</span>
+        </p>
+        <p className="rc-num mt-2 text-[20px] leading-none sm:text-[22px]">
+          {value}
+          {unit && <span className="ml-0.5 font-data text-[9.5px] font-semibold" style={{ color: C.faint }}>{unit}</span>}
+        </p>
+        <p className="font-data mt-1.5 text-[7.5px] font-semibold uppercase tracking-[.1em]" style={{ color: C.faint }}>{note}</p>
+      </div>
+    </section>
+  );
+}
+
+// ---------- compact gold wax seal ----------
+function SealStamp() {
+  return (
+    <span className="relative inline-block h-[54px] w-[54px]" aria-hidden>
+      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full">
+        <circle cx="50" cy="50" r="48" fill="none" stroke="#a37f3e" strokeWidth="2.4" opacity="0.85" />
+        <circle cx="50" cy="50" r="42" fill="none" stroke="#a37f3e" strokeWidth="1" opacity="0.55" />
+        <circle cx="50" cy="50" r="34" fill="rgba(163,127,62,0.08)" />
+      </svg>
+      <span className="absolute inset-0 flex items-center justify-center">
+        <CrestMark size={24} />
+      </span>
+    </span>
+  );
+}
+
+// ---------- academic year menu (custom, paper-styled) ----------
+function YearMenu({ years, value, onChange }: {
+  years: ReportData["years"]; value: string | null; onChange: (v: string | null) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const active = years.find((y) => (y.enrollmentId ?? "CURRENT") === (value ?? "CURRENT")) ?? years[0];
+  return (
+    <div className="relative min-w-0 max-w-[240px]">
+      <button
+        className="rc-year-btn"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
       >
-        {value}
-        {unit && <span className="font-data text-[10px] font-semibold" style={{ color: "#8a8578" }}>{unit}</span>}
-      </p>
-      <p className="font-data mt-1.5 text-[8px] font-semibold uppercase tracking-[0.1em]" style={{ color: "#7a7160" }}>{note}</p>
+        <CalendarDays className="h-3 w-3 shrink-0" strokeWidth={2} style={{ color: C.gold }} />
+        <span className="max-w-[150px] truncate">{active.label}</span>
+        <ChevronDown className={cn("h-3 w-3 shrink-0 transition-transform", open && "rotate-180")} style={{ color: C.goldDeep }} />
+      </button>
+      {open && (
+        <>
+          <span className="fixed inset-0 z-40" aria-hidden onClick={() => setOpen(false)} />
+          <div className="rc-year-pop" role="listbox" aria-label="Choose academic year">
+            {years.map((y) => {
+              const v = y.enrollmentId ?? "CURRENT";
+              const on = (value ?? "CURRENT") === v;
+              return (
+                <button
+                  key={y.id}
+                  role="option"
+                  aria-selected={on}
+                  className={cn("rc-year-item", on && "rc-year-item-on")}
+                  onClick={() => { setOpen(false); onChange(y.enrollmentId); }}
+                >
+                  {y.label}
+                  {y.isCurrent && <span className="rc-year-cur">current</span>}
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+// ---------- error ----------
+function ReportError({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div className="rc-root rc-screen w-full flex-1" role="alert">
+      <div className="mx-auto w-full max-w-sm px-4 pt-16">
+        <div className="rc-card p-5 text-center">
+          <span className="rc-ring" aria-hidden />
+          <div className="relative">
+            <p className="rc-micro-cap">Report card</p>
+            <p className="rc-name mt-2">Something went wrong</p>
+            <p className="mt-2 text-[11.5px] leading-relaxed" style={{ color: C.faint }}>{message}</p>
+            <button className="rc-btn mt-4" onClick={onRetry}>Try again</button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -434,15 +493,62 @@ function SummaryBlock({ label, value, unit, note }: { label: string; value: stri
 // ---------- skeleton ----------
 function ReportSkeleton() {
   return (
-    <div className="mx-auto max-w-xl px-4 pt-7 pb-6 space-y-4" aria-busy="true" aria-label="Loading report card">
-      <div className="print:hidden flex items-center justify-between">
-        <div className="space-y-2">
-          <SkeletonBlock className="h-3 w-44 rounded-full" />
-          <SkeletonBlock className="h-8 w-48 rounded-xl" />
+    <div className="rc-root rc-screen w-full flex-1" aria-busy="true" aria-label="Loading report card">
+      <div className="mx-auto w-full max-w-xl px-4 pt-6 pb-12 space-y-3">
+        <div className="rc-no-print flex justify-end">
+          <div className="rc-sk h-[34px] w-[92px] animate-pulse" />
         </div>
-        <SkeletonBlock className="h-9 w-28 rounded-full" />
+        <div className="rc-card p-4">
+          <span className="rc-ring" aria-hidden />
+          <div className="relative flex items-center gap-3.5">
+            <div className="rc-sk h-[52px] w-[52px] animate-pulse" />
+            <div className="flex-1 space-y-2">
+              <div className="rc-sk h-4 w-40 animate-pulse" />
+              <div className="rc-sk h-2.5 w-56 animate-pulse" />
+            </div>
+            <div className="rc-sk h-6 w-10 animate-pulse" />
+          </div>
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="rc-card p-3">
+              <span className="rc-ring" aria-hidden />
+              <div className="relative space-y-2">
+                <div className="rc-sk mx-auto h-2 w-12 animate-pulse" />
+                <div className="rc-sk mx-auto h-5 w-14 animate-pulse" />
+                <div className="rc-sk mx-auto h-2 w-10 animate-pulse" />
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="rc-card p-4">
+          <span className="rc-ring" aria-hidden />
+          <div className="relative space-y-3">
+            <div className="rc-sk h-2 w-24 animate-pulse" />
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div key={i} className="rc-sk h-11 w-full animate-pulse" />
+            ))}
+          </div>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="rc-card p-4">
+            <span className="rc-ring" aria-hidden />
+            <div className="relative space-y-2.5">
+              <div className="rc-sk h-2 w-24 animate-pulse" />
+              <div className="rc-sk h-5 w-full animate-pulse" />
+              <div className="rc-sk h-5 w-3/4 animate-pulse" />
+            </div>
+          </div>
+          <div className="rc-card p-4">
+            <span className="rc-ring" aria-hidden />
+            <div className="relative space-y-2.5">
+              <div className="rc-sk h-2 w-24 animate-pulse" />
+              <div className="rc-sk h-12 w-full animate-pulse" />
+              <div className="rc-sk h-3 w-32 animate-pulse" />
+            </div>
+          </div>
+        </div>
       </div>
-      <SkeletonBlock className="h-[880px] rounded-[10px]" />
     </div>
   );
 }
