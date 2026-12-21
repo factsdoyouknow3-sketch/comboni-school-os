@@ -17,7 +17,7 @@ dist/
 *.log
 
 # runtime uploads (created at runtime, not part of the source)
-uploads/
+/uploads/
 
 # misc
 .DS_Store
