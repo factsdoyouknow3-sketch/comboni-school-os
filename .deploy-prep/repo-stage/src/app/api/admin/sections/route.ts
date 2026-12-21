@@ -43,7 +43,6 @@ export const PATCH = route(async (req: Request) => {
   const user = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN", "DIRECTOR");
   const body = await readJson<{ sectionId: string; classTeacherId?: string | null; room?: string }>(req);
   if (!body.sectionId) throw new ApiError(400, "sectionId is required");
-
   const section = await db.section.findUnique({
     where: { id: body.sectionId },
     include: { grade: true, classTeacher: true },
@@ -87,4 +86,19 @@ export const PATCH = route(async (req: Request) => {
     `Grade ${section.grade.level}${section.name} homeroom: ${section.classTeacher?.fullName ?? "—"} → ${teacherName}`,
   );
   return ok({ done: true, sectionId: section.id, classTeacherId: classTeacherId ?? null });
+});
+
+/* --- create a section under a grade (Students area: "+ Add Section") --- */
+export const POST = route(async (req: Request) => {
+  const user = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN", "DIRECTOR");
+  const body = await readJson<{ gradeId: string; name: string }>(req);
+  const grade = await db.grade.findUnique({ where: { id: body.gradeId } });
+  if (!grade) throw new ApiError(404, "Grade not found");
+  const name = (body.name ?? "").trim().toUpperCase().replace(/\s+/g, "").slice(0, 2);
+  if (!/^[A-Z]{1,2}$/.test(name)) throw new ApiError(400, "Section name must be 1–2 letters (A, B, C…)");
+  const id = `${grade.id}${name}`;
+  if (await db.section.findUnique({ where: { id } })) throw new ApiError(409, `Section ${id} already exists`);
+  await db.section.create({ data: { id, gradeId: grade.id, name } });
+  await audit(user.id, "SECTION_CREATE", "Section", id, `Added section ${grade.name}${name}`);
+  return ok({ id, label: `${grade.level}${name}` }, 201);
 });

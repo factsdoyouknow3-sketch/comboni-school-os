@@ -391,7 +391,7 @@ async function main() {
     id: s.id, userId: s.userId, fullName: s.fullName, firstName: s.firstName, sex: s.sex,
     photoSynthetic: true,
     guardianName: `${pick(rng(`guard-${s.id}`), ["Mr.", "Mrs."])} ${s.fullName.split(" ").slice(1).join(" ")}`,
-    guardianPhone: `+251 9${String(Math.floor(rng(`gp-${s.id}`) * 90000000) + 10000000)}`,
+    guardianPhone: `+251 9${String(Math.floor(rng(`gp-${s.id}`)() * 90000000) + 10000000)}`,
     address: pick(rng(`addr-${s.id}`), ["Hawassa, Tabor Sub-city", "Hawassa, Amora Gedel", "Hawassa, Piassa", "Hawassa, Menaharia", "Hawassa, Addis Ras"]),
   }));
   await db.student.createMany({ data: studentRows });
@@ -686,7 +686,7 @@ async function main() {
   const demoStudentUser = "U-ST-2026-0007";
   // class group for 11A
   const group11A = await db.conversation.create({ data: { type: "CLASS_GROUP", title: "Grade 11A · Class Group", sectionId: "11A", createdById: "U-ADMIN-2" } });
-  const groupParticipants = (studentsBySection.get("11A") || []).map((s) => ({ conversationId: group11A.id, userId: s.userId, studentId: s.id }));
+  const groupParticipants: { conversationId: string; userId: string; studentId: string | null }[] = (studentsBySection.get("11A") || []).map((s) => ({ conversationId: group11A.id, userId: s.userId, studentId: s.id }));
   groupParticipants.push({ conversationId: group11A.id, userId: "U-TC-0002", studentId: null });
   groupParticipants.push({ conversationId: group11A.id, userId: "U-ADMIN-2", studentId: null });
   await db.conversationParticipant.createMany({ data: groupParticipants });
@@ -700,7 +700,7 @@ async function main() {
   // subject group — Grade 11A Physics
   const phySa = assignmentBySectionSubject.get("11A|PHY")!;
   const phyGroup = await db.conversation.create({ data: { type: "SUBJECT_GROUP", title: "Grade 11A · Physics", subjectAssignmentId: phySa, createdById: "U-TC-0002" } });
-  const phyParticipants = (studentsBySection.get("11A") || []).map((s) => ({ conversationId: phyGroup.id, userId: s.userId, studentId: s.id }));
+  const phyParticipants: { conversationId: string; userId: string; studentId: string | null }[] = (studentsBySection.get("11A") || []).map((s) => ({ conversationId: phyGroup.id, userId: s.userId, studentId: s.id }));
   phyParticipants.push({ conversationId: phyGroup.id, userId: "U-TC-0002", studentId: null });
   await db.conversationParticipant.createMany({ data: phyParticipants });
   await db.message.createMany({

@@ -1,12 +1,13 @@
 "use client";
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { motion } from "framer-motion";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { AnimatePresence, motion } from "framer-motion";
 import { useNav } from "@/lib/store";
 import { api } from "@/lib/store";
 import {
   Activity, Users, GraduationCap, Landmark, CalendarCheck, Gauge, CheckCircle2,
-  AlertTriangle, Trophy, Medal, ChevronRight, Layers, TrendingUp, TrendingDown, Flame, HeartPulse, MousePointerClick, Star,
+  AlertTriangle, Trophy, Medal, ChevronRight, ChevronDown, Layers, TrendingUp, TrendingDown, Flame, HeartPulse, MousePointerClick, Star,
+  Clock, UserX, Gavel, Crown, Hourglass,
   type LucideIcon,
 } from "lucide-react";
 import { SkeletonBlock, ErrorState, EmptyState, InitialsAvatar, titleCaseName, Ring, CrestMark } from "@/components/school/atoms";
@@ -33,6 +34,32 @@ type AnalyticsData = {
   subjectsRanked: { id: string; name: string; code: string; color: string; average: number; results: number }[];
 };
 
+/* ---------- pulse leaderboard payload (verified against /api/admin/pulse) ---------- */
+type PulseSection = { id: string; label: string; gradeId: string; students: number; average: number | null; conduct: number | null; late: number; absent: number };
+type PulseGrade = { id: string; label: string; level: number; students: number; sections: number; average: number | null; conduct: number | null; late: number; absent: number };
+type PulseRankSection = PulseSection & { perStudent: number };
+type PulseConductRules = { startingScore: number; tiers: { key: string; label: string; weight: number }[] };
+type PulseStudent = { studentId: string; name: string; avatarColor: string | null; sectionLabel: string; average: number; conduct: number; ticks: number; roll: number | null };
+type PulseConductStudent = { studentId: string; name: string; avatarColor: string | null; sectionLabel: string; score: number; ticks: number; worst: string | null; average: number | null };
+type PulseData = {
+  yearId: string;
+  grades: PulseGrade[];
+  sections: PulseSection[];
+  lateBoard: PulseRankSection[];
+  absentBoard: PulseRankSection[];
+  worstConduct: PulseConductStudent[];
+  lowestScoring: PulseStudent[];
+  topScorers: PulseStudent[];
+  winning: { grade: PulseGrade | null; section: PulseSection | null };
+  conductRules: PulseConductRules;
+  totals: { students: number; graded: number; withConduct: number; lateTotal: number; absentTotal: number };
+};
+type PulseView = "overview" | "leaderboards";
+
+/* one decimal always — nulls go quiet */
+const fmt1 = (n: number | null | undefined): string => (n === null || n === undefined ? "—" : n.toFixed(1));
+const fmtInt = (n: number): string => n.toLocaleString("en-US");
+
 /* ---------- heatmap band → tone (imported from the dossier module) ---------- */
 function bandDepth(p: number): number {
   // 12%–30% ink depth — readable on white
@@ -46,9 +73,16 @@ function bandDepth(p: number): number {
 export function AdminAnalytics() {
   const nav = useNav();
   const [dossier, setDossier] = useState<CellTarget | null>(null);
+  const [view, setView] = useState<PulseView>("overview");
   const { data, isLoading, error, refetch } = useQuery<AnalyticsData>({
     queryKey: ["admin-analytics"],
     queryFn: () => api<AnalyticsData>("/api/admin/analytics"),
+  });
+  // the leaderboard engine behind the Leaderboards tab — 30s fresh
+  const pulse = useQuery<PulseData>({
+    queryKey: ["school-pulse"],
+    queryFn: () => api<PulseData>("/api/admin/pulse"),
+    staleTime: 30_000,
   });
 
   const trend = useMemo(() => {
@@ -96,6 +130,13 @@ export function AdminAnalytics() {
           </div>
         </header>
 
+        {/* ============ view switch — overview | leaderboards ============ */}
+        <PulseViewSeg value={view} onChange={setView} />
+
+        {view === "leaderboards" ? (
+          <Leaderboards q={pulse} />
+        ) : (
+          <>
         {/* ============ hero stat row — big numbers with live deltas ============ */}
         <section className="grid grid-cols-2 xl:grid-cols-4 gap-3" aria-label="Key figures">
           <StatPlate icon={Gauge} mono="School average" value={`${k.schoolAverage}`} unit="%" sub="published results" />
@@ -413,6 +454,8 @@ export function AdminAnalytics() {
             })}
           </div>
         </motion.section>
+          </>
+        )}
       </div>
     </div>
   );
@@ -635,6 +678,480 @@ function PulseSkeleton() {
         </div>
       </div>
       <SkeletonBlock className="h-72 rounded-[1.5rem]" />
+    </div>
+  );
+}
+
+/* ============================================================
+   LEADERBOARDS — the pulse's standings wall.
+   One query, five boards, four accent families:
+   gold champions · violet academics · coral lates · emerald absences.
+   ============================================================ */
+
+/* ---- the overview | leaderboards switch ---- */
+function PulseViewSeg({ value, onChange }: { value: PulseView; onChange: (v: PulseView) => void }) {
+  const tabs: { key: PulseView; label: string; icon: LucideIcon }[] = [
+    { key: "overview", label: "Overview", icon: HeartPulse },
+    { key: "leaderboards", label: "Leaderboards", icon: Trophy },
+  ];
+  return (
+    <div className="op-card p-1.5 grid grid-cols-2 gap-1.5" role="tablist" aria-label="Pulse views">
+      {tabs.map((t) => {
+        const Icon = t.icon;
+        const on = value === t.key;
+        return (
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            aria-selected={on}
+            onClick={() => onChange(t.key)}
+            className={`op-chip w-full min-h-11 justify-center text-[12px] font-bold ${on ? "op-chip-on" : "op-chip-ghost"}`}
+          >
+            <Icon className="h-4 w-4" strokeWidth={2.2} aria-hidden />
+            {t.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---- the leaderboards view — gates on its own pulse query ---- */
+function Leaderboards({ q }: { q: UseQueryResult<PulseData> }) {
+  if (q.isLoading) return <LeaderboardsSkeleton />;
+  if (q.error) return <div className="p-5"><ErrorState message={q.error.message} onRetry={q.refetch} /></div>;
+  const d = q.data;
+  if (!d) return null;
+
+  return (
+    <>
+      {/* scope ticker — the denominators behind every board */}
+      <div className="flex gap-2.5 overflow-x-auto pb-1 -mx-1 px-1 scroll-x-hidden" role="list" aria-label="Leaderboard scope">
+        <TickerChip icon={Users} value={fmtInt(d.totals.students)} label="students" dot="#8b5cf6" />
+        <TickerChip icon={CheckCircle2} value={fmtInt(d.totals.graded)} label="graded" dot="#14b8a6" />
+        <TickerChip icon={Gavel} value={fmtInt(d.totals.withConduct)} label="with ticks" dot="#f59e0b" />
+        <TickerChip icon={Clock} value={fmtInt(d.totals.lateTotal)} label="lates" dot="#f43f5e" />
+        <TickerChip icon={UserX} value={fmtInt(d.totals.absentTotal)} label="absences" dot="#10b981" />
+      </div>
+
+      <WinningBanner data={d} />
+      <GradeDrillBoard data={d} />
+
+      {/* late / absent section podiums — twin alarm cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 items-start">
+        <AttendancePodium kind="late" board={d.lateBoard} />
+        <AttendancePodium kind="absent" board={d.absentBoard} />
+      </div>
+
+      <ConductWatchlist data={d} />
+      <LowestScoringBoard data={d} />
+    </>
+  );
+}
+
+/* ---- twin trophy cards — the year's champions ---- */
+function WinningBanner({ data }: { data: PulseData }) {
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }}
+      className="op-acc-gold grid grid-cols-1 sm:grid-cols-2 gap-3" aria-label="Winning grade and section"
+    >
+      <WinningCard overline="Winning grade" w={data.winning.grade} />
+      <WinningCard overline="Winning section" w={data.winning.section} />
+    </motion.section>
+  );
+}
+
+function WinningCard({ overline, w }: { overline: string; w: PulseGrade | PulseSection | null }) {
+  return (
+    <div
+      className="op-card p-5 relative overflow-hidden"
+      style={{ background: "radial-gradient(130% 150% at 88% -12%, color-mix(in srgb, var(--acc) 20%, transparent), transparent 55%), var(--card)" }}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <p className="op-rail-sub flex items-center gap-1.5" style={{ color: "var(--acc-deep)" }}>
+          <Trophy className="h-3 w-3" strokeWidth={2.2} /> {overline}
+        </p>
+        <Crown className="h-5 w-5" style={{ color: "var(--acc)" }} strokeWidth={1.8} aria-hidden />
+      </div>
+      {w ? (
+        <>
+          <h3 className="font-bricolage font-extrabold text-[22px] leading-tight mt-3 truncate">{w.label}</h3>
+          <div className="mt-2.5 flex items-baseline gap-2 flex-wrap">
+            <span className="op-num text-[30px] font-bold leading-none" style={{ color: "var(--acc-deep)" }}>{fmt1(w.average)}</span>
+            <span className="text-[11px] font-semibold text-muted-foreground">average · {fmtInt(w.students)} student{w.students === 1 ? "" : "s"}</span>
+          </div>
+        </>
+      ) : (
+        <div className="flex items-center gap-3 mt-4">
+          <span className="flex items-center justify-center h-10 w-10 rounded-xl shrink-0" style={{ background: "color-mix(in srgb, var(--acc) 12%, transparent)" }}>
+            <Hourglass className="h-5 w-5" style={{ color: "var(--acc-deep)" }} strokeWidth={1.8} aria-hidden />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[13px] font-semibold">Awaiting published averages</p>
+            <p className="text-[10.5px] text-muted-foreground mt-0.5">Standings appear once results go live.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---- grade → section drill-down, academic | conduct ---- */
+function GradeDrillBoard({ data }: { data: PulseData }) {
+  const [mode, setMode] = useState<"academic" | "conduct">("academic");
+  const [openGrade, setOpenGrade] = useState<string | null>(null);
+  const conductMode = mode === "conduct";
+
+  const grades = useMemo(() => {
+    const list = [...data.grades];
+    if (conductMode) list.sort((a, b) => (b.conduct ?? -1) - (a.conduct ?? -1));
+    return list;
+  }, [data.grades, conductMode]);
+
+  const sectionsByGrade = useMemo(() => {
+    const map = new Map<string, PulseSection[]>();
+    for (const s of data.sections) {
+      const list = map.get(s.gradeId);
+      if (list) list.push(s);
+      else map.set(s.gradeId, [s]);
+    }
+    if (conductMode) for (const list of map.values()) list.sort((a, b) => (b.conduct ?? -1) - (a.conduct ?? -1));
+    return map;
+  }, [data.sections, conductMode]);
+
+  const otherLabel = conductMode ? "avg" : "conduct";
+
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 }}
+      className="op-acc-violet op-card overflow-hidden" aria-label="Grade and section averages"
+    >
+      <div className="px-5 pt-4 pb-3 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="op-rail-sub flex items-center gap-1.5">
+            <Layers className="h-3 w-3" strokeWidth={2.2} /> Grade &amp; section averages
+          </p>
+          <p className="text-[11px] text-muted-foreground mt-1 flex items-center gap-1">
+            <MousePointerClick className="h-3 w-3" style={{ color: "var(--acc-deep)" }} strokeWidth={2.2} aria-hidden />
+            Tap a grade to open its sections.
+          </p>
+        </div>
+        {/* academic | conduct — same boards, second lens */}
+        <div className="flex gap-1.5" role="group" aria-label="Board type">
+          {(["academic", "conduct"] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              aria-pressed={mode === m}
+              onClick={() => setMode(m)}
+              className={`op-chip min-h-11 px-3.5 text-[11px] font-bold ${mode === m ? "op-chip-on" : "op-chip-ghost"}`}
+            >
+              {m === "academic" ? "Academic" : "Conduct"}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {grades.length === 0 ? (
+        <div className="p-5"><EmptyState icon={Layers} title="No classes this year" hint="Boards fill once sections have enrolled students." /></div>
+      ) : (
+        <div className="pb-2">
+          {grades.map((g, gi) => {
+            const open = openGrade === g.id;
+            const secs = sectionsByGrade.get(g.id) ?? [];
+            const active = conductMode ? g.conduct : g.average;
+            const other = conductMode ? g.average : g.conduct;
+            const champion = data.winning.grade?.id === g.id;
+            return (
+              <div key={g.id}>
+                {gi > 0 && <div className="op-divider mx-4" aria-hidden />}
+                <button
+                  type="button"
+                  onClick={() => setOpenGrade(open ? null : g.id)}
+                  aria-expanded={open}
+                  className="w-full flex items-center gap-3 px-4 py-2.5 min-h-11 text-left op-press"
+                >
+                  <span
+                    className="op-num flex items-center justify-center h-9 w-9 rounded-xl text-[13px] font-bold shrink-0"
+                    style={{ background: "color-mix(in srgb, var(--acc) 12%, var(--card))", color: "var(--acc-deep)" }}
+                    aria-hidden
+                  >
+                    {g.level}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5">
+                      <span className="text-[13px] font-semibold truncate">{g.label}</span>
+                      {champion && <Trophy className="h-3.5 w-3.5 shrink-0" style={{ color: "#f59e0b" }} strokeWidth={2.2} aria-hidden />}
+                    </span>
+                    <span className="block text-[10.5px] text-muted-foreground truncate">
+                      {g.sections} section{g.sections === 1 ? "" : "s"} · {fmtInt(g.students)} students · {fmtInt(g.late)} late · {fmtInt(g.absent)} absent
+                    </span>
+                  </span>
+                  <span className="text-right shrink-0">
+                    <span className="block op-num text-[15px] font-bold leading-none">{fmt1(active)}</span>
+                    <span className="block text-[9.5px] text-muted-foreground mt-1">{otherLabel} {fmt1(other)}</span>
+                  </span>
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+                    strokeWidth={2.2} aria-hidden
+                  />
+                </button>
+                <AnimatePresence initial={false}>
+                  {open && (
+                    <motion.div
+                      key="sections"
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="space-y-1.5 px-4 pb-3 pt-1">
+                        {secs.map((s) => {
+                          const sActive = conductMode ? s.conduct : s.average;
+                          const sOther = conductMode ? s.average : s.conduct;
+                          const sChampion = data.winning.section?.id === s.id;
+                          return (
+                            <div key={s.id} className="flex items-center gap-2.5 rounded-2xl px-3 py-2 min-h-11" style={{ background: "var(--surface-flat)" }}>
+                              <span className="h-6 w-1 rounded-full shrink-0" style={{ background: "var(--acc)" }} aria-hidden />
+                              <span className="min-w-0 flex-1">
+                                <span className="flex items-center gap-1.5">
+                                  <span className="text-[12.5px] font-semibold truncate">{s.label}</span>
+                                  {sChampion && <Trophy className="h-3 w-3 shrink-0" style={{ color: "#f59e0b" }} strokeWidth={2.2} aria-hidden />}
+                                </span>
+                                <span className="block text-[10px] text-muted-foreground truncate">
+                                  {fmtInt(s.students)} students · {fmtInt(s.late)} late · {fmtInt(s.absent)} absent
+                                </span>
+                              </span>
+                              <span className="text-right shrink-0">
+                                <span className="block op-num text-[13px] font-bold leading-none">{fmt1(sActive)}</span>
+                                <span className="block text-[9px] text-muted-foreground mt-0.5">{otherLabel} {fmt1(sOther)}</span>
+                              </span>
+                            </div>
+                          );
+                        })}
+                        {secs.length === 0 && (
+                          <p className="text-[11px] text-muted-foreground px-3 py-2">No sections in this grade yet.</p>
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </motion.section>
+  );
+}
+
+/* ---- most late / most absent section podiums ---- */
+function AttendancePodium({ kind, board }: { kind: "late" | "absent"; board: PulseRankSection[] }) {
+  const late = kind === "late";
+  const Icon = late ? Clock : UserX;
+  const unit = late ? "lates" : "absences";
+  const countOf = (s: PulseRankSection) => (late ? s.late : s.absent);
+  const rows = board.slice(0, 4);
+  const hero = rows[0];
+  const rest = rows.slice(1, 4);
+
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.16 }}
+      className={late ? "op-acc-coral op-card overflow-hidden" : "op-acc-green op-card overflow-hidden"}
+      aria-label={late ? "Most late sections" : "Most absent sections"}
+    >
+      <div className="px-5 pt-4 pb-3">
+        <p className="op-rail-sub flex items-center gap-1.5">
+          <Icon className="h-3 w-3" strokeWidth={2.2} /> {late ? "Most late — classes" : "Most absent — classes"}
+        </p>
+        <p className="text-[11px] text-muted-foreground mt-1">{late ? "Where the day starts late." : "The empty chairs, ranked."}</p>
+      </div>
+      {hero ? (
+        <div className="px-4 pb-4 space-y-2.5">
+          {/* the podium top — count + rate per student */}
+          <div
+            className="rounded-2xl p-4"
+            style={{ background: "color-mix(in srgb, var(--acc) 12%, var(--card))", boxShadow: "inset 0 0 0 1.5px color-mix(in srgb, var(--acc) 28%, transparent)" }}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <RankMedal rank={1} />
+              <span className="text-[13.5px] font-bold truncate">{hero.label}</span>
+            </div>
+            <p className="mt-3 flex items-baseline gap-2 flex-wrap">
+              <span className="op-num text-[28px] font-bold leading-none">{fmtInt(countOf(hero))}</span>
+              <span className="text-[11px] font-semibold text-muted-foreground">{unit} · {hero.perStudent.toFixed(1)}/student</span>
+            </p>
+          </div>
+          {/* the small ranking beneath */}
+          {rest.length > 0 && (
+            <div>
+              {rest.map((s, i) => (
+                <div key={s.id}>
+                  {i > 0 && <div className="op-divider" aria-hidden />}
+                  <div className="flex items-center gap-2.5 px-1 min-h-11">
+                    <span className="op-num text-[10px] font-bold w-5 text-right text-muted-foreground shrink-0">{i + 2}</span>
+                    <span className="text-[12px] font-semibold truncate flex-1 min-w-0">{s.label}</span>
+                    <span className="op-num text-[12px] font-bold shrink-0">{fmtInt(countOf(s))}</span>
+                    <span className="text-[9.5px] text-muted-foreground shrink-0 w-[68px] text-right">{s.perStudent.toFixed(1)}/student</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="p-5">
+          <EmptyState
+            icon={Icon}
+            title={late ? "No lates recorded yet this year" : "No absences recorded yet this year"}
+            hint="This board fills as daily attendance is marked."
+          />
+        </div>
+      )}
+    </motion.section>
+  );
+}
+
+/* ---- top 10 worst conduct students ---- */
+function ConductWatchlist({ data }: { data: PulseData }) {
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
+      className="op-acc-gold op-card overflow-hidden" aria-label="Conduct watchlist"
+    >
+      <div className="px-5 pt-4 pb-3 flex items-center justify-between gap-3">
+        <div>
+          <p className="op-rail-sub flex items-center gap-1.5">
+            <Gavel className="h-3 w-3" strokeWidth={2.2} /> Conduct watchlist — bottom 10
+          </p>
+          <p className="text-[11px] text-muted-foreground mt-1">Lowest scores from a clean {fmtInt(data.conductRules.startingScore)}.</p>
+        </div>
+        <AlertTriangle className="h-5 w-5 shrink-0" style={{ color: "var(--acc)" }} strokeWidth={1.8} aria-hidden />
+      </div>
+      {data.worstConduct.length > 0 ? (
+        <ol>
+          {data.worstConduct.map((s, i) => (
+            <li key={s.studentId}>
+              {i > 0 && <div className="op-divider mx-4" aria-hidden />}
+              <div className="w-full flex items-center gap-3 px-4 py-2.5 min-h-11">
+                <RankMedal rank={i + 1} />
+                <InitialsAvatar name={s.name} color={s.avatarColor} size={32} rounded="lg" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-semibold truncate">{titleCaseName(s.name)}</span>
+                  <span className="flex items-center gap-1.5 text-[10.5px] text-muted-foreground min-w-0">
+                    <span className="truncate">{s.sectionLabel}</span>
+                    {s.worst && <SeverityTag label={s.worst} rules={data.conductRules} />}
+                    <span className="shrink-0">· {fmtInt(s.ticks)} tick{s.ticks === 1 ? "" : "s"}</span>
+                  </span>
+                </span>
+                <ScorePill v={s.score} tone={s.score < 60 ? "var(--danger)" : s.score < 80 ? "var(--warning)" : "var(--muted-foreground)"} />
+              </div>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <div className="p-5"><EmptyState icon={Gavel} title="No conduct ticks recorded yet this year" hint="The watchlist appears once conduct records exist." /></div>
+      )}
+    </motion.section>
+  );
+}
+
+/* ---- bottom 10 academic averages ---- */
+function LowestScoringBoard({ data }: { data: PulseData }) {
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.24 }}
+      className="op-acc-violet op-card overflow-hidden" aria-label="Lowest scoring students"
+    >
+      <div className="px-5 pt-4 pb-3 flex items-center justify-between gap-3">
+        <div>
+          <p className="op-rail-sub flex items-center gap-1.5">
+            <TrendingDown className="h-3 w-3" strokeWidth={2.2} /> Lowest averages — bottom 10
+          </p>
+          <p className="text-[11px] text-muted-foreground mt-1">The students to lift first.</p>
+        </div>
+        <GraduationCap className="h-5 w-5 shrink-0" style={{ color: "var(--acc)" }} strokeWidth={1.8} aria-hidden />
+      </div>
+      {data.lowestScoring.length > 0 ? (
+        <ol>
+          {data.lowestScoring.map((s, i) => (
+            <li key={s.studentId}>
+              {i > 0 && <div className="op-divider mx-4" aria-hidden />}
+              <div className="w-full flex items-center gap-3 px-4 py-2.5 min-h-11">
+                <RankMedal rank={i + 1} />
+                <InitialsAvatar name={s.name} color={s.avatarColor} size={32} rounded="lg" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-semibold truncate">{titleCaseName(s.name)}</span>
+                  <span className="block text-[10.5px] text-muted-foreground truncate">
+                    {s.sectionLabel} · conduct {fmt1(s.conduct)} · {fmtInt(s.ticks)} tick{s.ticks === 1 ? "" : "s"}
+                  </span>
+                </span>
+                <ScorePill v={s.average} tone={s.average < 60 ? "var(--danger)" : s.average < 75 ? "var(--warning)" : "var(--muted-foreground)"} />
+              </div>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <div className="p-5"><EmptyState icon={TrendingDown} title="No graded students yet" hint="The board ranks once results are published." /></div>
+      )}
+    </motion.section>
+  );
+}
+
+/* ---- tone pill for a score / average ---- */
+function ScorePill({ v, tone }: { v: number | null; tone: string }) {
+  return (
+    <span
+      className="inline-flex items-center rounded-xl px-2.5 py-1.5 op-num text-[13px] font-bold shrink-0"
+      style={{
+        color: tone,
+        background: `color-mix(in srgb, ${tone} 12%, var(--card))`,
+        boxShadow: `inset 0 0 0 1.5px color-mix(in srgb, ${tone} 32%, transparent)`,
+      }}
+    >
+      {fmt1(v)}
+    </span>
+  );
+}
+
+/* ---- worst-severity tag, tone scaled to the tier ladder ---- */
+function SeverityTag({ label, rules }: { label: string; rules: PulseConductRules }) {
+  const idx = rules.tiers.findIndex((t) => t.label === label);
+  const rel = rules.tiers.length > 1 ? idx / (rules.tiers.length - 1) : 0;
+  const tone = idx < 0 ? "var(--muted-foreground)" : rel >= 0.75 ? "var(--danger)" : rel >= 0.4 ? "var(--warning)" : "var(--muted-foreground)";
+  return (
+    <span
+      className="inline-flex items-center rounded-full px-1.5 py-0.5 text-[8.5px] font-bold uppercase tracking-[0.08em] shrink-0"
+      style={{ color: tone, background: `color-mix(in srgb, ${tone} 12%, transparent)` }}
+    >
+      {label}
+    </span>
+  );
+}
+
+/* ---- leaderboards skeleton — mirrors PulseSkeleton's block rhythm ---- */
+function LeaderboardsSkeleton() {
+  return (
+    <div className="space-y-5">
+      <div className="flex gap-2.5">
+        {Array.from({ length: 5 }).map((_, i) => <SkeletonBlock key={i} className="h-11 rounded-full w-32" />)}
+      </div>
+      {/* twin trophy cards shimmer gold while the boards load */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {Array.from({ length: 2 }).map((_, i) => (
+          <div key={i} className="animate-pulse h-[128px] rounded-[1.5rem]" style={{ background: "color-mix(in srgb, #f59e0b 9%, var(--card))" }} aria-hidden />
+        ))}
+      </div>
+      <SkeletonBlock className="h-[320px] rounded-[1.5rem]" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        {Array.from({ length: 2 }).map((_, i) => <SkeletonBlock key={i} className="h-64 rounded-[1.5rem]" />)}
+      </div>
+      <SkeletonBlock className="h-[440px] rounded-[1.5rem]" />
+      <SkeletonBlock className="h-[440px] rounded-[1.5rem]" />
     </div>
   );
 }

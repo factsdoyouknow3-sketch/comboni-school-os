@@ -12,7 +12,7 @@ export const GET = route(async () => {
     db.studentEnrollment.count({ where: { academicYearId: yearId, isCurrent: true, student: { status: "ACTIVE" } } }),
     db.teacher.count(),
     db.section.count(),
-    db.dailyAttendance.groupBy({ by: ["status"], where: { academicYearId: yearId, date: day } }),
+    db.dailyAttendance.groupBy({ by: ["status"], where: { academicYearId: yearId, date: day }, _count: { _all: true } }),
     db.assessment.count({ where: { status: { in: ["DRAFT", "REVIEW"] }, subjectAssignment: { academicYearId: yearId } } }),
     db.request.count({ where: { status: { in: ["PENDING", "UNDER_REVIEW"] } } }),
     db.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 8, select: { id: true, action: true, detail: true, createdAt: true } }),

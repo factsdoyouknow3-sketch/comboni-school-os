@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import type { Role } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireRole, readJson, ApiError } from "@/lib/api";
 import { ok, route } from "@/lib/api";
@@ -37,12 +38,14 @@ export const GET = route(async (req: Request) => {
   const url = new URL(req.url);
   const roleParam = url.searchParams.get("role");
   const q = (url.searchParams.get("q") ?? "").trim();
+  const userIdParam = (url.searchParams.get("userId") ?? "").trim();
   const yearId = await currentYearId();
 
-  const roles = roleParam && VAULT_ROLES.includes(roleParam as (typeof VAULT_ROLES)[number]) ? [roleParam] : [...VAULT_ROLES];
+  const roles = (roleParam && VAULT_ROLES.includes(roleParam as (typeof VAULT_ROLES)[number]) ? [roleParam] : [...VAULT_ROLES]) as Role[];
   const users = await db.user.findMany({
     where: {
       role: { in: roles },
+      ...(userIdParam ? { id: userIdParam } : {}),
       ...(q ? { OR: [{ displayName: { contains: q } }, { accessCode: { contains: q.toUpperCase() } }] } : {}),
     },
     select: {

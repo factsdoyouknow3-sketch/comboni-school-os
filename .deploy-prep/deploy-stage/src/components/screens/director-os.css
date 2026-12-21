@@ -416,12 +416,12 @@
   top: -2px;
   right: -1px;
   bottom: -2px;
-  width: 30px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--dx-canvas, #f7f5ef) 92%, transparent));
+  width: 44px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--dx-canvas, #f7f5ef) 96%, transparent));
   pointer-events: none;
   border-radius: 0 10px 10px 0;
 }
-.dark .dx-chiprail::after { background: linear-gradient(90deg, transparent, color-mix(in srgb, #17161f 92%, transparent)); }
+.dark .dx-chiprail::after { background: linear-gradient(90deg, transparent, color-mix(in srgb, #17161f 96%, transparent)); }
 
 /* ---------- sheen sweep for hero tiles ---------- */
 .dx-sheen { position: relative; overflow: hidden; }

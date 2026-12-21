@@ -1,11 +1,12 @@
 "use client";
-import { useState } from "react";
+import { Fragment, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   Archive, ArrowRight, Atom, Award, BarChart3, BookOpen, Briefcase, Calculator, CalendarCheck,
   CalendarDays, ChevronDown, Church, Download, FlaskConical, Globe2, GraduationCap, Landmark,
-  Languages, Leaf, Medal, Monitor, Music, Palette, Scale, Star, TrendingUp, Trophy, UserRound,
-  Volleyball, type LucideIcon,
+  Languages, Leaf, Medal, Monitor, Music, Palette, Scale, ShieldCheck, Star, TrendingUp, Trophy,
+  UserRound, Volleyball, X, type LucideIcon,
 } from "lucide-react";
 import { api, useNav } from "@/lib/store";
 import type { SessionUser } from "@/lib/auth";
@@ -14,6 +15,8 @@ import { cn } from "@/lib/utils";
 import "./student-report-card.css";
 
 /* ---------- exact API payload shape (verified against route) ---------- */
+type ConductRecordDto = { id: string; date: string; severity: string; reason: string };
+
 type ReportData = {
   school: { name: string; short: string; city: string; motto: string; principal: string };
   student: { id: string; fullName: string; sex: string; guardianName: string | null; avatarColor: string | null };
@@ -33,6 +36,14 @@ type ReportData = {
   band: string | null;
   rank: { position: number; total: number; percentile: number } | null;
   attendance: { present: number; absent: number; late: number; excused: number; total: number; rate: number };
+  /* conduct + exact LATE/ABSENT school-day dates — optional on older cached payloads */
+  conduct?: {
+    score: number;
+    band: { label: string; tone: "success" | "info" | "warning" | "danger" };
+    counts: { minor: number; moderate: number; major: number; severe: number; total: number };
+    records: ConductRecordDto[];
+  };
+  attendanceDates?: { lateDates: string[]; absentDates: string[] };
   achievements: { title: string; tier: string; date: string }[];
   terms: { id: string; name: string; isCurrent: boolean }[];
   activeTermId: string | null;
@@ -178,6 +189,58 @@ const STAT_VARIANT: Record<StatVariant, { card: string; kicker: string }> = {
   mint: { card: "rc-card--mint", kicker: "#2E6B44" },
 };
 
+/* ============================================================
+   CONDUCT — a first-class ledger row in its own muted sage clay
+   (distinct from every SUBJECT_RULES hue) + counts chips + the
+   stationery pop-up lists beneath the ledger
+   ============================================================ */
+const CONDUCT_STYLE: SubjectStyle = {
+  icon: ShieldCheck,
+  hi: "#A9BC93",   /* sage gloss                          */
+  base: "#6E7F5A", /* muted sage body                     */
+  deep: "#53613F", /* shadow endpoint · pill text/border  */
+  shadow: "rgba(83,97,63,.4)",
+  tint: "#E6ECDA", /* pastel score capsule                */
+};
+
+/* counts chips — amber (late) · rose (absent) · plum (problems) */
+const LATE_CHIP: { deep: string; tint: string } = { deep: "#8F6F24", tint: "#F3E3B8" };
+const ABSENT_CHIP: { deep: string; tint: string } = { deep: "#8C2E39", tint: "#F0D9DC" };
+const PROBLEM_CHIP: { deep: string; tint: string } = { deep: "#5F4A66", tint: "#E9DEE7" };
+
+/* severity key → clay pill hue (Minor sage · Moderate amber · Major/Severe
+   rose); Director-defined tier keys fall back to rose + a title-cased label */
+function severityMeta(key: string): { label: string; deep: string; tint: string } {
+  const k = key.toUpperCase();
+  if (k === "MINOR") return { label: "Minor", deep: "#53613F", tint: "#E6ECDA" };
+  if (k === "MODERATE") return { label: "Moderate", deep: "#8F6F24", tint: "#F3E3B8" };
+  if (k === "MAJOR") return { label: "Major", deep: "#8C2E39", tint: "#F0D9DC" };
+  if (k === "SEVERE") return { label: "Severe", deep: "#8C2E39", tint: "#F0D9DC" };
+  const label = key.trim() ? key.charAt(0).toUpperCase() + key.slice(1).toLowerCase() : "Note";
+  return { label, deep: "#8C2E39", tint: "#F0D9DC" };
+}
+
+/* band tone → secondary-line ink hue hook (sage · royal-blue · amber · garnet) */
+function conductToneHue(tone: string): string {
+  switch (tone) {
+    case "info": return "#2C4478";
+    case "warning": return "#8F6F24";
+    case "danger": return "#8C2E39";
+    default: return "#53613F"; /* success — the conduct sage */
+  }
+}
+
+/* date-only values arrive as 00:00 UTC instants — formatting is pinned to UTC
+   so the calendar day never shifts with the viewer's timezone */
+const DOW_FMT = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" });
+const DAY_FMT = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const MONTH_FMT = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+
+function parseDay(value: string): Date | null {
+  const dt = new Date(value);
+  return Number.isNaN(dt.getTime()) ? null : dt;
+}
+
 // ============================================================
 // SCREEN — REPORT CARD · luxury tactile clay-stationery
 // Parchment canvas with cotton grain and swirl fiber, a crest
@@ -192,6 +255,7 @@ export function StudentReportCard({ studentId }: { studentId?: string }) {
   const nav = useNav();
   const [termId, setTermId] = useState<string | null>(null);
   const [enrollmentId, setEnrollmentId] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<"late" | "absent" | "notes" | null>(null);
   // role-aware navigation (shared query cache — no extra fetch in practice)
   const { data: boot } = useQuery<{ user: SessionUser }>({
     queryKey: ["bootstrap"],
@@ -221,6 +285,18 @@ export function StudentReportCard({ studentId }: { studentId?: string }) {
   const terms = isArchived ? [] : data.terms ?? [];
   const bandLetter = data.band ? data.band.split(" ")[0] : null;
   const bandWord = data.band ? data.band.split(" — ")[1] ?? data.band.split(" — ")[0] : null;
+
+  /* conduct + attendance detail — safe defaults for older cached payloads
+     (score 100 · Exemplary · empty arrays), never a crash */
+  const conductScore = Math.max(0, Math.min(100, data.conduct?.score ?? 100));
+  const conductBand = data.conduct?.band?.label ?? "Exemplary";
+  const conductTone = data.conduct?.band?.tone ?? "success";
+  const conductNotes = data.conduct?.records ?? [];
+  const notesCount = data.conduct?.counts?.total ?? 0;
+  const lateDates = data.attendanceDates?.lateDates ?? [];
+  const absentDates = data.attendanceDates?.absentDates ?? [];
+  const countsAllClear = lateDates.length === 0 && absentDates.length === 0 && notesCount === 0;
+  const closeSheet = () => setSheet(null);
 
   function switchYear(enrId: string | null) {
     setEnrollmentId(enrId);
@@ -331,7 +407,7 @@ export function StudentReportCard({ studentId }: { studentId?: string }) {
             kicker="Attendance"
             value={data.attendance.rate ? data.attendance.rate.toFixed(1) : "—"}
             unit={data.attendance.rate ? "%" : ""}
-            pill={`${data.attendance.total} days`}
+            pill={`${data.attendance.present}/${data.attendance.total} present`}
             pillHue={{ deep: "#2E6B44", tint: "#D5E9CE" }}
           />
         </section>
@@ -382,51 +458,97 @@ export function StudentReportCard({ studentId }: { studentId?: string }) {
             </span>
           </header>
 
-          {!hasResults ? (
+          {!hasResults && (
             <p className="rc-empty">
               {isArchived
                 ? "No results were recorded in this year's snapshot."
                 : "No published results this semester yet — the ledger fills in as teachers publish assessments."}
             </p>
-          ) : (
-            <ul className="rc-ledger">
-              {data.subjects.map((s) => {
-                const st = getSubjectStyle(s.subject.name);
-                const SubIcon = st.icon;
-                return (
-                  <li key={s.subject.id} style={rowVars(st)}>
-                    <span className="rc-sub-ico" aria-hidden="true">
-                      <SubIcon size={17} strokeWidth={2.2} />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2.5">
-                        <h3 className="rc-sub-name" title={s.subject.name}>{s.subject.name}</h3>
-                        <span className="rc-score-pill">{s.average !== null ? s.average.toFixed(1) : "—"}</span>
-                      </div>
-                      <div
-                        className="rc-bar"
-                        role="img"
-                        aria-label={`${s.subject.name}: ${s.average !== null ? s.average.toFixed(1) : 0} out of 100`}
-                      >
-                        <i style={{ width: `${Math.min(100, s.average ?? 0)}%` }} />
-                      </div>
-                      {!isArchived && s.assessments.length > 0 && (
-                        <p className="rc-assess">
-                          {s.assessments.map((a) => `${a.name} ${a.score}/${a.max}`).join("  ·  ")}
-                        </p>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-              {isArchived && data.archived.teachers.length > 0 && (
-                <li className="rc-taught">
-                  <b>Taught by </b>
-                  {data.archived.teachers.map((t) => titleCaseName(t)).join(" · ")}
-                </li>
-              )}
-            </ul>
           )}
+          <ul className="rc-ledger">
+            {hasResults && data.subjects.map((s) => {
+              const st = getSubjectStyle(s.subject.name);
+              const SubIcon = st.icon;
+              return (
+                <li key={s.subject.id} style={rowVars(st)}>
+                  <span className="rc-sub-ico" aria-hidden="true">
+                    <SubIcon size={17} strokeWidth={2.2} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2.5">
+                      <h3 className="rc-sub-name" title={s.subject.name}>{s.subject.name}</h3>
+                      <span className="rc-score-pill">{s.average !== null ? s.average.toFixed(1) : "—"}</span>
+                    </div>
+                    <div
+                      className="rc-bar"
+                      role="img"
+                      aria-label={`${s.subject.name}: ${s.average !== null ? s.average.toFixed(1) : 0} out of 100`}
+                    >
+                      <i style={{ width: `${Math.min(100, s.average ?? 0)}%` }} />
+                    </div>
+                    {!isArchived && s.assessments.length > 0 && (
+                      <p className="rc-assess">
+                        {s.assessments.map((a) => `${a.name} ${a.score}/${a.max}`).join("  ·  ")}
+                      </p>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+            {/* Conduct — a first-class ledger row + slim counts sub-row, one unbreakable <li> */}
+            <li className="rc-conduct" style={rowVars(CONDUCT_STYLE)}>
+              <div className="rc-conduct-main">
+                <span className="rc-sub-ico" aria-hidden="true">
+                  <ShieldCheck size={17} strokeWidth={2.2} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2.5">
+                    <h3 className="rc-sub-name">Conduct</h3>
+                    <span className="rc-score-pill">{conductScore}</span>
+                  </div>
+                  <div
+                    className="rc-bar"
+                    role="img"
+                    aria-label={`Conduct score ${conductScore} of 100`}
+                  >
+                    <i style={{ width: `${Math.min(100, conductScore)}%` }} />
+                  </div>
+                  <p
+                    className="rc-conduct-band"
+                    style={{ "--c-deep": conductToneHue(conductTone) } as React.CSSProperties}
+                  >
+                    {conductBand}
+                  </p>
+                </div>
+              </div>
+              {countsAllClear ? (
+                <p className="rc-chips-quiet">
+                  Punctual <span className="rc-sep" aria-hidden="true">·</span> Present <span className="rc-sep" aria-hidden="true">·</span> No conduct notes this semester
+                </p>
+              ) : (
+                <div className="rc-chips">
+                  <button type="button" className="rc-chip" style={pillVars(LATE_CHIP)} aria-haspopup="dialog" onClick={() => setSheet("late")}>
+                    <span className="rc-chip-label">Late</span>
+                    <span className="rc-chip-num">{lateDates.length}</span>
+                  </button>
+                  <button type="button" className="rc-chip" style={pillVars(ABSENT_CHIP)} aria-haspopup="dialog" onClick={() => setSheet("absent")}>
+                    <span className="rc-chip-label">Absent</span>
+                    <span className="rc-chip-num">{absentDates.length}</span>
+                  </button>
+                  <button type="button" className="rc-chip" style={pillVars(PROBLEM_CHIP)} aria-haspopup="dialog" onClick={() => setSheet("notes")}>
+                    <span className="rc-chip-label">Problems</span>
+                    <span className="rc-chip-num">{notesCount}</span>
+                  </button>
+                </div>
+              )}
+            </li>
+            {isArchived && data.archived.teachers.length > 0 && (
+              <li className="rc-taught">
+                <b>Taught by </b>
+                {data.archived.teachers.map((t) => titleCaseName(t)).join(" · ")}
+              </li>
+            )}
+          </ul>
         </section>
 
         {/* ---------- E · bottom dual cards ---------- */}
@@ -498,6 +620,17 @@ export function StudentReportCard({ studentId }: { studentId?: string }) {
           </button>
         </div>
       </div>
+
+      {/* ---------- conduct / attendance pop-ups (stationery sheets) ---------- */}
+      <RcSheet open={sheet === "late"} onClose={closeSheet} title="Late Arrivals" count={lateDates.length}>
+        <RcDateList dates={lateDates} empty="No late arrivals this semester." />
+      </RcSheet>
+      <RcSheet open={sheet === "absent"} onClose={closeSheet} title="Absences" count={absentDates.length}>
+        <RcDateList dates={absentDates} empty="No absences this semester." />
+      </RcSheet>
+      <RcSheet open={sheet === "notes"} onClose={closeSheet} title="Conduct Notes" count={notesCount}>
+        <RcNoteList records={conductNotes} />
+      </RcSheet>
     </div>
   );
 }
@@ -580,6 +713,102 @@ function YearMenu({ years, value, onChange }: {
         </>
       )}
     </div>
+  );
+}
+
+// ---------- reusable stationery bottom-sheet / centered dialog ----------
+function RcSheet({ open, onClose, title, count, children }: {
+  open: boolean; onClose: () => void; title: string; count: number; children: React.ReactNode;
+}) {
+  /* Portaled to <body>: the parchment canvas (.rc-screen) is an isolated
+     stacking context, so a fixed sheet inside it would slide beneath the
+     app's floating docks — the portal floats above everything (the same
+     trick the app's own sheets use). The sheet stays mounted and is
+     revealed by the .rc-sheet-on class, so CSS transitions play on both
+     open and close. Renders null on the server. */
+  const [portalHost] = useState(() => (typeof document === "undefined" ? null : document.body));
+
+  /* Escape closes; so do the backdrop click and the 44px close button */
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  if (!portalHost) return null;
+  return createPortal(
+    <div className={cn("rc-sheet", open && "rc-sheet-on")} role="dialog" aria-modal="true" aria-label={title}>
+      <div className="rc-sheet-backdrop" onClick={onClose} aria-hidden="true" />
+      <div className="rc-sheet-card">
+        <span className="rc-sheet-grab" aria-hidden="true" />
+        <header className="rc-sheet-head">
+          <h3 className="rc-sheet-title">{title}</h3>
+          <span className="rc-sheet-count">{count}</span>
+        </header>
+        <button type="button" className="rc-sheet-close" onClick={onClose} aria-label="Close">
+          <X size={17} strokeWidth={2.2} />
+        </button>
+        <div className="rc-sheet-body">{children}</div>
+      </div>
+    </div>,
+    portalHost,
+  );
+}
+
+// ---------- date list (late arrivals / absences) ----------
+function RcDateList({ dates, empty }: { dates: string[]; empty: string }) {
+  const days = dates
+    .map(parseDay)
+    .filter((d): d is Date => d !== null)
+    .sort((a, b) => b.getTime() - a.getTime()); /* newest first */
+  if (days.length === 0) return <p className="rc-empty">{empty}</p>;
+  const grouped = days.length > 8; /* subtle month separators once the list runs long */
+  return (
+    <ul className="rc-date-list">
+      {days.map((dt, i) => {
+        const key = dt.getUTCFullYear() * 12 + dt.getUTCMonth();
+        const prev = i > 0 ? days[i - 1].getUTCFullYear() * 12 + days[i - 1].getUTCMonth() : null;
+        const newMonth = grouped && prev !== key;
+        return (
+          <Fragment key={dt.toISOString()}>
+            {newMonth && <li className="rc-date-group">{MONTH_FMT.format(dt)}</li>}
+            <li className="rc-date-item">
+              <span className="rc-date-dow">{DOW_FMT.format(dt)}</span>
+              <span className="rc-sep" aria-hidden="true">·</span>
+              <span>{DAY_FMT.format(dt)}</span>
+            </li>
+          </Fragment>
+        );
+      })}
+    </ul>
+  );
+}
+
+// ---------- conduct notes list (date line · severity pill · written reason) ----------
+function RcNoteList({ records }: { records: ConductRecordDto[] }) {
+  const notes = records
+    .map((r) => ({ r, dt: parseDay(r.date) }))
+    .filter((x): x is { r: ConductRecordDto; dt: Date } => x.dt !== null)
+    .sort((a, b) => b.dt.getTime() - a.dt.getTime()); /* newest first */
+  if (notes.length === 0) return <p className="rc-empty">No conduct notes this semester.</p>;
+  return (
+    <ul className="rc-note-list">
+      {notes.map(({ r, dt }) => {
+        const meta = severityMeta(r.severity);
+        return (
+          <li key={r.id} className="rc-note">
+            <div className="rc-note-top">
+              <span className="rc-note-date">
+                {DOW_FMT.format(dt)} <span className="rc-sep" aria-hidden="true">·</span> {DAY_FMT.format(dt)}
+              </span>
+              <span className="rc-pill" style={pillVars(meta)}>{meta.label}</span>
+            </div>
+            {r.reason ? <p className="rc-note-reason">{r.reason}</p> : null}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

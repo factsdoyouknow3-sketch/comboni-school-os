@@ -163,7 +163,7 @@ const ADMIN_GROUPS: Group[] = [
     title: "Overview",
     items: [
       { key: "home", label: "Command", icon: Command, world: "gold" },
-      { key: "admin-analytics", label: "Pulse", icon: Activity, world: "fuchsia" },
+      { key: "admin-analytics", label: "School Pulse", icon: Activity, world: "fuchsia" },
     ],
   },
   {
@@ -189,7 +189,7 @@ const DIRECTOR_GROUPS: Group[] = [
     title: "Overview",
     items: [
       { key: "home", label: "Command", icon: Command, world: "indigo" },
-      { key: "admin-analytics", label: "Pulse", icon: Activity, world: "fuchsia" },
+      { key: "admin-analytics", label: "School Pulse", icon: Activity, world: "fuchsia" },
     ],
   },
   {
@@ -642,6 +642,7 @@ function drawerGroups(user: SessionUser): DrawerGroup[] {
         title: "Oversight",
         acc: "coral",
         rows: [
+          { key: "admin-analytics", label: "School Pulse", hint: "Averages · leaderboards", icon: Activity },
           { key: "admin-attendance", label: "Attendance Today", hint: "Every class", icon: ClipboardCheck },
           { key: "admin-term-progress", label: "Semester", hint: "Finish checklist", icon: ChartSpline },
           { key: "admin-results", label: "Assessments", hint: "Publish queue", icon: PenSquare },

@@ -53,7 +53,7 @@ async function main() {
   const sectionOf = new Map(enrollments.map((e) => [e.studentId, e.sectionId]));
 
   let created = 0, skippedExisting = 0, skippedNoSection = 0;
-  const rows = [];
+  const rows: { id: string; studentId: string; sectionId: string; date: Date; status: string; note: null; recordedByTeacherId: string | null; academicYearId: string }[] = [];
   for (const g of groups.values()) {
     const sectionId = sectionOf.get(g.studentId);
     if (!sectionId) { skippedNoSection++; continue; }

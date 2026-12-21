@@ -14,8 +14,9 @@
 import { deflateRawSync } from "node:zlib";
 import { mkdirSync, writeFileSync, copyFileSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = path.resolve(import.meta.dir, "..");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const UP = path.join(ROOT, "uploads");
 const SCH = path.join(ROOT, "public", "school");
 mkdirSync(UP, { recursive: true });

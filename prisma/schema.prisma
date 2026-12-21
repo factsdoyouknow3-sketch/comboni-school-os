@@ -27,6 +27,9 @@ enum AccountStatus {
   ACTIVE
   SUSPENDED
   ARCHIVED
+  TRANSFERRED
+  GRADUATED
+  INACTIVE
 }
 
 model User {
@@ -54,7 +57,7 @@ model User {
   newsArticles   NewsArticle[]
   outreachLogs  OutreachLog[]
   uploads        FileAsset[]
-  directorMessages DirectorChatMessage[] @relation("DirectorChatUser")
+  conductRecorded ConductRecord[] @relation("ConductRecorder")
   teacherMessages   TeacherChatMessage[] @relation("TeacherChatUser")
 }
 
@@ -79,6 +82,7 @@ model AcademicYear {
   attendance    Attendance[]
   dailyAttendance DailyAttendance[]
   announcements Announcement[]
+  conductRecords ConductRecord[]
 }
 
 model Term {
@@ -157,6 +161,7 @@ model Student {
   attendance    Attendance[]
   dailyAttendance DailyAttendance[] @relation("DailyAttendanceStudent")
   achievements  Achievement[]
+  conductRecords ConductRecord[] @relation("ConductStudent")
   remarks      StudentRemark[]  // director-composed report card remarks (override the derived one)
   requests      Request[]       @relation("RequestCreator")
   documents     Document[]
@@ -487,7 +492,6 @@ model FileAsset {
   createdAt    DateTime @default(now())
 
   messages     Message[]
-  directorUpload DirectorUpload?
   teacherUpload  TeacherUpload?
 }
 
@@ -601,36 +605,37 @@ model AuditLog {
 }
 
 // ============================================================
-// LUMEN — the Director AI brain. Chat transcript + parsed files.
+// CONDUCT — the discipline ledger. One row per tick: a dated,
+// severity-graded note about one student. Weighted into a conduct
+// score the Student report card and School Pulse both read. Every
+// mutation is audited; voiding requires a mandatory note and never
+// deletes — rows keep their original timestamp and recorder.
 // ============================================================
+model ConductRecord {
+  id            String   @id @default(cuid())
+  studentId     String
+  student       Student  @relation("ConductStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  date          DateTime // date-only (00:00 UTC) — the day of the incident
+  severity      String   // MINOR | MODERATE | MAJOR | SEVERE
+  reason        String   // student-facing written reason (report card pop-up)
+  adminNote     String?  // internal — never rendered to students/guardians
+  status        String   @default("ACTIVE") // ACTIVE | VOIDED
+  voidReason    String?  // mandatory audit note captured when voiding
+  recordedById  String?  // acting Director/Teacher user id
+  recordedBy    User?    @relation("ConductRecorder", fields: [recordedById], references: [id])
+  academicYearId String
+  academicYear  AcademicYear @relation(fields: [academicYearId], references: [id])
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-model DirectorChatMessage {
-  id          String   @id @default(cuid())
-  userId      String
-  user        User     @relation("DirectorChatUser", fields: [userId], references: [id], onDelete: Cascade)
-  role        String   // "user" | "assistant"
-  content     String   // markdown text
-  stepsJson   String?  // JSON array of executed agent steps (assistant only)
-  uploadIds   String?  // JSON array of DirectorUpload ids attached to this message
-  toolCount   Int      @default(0)
-  createdAt   DateTime @default(now())
-
-  @@index([userId, createdAt])
+  @@index([studentId, date])
+  @@index([academicYearId, status])
 }
 
-model DirectorUpload {
-  id          String   @id @default(cuid())
-  assetId     String   @unique
-  asset       FileAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
-  userId      String
-  fileName    String
-  kind        String   // "pdf" | "docx" | "text" | "image" | "other"
-  parsedText  String   @default("")
-  charCount   Int      @default(0)
-  createdAt   DateTime @default(now())
-
-  @@index([userId, createdAt])
-}
+// ============================================================
+// MENTOR — the Teacher AI assistant (separate, untouched by the
+// Director AI purge). Chat transcript + parsed files.
+// ============================================================
 
 model TeacherChatMessage {
   id          String   @id @default(cuid())

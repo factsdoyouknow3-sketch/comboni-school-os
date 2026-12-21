@@ -39,6 +39,14 @@
       "namedRegex": "^/api/admin/students/(?<nxtPid>[^/]+?)/guardian\\-links(?:/)?$"
     },
     {
+      "page": "/api/admin/students/[id]/history",
+      "regex": "^/api/admin/students/([^/]+?)/history(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/admin/students/(?<nxtPid>[^/]+?)/history(?:/)?$"
+    },
+    {
       "page": "/api/admin/students/[id]/outreach",
       "regex": "^/api/admin/students/([^/]+?)/outreach(?:/)?$",
       "routeKeys": {
@@ -207,6 +215,18 @@
       "namedRegex": "^/api/admin/commendations(?:/)?$"
     },
     {
+      "page": "/api/admin/conduct",
+      "regex": "^/api/admin/conduct(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/conduct(?:/)?$"
+    },
+    {
+      "page": "/api/admin/conduct/config",
+      "regex": "^/api/admin/conduct/config(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/conduct/config(?:/)?$"
+    },
+    {
       "page": "/api/admin/control-center",
       "regex": "^/api/admin/control\\-center(?:/)?$",
       "routeKeys": {},
@@ -235,6 +255,12 @@
       "regex": "^/api/admin/gallery(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/admin/gallery(?:/)?$"
+    },
+    {
+      "page": "/api/admin/grades",
+      "regex": "^/api/admin/grades(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/grades(?:/)?$"
     },
     {
       "page": "/api/admin/grading",
@@ -297,6 +323,12 @@
       "namedRegex": "^/api/admin/promotion/preview(?:/)?$"
     },
     {
+      "page": "/api/admin/pulse",
+      "regex": "^/api/admin/pulse(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/pulse(?:/)?$"
+    },
+    {
       "page": "/api/admin/remarks",
       "regex": "^/api/admin/remarks(?:/)?$",
       "routeKeys": {},
@@ -355,6 +387,12 @@
       "regex": "^/api/admin/timetable(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/admin/timetable(?:/)?$"
+    },
+    {
+      "page": "/api/admin/years",
+      "regex": "^/api/admin/years(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/years(?:/)?$"
     },
     {
       "page": "/api/announcements",

@@ -4,7 +4,7 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowRight, ChartSpline, Clock, Layers, Minus, Plus, RefreshCcw, Scale, Stamp, Target, X,
+  ArrowRight, ChartSpline, Clock, Layers, Minus, Plus, RefreshCcw, Scale, ShieldAlert, Stamp, Target, X,
 } from "lucide-react";
 import { api } from "@/lib/store";
 import { useToast } from "@/hooks/use-toast";
@@ -26,6 +26,10 @@ import "./director-os.css";
 
 type Band = { min: number; label: string };
 type Rules = { passMark: number; bands: Band[]; lateCredit: number; rankTieBreak: "roll" | "none" };
+
+type ConductTier = { key: string; label: string; weight: number };
+type ConductRules = { startingScore: number; tiers: ConductTier[] };
+type ConductConfigData = { rules: ConductRules; defaults: ConductRules; updatedAt: string | null; customized: boolean };
 
 type GradingData = { rules: Rules; defaults: Rules; updatedAt: string | null; customized: boolean };
 
@@ -111,7 +115,117 @@ export function DirectorGrading() {
       )}
       {isError && <ErrorState onRetry={() => refetch()} />}
       {data && <GradingEditor key={serverKey} rules={data.rules} />}
+      <ConductSeverityEditor />
     </ZoneScreen>
+  );
+}
+
+/* ================================================================== */
+/* CONDUCT SEVERITY — the discipline weights (score = starting − sum) */
+/* ================================================================== */
+function ConductSeverityEditor() {
+  const { data, isLoading, isError, refetch } = useQuery<ConductConfigData>({
+    queryKey: ["conduct-config"],
+    queryFn: () => api<ConductConfigData>("/api/admin/conduct/config"),
+    staleTime: 15_000,
+  });
+  const serverKey = data ? JSON.stringify(data.rules) : "";
+
+  if (isLoading) return <SkeletonBlock className="h-40" />;
+  if (isError) return <ErrorState onRetry={() => refetch()} />;
+  if (!data) return null;
+  return <ConductEditorInner key={serverKey} rules={data.rules} />;
+}
+
+function ConductEditorInner({ rules }: { rules: ConductRules }) {
+  const { toast } = useToast();
+  const qc = useQueryClient();
+  const [working, setWorking] = React.useState<ConductRules>(() => ({
+    startingScore: rules.startingScore,
+    tiers: rules.tiers.map((t) => ({ ...t })),
+  }));
+
+  const dirty = JSON.stringify(working) !== JSON.stringify(rules);
+  const loadedKeys = new Map(rules.tiers.map((t) => [t.key, t.weight]));
+  const iconPod = "shrink-0 !min-h-[44px] !min-w-[44px] !px-2 !gap-0";
+
+  const saveMut = useMutation({
+    mutationFn: (next: ConductRules) =>
+      api<{ rules: ConductRules }>("/api/admin/conduct/config", { method: "PUT", body: JSON.stringify(next) }),
+    onSuccess: () => {
+      toast({ title: "Conduct weights live", description: "Report cards and School Pulse now read the new severity ladder." });
+      qc.invalidateQueries();
+    },
+    onError: (e) => toast({ title: "Failed", description: (e as Error).message }),
+  });
+
+  const bumpWeight = (i: number, d: number) =>
+    setWorking((w) => ({ ...w, tiers: w.tiers.map((t, j) => (j === i ? { ...t, weight: Math.min(50, Math.max(0, t.weight + d)) } : t)) }));
+  const setLabel = (i: number, label: string) =>
+    setWorking((w) => ({ ...w, tiers: w.tiers.map((t, j) => (j === i ? { ...t, label } : t)) }));
+  const removeTier = (i: number) =>
+    setWorking((w) => (w.tiers.length > 2 ? { ...w, tiers: w.tiers.filter((_, j) => j !== i) } : w));
+  const addTier = () =>
+    setWorking((w) => {
+      if (w.tiers.length >= 6) return w;
+      const n = w.tiers.length + 1;
+      return { ...w, tiers: [...w.tiers, { key: `LEVEL${n}`, label: `Level ${n}`, weight: Math.max(1, (w.tiers[w.tiers.length - 1]?.weight ?? 5) + 5) }] };
+    });
+
+  return (
+    <section className="dx-clay p-4 sm:p-5" aria-label="Conduct severity weights">
+      <div className="flex items-center gap-3">
+        <span className="dx-gem dx-gem--sm">
+          <ShieldAlert className="h-4 w-4" strokeWidth={2.2} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[14px] font-extrabold text-[color:var(--zx-ink)]">Conduct severity</p>
+          <p className="text-[10.5px] font-semibold text-[color:var(--dx-ink-2)]">score = {working.startingScore} − active tick weights</p>
+        </div>
+        <Pill className="dx-num">{working.tiers.length}/6</Pill>
+      </div>
+
+      <div className="mt-3 space-y-1.5">
+        {working.tiers.map((t, i) => {
+          const loaded = loadedKeys.get(t.key);
+          const rowDirty = loaded === undefined || loaded !== t.weight || rules.tiers[i]?.label !== t.label;
+          return (
+            <div key={t.key} className="relative rounded-2xl">
+              {rowDirty && <span className="dx-dirty" aria-hidden />}
+              <div className="flex items-center gap-1.5">
+                <Pod label="" icon={Minus} title={`Lower ${t.label} weight`} className={iconPod} onClick={() => bumpWeight(i, -1)} disabled={t.weight <= 0} />
+                <div className="min-w-0 flex-1 text-center">
+                  <b className="dx-num block text-[22px] leading-none text-[color:var(--zx-ink)]">−{t.weight}</b>
+                  <span className="block text-[9px] font-bold uppercase tracking-[0.12em] text-[color:var(--dx-ink-2)]">{t.key}</span>
+                </div>
+                <Pod label="" icon={Plus} title={`Raise ${t.label} weight`} className={iconPod} onClick={() => bumpWeight(i, 1)} disabled={t.weight >= 50} />
+                <Pod label="" icon={X} soft title="Remove tier" className={iconPod} onClick={() => removeTier(i)} disabled={working.tiers.length <= 2} />
+              </div>
+              <input
+                className="dx-input mt-1.5 w-full !py-2.5 !text-[13px]"
+                value={t.label}
+                maxLength={18}
+                placeholder="Tier label"
+                aria-label={`${t.key} label`}
+                onChange={(e) => setLabel(i, e.target.value)}
+              />
+            </div>
+          );
+        })}
+        <Pod label="Add severity tier" icon={Plus} soft className="w-full" onClick={addTier} disabled={working.tiers.length >= 6} />
+      </div>
+
+      <div className="mt-3">
+        <Pod
+          label="Save conduct weights"
+          icon={Stamp}
+          className="w-full"
+          state={saveMut.isPending ? "saving" : dirty ? "idle" : "synced"}
+          disabled={!dirty}
+          onClick={() => saveMut.mutate(working)}
+        />
+      </div>
+    </section>
   );
 }
 

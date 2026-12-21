@@ -3,6 +3,7 @@ import { requireUser, isStaff, ApiError } from "@/lib/api";
 import { ok, route } from "@/lib/api";
 import { pct, studentAttendanceSummary, studentRank } from "@/lib/compute";
 import { getGradingRules, bandFor } from "@/lib/grading";
+import { getConductRules, conductForStudent } from "@/lib/conduct";
 
 /** Shape of the frozen year-end snapshot written by promotion. */
 type YearSnapshot = {
@@ -156,6 +157,14 @@ export const GET = route(async (req: Request) => {
       take: 4,
     });
 
+    // conduct (archived year — records persist, projection is student-facing)
+    const conductRules = await getConductRules();
+    const archivedConductRows = await db.conductRecord.findMany({
+      where: { studentId, academicYearId: archived.academicYearId },
+      select: { id: true, date: true, severity: true, reason: true, status: true },
+    });
+    const conduct = conductForStudent(archivedConductRows, conductRules);
+
     return ok({
       school: schoolBlock,
       student: studentBlock,
@@ -175,6 +184,7 @@ export const GET = route(async (req: Request) => {
       band: average !== null ? bandFor(average, rules) : null,
       rank,
       attendance: { present: 0, absent: 0, late: 0, excused: 0, total: 0, rate: attendanceRate ?? 0 },
+      conduct,
       achievements: achievements.map((a) => ({ title: a.title, tier: a.tier, date: a.date })),
       remark: remarkFor(average, attendanceRate, rank ? { position, total } : null),
       archived: {
@@ -232,7 +242,7 @@ export const GET = route(async (req: Request) => {
   const vals = subjects.map((s) => s.average).filter((v): v is number => v !== null);
   const average = vals.length ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10 : null;
 
-  const [attendance, rank, achievements, classTeacherBlock] = await Promise.all([
+  const [attendance, rank, achievements, classTeacherBlock, conduct, attendanceDates] = await Promise.all([
     studentAttendanceSummary(studentId),
     studentRank(studentId),
     db.achievement.findMany({
@@ -248,6 +258,27 @@ export const GET = route(async (req: Request) => {
         ? { fullName: s.classTeacher.fullName, subjectTaught: s.classTeacher.subjectTaught }
         : null,
     ),
+    // conduct (year-scoped, student-facing: dates + severity + written
+    // reasons only — internal admin notes never leave the Director desk)
+    getConductRules().then(async (conductRules) =>
+      db.conductRecord
+        .findMany({
+          where: { studentId, academicYearId: yearId },
+          select: { id: true, date: true, severity: true, reason: true, status: true },
+        })
+        .then((rows) => conductForStudent(rows, conductRules)),
+    ),
+    // exact dates of LATE and ABSENT days (for the report-card pop-ups)
+    db.dailyAttendance
+      .findMany({
+        where: { studentId, academicYearId: yearId, status: { in: ["LATE", "ABSENT"] } },
+        select: { date: true, status: true, note: true },
+        orderBy: { date: "desc" },
+      })
+      .then((rows) => ({
+        lateDates: rows.filter((r) => r.status === "LATE").map((r) => r.date),
+        absentDates: rows.filter((r) => r.status === "ABSENT").map((r) => r.date),
+      })),
   ]);
 
   return ok({
@@ -269,6 +300,8 @@ export const GET = route(async (req: Request) => {
     band: average !== null ? bandFor(average, rules) : null,
     rank,
     attendance,
+    conduct,
+    attendanceDates,
     achievements: achievements.map((a) => ({ title: a.title, tier: a.tier, date: a.date })),
     remark: (await storedRemark(studentId, term?.id ?? null)) ?? remarkFor(average, attendance?.rate ?? null, rank),
     archived: { isArchived: false, archivedOn: null, teachers: [] },

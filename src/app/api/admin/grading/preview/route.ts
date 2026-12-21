@@ -46,7 +46,6 @@ export const POST = route(async (req: Request) => {
   // marks, which is what promotion/report-card bands ultimately track.
 
   const sectionOf = new Map(enrollments.map((e) => [e.studentId, e.sectionId]));
-  type Dist = Record<string, number>;
   const beforeBySection = new Map<string, Dist>();
   const afterBySection = new Map<string, Dist>();
   let changedStudents = 0;
@@ -82,6 +81,8 @@ export const POST = route(async (req: Request) => {
     })),
   });
 });
+
+type Dist = Record<string, number>;
 
 function countBelow(store: Map<string, Dist>, passMark: number): number {
   let n = 0;

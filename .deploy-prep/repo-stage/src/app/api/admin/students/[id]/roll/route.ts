@@ -8,7 +8,7 @@ type Ctx = { params: Promise<{ id: string }> };
 
 /** Roll-number governance: change with same-section collision detection + audit. */
 export const PUT = route<Ctx>(async (req, ctx) => {
-  const user = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN");
+  const user = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN", "DIRECTOR");
   const { id } = await ctx.params;
   const body = await readJson<{ rollNumber: number; reason?: string }>(req);
   const roll = Number(body.rollNumber);
@@ -31,7 +31,7 @@ export const PUT = route<Ctx>(async (req, ctx) => {
 
 /** Grade advancement — explicit, guided; prior year preserved. */
 export const POST = route<Ctx>(async (req, ctx) => {
-  const user = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN");
+  const user = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN", "DIRECTOR");
   const { id } = await ctx.params;
   const body = await readJson<{ action: "promote"; gradeId: string; sectionId: string; rollNumber?: number }>(req);
   if (body.action !== "promote") throw new ApiError(400, "Unsupported action");

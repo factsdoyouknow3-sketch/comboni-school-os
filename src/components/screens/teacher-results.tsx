@@ -1048,7 +1048,7 @@ function EntryView({ id, readOnly = false, quick = false }: { id: string; readOn
       {/* ============ premium aurora header — live-editable meta ============ */}
       <header
         className="mk-test-hero op-rise p-4"
-        style={{ "--mk-focus": a.subject.color } as React.CSSProperties}
+        style={{ "--mk-focus": a.subject.color } as unknown as React.CSSProperties}
       >
         <div className="relative flex items-center justify-between gap-2">
           <button
@@ -1243,7 +1243,7 @@ function EntryView({ id, readOnly = false, quick = false }: { id: string; readOn
                           : gp
                             ? { color: gp.tone }
                             : {}),
-                      } as React.CSSProperties}
+                      } as unknown as React.CSSProperties}
                     />
                   )}
                 </div>
@@ -1616,7 +1616,7 @@ function AssessmentHub({ assignmentId }: { assignmentId: string }) {
       {/* ============ THE HERO — the class identity card ============ */}
       <header
         className="mk-hero op-rise relative"
-        style={{ "--mk-hero": subject?.color ?? "#4E5D78" } as React.CSSProperties}
+        style={{ "--mk-hero": subject?.color ?? "#4E5D78" } as unknown as React.CSSProperties}
       >
         <span className="mk-hero-glow" aria-hidden />
         <span className="mk-hero-sheen" aria-hidden />
@@ -1660,7 +1660,7 @@ function AssessmentHub({ assignmentId }: { assignmentId: string }) {
             >
               <span
                 className="mk-ring mk-ring-hero"
-                style={{ "--mk-fill": `${classAverage != null ? Math.min(Math.max(classAverage, 0), 100) : 0}%` } as React.CSSProperties}
+                style={{ "--mk-fill": `${classAverage != null ? Math.min(Math.max(classAverage, 0), 100) : 0}%` } as unknown as React.CSSProperties}
               >
                 <span className="op-num relative z-[1] text-[12.5px] font-extrabold">
                   {classAverage != null
@@ -1711,7 +1711,7 @@ function AssessmentHub({ assignmentId }: { assignmentId: string }) {
                 <button
                   onClick={() => openAssessment(a)}
                   className="mk-clay mk-clay-tint mk-assess-card op-press-flat w-full p-4 text-left"
-                  style={{ "--mk-acc": subject?.color ?? "#10b981" } as React.CSSProperties}
+                  style={{ "--mk-acc": subject?.color ?? "#10b981" } as unknown as React.CSSProperties}
                   aria-label={`Open ${a.name} — ${a.graded} of ${a.roster} graded`}
                 >
                   <span className="mk-sheen" aria-hidden />
@@ -1753,7 +1753,7 @@ function AssessmentHub({ assignmentId }: { assignmentId: string }) {
         transition={{ delay: 0.12, type: "spring", stiffness: 320, damping: 26 }}
         whileTap={{ scale: 0.97 }}
         className="mk-cta mt-4 flex w-full items-center gap-4 p-4 text-left"
-        style={{ "--mk-cta": subject?.color ?? "#10b981" } as React.CSSProperties}
+        style={{ "--mk-cta": subject?.color ?? "#10b981" } as unknown as React.CSSProperties}
         aria-label="Add new test"
       >
         <span

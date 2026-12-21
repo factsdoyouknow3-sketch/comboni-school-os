@@ -155,6 +155,7 @@ export const POST = route(async (req: Request) => {
     | { kind: "students"; students: StudentInput[] }
     | { kind: "teacher"; fullName: string; subjectTaught: string; title?: string; email?: string; phone?: string }
     | { kind: "bulk-move"; studentIds: string[]; toSectionId: string }
+    | { kind: "reorder"; sectionId: string; orderedIds: string[] }
   >(req);
 
   if (body.kind === "students") {
@@ -322,14 +323,34 @@ export const POST = route(async (req: Request) => {
     return ok({ moved: moved.length, toSectionId: toSection.id });
   }
 
-  throw new ApiError(400, "kind must be students | teacher | bulk-move");
+  if (body.kind === "reorder") {
+    // Easy Rearrange: persist a new roll order for one section in one
+    // atomic write. orderedIds is the full desired order (1..n).
+    const ids = Array.isArray(body.orderedIds) ? body.orderedIds.slice(0, 300) : [];
+    if (!ids.length) throw new ApiError(400, "orderedIds is required");
+    const section = await db.section.findUnique({ where: { id: body.sectionId }, include: { grade: true } });
+    if (!section) throw new ApiError(404, "Section not found");
+    let changed = 0;
+    await db.$transaction(async (tx) => {
+      for (let i = 0; i < ids.length; i++) {
+        const enrollment = await tx.studentEnrollment.findFirst({ where: { studentId: ids[i], isCurrent: true } });
+        if (!enrollment || enrollment.sectionId !== section.id || enrollment.rollNumber === i + 1) continue;
+        await tx.studentEnrollment.update({ where: { id: enrollment.id }, data: { rollNumber: i + 1 } });
+        changed += 1;
+      }
+    });
+    await audit(user.id, "ROLL_REORDER", "Section", section.id, `Reordered roster of Grade ${section.grade.level}${section.name} — ${changed} roll(s) changed.`);
+    return ok({ changed, sectionId: section.id });
+  }
+
+  throw new ApiError(400, "kind must be students | teacher | bulk-move | reorder");
 });
 
 /* ---------- inline edits + archive/restore ---------- */
 export const PATCH = route(async (req: Request) => {
   const user = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN", "DIRECTOR");
   const body = await readJson<
-    { kind: "student"; id: string; fullName?: string; sex?: string; guardianName?: string | null; guardianPhone?: string | null; status?: "ACTIVE" | "SUSPENDED" | "ARCHIVED" }
+    { kind: "student"; id: string; fullName?: string; sex?: string; guardianName?: string | null; guardianPhone?: string | null; address?: string | null; status?: "ACTIVE" | "SUSPENDED" | "ARCHIVED" | "TRANSFERRED" | "GRADUATED" | "INACTIVE" }
       | { kind: "teacher"; id: string; fullName?: string; subjectTaught?: string; title?: string; phone?: string | null; canPostNews?: boolean; canPostGallery?: boolean }
   >(req);
 
@@ -341,6 +362,7 @@ export const PATCH = route(async (req: Request) => {
     if (body.sex) data.sex = body.sex.toUpperCase().startsWith("F") ? "F" : "M";
     if (body.guardianName !== undefined) data.guardianName = body.guardianName || null;
     if (body.guardianPhone !== undefined) data.guardianPhone = body.guardianPhone || null;
+    if (body.address !== undefined) data.address = body.address || null;
     if (body.status) data.status = body.status;
     if (!Object.keys(data).length) throw new ApiError(400, "No fields to update");
     await db.student.update({ where: { id: student.id }, data });

@@ -146,7 +146,12 @@ async function myAssessment(ctx: TeacherToolCtx, query: string, classHint?: stri
   const yearId = await currentYearId();
   const where = {
     subjectAssignment: { teacherId: ctx.teacherId, academicYearId: yearId },
-    ...(classHint ? { subjectAssignment: { teacherId: ctx.teacherId, academicYearId: yearId, ...(parseClassString(classHint).level ? { section: { grade: { level: parseClassString(classHint).level } } } : {}) } } : {}),
+    ...(classHint
+      ? (() => {
+          const lvl = parseClassString(classHint).level;
+          return lvl ? { subjectAssignment: { teacherId: ctx.teacherId, academicYearId: yearId, section: { grade: { level: lvl } } } } : {};
+        })()
+      : {}),
   };
   const q = query.trim();
   const byId = /^AS-/i.test(q) ? await db.assessment.findFirst({ where: { id: q.toUpperCase(), ...where }, include: { subjectAssignment: { include: { subject: true, section: { include: { grade: true } } } } } }) : null;
@@ -204,7 +209,7 @@ const myDay: ToolDef = {
         take: 12,
       }),
       db.request.count({ where: { status: "PENDING", student: { enrollments: { some: { isCurrent: true, academicYearId: yearId, sectionId: { in: await mySectionIds(ctx) } } } } } }),
-      db.notification.count({ where: { userId: ctx.userId, readAt: null } }),
+      db.notification.count({ where: { userId: ctx.userId, read: false } }),
       db.academicYear.findUnique({ where: { id: yearId }, select: { name: true } }),
       termId ? db.term.findUnique({ where: { id: termId }, select: { name: true } }) : null,
     ]);
@@ -293,6 +298,7 @@ const myStudents: ToolDef = {
       const { level, letter } = parseClassString(args.class);
       const section = await db.section.findFirst({
         where: { ...(level ? { grade: { level }, ...(letter ? { name: letter } : {}) } : { id: args.class.toUpperCase() }) },
+        include: { grade: true },
       });
       if (!section) throw new Error(`Could not find a section for "${args.class}". Use my_classes to list your class ids.`);
       const sectionIds = new Set(assignments.map((a) => a.sectionId));
@@ -442,6 +448,7 @@ const createAssessment: ToolDef = {
     const assignment = await myAssignment(ctx, args.class, args.subject);
     const exists = await db.assessment.findFirst({ where: { subjectAssignmentId: assignment.id, name: args.name } });
     if (exists) throw new Error(`An assessment named "${args.name}" already exists for that class (${exists.id}, ${exists.status}). Use enter_marks on it instead.`);
+    if (!termId) throw new Error("No current term is set for this academic year — ask the office to open one before creating assessments.");
     const assessment = await db.assessment.create({
       data: {
         id: `AS-${Date.now().toString(36).toUpperCase()}`,
@@ -450,7 +457,7 @@ const createAssessment: ToolDef = {
         type: args.type,
         maxScore: args.maxScore,
         date: new Date(`${args.date ?? todayISO()}T00:00:00.000Z`),
-        termId: termId || null,
+        termId,
         status: "DRAFT",
         createdByTeacherId: ctx.teacherId,
       },
@@ -788,11 +795,12 @@ const messageClass: ToolDef = {
         data: { type: "SUBJECT_GROUP", title: `${sectionLabel} · ${assignment.subject.name}`, subjectAssignmentId: assignment.id, sectionId: assignment.sectionId, createdById: ctx.userId },
       });
       const roster = await rosterOf(assignment.sectionId, yearId);
+      const conv = conversation;
       const participants = [
-        { conversationId: conversation.id, userId: ctx.userId },
-        ...roster.filter((r) => r.student.userId).map((r) => ({ conversationId: conversation.id, userId: r.student.userId as string, studentId: r.student.id })),
+        { conversationId: conv.id, userId: ctx.userId },
+        ...roster.filter((r) => r.student.userId).map((r) => ({ conversationId: conv.id, userId: r.student.userId as string, studentId: r.student.id })),
       ];
-      await db.conversationParticipant.createMany({ data: participants, skipDuplicates: true });
+      await db.conversationParticipant.createMany({ data: participants });
     } else {
       await db.conversationParticipant.upsert({ where: { conversationId_userId: { conversationId: conversation.id, userId: ctx.userId } }, create: { conversationId: conversation.id, userId: ctx.userId }, update: {} });
     }

@@ -498,6 +498,88 @@
   font-size: 9px;
 }
 
+/* ------------------------ conduct ledger row + counts chips ---------- */
+/* The Conduct row is a first-class ledger entry: a main row (clay tile ·
+   name · score pill · bar · band line) plus a slim counts sub-row directly
+   beneath it — ONE unbreakable <li>, so the pair can never split across
+   printed pages. Hue hooks ride the <li> via rowVars (muted sage clay,
+   distinct from every subject hue). */
+.rc-ledger > li.rc-conduct {
+  display: block; /* two stacked rows instead of the flex subject anatomy */
+}
+.rc-conduct-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rc-conduct-band {
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--c-deep, var(--rc-ink-2));
+}
+
+/* slim counts sub-row — clay capsules: amber (late) · rose (absent) ·
+   plum (problems). Prints with the transcript; the click affordance is
+   screen-only (cursor/active/hover below). */
+.rc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+  padding-left: 48px; /* aligns with the name/bar column (38px tile + 10px gap) */
+}
+.rc-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--c-deep, #635B78);
+  background: color-mix(in srgb, var(--c-tint, #E9B949) 62%, #FDFAF2);
+  border: 1px solid color-mix(in srgb, var(--c-deep, #9E7218) 35%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 240, 0.7),
+    inset 0 -1.5px 2px rgba(48, 32, 14, 0.06),
+    0 1px 3px rgba(48, 32, 14, 0.12);
+}
+.rc-chip-label { letter-spacing: 0.01em; }
+.rc-chip-num {
+  font-family: var(--font-data), ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+/* invisible ring grows the 34px capsule to a ≥44px tap target */
+.rc-chip::after {
+  content: "";
+  position: absolute;
+  inset: -5px -4px;
+  border-radius: 999px;
+}
+/* the quiet line when the semester is spotless */
+.rc-chips-quiet {
+  margin-top: 8px;
+  padding-left: 48px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #8B8267;
+}
+@media screen {
+  .rc-chip { cursor: pointer; transition: transform 0.12s ease, filter 0.12s ease; }
+  .rc-chip:hover { filter: brightness(1.03); }
+  .rc-chip:active { transform: translateY(1px); }
+  .rc-chip:focus-visible {
+    outline: 1.5px solid rgba(158, 114, 24, 0.8);
+    outline-offset: 2px;
+  }
+}
+
 /* --------------------------------------------- bottom dual cards ------- */
 .rc-ach-ico {
   display: inline-flex;
@@ -740,6 +822,237 @@
   color: #8B8267;
 }
 
+/* ================= CONDUCT POP-UPS · STATIONERY SHEET ================
+   One reusable bottom-sheet (mobile) / centered dialog (≥sm) for the
+   Late · Absent · Problems chips. Portaled to <body> so it floats above
+   the app's fixed docks (the .rc-screen canvas is an isolated stacking
+   context) — which is also why the champagne-ivory tokens are redeclared
+   here: the .rc-root scope does not reach a body portal. Theme-locked
+   light; this surface never follows dark mode. */
+.rc-sheet {
+  --rc-ink: #1E1938;
+  --rc-ink-2: #635B78;
+  --rc-gold: #C8962E;
+  --rc-gold-ink: #9E7218;
+  --rc-hairline: rgba(198, 152, 62, 0.28);
+  --rc-grain-card: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)' opacity='0.22'/%3E%3C/svg%3E");
+  --rc-card-shadow:
+    inset 0 1.5px 0 rgba(255, 252, 244, 0.9),
+    inset 0 0 0 3px #F8F1DE,
+    inset 0 0 0 5px rgba(102, 76, 158, 0.72),
+    inset 0 -2px 4px rgba(92, 68, 126, 0.10),
+    0 10px 22px -10px rgba(48, 32, 14, 0.28),
+    0 3px 6px rgba(168, 120, 32, 0.18);
+
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  color: var(--rc-ink);
+  color-scheme: light;
+
+  /* the sheet stays mounted; hidden via visibility so both the open and
+     close transitions play (visibility lingers 0.32s through the exit
+     slide, flips instantly when opening) */
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear 0.32s;
+}
+.rc-sheet-on {
+  visibility: visible;
+  pointer-events: auto;
+  transition: visibility 0s;
+}
+
+/* warm parchment dim — ink at low alpha + a whisper of blur */
+.rc-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(30, 25, 56, 0.34);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+.rc-sheet-on .rc-sheet-backdrop { opacity: 1; }
+
+/* the dialog card — double-line embossed stationery, rounded top on mobile */
+.rc-sheet-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 70vh;
+  border-radius: 20px 20px 0 0;
+  border: 1px solid rgba(198, 152, 62, 0.72);
+  border-bottom: none;
+  background-image:
+    var(--rc-grain-card),
+    linear-gradient(180deg, #FBF6E9 0%, #F4ECDA 100%);
+  background-size: 300px 300px, auto;
+  background-blend-mode: multiply, normal;
+  box-shadow:
+    var(--rc-card-shadow),
+    0 -14px 36px -12px rgba(48, 32, 14, 0.38);
+  transform: translateY(103%);
+  transition: transform 0.28s cubic-bezier(0.32, 0.72, 0.22, 1);
+}
+.rc-sheet-on .rc-sheet-card { transform: translateY(0); }
+
+/* grabber bar (mobile only) */
+.rc-sheet-grab {
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: 10px auto 2px;
+  border-radius: 999px;
+  background: rgba(99, 91, 120, 0.35);
+  flex-shrink: 0;
+}
+
+.rc-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 52px 10px 20px;
+  border-bottom: 1px solid var(--rc-hairline);
+  flex-shrink: 0;
+}
+.rc-sheet-title {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--rc-ink);
+}
+.rc-sheet-count {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--rc-gold-ink);
+  border: 1px solid rgba(198, 152, 62, 0.5);
+  background: linear-gradient(180deg, rgba(232, 196, 104, 0.3), rgba(200, 150, 46, 0.16));
+  flex-shrink: 0;
+}
+
+/* explicit 44px close target */
+.rc-sheet-close {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--rc-ink-2);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.rc-sheet-close:hover {
+  background: rgba(232, 196, 104, 0.28);
+  color: var(--rc-ink);
+}
+.rc-sheet-close:focus-visible {
+  outline: 1.5px solid rgba(158, 114, 24, 0.8);
+  outline-offset: 1px;
+}
+
+/* internal scroll for long lists */
+.rc-sheet-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 20px 20px;
+}
+
+/* date rows — "Mon · 14 Dec 2026", newest first */
+.rc-date-list { list-style: none; }
+.rc-date-list > li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 9px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rc-ink);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.rc-date-list > li + li { border-top: 1px solid rgba(198, 152, 62, 0.18); }
+.rc-date-dow {
+  min-width: 30px;
+  font-size: 11px;
+  color: var(--rc-ink-2);
+}
+/* subtle month separators once the list runs long (>8 dates) */
+.rc-date-list > li.rc-date-group {
+  display: block;
+  padding: 12px 0 4px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--rc-gold-ink);
+}
+.rc-date-list > li + li.rc-date-group,
+.rc-date-list > li.rc-date-group + li { border-top: none; }
+
+/* conduct notes — date line, severity pill, written reason */
+.rc-note-list { list-style: none; }
+.rc-note-list > li { padding: 11px 0; }
+.rc-note-list > li + li { border-top: 1px solid rgba(198, 152, 62, 0.18); }
+.rc-note-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rc-note-date {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--rc-ink-2);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.rc-note-reason {
+  margin-top: 5px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--rc-ink);
+}
+
+/* desktop (≥sm): the same card, centered as a dialog */
+@media (min-width: 640px) {
+  .rc-sheet { align-items: center; padding: 20px; }
+  .rc-sheet-card {
+    max-width: 28rem; /* max-w-md */
+    border-radius: 18px;
+    border-bottom: 1px solid rgba(198, 152, 62, 0.72);
+    transform: translateY(14px) scale(0.98);
+    opacity: 0;
+    transition: transform 0.28s cubic-bezier(0.32, 0.72, 0.22, 1), opacity 0.22s ease;
+  }
+  .rc-sheet-on .rc-sheet-card { transform: translateY(0) scale(1); opacity: 1; }
+  .rc-sheet-grab { display: none; }
+  .rc-sheet-head { padding-top: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-sheet-backdrop,
+  .rc-sheet-card { transition: none; }
+  .rc-sheet { transition: none; }
+}
+
 /* print-only letterhead (visible only in @media print below) */
 .rc-print-only { display: none; }
 
@@ -763,6 +1076,8 @@
   .rc-screen::after {
     display: none !important;
   }
+  /* conduct pop-ups are screen-only chrome — never on paper */
+  .rc-sheet { display: none !important; }
   .rc-print-only { display: block !important; }
   .rc-screen {
     background: #fff !important;
@@ -788,11 +1103,19 @@
     break-inside: avoid;
     page-break-inside: avoid;
   }
+  /* the Conduct row + its counts sub-row are ONE unbreakable <li> — they
+     can never be separated onto different pages */
+  .rc-ledger > li.rc-conduct {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
   .rc-num { text-shadow: none; }
   .rc-sub-ico,
   .rc-bar,
   .rc-bar > i,
   .rc-score-pill,
+  .rc-chip,
+  .rc-conduct-band,
   .rc-pill,
   .rc-stat-ico,
   .rc-ach-ico,
