@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { requireUser, isStaff, ApiError } from "@/lib/api";
 import { ok, route } from "@/lib/api";
 import { pct, studentAttendanceSummary, studentRank } from "@/lib/compute";
+import { getGradingRules, bandFor } from "@/lib/grading";
 
 /** Shape of the frozen year-end snapshot written by promotion. */
 type YearSnapshot = {
@@ -15,13 +16,12 @@ type YearSnapshot = {
   [k: string]: unknown;
 };
 
-function gradeBand(p: number): { label: string } {
-  if (p >= 90) return { label: "A — Excellent" };
-  if (p >= 80) return { label: "B — Very good" };
-  if (p >= 70) return { label: "C — Good" };
-  if (p >= 60) return { label: "D — Satisfactory" };
-  if (p >= 50) return { label: "E — Pass" };
-  return { label: "F — Needs support" };
+/** Director-composed remark for this student+term, when present, replaces the derived one. */
+async function storedRemark(studentId: string, termId: string | null): Promise<string | null> {
+  if (!termId) return null;
+  const row = await db.studentRemark.findUnique({ where: { studentId_termId: { studentId, termId } } });
+  const text = row?.text?.trim();
+  return text ? text : null;
 }
 
 /** Contextual class-teacher remark, derived from the numbers. */
@@ -55,6 +55,7 @@ function remarkFor(average: number | null, attendanceRate: number | null, rank: 
  */
 export const GET = route(async (req: Request) => {
   const user = await requireUser();
+  const rules = await getGradingRules();
   const url = new URL(req.url);
   const requestedId = url.searchParams.get("studentId");
   const requestedTermId = url.searchParams.get("termId");
@@ -134,7 +135,7 @@ export const GET = route(async (req: Request) => {
           teacher: null,
           assessments: [] as { name: string; score: number; max: number; date: string }[],
           average: s.average,
-          band: s.average !== null && s.average !== undefined ? gradeBand(s.average).label : null,
+          band: s.average !== null && s.average !== undefined ? bandFor(s.average, rules) : null,
         };
       })
       .sort((a, b) => a.subject.name.localeCompare(b.subject.name));
@@ -171,7 +172,7 @@ export const GET = route(async (req: Request) => {
       activeTermId: null,
       subjects,
       average,
-      band: average !== null ? gradeBand(average).label : null,
+      band: average !== null ? bandFor(average, rules) : null,
       rank,
       attendance: { present: 0, absent: 0, late: 0, excused: 0, total: 0, rate: attendanceRate ?? 0 },
       achievements: achievements.map((a) => ({ title: a.title, tier: a.tier, date: a.date })),
@@ -223,7 +224,7 @@ export const GET = route(async (req: Request) => {
         teacher: a.teacher ? { fullName: a.teacher.fullName } : null,
         assessments: items,
         average,
-        band: average !== null ? gradeBand(average).label : null,
+        band: average !== null ? bandFor(average, rules) : null,
       };
     })
     .sort((a, b) => a.subject.name.localeCompare(b.subject.name));
@@ -265,11 +266,11 @@ export const GET = route(async (req: Request) => {
     activeTermId: term?.id ?? null,
     subjects,
     average,
-    band: average !== null ? gradeBand(average).label : null,
+    band: average !== null ? bandFor(average, rules) : null,
     rank,
     attendance,
     achievements: achievements.map((a) => ({ title: a.title, tier: a.tier, date: a.date })),
-    remark: remarkFor(average, attendance?.rate ?? null, rank),
+    remark: (await storedRemark(studentId, term?.id ?? null)) ?? remarkFor(average, attendance?.rate ?? null, rank),
     archived: { isArchived: false, archivedOn: null, teachers: [] },
     years,
     generatedAt: new Date().toISOString(),

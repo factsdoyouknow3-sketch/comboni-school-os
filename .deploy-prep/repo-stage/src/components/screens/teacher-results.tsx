@@ -6,7 +6,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle, ArrowLeft, ChartColumn, Check, ChevronRight, ClipboardPaste,
   Loader2, Lock, Megaphone, PenSquare, Plus, SlidersHorizontal, Stamp,
-  Trash2, Upload, UserX, Users, X,
+  Trash2, Upload, Users, X,
 } from "lucide-react";
 import { api, useNav } from "@/lib/store";
 import {
@@ -776,7 +776,6 @@ function EntryView({ id, readOnly = false, quick = false }: { id: string; readOn
   const [maxInput, setMaxInput] = useState("");
   const [metaSeeded, setMetaSeeded] = useState(false);
   const [scores, setScores] = useState<Record<string, string>>({});
-  const [absent, setAbsent] = useState<Record<string, boolean>>({});
   const [pasteOpen, setPasteOpen] = useState(false);
   const [pasteText, setPasteText] = useState("");
   const [pasteError, setPasteError] = useState<string | null>(null);
@@ -811,17 +810,15 @@ function EntryView({ id, readOnly = false, quick = false }: { id: string; readOn
     return data.students.map((s) => ({
       ...s,
       st: scoreState(
-        absent[s.studentId]
-          ? undefined
-          : s.studentId in scores
-            ? scores[s.studentId]
-            : s.score != null
-              ? String(s.score)
-              : undefined,
+        s.studentId in scores
+          ? scores[s.studentId]
+          : s.score != null
+            ? String(s.score)
+            : undefined,
         newMax,
       ),
     }));
-  }, [data, scores, absent, newMax]);
+  }, [data, scores, newMax]);
 
   const entered = rows.filter((r) => !r.st.empty && !r.st.invalid).length;
   const invalidCount = rows.filter((r) => r.st.invalid).length;
@@ -862,7 +859,7 @@ function EntryView({ id, readOnly = false, quick = false }: { id: string; readOn
       if (locked || isPublished || !maxValid || newMax !== serverMax) return;
       if (invalidCount > 0 || entered === 0 || pendingRef.current) return;
       saveDraft.mutate({
-        scores: rows.map((r) => ({ studentId: r.studentId, score: absent[r.studentId] ? null : r.st.value })),
+        scores: rows.map((r) => ({ studentId: r.studentId, score: r.st.value })),
       });
     }, 1400);
   }
@@ -875,7 +872,7 @@ function EntryView({ id, readOnly = false, quick = false }: { id: string; readOn
         body: JSON.stringify({
           name: (titleTrim || a?.name || "").slice(0, 80),
           maxScore: newMax,
-          scores: rows.map((r) => ({ studentId: r.studentId, score: absent[r.studentId] ? null : r.st.value })),
+          scores: rows.map((r) => ({ studentId: r.studentId, score: r.st.value })),
           confirmRescale,
         }),
       }),
@@ -963,7 +960,6 @@ function EntryView({ id, readOnly = false, quick = false }: { id: string; readOn
       }
       if (matched === 0) errors.push("No rows matched — check the roll numbers.");
       setScores(next);
-      setAbsent({});
       setPasteError(errors.length ? errors.slice(0, 3).join(" · ") + (errors.length > 3 ? ` +${errors.length - 3} more` : "") : null);
       if (matched > 0) {
         toast({ title: `Filled ${matched} scores`, description: errors.length ? `${errors.length} row${errors.length > 1 ? "s" : ""} skipped — see the note.` : "Matched by roll number." });
@@ -1037,7 +1033,6 @@ function EntryView({ id, readOnly = false, quick = false }: { id: string; readOn
   const tag = mkTag(a.status, a.version);
   const canSubmit =
     !locked && !submitMutation.isPending && maxValid && titleTrim !== "" && invalidCount === 0 && entered > 0;
-  const absentTotal = rows.filter((r) => absent[r.studentId]).length;
 
   function openSubmit() {
     if (!maxValid) return toast({ title: "Fix the maximum", description: "Out of must be between 1 and 500.", variant: "destructive" });
@@ -1050,9 +1045,9 @@ function EntryView({ id, readOnly = false, quick = false }: { id: string; readOn
 
   return (
     <div className="op-acc-violet relative mx-auto w-full max-w-xl space-y-4 px-4 pb-10 pt-5">
-      {/* ============ liquid-glass header — live-editable meta ============ */}
+      {/* ============ premium aurora header — live-editable meta ============ */}
       <header
-        className="mk-glass op-rise p-4"
+        className="mk-test-hero op-rise p-4"
         style={{ "--mk-focus": a.subject.color } as React.CSSProperties}
       >
         <div className="relative flex items-center justify-between gap-2">
@@ -1175,7 +1170,6 @@ function EntryView({ id, readOnly = false, quick = false }: { id: string; readOn
         <ul className="relative z-[1] max-h-[62vh] overflow-y-auto scroll-slim">
           {rows.map((r, i) => {
             const gp = !r.st.empty && !r.st.invalid && r.st.value != null ? gradePreview(r.st.value, newMax) : null;
-            const isAbsent = !!absent[r.studentId];
             return (
               <li
                 key={r.studentId}
@@ -1186,78 +1180,44 @@ function EntryView({ id, readOnly = false, quick = false }: { id: string; readOn
                   <span
                     className="op-num grid h-9 w-9 shrink-0 place-items-center rounded-full text-[11px] font-bold"
                     style={{
-                      background: isAbsent ? "color-mix(in srgb, var(--danger) 10%, transparent)" : "color-mix(in srgb, var(--acc) 10%, transparent)",
-                      color: isAbsent ? "var(--danger)" : "var(--acc-deep)",
+                      background: "color-mix(in srgb, var(--acc) 10%, transparent)",
+                      color: "var(--acc-deep)",
                     }}
                     aria-label={`Roll number ${r.rollNumber}`}
                   >
                     {String(r.rollNumber).padStart(2, "0")}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className={cn("truncate text-[14px] font-bold", isAbsent && "opacity-60")}>{titleCaseName(r.fullName)}</p>
+                    <p className="text-[14px] font-bold leading-snug break-words">{titleCaseName(r.fullName)}</p>
                     <p className="op-num mt-0.5 truncate text-[10px] text-muted-foreground">
-                      {isAbsent
-                        ? "Absent · ungraded"
-                        : r.st.invalid && r.st.reason
-                          ? r.st.reason
-                          : !r.st.empty && r.originalScore != null && r.st.value !== r.originalScore
-                            ? `was ${r.originalScore}`
-                            : gp
-                              ? `${gp.pct}%`
-                              : "\u00A0"}
+                      {r.st.invalid && r.st.reason
+                        ? r.st.reason
+                        : !r.st.empty && r.originalScore != null && r.st.value !== r.originalScore
+                          ? `was ${r.originalScore}`
+                          : gp
+                            ? `${gp.pct}%`
+                            : "Ungraded · absent"}
                     </p>
                   </div>
-                  {/* live grade preview */}
-                  {gp && (
-                    <span
-                      className="op-num grid h-9 w-11 shrink-0 place-items-center rounded-xl text-[13px] font-extrabold"
-                      style={{ background: `color-mix(in srgb, ${gp.tone} 12%, transparent)`, color: gp.tone }}
-                      aria-label={`${gp.pct} percent, grade ${gp.letter}`}
-                    >
-                      {gp.letter}
-                    </span>
-                  )}
-                  {/* absent toggle */}
-                  {!locked && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAbsent((prev) => ({ ...prev, [r.studentId]: !isAbsent }));
-                        if (!isAbsent) setScores((prev) => {
-                          const next = { ...prev };
-                          delete next[r.studentId];
-                          return next;
-                        });
-                      }}
-                      aria-label={isAbsent ? `Mark ${titleCaseName(r.fullName)} as present` : `Mark ${titleCaseName(r.fullName)} absent (clears the score)`}
-                      aria-pressed={isAbsent}
-                      className="op-chip-ghost op-chip grid shrink-0 place-items-center"
-                      style={{ width: 34, height: 34, padding: 0, ...(isAbsent ? { color: "var(--danger)", borderColor: "color-mix(in srgb, var(--danger) 45%, transparent)" } : {}) }}
-                      title={isAbsent ? "Present" : "Absent"}
-                    >
-                      <UserX className="h-4 w-4" strokeWidth={2.25} />
-                    </button>
-                  )}
                   {locked ? (
                     <span
-                      className="op-num flex h-12 w-[88px] shrink-0 items-center justify-center rounded-2xl text-[20px] font-bold"
+                      className="op-num flex h-12 w-[84px] shrink-0 items-center justify-center rounded-2xl text-[20px] font-bold"
                       style={{
                         background: gp ? `color-mix(in srgb, ${gp.tone} 13%, transparent)` : "color-mix(in srgb, var(--foreground) 4%, transparent)",
                         color: gp?.tone ?? "var(--muted-foreground)",
                       }}
                       aria-label={`Score for ${titleCaseName(r.fullName)}, out of ${a.maxScore}`}
                     >
-                      {isAbsent ? "—" : r.score != null ? r.score : "—"}
+                      {r.score != null ? r.score : "—"}
                     </span>
                   ) : (
                     <input
                       ref={(el) => {
                         inputRefs.current[r.studentId] = el;
                       }}
-                      value={isAbsent ? "" : r.studentId in scores ? scores[r.studentId] : r.score != null ? String(r.score) : ""}
+                      value={r.studentId in scores ? scores[r.studentId] : r.score != null ? String(r.score) : ""}
                       onChange={(e) => {
                         setScores((prev) => ({ ...prev, [r.studentId]: e.target.value }));
-                        if (absent[r.studentId]) setAbsent((prev) => ({ ...prev, [r.studentId]: false }));
                         scheduleAutosave();
                       }}
                       onFocus={(e) => e.currentTarget.select()}
@@ -1275,7 +1235,7 @@ function EntryView({ id, readOnly = false, quick = false }: { id: string; readOn
                       placeholder="—"
                       aria-label={`Score for ${titleCaseName(r.fullName)}, out of ${newMax}`}
                       aria-invalid={r.st.invalid}
-                      className="mk-score op-num h-12 w-[88px] shrink-0 text-center text-[22px] font-bold"
+                      className="mk-score op-num h-12 w-[84px] shrink-0 text-center text-[22px] font-bold"
                       style={{
                         "--mk-focus": a.subject.color,
                         ...(r.st.invalid
@@ -1283,7 +1243,6 @@ function EntryView({ id, readOnly = false, quick = false }: { id: string; readOn
                           : gp
                             ? { color: gp.tone }
                             : {}),
-                        ...(isAbsent ? { opacity: 0.5 } : {}),
                       } as React.CSSProperties}
                     />
                   )}
@@ -1490,8 +1449,7 @@ function EntryView({ id, readOnly = false, quick = false }: { id: string; readOn
             </p>
             <p className="op-num mt-1 text-[11px] text-muted-foreground">
               {entered} graded
-              {missing > 0 ? ` · ${missing} ungraded` : " · full roster"}
-              {absentTotal > 0 ? ` · ${absentTotal} absent` : ""}
+              {missing > 0 ? ` · ${missing} ungraded · absent` : " · full roster"}
               {isPublished ? ` · resubmit as v${a.version + 1}` : ""}
             </p>
           </div>

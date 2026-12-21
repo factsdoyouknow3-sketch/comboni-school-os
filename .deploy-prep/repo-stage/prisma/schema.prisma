@@ -157,6 +157,7 @@ model Student {
   attendance    Attendance[]
   dailyAttendance DailyAttendance[] @relation("DailyAttendanceStudent")
   achievements  Achievement[]
+  remarks      StudentRemark[]  // director-composed report card remarks (override the derived one)
   requests      Request[]       @relation("RequestCreator")
   documents     Document[]
   outreachLogs  OutreachLog[]
@@ -514,6 +515,30 @@ model Achievement {
   tier        String // GOLD | SILVER | BRONZE
   date        DateTime
   academicYearId String?
+}
+
+// Director-composed school-wide configuration (grading bands, pass marks,
+// attendance late credit, rank tie-breaker). Single JSON row per key —
+// read through lib/grading with a TTL cache.
+model SchoolSetting {
+  key       String   @id
+  valueJson String
+  updatedAt DateTime @updatedAt
+}
+
+// The Director's hand-written Teacher's Remark for one student in one
+// semester. When present it overrides the derived remarkFor() text on
+// the Student Mode report card and its print output.
+model StudentRemark {
+  id        String   @id @default(cuid())
+  studentId String
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  termId    String
+  text      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([studentId, termId])
 }
 
 model Request {

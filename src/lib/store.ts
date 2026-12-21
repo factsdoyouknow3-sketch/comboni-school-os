@@ -9,8 +9,9 @@ export type Module =
   | "admin-sections" | "admin-results" | "admin-audit" | "admin-announcements" | "admin-news" | "admin-events"
   | "admin-gallery" | "admin-promotion" | "admin-intake" | "admin-analytics" | "admin-timetable" | "admin-attendance"
   | "teacher-results" | "teacher-attendance" | "teacher-family" | "guardian-child" | "timetables"
-  | "teacher-section-results" | "contact" | "news-compose" | "admin-term-progress" | "admin-command" | "teacher-cockpit" | "top50"
-  | "teacher-ai" | "teacher-finish";
+  | "teacher-section-results" | "contact" | "news-compose" | "admin-term-progress" | "teacher-cockpit" | "top50"
+  | "teacher-ai" | "teacher-finish"
+  | "director-people" | "director-curriculum" | "director-codes" | "director-timetable" | "director-grading" | "director-commendations" | "director-publish";
 
 export type NavParams = Record<string, string | number | undefined>;
 

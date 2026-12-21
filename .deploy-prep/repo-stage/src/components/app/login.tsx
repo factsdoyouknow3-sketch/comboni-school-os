@@ -125,6 +125,18 @@ function LoginScreenInner({ onAuthenticated }: { onAuthenticated?: (user: Sessio
   const teacher = accounts.find((a) => a.role === "Teacher") ?? FALLBACK_ACCOUNTS[1];
   const director = accounts.find((a) => a.role === "Director") ?? FALLBACK_ACCOUNTS[2];
 
+  /* Switching the tier inside the sign-in sheet also swaps the demo
+     pre-fill to that tier's account — Student → Dagim, Teacher → Mr. Yonas —
+     so the fields always match the selected role. */
+  function switchRole(role: "STUDENT" | "TEACHER") {
+    if (schoolRole === role) return;
+    setSchoolRole(role);
+    const account = role === "STUDENT" ? student : teacher;
+    setSchoolName(account.name);
+    setSchoolCode(role === "STUDENT" ? "STUDENT2026" : "TEACHER2026");
+    setError(null);
+  }
+
   async function login(quickEmail?: string, quickPassword?: string) {
     if (quickEmail) setQuickLoading(true); else setLoading(true);
     setError(null);
@@ -295,8 +307,8 @@ function LoginScreenInner({ onAuthenticated }: { onAuthenticated?: (user: Sessio
               <p className="ce-sheet-sub">Use the name + code issued by the school.</p>
             </div>
             <div className="ce-sheet-tabs" role="group" aria-label="Sign-in role">
-              <button type="button" onClick={() => setSchoolRole("STUDENT")} aria-pressed={schoolRole === "STUDENT"} className={schoolRole === "STUDENT" ? "ce-tab ce-tab--on ce-tab--student" : "ce-tab"}>Student</button>
-              <button type="button" onClick={() => setSchoolRole("TEACHER")} aria-pressed={schoolRole === "TEACHER"} className={schoolRole === "TEACHER" ? "ce-tab ce-tab--on ce-tab--teacher" : "ce-tab"}>Teacher</button>
+              <button type="button" onClick={() => switchRole("STUDENT")} aria-pressed={schoolRole === "STUDENT"} className={schoolRole === "STUDENT" ? "ce-tab ce-tab--on ce-tab--student" : "ce-tab"}>Student</button>
+              <button type="button" onClick={() => switchRole("TEACHER")} aria-pressed={schoolRole === "TEACHER"} className={schoolRole === "TEACHER" ? "ce-tab ce-tab--on ce-tab--teacher" : "ce-tab"}>Teacher</button>
             </div>
             <form onSubmit={loginByCode} className="ce-sheet-form">
               <input required aria-label="Full name" value={schoolName} onChange={(e) => setSchoolName(e.target.value)} onFocus={(e) => e.currentTarget.select()} className="ce-input" placeholder={schoolRole === "STUDENT" ? "Full student name" : "Teacher name"} autoComplete="name" />

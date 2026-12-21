@@ -1,7 +1,7 @@
 import ZAI from "z-ai-web-dev-sdk";
 import { db } from "@/lib/db";
 import { currentYearId, currentTermId } from "@/lib/compute";
-import { extractJson } from "./agent";
+import { extractJson } from "./agent-utils";
 import { TEACHER_TOOL_MAP, teacherToolCatalogPrompt, type AgentStep, type TeacherToolCtx } from "./teacher-tools";
 
 /* ============================================================

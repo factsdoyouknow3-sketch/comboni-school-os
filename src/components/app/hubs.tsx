@@ -1,18 +1,20 @@
 "use client";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   motion, AnimatePresence, useReducedMotion,
 } from "framer-motion";
 import {
-  CalendarClock, BookOpen, Newspaper, PenSquare, ClipboardCheck, BookUser, FileQuestion,
+  CalendarClock, BookOpen, Newspaper, PenSquare, ClipboardCheck, FileQuestion,
   UserPlus, Landmark, Activity, Flag, ScrollText, CalendarCheck, ChartSpline, Grid3x3,
-  Settings, LogOut, Bell, ChevronRight, X,
+  Settings, LogOut, Bell, CheckCheck, ChevronRight, X, Timer, Users, CalendarDays, Clock,
 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNav, api, type Module, type NavParams } from "@/lib/store";
 import { CrestMark, InitialsAvatar } from "@/components/school/atoms";
 import { ChatScreen } from "@/components/screens/chat";
-import { NotificationsScreen } from "@/components/screens/notifications";
+import { NotificationsSheetBody, type NotifsData } from "@/components/screens/notifications";
+import { useToast } from "@/hooks/use-toast";
 import type { SessionUser } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
@@ -190,13 +192,82 @@ export function SchoolHub() {
 }
 
 /* ============================================================
-   CLASS HUB — My Classes: the teacher bento. Mesh-sky hero
-   (Attendance), a bold gradient marks bar, then four organic
-   squares — each internally different.
+   CLASS HUB — My Classes: the teaching deck, rebuilt as smoked
+   glass over a charcoal canvas with 3D clay tiles. All routing,
+   gating and strings identical to the old bento.
    ============================================================ */
+
+/* clay tones — light → base → dark stops for the 135° gradient */
+const CLAY = {
+  emerald: { light: "#7ef0c8", base: "#0d9d6b", dark: "#064e3b" },
+  gold: { light: "#f7dfa0", base: "#d4a017", dark: "#7c5309" },
+  purple: { light: "#c4b5fd", base: "#7c3aed", dark: "#3f1d92" },
+  pearl: { light: "#ffffff", base: "#eceaf4", dark: "#b3a7cf" },
+} as const;
+
+/** 3D clay icon tile — shiny top-left highlight, deeper shaded
+    bottom-right inner bevel, soft shadow underneath, crisp icon. */
+function ClayTile({ tone, size = 56, radius = 18, children, className }: {
+  tone: keyof typeof CLAY; size?: number; radius?: number; children: React.ReactNode; className?: string;
+}) {
+  const c = CLAY[tone];
+  return (
+    <span className={cn("relative grid shrink-0 place-items-center", className)} style={{
+      width: size, height: size, borderRadius: radius,
+      background: `linear-gradient(135deg, ${c.light} 0%, ${c.base} 52%, ${c.dark} 100%)`,
+      boxShadow: [
+        "inset 0 1.5px 1px rgba(255,255,255,0.5)",
+        "inset 3px 4px 8px rgba(255,255,255,0.16)",
+        "inset -4px -5px 10px rgba(0,0,0,0.42)",
+        "0 9px 18px -6px rgba(0,0,0,0.55)",
+      ].join(", "),
+      color: tone === "pearl" ? "#6d28d9" : "#fff",
+    }}>
+      <span aria-hidden className="pointer-events-none absolute inset-0" style={{ borderRadius: radius, background: "radial-gradient(130% 100% at 24% 14%, rgba(255,255,255,0.32), rgba(255,255,255,0) 48%)" }} />
+      {children}
+    </span>
+  );
+}
+
+/** smoked-glass card — translucent charcoal, blur, crisp 1px top-left
+    edge highlight fading into dark bottom edges, soft drop shadow. */
+function SmokeCard({ className, children, glow }: {
+  className?: string; children: React.ReactNode; glow?: React.CSSProperties;
+}) {
+  return (
+    <div className={cn("relative overflow-hidden rounded-[28px]", className)} style={{
+      border: "1px solid transparent",
+      background: [
+        "linear-gradient(rgba(20,22,28,0.78), rgba(20,22,28,0.78)) padding-box",
+        "linear-gradient(135deg, rgba(255,255,255,0.35), rgba(255,255,255,0.07) 45%, rgba(6,7,12,0.62)) border-box",
+      ].join(", "),
+      backdropFilter: "blur(16px)",
+      WebkitBackdropFilter: "blur(16px)",
+      boxShadow: "0 18px 40px -18px rgba(0,0,0,0.68), 0 3px 10px rgba(0,0,0,0.35)",
+    }}>
+      {glow && <span aria-hidden className="pointer-events-none absolute inset-0" style={glow} />}
+      {children}
+    </div>
+  );
+}
+
+/** glossy glass pill — translucent accent chip with a top sheen. */
+function GlassPill({ tone, children }: { tone: "emerald" | "purple"; children: React.ReactNode }) {
+  const t = tone === "emerald"
+    ? { bg: "rgba(16,185,129,0.20)", border: "rgba(110,231,183,0.42)", ink: "#a7f3d0" }
+    : { bg: "rgba(124,58,237,0.24)", border: "rgba(167,139,250,0.45)", ink: "#ddd6fe" };
+  return (
+    <span className="relative inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold" style={{
+      background: t.bg, border: `1px solid ${t.border}`, color: t.ink,
+      boxShadow: "inset 0 1px 0 rgba(255,255,255,0.22), 0 4px 10px -4px rgba(0,0,0,0.5)",
+    }}>
+      {children}
+    </span>
+  );
+}
+
 export function ClassHub() {
   const nav = useNav();
-  const weekBars = [14, 24, 34, 22, 13];
   /* shared bootstrap cache — homeroom gate for the Section Results room */
   const { data: boot } = useQuery<{ user: SessionUser }>({
     queryKey: ["bootstrap"],
@@ -205,18 +276,35 @@ export function ClassHub() {
   const homeroom = boot?.user.teacher?.homeroomSectionId ?? null;
 
   return (
-    <div className="relative op-acc-gold px-4 pt-7 pb-8 max-w-xl mx-auto">
-      <header className="px-2 pb-6 op-rise">
-        <p className="op-rail-sub">Teaching deck</p>
-        <h1 className="font-bricolage text-[clamp(1.9rem,7.4vw,2.5rem)] font-extrabold leading-[1.02] mt-1">
+    <div
+      className="relative mx-auto w-full max-w-xl px-4 pt-7 pb-10 min-h-[calc(100dvh-176px)] lg:min-h-[calc(100dvh-110px)]"
+      style={{ background: "#090a0f" }}
+    >
+      {/* twin light ribbons — muted purple + champagne gold, behind the deck title */}
+      <span aria-hidden className="pointer-events-none absolute left-[-90px] top-2 h-[86px] w-[340px]" style={{ background: "linear-gradient(90deg, transparent, rgba(150,112,225,0.22) 35%, rgba(150,112,225,0.05) 70%, transparent)", borderRadius: 999, filter: "blur(26px)", transform: "rotate(-7deg)" }} />
+      <span aria-hidden className="pointer-events-none absolute right-[-70px] top-[74px] h-[64px] w-[300px]" style={{ background: "linear-gradient(90deg, transparent, rgba(214,178,106,0.2) 40%, transparent 85%)", borderRadius: 999, filter: "blur(22px)", transform: "rotate(5deg)" }} />
+
+      {/* ---- deck title block ---- */}
+      <header className="relative z-10 px-2 pb-6 op-rise">
+        <p className="text-[10.5px] font-semibold uppercase tracking-[0.34em] text-white/40">Teaching deck</p>
+        <h1
+          className="mt-1.5 font-bricolage text-[clamp(1.9rem,7.4vw,2.5rem)] font-extrabold leading-[1.02]"
+          style={{
+            background: "linear-gradient(92deg, #ffffff 30%, #f5e6bb 58%, #e9bd52 80%, #d99a26 96%)",
+            WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", WebkitTextFillColor: "transparent",
+          }}
+        >
           My Classes
         </h1>
+        {/* thin tapered gold shimmer line tucked under the title */}
+        <span aria-hidden className="pointer-events-none mt-2.5 block h-[2px] w-[68%] rounded-full" style={{ background: "linear-gradient(90deg, rgba(227,176,75,0.85), rgba(245,212,137,0.32) 45%, transparent 88%)" }} />
       </header>
 
-      <div className="grid grid-cols-2 gap-3.5">
+      <div className="relative z-10 space-y-4">
         {/* HERO — Attendance (the daily register, homeroom teachers only):
-            mesh sky + bevel, gem-lg, one chip. Hidden — never disabled —
-            for teachers without a homeroom. */}
+            tall smoked glass with an emerald glow bottom-left and a faint
+            purple sheen on the right. Hidden — never disabled — for teachers
+            without a homeroom. */}
         {homeroom && (
         <motion.button
           onClick={() => nav.navigate("teacher-attendance")}
@@ -225,43 +313,47 @@ export function ClassHub() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.04, ...SPRING }}
           whileTap={{ scale: 0.98 }}
-          className="op-acc-green op-bevel op-mesh op-sheen op-press-flat relative col-span-2 flex min-h-[204px] flex-col p-5 text-left"
+          className="block w-full text-left"
         >
-          <ClipboardCheck aria-hidden className="pointer-events-none absolute -bottom-9 -right-7 h-44 w-44 opacity-[0.05]" strokeWidth={1.1} />
-          <span className="op-gem-lg"><ClipboardCheck className="h-7 w-7" strokeWidth={1.9} /></span>
-          <div className="mt-auto flex items-end justify-between gap-3 pt-5">
-            <span className="font-bricolage text-[26px] font-extrabold leading-none">Attendance</span>
-            <span className="op-chip shrink-0">Takes 30s</span>
-          </div>
+          <SmokeCard
+            glow={{ background: "radial-gradient(85% 70% at 16% 92%, rgba(16,185,129,0.26), transparent 62%), linear-gradient(270deg, rgba(139,92,246,0.13), transparent 42%)" }}
+            className="flex min-h-[204px] flex-col p-5"
+          >
+            <ClipboardCheck aria-hidden className="pointer-events-none absolute -bottom-9 -right-7 h-44 w-44 opacity-[0.10]" strokeWidth={1.1} color="#ffffff" />
+            <ClayTile tone="emerald"><ClipboardCheck className="h-7 w-7" strokeWidth={1.9} /></ClayTile>
+            <div className="mt-auto flex items-end justify-between gap-3 pt-6">
+              <span className="font-bricolage text-[26px] font-extrabold leading-none text-white">Attendance</span>
+              <GlassPill tone="emerald"><Timer className="h-3.5 w-3.5" strokeWidth={2.2} />Takes 30s</GlassPill>
+            </div>
+          </SmokeCard>
         </motion.button>
         )}
 
-        {/* ADD MARKS — the bold deep-gold bar → quick mode */}
+        {/* ADD MARKS — champagne-gold metallic clay bar → quick mode */}
         <motion.button
           onClick={() => nav.navigate("teacher-results", { quick: 1 })}
           aria-label="Add marks"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1, ...SPRING }}
-          whileTap={{ scale: 0.97 }}
-          className="op-press-flat relative col-span-2 flex min-h-[92px] items-center gap-4 p-4 text-left"
+          whileTap={{ scale: 0.98 }}
+          className="relative block w-full overflow-hidden text-left"
           style={{
-            borderRadius: "1.75rem",
-            background: "#a16207",
-            color: "#fff",
+            borderRadius: 28,
+            background: "linear-gradient(158deg, #f6d98d 0%, #e7b750 26%, #c9931f 58%, #96690e 100%)",
+            boxShadow: "inset 0 1.5px 0 rgba(255,255,255,0.55), inset 0 -4px 8px rgba(107,66,4,0.5), 0 16px 30px -10px rgba(212,160,23,0.48), 0 3px 8px rgba(0,0,0,0.4)",
           }}
         >
-          <span
-            className="grid h-14 w-14 shrink-0 place-items-center rounded-[38%] border"
-            style={{ background: "rgba(255,255,255,0.16)", borderColor: "rgba(255,255,255,0.28)" }}
-          >
-            <PenSquare className="h-7 w-7" strokeWidth={1.9} />
-          </span>
-          <span className="flex-1 font-bricolage text-[19px] font-extrabold leading-tight">Add Marks</span>
-          <ChevronRight className="h-5 w-5 shrink-0 opacity-75" strokeWidth={2.25} />
+          {/* glossy curved shine across the top */}
+          <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[54%]" style={{ background: "radial-gradient(75% 100% at 50% -18%, rgba(255,255,255,0.45), rgba(255,255,255,0.07) 55%, transparent 70%)" }} />
+          <div className="relative flex min-h-[92px] items-center gap-4 p-4">
+            <ClayTile tone="gold"><PenSquare className="h-7 w-7" strokeWidth={1.9} /></ClayTile>
+            <span className="flex-1 font-bricolage text-[19px] font-extrabold leading-tight text-white">Add Marks</span>
+            <ChevronRight className="h-5 w-5 shrink-0 text-white/85" strokeWidth={2.25} />
+          </div>
         </motion.button>
 
-        {/* MY SECTION — homeroom class matrix (omitted entirely for non-homeroom teachers) */}
+        {/* MY SECTION — homeroom matrix (omitted entirely for non-homeroom teachers) */}
         {homeroom && (
           <motion.button
             onClick={() => nav.navigate("teacher-section-results")}
@@ -269,60 +361,78 @@ export function ClassHub() {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.13, ...SPRING }}
-            whileTap={{ scale: 0.97 }}
-            className="op-acc-teal op-card op-card-e2 op-press relative col-span-2 flex min-h-[84px] items-center gap-4 p-4 text-left"
+            whileTap={{ scale: 0.98 }}
+            className="block w-full text-left"
           >
-            <span className="op-gem shrink-0"><Grid3x3 className="h-[21px] w-[21px]" strokeWidth={2} /></span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-bricolage text-[16px] font-bold leading-tight">Section Results</span>
-              <span className="mt-0.5 block text-[10.5px] font-semibold text-muted-foreground">Homeroom · every subject, one matrix</span>
-            </span>
-            <span className="op-chip shrink-0">{homeroom}</span>
+            <SmokeCard
+              glow={{ background: "radial-gradient(70% 90% at 88% 100%, rgba(124,58,237,0.22), transparent 58%)" }}
+              className="flex min-h-[84px] items-center gap-4 p-4"
+            >
+              <ClayTile tone="purple" size={52}><Grid3x3 className="h-6 w-6" strokeWidth={2} /></ClayTile>
+              <span className="min-w-0 flex-1">
+                <span className="block font-bricolage text-[16px] font-bold leading-tight text-white">Section Results</span>
+                <span className="mt-0.5 block text-[10.5px] font-semibold text-white/55">Homeroom · every subject, one matrix</span>
+              </span>
+              <GlassPill tone="purple">{homeroom}</GlassPill>
+            </SmokeCard>
           </motion.button>
         )}
 
-        {/* families — row style */}
-        <motion.button
-          onClick={() => nav.navigate("teacher-family")}
-          aria-label="Families"
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.16, ...SPRING }}
-          whileTap={{ scale: 0.95 }}
-          className="op-acc-teal op-card op-card-e2 op-press relative flex min-h-[128px] items-center gap-3.5 p-4 text-left"
-        >
-          <span className="op-gem shrink-0"><BookUser className="h-6 w-6" strokeWidth={2} /></span>
-          <span className="flex-1 font-bricolage text-[15px] font-bold leading-tight">Families</span>
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-        </motion.button>
+        {/* bottom row — two equal squares */}
+        <div className="grid grid-cols-2 gap-4">
+          {/* families */}
+          <motion.button
+            onClick={() => nav.navigate("teacher-family")}
+            aria-label="Families"
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.16, ...SPRING }}
+            whileTap={{ scale: 0.98 }}
+            className="block text-left"
+          >
+            <SmokeCard
+              glow={{ background: "radial-gradient(90% 80% at 12% 96%, rgba(16,185,129,0.2), transparent 60%)" }}
+              className="flex h-full min-h-[128px] flex-col p-4"
+            >
+              <ClayTile tone="emerald" size={46} radius={14}><Users className="h-[22px] w-[22px]" strokeWidth={2} /></ClayTile>
+              <span className="mt-auto flex items-center justify-between pt-4">
+                <span className="font-bricolage text-[15px] font-bold leading-tight text-white">Families</span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-white/45" strokeWidth={2.2} />
+              </span>
+            </SmokeCard>
+          </motion.button>
 
-        {/* timetables — week-bar visual */}
-        <motion.button
-          onClick={() => nav.navigate("timetables")}
-          aria-label="Timetables"
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.19, ...SPRING }}
-          whileTap={{ scale: 0.95 }}
-          className="op-acc-fuchsia op-card op-card-e2 op-press relative flex min-h-[128px] flex-col p-4 text-left"
-        >
-          <span className="font-bricolage text-[15px] font-bold leading-none">Timetables</span>
-          <span className="mt-auto flex items-end gap-1.5 pt-3" aria-hidden>
-            {weekBars.map((h, i) => (
-              <span
-                key={i}
-                className="flex-1 rounded-full"
-                style={{
-                  height: h,
-                  background:
-                    i === 2
-                      ? "var(--acc)"
-                      : "color-mix(in srgb, var(--acc) 24%, transparent)",
-                }}
-              />
-            ))}
-          </span>
-        </motion.button>
+          {/* timetables — pearl-and-purple calendar with clock badge */}
+          <motion.button
+            onClick={() => nav.navigate("timetables")}
+            aria-label="Timetables"
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.19, ...SPRING }}
+            whileTap={{ scale: 0.98 }}
+            className="block text-left"
+          >
+            <SmokeCard
+              glow={{ background: "radial-gradient(80% 75% at 14% 96%, rgba(214,178,106,0.18), transparent 58%), linear-gradient(270deg, rgba(139,92,246,0.12), transparent 45%)" }}
+              className="flex h-full min-h-[128px] flex-col p-4"
+            >
+              <span className="font-bricolage text-[15px] font-bold leading-none text-white">Timetables</span>
+              <span className="relative mx-auto my-auto block">
+                <ClayTile tone="pearl" size={52}><CalendarDays className="h-6 w-6" strokeWidth={2} /></ClayTile>
+                <span
+                  aria-hidden
+                  className="absolute -bottom-1.5 -right-1.5 grid h-[22px] w-[22px] place-items-center rounded-full"
+                  style={{
+                    background: "linear-gradient(135deg, #a78bfa, #6d28d9)",
+                    boxShadow: "inset 0 1px 0 rgba(255,255,255,0.4), 0 4px 8px -2px rgba(0,0,0,0.6)",
+                  }}
+                >
+                  <Clock className="h-3 w-3 text-white" strokeWidth={2.4} />
+                </span>
+              </span>
+            </SmokeCard>
+          </motion.button>
+        </div>
       </div>
     </div>
   );
@@ -498,12 +608,32 @@ export function ManageHub() {
    ============================================================ */
 export function InboxScreen() {
   const params = useNav((s) => s.params);
+  const { toast } = useToast();
+  const qc = useQueryClient();
 
   const { data: boot } = useQuery<{ unreadNotifications: number }>({
     queryKey: ["bootstrap"],
     queryFn: () => api<{ unreadNotifications: number }>("/api/bootstrap"),
   });
   const unread = boot?.unreadNotifications ?? 0;
+
+  const markAllRead = useMutation<{ success: boolean }, Error>({
+    mutationFn: () => api<{ success: boolean }>("/api/notifications", { method: "POST", body: JSON.stringify({ all: true }) }),
+    onMutate: () => {
+      // read = gone: clear the queue and the badge instantly, persist after
+      qc.setQueryData<NotifsData>(["notifications"], (old) =>
+        old ? { notifications: [], unread: 0 } : old,
+      );
+      qc.setQueryData<{ unreadNotifications: number }>(["bootstrap"], (old) =>
+        old ? { ...old, unreadNotifications: 0 } : old,
+      );
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["notifications"] });
+      qc.invalidateQueries({ queryKey: ["bootstrap"] });
+      toast({ title: "All caught up", description: "Everything is marked read." });
+    },
+  });
 
   /* sheet-open state is derived, never set in an effect: the topbar bell
      arrives as { focus: "notifications" } — every navigate() mints a fresh
@@ -529,6 +659,14 @@ export function InboxScreen() {
     return () => window.removeEventListener("keydown", onKey);
   }, [sheet]);
 
+  /* the sheet portals to <body>: the app shell's animated <main> keeps a
+     transform (screen-enter fill) and therefore its own stacking context —
+     any fixed sheet inside it would paint BELOW the fixed bottom dock
+     (z-40), leaving the last alerts covered by the navigation buttons.
+     Portaled to the body the backdrop (z-60) dims the whole screen —
+     dock included — and the sheet (z-70) floats above everything. */
+  const [portalHost] = useState(() => (typeof document === "undefined" ? null : document.body));
+
   return (
     <div className="relative op-acc-green">
       <div className="px-4 pt-6 pb-2 max-w-xl mx-auto">
@@ -552,49 +690,81 @@ export function InboxScreen() {
 
       <ChatScreen embedded />
 
-      <AnimatePresence>
-        {sheet && (
-          <>
-            <motion.div
-              key="notif-backdrop"
-              className="fixed inset-0 z-[60] bg-black/45"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={closeSheet}
-              aria-hidden
-            />
-            <motion.div
-              key="notif-sheet"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Notifications"
-              className="fixed inset-x-0 bottom-0 z-[70] mx-auto w-full max-w-xl"
-              initial={{ y: "104%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "104%" }}
-              transition={{ type: "spring", stiffness: 380, damping: 40 }}
-            >
-              <div className="op-sheet flex max-h-[70dvh] flex-col">
-                <div className="flex items-center justify-between px-5 pt-3.5 pb-1.5">
-                  <p className="op-rail-sub">Notifications</p>
-                  <button
-                    onClick={closeSheet}
-                    aria-label="Close notifications"
-                    className="grid h-9 w-9 place-items-center rounded-full animate-micro active:scale-90"
-                    style={{ background: "var(--acc-soft)", color: "var(--acc-deep)" }}
-                  >
-                    <X className="h-[18px] w-[18px]" strokeWidth={2.25} />
-                  </button>
+      {portalHost && createPortal(
+        <AnimatePresence>
+          {sheet && (
+            <>
+              <motion.div
+                key="notif-backdrop"
+                className="fixed inset-0 z-[60] bg-black/50"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={closeSheet}
+                aria-hidden
+              />
+              <motion.div
+                key="notif-sheet"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Notifications"
+                className="fixed inset-x-0 bottom-0 z-[70] mx-auto w-full max-w-xl"
+                initial={{ y: "104%" }}
+                animate={{ y: 0 }}
+                exit={{ y: "104%" }}
+                transition={{ type: "spring", stiffness: 380, damping: 40 }}
+              >
+                <div className="op-sheet flex max-h-[72dvh] flex-col overflow-hidden">
+                  {/* grab handle */}
+                  <div
+                    className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full"
+                    style={{ background: "var(--op-edge)" }}
+                    aria-hidden
+                  />
+                  {/* clean header — title + unread line, quiet actions */}
+                  <div className="op-acc-coral flex items-center gap-3 px-5 pt-2 pb-3">
+                    <span className="op-gem-sm shrink-0">
+                      <Bell className="h-[16px] w-[16px]" strokeWidth={2} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[14.5px] font-bold leading-tight">Notifications</p>
+                      <p className="mt-0.5 text-[11px]" style={{ color: "var(--muted-foreground)" }}>
+                        {unread > 0 ? `${unread} unread · tap one to open it` : "All caught up"}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => markAllRead.mutate()}
+                      disabled={unread === 0 || markAllRead.isPending}
+                      aria-label="Mark all read"
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full animate-micro active:scale-90 disabled:cursor-not-allowed disabled:opacity-40"
+                      style={{ background: "var(--acc-soft)", color: "var(--acc-deep)" }}
+                    >
+                      <CheckCheck className="h-4 w-4" strokeWidth={2.1} />
+                    </button>
+                    <button
+                      onClick={closeSheet}
+                      aria-label="Close notifications"
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full animate-micro active:scale-90"
+                      style={{ background: "var(--acc-soft)", color: "var(--acc-deep)" }}
+                    >
+                      <X className="h-4 w-4" strokeWidth={2.25} />
+                    </button>
+                  </div>
+                  <div className="h-px shrink-0" style={{ background: "var(--op-edge)" }} aria-hidden />
+                  {/* feed — bottom padding keeps the last alert clear of the
+                      iOS home indicator even when the sheet is fully open */}
+                  <div className="scroll-slim flex-1 overflow-y-auto overscroll-contain">
+                    <div className="op-acc-coral px-4 pt-3 pb-[calc(18px+env(safe-area-inset-bottom))]">
+                      <NotificationsSheetBody />
+                    </div>
+                  </div>
                 </div>
-                <div className="scroll-slim flex-1 overflow-y-auto overscroll-contain pb-2">
-                  <NotificationsScreen />
-                </div>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>,
+        portalHost
+      )}
     </div>
   );
 }

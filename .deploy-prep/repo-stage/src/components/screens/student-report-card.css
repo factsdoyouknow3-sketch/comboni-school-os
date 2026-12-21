@@ -1,0 +1,811 @@
+/* ==========================================================================
+   STUDENT REPORT CARD — LUXURY TACTILE STATIONERY · CLAYMORPHISM · GOLD FOIL
+   Theme-locked: identical rendering in light & dark mode. Every color is an
+   explicit hex/rgba scoped to .rc-root (color-scheme: light) — no Tailwind
+   theme-dependent tokens inside. Parchment canvas with feTurbulence cotton
+   grain + turbulence-displaced swirl fiber; double-line embossed cards
+   (champagne outer rule → ivory channel → royal-plum inner hairline);
+   clay icon tiles; metallic gold-foil accents.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- tokens -- */
+.rc-root {
+  --rc-ink: #1E1938;        /* deep indigo primary ink */
+  --rc-ink-2: #635B78;      /* muted slate-violet secondary */
+  --rc-gold-ink: #9E7218;   /* rich antique gold (text contrast) */
+  --rc-gold: #C8962E;       /* foil surface endpoint (deep) */
+  --rc-gold-hi: #E8C468;    /* foil surface endpoint (light) */
+  --rc-paper-a: #F5EBD6;    /* canvas parchment gradient start */
+  --rc-paper-b: #EFE2C8;    /* canvas parchment gradient end */
+  --rc-track: #EAE2D2;      /* progress track */
+  --rc-hairline: rgba(198, 152, 62, 0.28);
+
+  /* fine fractal grain, baked opacity 0.5 (rendered at ~0.14 via ::before) */
+  --rc-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)' opacity='0.5'/%3E%3C/svg%3E");
+
+  /* organic swirl fiber: turbulence displaced by itself */
+  --rc-swirl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.16' numOctaves='2' seed='5' stitchTiles='stitch' result='t'/%3E%3CfeDisplacementMap in='t' in2='t' scale='140'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23s)' opacity='0.4'/%3E%3C/svg%3E");
+
+  /* card grain: same fine grain at lower baked opacity 0.22 */
+  --rc-grain-card: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)' opacity='0.22'/%3E%3C/svg%3E");
+
+  /* pre-dampened combo (grain 0.5 × 0.14 = 0.07, swirl 0.4 × 0.14 = 0.056)
+     so the parchment extension behind the bottom dock is seamless with the
+     canvas above it */
+  --rc-grain-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.16' numOctaves='2' seed='5' stitchTiles='stitch' result='t'/%3E%3CfeDisplacementMap in='t' in2='t' scale='140'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)' opacity='0.07'/%3E%3Crect width='300' height='300' filter='url(%23s)' opacity='0.056'/%3E%3C/svg%3E");
+
+  /* gold-foil surface recipes (shared by seg-on / room / arrow badge / cta) */
+  --rc-foil: linear-gradient(180deg, #F4D57B 0%, #DFAD3F 55%, #C79226 100%);
+  --rc-foil-room: linear-gradient(180deg, #F2D98A 0%, #E3BC55 55%, #D0A035 100%);
+
+  /* the signature double-line embossed card frame (topmost shadow first) */
+  --rc-card-shadow:
+    inset 0 1.5px 0 rgba(255, 252, 244, 0.9),
+    inset 0 0 0 3px #F8F1DE,
+    inset 0 0 0 5px rgba(102, 76, 158, 0.72),
+    inset 0 -2px 4px rgba(92, 68, 126, 0.10),
+    0 10px 22px -10px rgba(48, 32, 14, 0.28),
+    0 3px 6px rgba(168, 120, 32, 0.18);
+
+  color: var(--rc-ink);
+  color-scheme: light;
+}
+
+/* -------------------------------------------------------- paper canvas -- */
+.rc-screen {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--rc-paper-b);
+  background-image:
+    radial-gradient(120% 90% at 18% 6%, rgba(255, 252, 240, 0.55), transparent 55%),
+    radial-gradient(100% 80% at 85% 94%, rgba(214, 190, 140, 0.22), transparent 60%),
+    linear-gradient(180deg, var(--rc-paper-a), var(--rc-paper-b));
+}
+
+/* heavy cotton stationery grain: fine noise + displaced swirl fiber —
+   above the canvas color, below all content (negative z inside the
+   isolated stacking context) */
+.rc-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--rc-grain), var(--rc-swirl);
+  background-size: 300px 300px, 300px 300px;
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+/* the parchment runs on behind the floating bottom navigation dock */
+.rc-screen::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -110px;
+  height: 110px;
+  z-index: -1;
+  background-color: var(--rc-paper-b);
+  background-image: var(--rc-grain-soft);
+  background-size: 300px 300px;
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  .rc-screen::after { bottom: -32px; height: 32px; }
+}
+
+/* --------------------------------- signature double-line embossed card -- */
+.rc-card {
+  position: relative;
+  border-radius: 18px;
+  border: 1px solid rgba(198, 152, 62, 0.72);
+  background-image:
+    var(--rc-grain-card),
+    linear-gradient(180deg, #FBF6E9 0%, #F4ECDA 100%);
+  background-size: 300px 300px, auto;
+  background-blend-mode: multiply, normal;
+  box-shadow: var(--rc-card-shadow);
+}
+
+/* tinted clay stat-card variants — same frame + shadow stack */
+.rc-card--gold {
+  background-image:
+    var(--rc-grain-card),
+    linear-gradient(180deg, #FBF0CE 0%, #F3DFAA 100%);
+}
+.rc-card--lilac {
+  background-image:
+    var(--rc-grain-card),
+    linear-gradient(180deg, #EFE8FA 0%, #E1D5F6 100%);
+}
+.rc-card--mint {
+  background-image:
+    var(--rc-grain-card),
+    linear-gradient(180deg, #E7F3E2 0%, #D5E9CE 100%);
+}
+
+/* --------------------------------------------------------- typography -- */
+.rc-name {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--rc-ink);
+}
+.rc-meta {
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--rc-ink-2);
+}
+.rc-sep {
+  color: var(--rc-gold);
+  font-weight: 700;
+  padding: 0 1px;
+}
+.rc-kicker {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--rc-k, var(--rc-ink-2));
+}
+.rc-num {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--rc-ink);
+}
+.rc-unit {
+  margin-left: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--rc-ink-2);
+}
+.rc-h2 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--rc-ink);
+}
+.rc-h3 {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--rc-ink);
+}
+
+/* --------------------------------------------- tinted pill (grade/etc) -- */
+.rc-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-width: 0;
+  height: 18px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--c-deep, #635B78);
+  background: color-mix(in srgb, var(--c-tint, #E9B949) 55%, #FDFAF2);
+  border: 1px solid color-mix(in srgb, var(--c-deep, #9E7218) 30%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ------------------------------------------- crest · laurel · divider -- */
+.rc-crest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 38%, #FDF9EE 0%, #F1E6C8 100%);
+  border: 1px solid rgba(198, 152, 62, 0.75);
+  box-shadow:
+    inset 0 0 0 2px #FBF4E0,
+    inset 0 0 0 3px rgba(198, 152, 62, 0.5),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+    0 2px 5px rgba(48, 32, 14, 0.22);
+  flex-shrink: 0;
+}
+
+/* laurel leaf glyphs flanking the crest (position + rotation set in TSX) */
+.rc-laurel {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  color: #9E7218;
+  pointer-events: none;
+}
+.rc-laurel > svg { width: 14px; height: 14px; }
+
+.rc-divider-v {
+  width: 2px;
+  align-self: stretch;
+  margin-inline: 1px;
+  border-radius: 2px;
+  background: linear-gradient(180deg,
+    rgba(198, 152, 62, 0),
+    rgba(198, 152, 62, 0.55) 20%,
+    rgba(198, 152, 62, 0.55) 80%,
+    rgba(198, 152, 62, 0));
+  flex-shrink: 0;
+}
+
+/* oversized crest watermark tucked into the card's top-right corner */
+.rc-capmark {
+  position: absolute;
+  right: 4px;
+  top: 12px;
+  color: rgba(158, 114, 24, 0.085);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ------------------------------------------------- room pill (gold foil) */
+.rc-room {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(198, 152, 62, 0.75);
+  background-image:
+    radial-gradient(130% 120% at 30% 16%, rgba(255, 252, 240, 0.38), transparent 58%),
+    var(--rc-foil-room);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 252, 240, 0.9),
+    inset 0 -2px 3px rgba(122, 84, 20, 0.28),
+    0 2px 5px rgba(168, 120, 32, 0.3);
+  flex-shrink: 0;
+}
+.rc-room-cap {
+  font-size: 6.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #6B4E12;
+}
+.rc-room-val {
+  margin-top: 2px;
+  font-family: var(--font-data), ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: #241B04;
+}
+
+/* ------------------------------- 3D clay icon tile (universal recipe) ---
+   Glossy squircle tiles driven by hue vars set inline by TSX:
+   --c-hi (highlight), --c (base), --c-deep (shadow end), --c-shadow (bevel).
+   Fallbacks below are the gold hue set so a missing var degrades to foil. */
+.rc-stat-ico,
+.rc-sub-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  color: #FFFDF7;
+  background: radial-gradient(130% 140% at 28% 18%,
+    var(--c-hi, #F2D98A) 0%,
+    var(--c, #DFAD3F) 52%,
+    var(--c-deep, #B4831F) 100%);
+  border: 1px solid color-mix(in srgb, var(--c-deep, #B4831F) 70%, transparent);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -2.5px 4px rgba(0, 0, 0, 0.2),
+    0 3px 6px -1px var(--c-shadow, rgba(168, 120, 32, 0.4)),
+    0 1px 2px rgba(48, 32, 14, 0.22);
+  flex-shrink: 0;
+}
+.rc-stat-ico > svg,
+.rc-sub-ico > svg { width: 17px; height: 17px; }
+
+/* ------------------------------------------- semester segmented pills -- */
+.rc-segbar {
+  padding: 6px;
+}
+.rc-seg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 11px;
+  border: 1px solid rgba(198, 152, 62, 0.55);
+  background: linear-gradient(180deg, #FBF6E9 0%, #F3ECD9 100%);
+  color: var(--rc-ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 252, 240, 0.8);
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.rc-seg > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rc-seg:not(.rc-seg-on):hover {
+  border-color: rgba(198, 152, 62, 0.75);
+  color: var(--rc-ink);
+}
+.rc-seg:focus-visible {
+  outline: 1.5px solid rgba(158, 114, 24, 0.8);
+  outline-offset: 1px;
+}
+/* ACTIVE = metallic gold foil */
+.rc-seg-on {
+  background: var(--rc-foil);
+  border-color: #A97E22;
+  color: #241B04;
+  font-weight: 700;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 252, 240, 0.65),
+    inset 0 -2px 3px rgba(122, 84, 20, 0.28),
+    0 3px 7px -1px rgba(168, 120, 32, 0.45);
+  text-shadow: 0 1px 0 rgba(255, 252, 240, 0.4);
+}
+.rc-seg-static {
+  cursor: default;
+}
+.rc-dot-live {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--rc-gold);
+  flex-shrink: 0;
+}
+
+/* ------------------------------------- subject results master card ------ */
+.rc-head-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  color: #FFFDF7;
+  background: radial-gradient(130% 140% at 28% 18%,
+    var(--c-hi, #F2D98A) 0%,
+    var(--c, #DFAD3F) 52%,
+    var(--c-deep, #B4831F) 100%);
+  border: 1px solid color-mix(in srgb, var(--c-deep, #B4831F) 70%, transparent);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -2.5px 4px rgba(0, 0, 0, 0.2),
+    0 3px 6px -1px var(--c-shadow, rgba(168, 120, 32, 0.4)),
+    0 1px 2px rgba(48, 32, 14, 0.22);
+  flex-shrink: 0;
+}
+.rc-head-ico > svg { width: 13px; height: 13px; }
+
+.rc-count {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--rc-gold-ink);
+  border: 1px solid rgba(198, 152, 62, 0.5);
+  background: linear-gradient(180deg, rgba(232, 196, 104, 0.3), rgba(200, 150, 46, 0.16));
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* subject ledger */
+.rc-ledger {
+  margin-top: 10px;
+  padding-top: 2px;
+  border-top: 1px solid var(--rc-hairline);
+  list-style: none;
+}
+.rc-ledger > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  position: relative;
+  z-index: 1; /* above the .rc-capmark watermark */
+}
+.rc-ledger > li + li {
+  border-top: 1px solid rgba(198, 152, 62, 0.22);
+}
+.rc-sub-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--rc-ink);
+  min-width: 0;
+  word-break: break-word; /* wraps — never truncated */
+}
+.rc-bar {
+  height: 8px;
+  width: 100%;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: var(--rc-track);
+  box-shadow:
+    inset 0 1px 2px rgba(94, 77, 38, 0.16),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.7);
+  overflow: hidden;
+}
+.rc-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--c-hi, #E8C468) 0%, var(--c, #C8962E) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.15);
+}
+.rc-assess {
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--rc-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rc-score-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  min-width: 54px;
+  padding: 0 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--c-deep, #9E7218);
+  background: color-mix(in srgb, var(--c-tint, #E9B949) 72%, #FDFAF2);
+  border: 1px solid color-mix(in srgb, var(--c, #C8962E) 55%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 1px 3px rgba(48, 32, 14, 0.12);
+}
+.rc-taught {
+  padding: 9px 0 3px;
+  font-size: 10px;
+  color: #8B8267;
+  line-height: 1.5;
+}
+.rc-taught b {
+  color: var(--rc-gold-ink);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 9px;
+}
+
+/* --------------------------------------------- bottom dual cards ------- */
+.rc-ach-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 11px;
+  color: #FFFDF7;
+  background: radial-gradient(130% 140% at 28% 18%,
+    var(--c-hi, #F2D98A) 0%,
+    var(--c, #DFAD3F) 52%,
+    var(--c-deep, #B4831F) 100%);
+  border: 1px solid color-mix(in srgb, var(--c-deep, #B4831F) 70%, transparent);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -2.5px 4px rgba(0, 0, 0, 0.2),
+    0 3px 6px -1px var(--c-shadow, rgba(168, 120, 32, 0.4)),
+    0 1px 2px rgba(48, 32, 14, 0.22);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.rc-ach-ico > svg { width: 14px; height: 14px; }
+
+.rc-ach-title {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--rc-ink);
+  min-width: 0;
+}
+
+/* circular gold-foil arrow badge */
+.rc-arrow-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px solid #A97E22;
+  background: var(--rc-foil);
+  color: #241B04;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 240, 0.65),
+    0 2px 5px -1px rgba(168, 120, 32, 0.45);
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+/* oversized gold opening quotation mark */
+.rc-quotemark {
+  display: block;
+  height: 22px;
+  overflow: hidden;
+  margin-bottom: 2px;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 0.9;
+  color: var(--rc-gold);
+}
+
+/* teacher's remark */
+.rc-remark {
+  margin-top: 6px;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-style: italic;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #4E4778;
+}
+.rc-remark-by {
+  margin-top: 9px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--rc-ink);
+}
+.rc-remark-role {
+  margin-top: 2px;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8B8267;
+}
+
+/* --------------------------------------------- colophon + primary CTA -- */
+.rc-motto {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-style: italic;
+  font-size: 10.5px;
+  color: var(--rc-ink-2);
+}
+.rc-colo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8B8267;
+}
+.rc-colo .rc-sep { padding: 0; }
+
+/* primary "Download Report" button — gold foil with sheen texture */
+.rc-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 46px;
+  border-radius: 14px;
+  border: 1px solid #8F6A1E;
+  background-image:
+    radial-gradient(120% 140% at 30% 12%, rgba(255, 252, 240, 0.42), transparent 55%),
+    repeating-linear-gradient(115deg, rgba(255, 252, 240, 0.11) 0 8px, transparent 8px 16px),
+    var(--rc-foil);
+  color: #241B04;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 252, 240, 0.85),
+    inset 0 -2px 3px rgba(122, 84, 20, 0.3),
+    0 5px 14px -3px rgba(168, 120, 32, 0.5),
+    0 2px 4px rgba(48, 32, 14, 0.18);
+  text-shadow: 0 1px 0 rgba(255, 252, 240, 0.35);
+  transition: filter 0.15s ease;
+}
+.rc-cta:hover { filter: brightness(1.03); }
+.rc-cta:active { transform: translateY(0.5px); }
+.rc-cta:focus-visible {
+  outline: 1.5px solid rgba(158, 114, 24, 0.85);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------- academic-year menu -------- */
+.rc-year-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(198, 152, 62, 0.45);
+  background: linear-gradient(180deg, #FBF6E9 0%, #F3ECD9 100%);
+  color: var(--rc-ink-2);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 252, 240, 0.8);
+  max-width: 100%;
+}
+.rc-year-btn:hover { border-color: rgba(198, 152, 62, 0.75); }
+.rc-year-btn:focus-visible {
+  outline: 1.5px solid rgba(158, 114, 24, 0.8);
+  outline-offset: 1px;
+}
+.rc-year-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 50;
+  min-width: 220px;
+  padding: 5px;
+  border-radius: 14px;
+  border: 1px solid rgba(198, 152, 62, 0.72);
+  background-image:
+    var(--rc-grain-card),
+    linear-gradient(180deg, #FBF6E9 0%, #F4ECDA 100%);
+  background-size: 300px 300px, auto;
+  background-blend-mode: multiply, normal;
+  box-shadow:
+    var(--rc-card-shadow),
+    0 16px 34px -14px rgba(48, 32, 14, 0.38);
+}
+.rc-year-item {
+  position: relative;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--rc-ink-2);
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+}
+.rc-year-item:hover { background: rgba(232, 196, 104, 0.25); }
+.rc-year-item-on {
+  color: var(--rc-gold-ink);
+  font-weight: 700;
+}
+.rc-year-cur {
+  margin-left: auto;
+  font-size: 7.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--rc-gold);
+  font-weight: 700;
+}
+
+/* -------------------------- archived chip · skeleton · empty ---------- */
+.rc-arch-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 15px;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(198, 152, 62, 0.5);
+  background: #F8F1DE;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rc-gold-ink);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.rc-sk {
+  background: #EAE0C6;
+  border-radius: 8px;
+}
+.rc-empty {
+  padding: 22px 0 18px;
+  text-align: center;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-style: italic;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #8B8267;
+}
+
+/* print-only letterhead (visible only in @media print below) */
+.rc-print-only { display: none; }
+
+/* ------------------------------------------------------------ print --- */
+@media print {
+  /* app chrome never belongs on paper */
+  .spatial-topbar,
+  .spatial-bottom-dock,
+  .spatial-sidebar,
+  .top50-fab,
+  footer.backdrop-blur {
+    display: none !important;
+  }
+  html, body, .spatial-shell {
+    background: #fff !important;
+    background-image: none !important;
+  }
+  .rc-no-print,
+  .rc-capmark,
+  .rc-screen::before,
+  .rc-screen::after {
+    display: none !important;
+  }
+  .rc-print-only { display: block !important; }
+  .rc-screen {
+    background: #fff !important;
+    background-image: none !important;
+  }
+  .rc-card {
+    background: #fff !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    border-color: rgba(168, 130, 58, 0.6) !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  /* the tall subject-ledger card must be allowed to span pages — only its
+     rows are unbreakable, never the card itself (a card taller than one page
+     with break-inside:avoid is silently clipped by Chromium, losing content) */
+  .rc-card--ledger {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+  /* tall ledger cards may span pages — but never split a single row */
+  .rc-ledger > li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .rc-num { text-shadow: none; }
+  .rc-sub-ico,
+  .rc-bar,
+  .rc-bar > i,
+  .rc-score-pill,
+  .rc-pill,
+  .rc-stat-ico,
+  .rc-ach-ico,
+  .rc-arrow-badge,
+  .rc-crest,
+  .rc-room,
+  .rc-cta,
+  .rc-seg-on,
+  .rc-count,
+  .rc-head-ico,
+  .rc-arch-chip {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .rc-cta { display: none !important; }
+}

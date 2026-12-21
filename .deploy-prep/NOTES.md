@@ -1,4 +1,30 @@
 
+## v78 SYNC-FROM-GITHUB — USER'S DIRECTOR MODE REBUILD — DEPLOYED + LIVE-VERIFIED 2026-12-22 ~05:49 +08 (function v54, deployment 2135130433759768576)
+User updated the GitHub repo heavily from another session (23 commits incl. "Director Mode ground-up rebuild:
+total AI purge, 8-workspace clay OS, live propagation" — new Director role + 8 clay workspaces w/ live
+propagation via SchoolSetting/StudentRemark models, luxury clay-stationery report card rebuild, new login
+school-code dialog, keepalive watchdog dev.sh). This session synced the sandbox to the repo state and redeployed.
+SYNC: git fetch origin main -> archive export -> rsync -a --delete w/ preserve excludes (.git node_modules .next
+.deploy-prep .zcode-site.json cache .tmp-judge uploads dev.log public/downloads upload mount) — 577 stale files
+purged (shots/ tool-results/ verify/ + AI purge targets), 521 repo files in; repo db/custom.db adopted (418
+students, SchoolSetting row present); bun install no-op; prisma generate + db push = already in sync.
+TWO REPO REGRESSIONS FOUND + FIXED (pushed to GitHub as dd458db):
+1) /api/uploads route silently dropped by the repo's UNANCHORED 'uploads/' gitignore (chat/news/gallery still
+POST it; same drop happened before at 7ef1f56). Fixed: pattern anchored to /uploads/, route restored byte-identical.
+2) MENTOR build break: purge deleted lib/ai/agent.ts but teacher-agent.ts still imported extractJson -> full
+'next build' failed (dev never caught it — lazy route compile). Fixed: parser extracted to lib/ai/agent-utils.ts,
+import updated; full-tree dangling-import scan = 0 missing.
+PIPELINE: package:source regenerated (17.9MB, 443 entries) -> repo-stage rebuilt fresh (src/prisma/public/scripts/
+uploads + root files + .env abs-path) -> npx next build (exit 0, BUILD JNTP7gKpe3Izp4e1Xh30c) -> assemble-v78.py
+(2200 files, 188.1MB, prisma shim 2c3a283f...) -> smoke-v77 8/9 (section-results = known false positive, valid
+data) -> deploy v54 (90.5MB package) -> LIVE in ~11s.
+LIVE VERIFIED: root 200 new chunks, demo-accounts 5 (director@csss.edu.et), school logo 200, src zip 206 range,
+sw.js 200, director login + admin home/people/grading/preflight all 200, browser E2E Director Command Deck light
++ dark (VLM 9/11 both, no broken images). MENTOR chat on live needs z-ai SDK credentials that cannot ship in a
+public package (unchanged from all prior live versions — same error on v53; works in sandbox preview only).
+GITHUB: fixes pushed dd458db on main.
+LIVE LINK: https://comboni-school-mtg7.zai-ai.site
+
 
 ## v7.8 (v53-live) MARKS HUB HERO — CLASS AVERAGE + NO PRE-MADE DRAFTS — DEPLOYED + LIVE-VERIFIED 2026-12-20 ~20:19 +08 (function v53, deployment 2134624540332945408)
 User feedback pass on the marks overhaul hub: (1) class average % on the 11A header card —

@@ -1,4 +1,4 @@
-# Comboni School OS — Source Package (2026-10-05)
+# Comboni School OS — Source Package (2026-12-19)
 
 **Saint Daniel Comboni Catholic Secondary & Preparatory School, Hawassa, Ethiopia.**
 A full digital school lifecycle: admissions → classes → timetable → attendance →
@@ -60,6 +60,6 @@ run `bunx prisma db push`, then `bunx prisma db seed` (see `prisma/seed.ts`).
   with polaroid photo fans, spring drag navigation and a frosted dock pill.
   Fully manual navigation (drag, dock arrows, keyboard, wheel) — the deck
   never auto-advances. Cards span ~77% of the stage width for readability.
-- The database in this archive is a snapshot taken 2026-10-05. Session rows
+- The database in this archive is a snapshot taken 2026-12-19. Session rows
   are purged at packaging time — every copy starts at a clean login.
 - Built mobile-first for 390×844.

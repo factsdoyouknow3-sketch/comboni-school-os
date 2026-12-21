@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { getGradingRules } from "@/lib/grading";
 
 // ---------- current academic year (DB-driven, promotion-aware) ----------
 let yearCache: { id: string; at: number } | null = null;
@@ -96,18 +97,27 @@ export async function studentOverallAverage(studentId: string): Promise<number |
   return Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10;
 }
 
-/** Privacy-safe ranking: returns position + cohort size only. */
+/** Privacy-safe ranking: returns position + cohort size only.
+ * Tie-breaking follows the Director's grading rules: with rankTieBreak="roll"
+ * equal averages are ordered by roll number (lowest roll first). */
 export async function studentRank(studentId: string) {
-  const enrollment = await db.studentEnrollment.findFirst({ where: { studentId, isCurrent: true } });
+  const enrollment = await db.studentEnrollment.findFirst({ where: { studentId, isCurrent: true }, include: { section: true } });
   if (!enrollment) return null;
-  const peers = await db.studentEnrollment.findMany({ where: { sectionId: enrollment.sectionId, isCurrent: true } });
-  const averages: { studentId: string; avg: number | null }[] = [];
+  const rules = await getGradingRules();
+  const peers = await db.studentEnrollment.findMany({ where: { sectionId: enrollment.sectionId, isCurrent: true }, select: { studentId: true, rollNumber: true } });
+  const averages: { studentId: string; avg: number | null; roll: number }[] = [];
   for (const p of peers) {
-    averages.push({ studentId: p.studentId, avg: await studentOverallAverage(p.studentId) });
+    averages.push({ studentId: p.studentId, avg: await studentOverallAverage(p.studentId), roll: p.rollNumber });
   }
   const myAvg = averages.find((a) => a.studentId === studentId)?.avg;
   if (myAvg === null || myAvg === undefined) return null;
-  const sorted = averages.filter((a) => a.avg !== null).sort((a, b) => (b.avg as number) - (a.avg as number));
+  const sorted = averages
+    .filter((a) => a.avg !== null)
+    .sort((a, b) => {
+      const d = (b.avg as number) - (a.avg as number);
+      if (d !== 0) return d;
+      return rules.rankTieBreak === "roll" ? a.roll - b.roll : 0;
+    });
   const position = sorted.findIndex((a) => a.studentId === studentId) + 1;
   const total = sorted.length;
   const percentile = Math.max(1, Math.round((position / total) * 100));
@@ -117,11 +127,11 @@ export async function studentRank(studentId: string) {
 // ---------- attendance ----------
 // Attendance is a DAILY register: one record per student per school
 // day, taken by the homeroom teacher. The percentage is a percentage
-// of school DAYS, with the same counting rule the app has always
-// used: (present + late×0.5 + excused) / total.
+// of school DAYS, using the Director-configured late credit
+// (lateCredit in lib/grading, default: a LATE day counts half present).
 export type AttendanceSummary = { present: number; absent: number; late: number; excused: number; total: number; rate: number };
 
-export function summarizeAttendance(rows: { status: string }[]): AttendanceSummary {
+export function summarizeAttendance(rows: { status: string }[], lateCredit = 0.5): AttendanceSummary {
   const s: AttendanceSummary = { present: 0, absent: 0, late: 0, excused: 0, total: rows.length, rate: 100 };
   for (const r of rows) {
     if (r.status === "PRESENT") s.present++;
@@ -129,14 +139,15 @@ export function summarizeAttendance(rows: { status: string }[]): AttendanceSumma
     else if (r.status === "LATE") s.late++;
     else if (r.status === "EXCUSED") s.excused++;
   }
-  s.rate = s.total ? Math.round(((s.present + s.late * 0.5 + s.excused) / s.total) * 1000) / 10 : 100;
+  s.rate = s.total ? Math.round(((s.present + s.late * lateCredit + s.excused) / s.total) * 1000) / 10 : 100;
   return s;
 }
 
 export async function studentAttendanceSummary(studentId: string): Promise<AttendanceSummary> {
   const yearId = await currentYearId();
+  const rules = await getGradingRules();
   const rows = await db.dailyAttendance.findMany({ where: { studentId, academicYearId: yearId }, select: { status: true } });
-  return summarizeAttendance(rows);
+  return summarizeAttendance(rows, rules.lateCredit);
 }
 
 // ---------- timetables ----------

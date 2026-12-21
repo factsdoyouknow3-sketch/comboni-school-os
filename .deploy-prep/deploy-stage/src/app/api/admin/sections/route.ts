@@ -7,8 +7,9 @@ import { currentYearId, audit } from "@/lib/compute";
  * SECTIONS (director console).
  * GET   → all sections with rosters, class teacher and subject assignments
  * PATCH → { sectionId, classTeacherId } set/clear the homeroom teacher.
- *         This is what makes the teacher's "My Section" drawer group
- *         (Section Results / Finish Semester desk) appear. Audited.
+ *         { sectionId, room } set the homeroom room (R-201…) — the same
+ *         room every Student Mode report card, identity card and timetable
+ *         renders. Audited either way.
  */
 export const GET = route(async () => {
   await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN", "DIRECTOR");
@@ -40,7 +41,7 @@ export const GET = route(async () => {
 
 export const PATCH = route(async (req: Request) => {
   const user = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN", "DIRECTOR");
-  const body = await readJson<{ sectionId: string; classTeacherId: string | null }>(req);
+  const body = await readJson<{ sectionId: string; classTeacherId?: string | null; room?: string }>(req);
   if (!body.sectionId) throw new ApiError(400, "sectionId is required");
 
   const section = await db.section.findUnique({
@@ -49,16 +50,33 @@ export const PATCH = route(async (req: Request) => {
   });
   if (!section) throw new ApiError(404, "Section not found");
 
+  /* --- room set (one-tap, propagates to every identity surface) --- */
+  if (typeof body.room === "string") {
+    const room = body.room.trim().toUpperCase().slice(0, 12);
+    if (!/^[-A-Z0-9 ]{1,12}$/.test(room)) throw new ApiError(400, "Room must be 1–12 letters/digits (e.g. R-201)");
+    await db.section.update({ where: { id: section.id }, data: { room: room || null } });
+    await audit(
+      user.id,
+      "SECTION_ROOM",
+      "Section",
+      section.id,
+      `Room of Grade ${section.grade.level}${section.name}: ${section.room ?? "—"} → ${room || "—"}`,
+    );
+    return ok({ done: true, sectionId: section.id, room: room || null });
+  }
+
+  /* --- homeroom teacher set/clear --- */
+  const classTeacherId = body.classTeacherId === undefined ? section.classTeacherId : body.classTeacherId;
   let teacherName = "—";
-  if (body.classTeacherId) {
-    const teacher = await db.teacher.findUnique({ where: { id: body.classTeacherId } });
+  if (classTeacherId) {
+    const teacher = await db.teacher.findUnique({ where: { id: classTeacherId } });
     if (!teacher) throw new ApiError(404, "Teacher not found");
     teacherName = `${teacher.title} ${teacher.fullName}`;
   }
 
   await db.section.update({
     where: { id: section.id },
-    data: { classTeacherId: body.classTeacherId ?? null },
+    data: { classTeacherId: classTeacherId ?? null },
   });
 
   await audit(
@@ -68,5 +86,5 @@ export const PATCH = route(async (req: Request) => {
     section.id,
     `Grade ${section.grade.level}${section.name} homeroom: ${section.classTeacher?.fullName ?? "—"} → ${teacherName}`,
   );
-  return ok({ done: true, sectionId: section.id, classTeacherId: body.classTeacherId ?? null });
+  return ok({ done: true, sectionId: section.id, classTeacherId: classTeacherId ?? null });
 });

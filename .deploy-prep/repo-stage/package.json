@@ -1,16 +1,13 @@
 {
-  "name": "comboni-school-os",
-  "version": "1.0.0",
+  "name": "nextjs_tailwind_shadcn_ts",
+  "version": "0.2.1",
   "private": true,
-  "description": "Saint Daniel Comboni Catholic Secondary & Preparatory School — full digital school lifecycle (Hawassa, Ethiopia)",
   "scripts": {
-    "dev": "next dev -p 3000",
-    "build": "next build",
-    "start": "next start -p 3000",
+    "dev": "next dev -p 3000 2>&1 | tee dev.log",
+    "build": "next build && cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/",
+    "start": "NODE_ENV=production bun .next/standalone/server.js 2>&1 | tee server.log",
     "lint": "eslint .",
-    "decode-assets": "node scripts/decode-assets.mjs",
-    "vercel-build": "node scripts/decode-assets.mjs && prisma generate && prisma db push && npx tsx prisma/seed.ts && npx tsx scripts/backfill-daily-attendance.ts && npx tsx scripts/seed-guardian.mjs && npx tsx scripts/seed-guardians2.mjs && npx tsx scripts/shorten-news.mjs && next build",
-    "db:push": "prisma db push",
+    "db:push": "prisma db push --accept-data-loss",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:reset": "prisma migrate reset",
@@ -91,11 +88,11 @@
     "@tailwindcss/postcss": "^4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "bun-types": "^1.3.4",
     "eslint": "^9",
     "eslint-config-next": "^16.1.1",
     "tailwindcss": "^4",
-    "tsx": "^4.20.3",
     "tw-animate-css": "^1.3.5",
-    "typescript": "^5"
+    "typescript": "5.9.3"
   }
 }

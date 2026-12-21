@@ -159,12 +159,6 @@
       "namedRegex": "^/api/admin/access\\-codes(?:/)?$"
     },
     {
-      "page": "/api/admin/ai",
-      "regex": "^/api/admin/ai(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/api/admin/ai(?:/)?$"
-    },
-    {
       "page": "/api/admin/analytics",
       "regex": "^/api/admin/analytics(?:/)?$",
       "routeKeys": {},
@@ -201,6 +195,18 @@
       "namedRegex": "^/api/admin/audit(?:/)?$"
     },
     {
+      "page": "/api/admin/codes",
+      "regex": "^/api/admin/codes(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/codes(?:/)?$"
+    },
+    {
+      "page": "/api/admin/commendations",
+      "regex": "^/api/admin/commendations(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/commendations(?:/)?$"
+    },
+    {
       "page": "/api/admin/control-center",
       "regex": "^/api/admin/control\\-center(?:/)?$",
       "routeKeys": {},
@@ -219,16 +225,40 @@
       "namedRegex": "^/api/admin/events(?:/)?$"
     },
     {
+      "page": "/api/admin/export/results",
+      "regex": "^/api/admin/export/results(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/export/results(?:/)?$"
+    },
+    {
       "page": "/api/admin/gallery",
       "regex": "^/api/admin/gallery(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/admin/gallery(?:/)?$"
     },
     {
+      "page": "/api/admin/grading",
+      "regex": "^/api/admin/grading(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/grading(?:/)?$"
+    },
+    {
+      "page": "/api/admin/grading/preview",
+      "regex": "^/api/admin/grading/preview(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/grading/preview(?:/)?$"
+    },
+    {
       "page": "/api/admin/guardians",
       "regex": "^/api/admin/guardians(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/admin/guardians(?:/)?$"
+    },
+    {
+      "page": "/api/admin/home",
+      "regex": "^/api/admin/home(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/home(?:/)?$"
     },
     {
       "page": "/api/admin/intake",
@@ -243,6 +273,18 @@
       "namedRegex": "^/api/admin/news(?:/)?$"
     },
     {
+      "page": "/api/admin/people",
+      "regex": "^/api/admin/people(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/people(?:/)?$"
+    },
+    {
+      "page": "/api/admin/preflight",
+      "regex": "^/api/admin/preflight(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/preflight(?:/)?$"
+    },
+    {
       "page": "/api/admin/promotion/execute",
       "regex": "^/api/admin/promotion/execute(?:/)?$",
       "routeKeys": {},
@@ -253,6 +295,12 @@
       "regex": "^/api/admin/promotion/preview(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/admin/promotion/preview(?:/)?$"
+    },
+    {
+      "page": "/api/admin/remarks",
+      "regex": "^/api/admin/remarks(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/remarks(?:/)?$"
     },
     {
       "page": "/api/admin/reset-password",
@@ -277,6 +325,12 @@
       "regex": "^/api/admin/students(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/admin/students(?:/)?$"
+    },
+    {
+      "page": "/api/admin/subjects",
+      "regex": "^/api/admin/subjects(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/subjects(?:/)?$"
     },
     {
       "page": "/api/admin/teacher-permissions",
@@ -367,12 +421,6 @@
       "regex": "^/api/chat/conversations(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/chat/conversations(?:/)?$"
-    },
-    {
-      "page": "/api/director-ai/chat",
-      "regex": "^/api/director\\-ai/chat(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/api/director\\-ai/chat(?:/)?$"
     },
     {
       "page": "/api/events",

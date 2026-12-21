@@ -20,25 +20,20 @@ Guardian) with a five-level role system and audit logging.
 
 ## Quick start (local)
 
+The repository ships with a **seeded SQLite database** (`db/custom.db` — 412
+students, the real Grade-11 roster, teachers, timetable, news, events, chat
+and demo accounts; session rows purged, so every clone starts at a clean
+login). No migrations or seeding needed:
+
 ```bash
 # 1. Install dependencies (Bun ≥ 1.1 or Node ≥ 20)
-bun install        # or: npm install
+bun install          # or: npm install
 
-# 2. Rebuild binary assets (crest + campus photos) from assets-b64/
-node scripts/decode-assets.mjs
-
-# 3. Create + seed the SQLite database (~412 students, real Grade-11 roster,
-#    teachers, timetable, news, events, chat, demo accounts)
+# 2. Generate the Prisma client
 bunx prisma generate
-bunx prisma db push
-bunx tsx prisma/seed.ts
-bunx tsx scripts/backfill-daily-attendance.ts
-bunx tsx scripts/seed-guardian.mjs
-bunx tsx scripts/seed-guardians2.mjs
-bunx tsx scripts/shorten-news.mjs
 
-# 4. Run
-bun run dev        # or: npm run dev  → http://localhost:3000
+# 3. Run
+bun run dev          # or: npm run dev  → http://localhost:3000
 ```
 
 ## Demo accounts — password: `comboni2026`
@@ -51,22 +46,34 @@ bun run dev        # or: npm run dev  → http://localhost:3000
 | Super Admin (Principal) | `sr.lucia@csss.edu.et` |
 | Guardian (3 children) | `ejigu.lema@parent.csss.edu.et` |
 
-## Deploy to Vercel (one click)
+## Start from an empty database (optional)
 
-Everything is preconfigured — no environment variables, no dashboard settings:
+Delete `db/custom.db`, then rebuild from the seed scripts:
 
-1. Push this repo to GitHub (or fork it).
-2. Go to [vercel.com/new](https://vercel.com/new) and import the repository
-   (first time: authorize the Vercel GitHub App).
-3. Click **Deploy**. The `vercel-build` script handles everything:
-   decode assets → create + seed the database → `next build`.
+```bash
+rm db/custom.db
+bunx prisma db push
+bunx tsx prisma/seed.ts
+bunx tsx scripts/backfill-daily-attendance.ts
+bunx tsx scripts/seed-guardian.mjs
+bunx tsx scripts/seed-guardians2.mjs
+bunx tsx scripts/shorten-news.mjs
+```
 
-**How SQLite works on Vercel** — serverless functions have a read-only
-filesystem, so on the first request per instance the app copies the bundled
-seeded database to writable `/tmp` (see `src/lib/db.ts`). Reads and writes
-(logins, chats, marks) work normally; a cold start resets the writable copy
-back to the seeded snapshot. The school-media photos are rebuilt from
-`assets-b64/` during the build.
+## Deploy
+
+`src/lib/db.ts` contains a serverless (read-only-filesystem) adaptation:
+on Vercel the bundled database is copied to writable `/tmp` on first request
+per instance; writes work normally, cold starts reset to the seeded
+snapshot. Import this repo at [vercel.com/new](https://vercel.com/new) and
+deploy — no environment variables required.
+
+The `build` script produces a `standalone` bundle for any Node/Bun host:
+
+```bash
+bun run build
+bun run start        # serves .next/standalone/server.js on port 3000
+```
 
 ## Repository notes
 
@@ -74,15 +81,16 @@ back to the seeded snapshot. The school-media photos are rebuilt from
 | --- | --- |
 | `src/` | Next.js App Router application — single route `/`, client-side module navigation, 40+ API endpoints |
 | `prisma/` | Prisma schema (SQLite) + seed script + the real Grade-11 roster file |
-| `assets-b64/` | School media (crest + 57 campus photos) stored as wrapped base64 text, rebuilt by `scripts/decode-assets.mjs` |
-| `scripts/` | Seed helpers, asset decoder, source packager |
-| `vercel.json` | Vercel build command (`npm run vercel-build`) |
-| `SETUP.md` | Original source-package notes |
+| `db/custom.db` | Seeded database snapshot — sessions purged at packaging time |
+| `public/school/` | Real school media — crest logo + 57 campus photos |
+| `public/icons/` | PWA icons (installable web app) |
+| `scripts/` | Data seeding helpers + the source packager |
+| `SETUP.md` | Source-package quick-start notes |
 
-> **Source download zip** — the in-app "download source" feature serves
-> `public/downloads/comboni-school-os-src.zip`, which is excluded from this
-> repository (it is a packaged snapshot of this very source). Regenerate it
-> any time with `bun scripts/package-source.mjs`.
+> **In-app source download** — the app's "download source" feature serves
+> `public/downloads/comboni-school-os-src.zip` (excluded from this repository
+> to avoid packaging the package inside itself). Regenerate it any time with
+> `bun scripts/package-source.mjs`.
 
 ## Student News — a 3D "coverflow" stage
 
