@@ -42,7 +42,7 @@
   --rc-card-shadow:
     inset 0 1.5px 0 rgba(255, 252, 244, 0.9),
     inset 0 0 0 3px #F8F1DE,
-    inset 0 0 0 4px rgba(102, 76, 158, 0.65),
+    inset 0 0 0 5px rgba(102, 76, 158, 0.72),
     inset 0 -2px 4px rgba(92, 68, 126, 0.10),
     0 10px 22px -10px rgba(48, 32, 14, 0.28),
     0 3px 6px rgba(168, 120, 32, 0.18);
@@ -259,10 +259,12 @@
   padding: 0 12px;
   border-radius: 999px;
   border: 1px solid rgba(198, 152, 62, 0.75);
-  background: var(--rc-foil-room);
+  background-image:
+    radial-gradient(130% 120% at 30% 16%, rgba(255, 252, 240, 0.38), transparent 58%),
+    var(--rc-foil-room);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 252, 240, 0.75),
-    inset 0 -2px 3px rgba(122, 84, 20, 0.25),
+    inset 0 1.5px 0 rgba(255, 252, 240, 0.9),
+    inset 0 -2px 3px rgba(122, 84, 20, 0.28),
     0 2px 5px rgba(168, 120, 32, 0.3);
   flex-shrink: 0;
 }
@@ -300,8 +302,8 @@
     var(--c-deep, #B4831F) 100%);
   border: 1px solid color-mix(in srgb, var(--c-deep, #B4831F) 70%, transparent);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.68),
-    inset 0 -2.5px 4px rgba(0, 0, 0, 0.16),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -2.5px 4px rgba(0, 0, 0, 0.2),
     0 3px 6px -1px var(--c-shadow, rgba(168, 120, 32, 0.4)),
     0 1px 2px rgba(48, 32, 14, 0.22);
   flex-shrink: 0;
@@ -384,8 +386,8 @@
     var(--c-deep, #B4831F) 100%);
   border: 1px solid color-mix(in srgb, var(--c-deep, #B4831F) 70%, transparent);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.68),
-    inset 0 -2.5px 4px rgba(0, 0, 0, 0.16),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -2.5px 4px rgba(0, 0, 0, 0.2),
     0 3px 6px -1px var(--c-shadow, rgba(168, 120, 32, 0.4)),
     0 1px 2px rgba(48, 32, 14, 0.22);
   flex-shrink: 0;
@@ -511,8 +513,8 @@
     var(--c-deep, #B4831F) 100%);
   border: 1px solid color-mix(in srgb, var(--c-deep, #B4831F) 70%, transparent);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.68),
-    inset 0 -2.5px 4px rgba(0, 0, 0, 0.16),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -2.5px 4px rgba(0, 0, 0, 0.2),
     0 3px 6px -1px var(--c-shadow, rgba(168, 120, 32, 0.4)),
     0 1px 2px rgba(48, 32, 14, 0.22);
   flex-shrink: 0;
@@ -614,7 +616,8 @@
   border-radius: 14px;
   border: 1px solid #8F6A1E;
   background-image:
-    repeating-linear-gradient(115deg, rgba(255, 252, 240, 0.08) 0 8px, transparent 8px 16px),
+    radial-gradient(120% 140% at 30% 12%, rgba(255, 252, 240, 0.42), transparent 55%),
+    repeating-linear-gradient(115deg, rgba(255, 252, 240, 0.11) 0 8px, transparent 8px 16px),
     var(--rc-foil);
   color: #241B04;
   font-size: 13px;
@@ -622,7 +625,7 @@
   letter-spacing: 0.02em;
   cursor: pointer;
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 252, 240, 0.7),
+    inset 0 1.5px 0 rgba(255, 252, 240, 0.85),
     inset 0 -2px 3px rgba(122, 84, 20, 0.3),
     0 5px 14px -3px rgba(168, 120, 32, 0.5),
     0 2px 4px rgba(48, 32, 14, 0.18);
