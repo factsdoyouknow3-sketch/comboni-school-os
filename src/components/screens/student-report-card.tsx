@@ -2,9 +2,10 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Archive, Atom, Award, BookOpen, Briefcase, CalendarCheck, CalendarDays, ChevronDown, Church,
-  Dna, FlaskConical, Gauge, Globe2, Landmark, Languages, Medal, Monitor, Music, Palette, Printer, Quote,
-  Scale, ScrollText, Sigma, TrendingUp, Trophy, UserRound, Volleyball, type LucideIcon,
+  Archive, ArrowRight, Atom, Award, BarChart3, BookOpen, Briefcase, Calculator, CalendarCheck,
+  CalendarDays, ChevronDown, Church, Download, FlaskConical, Globe2, GraduationCap, Landmark,
+  Languages, Leaf, Medal, Monitor, Music, Palette, Scale, Star, TrendingUp, Trophy, UserRound,
+  Volleyball, type LucideIcon,
 } from "lucide-react";
 import { api, useNav } from "@/lib/store";
 import type { SessionUser } from "@/lib/auth";
@@ -41,45 +42,81 @@ type ReportData = {
   generatedAt: string;
 };
 
-// paper palette — fixed hex, identical in light & dark
-const C = {
-  ink: "#231F47",
-  ink2: "#655D7A",
-  gold: "#C49D52",
-  goldDeep: "#A8823A",
+/* theme-locked ink tokens — mirror the CSS custom properties (print letterhead · YearMenu glyphs) */
+const INK = {
+  main: "#1E1938",  /* deep indigo primary ink   */
+  muted: "#635B78", /* muted slate-violet second */
+  gold: "#9E7218",  /* rich antique gold         */
+  faint: "#8B8267", /* aged olive-grey           */
 };
 
 /* ============================================================
-   DYNAMIC SUBJECT STYLE RESOLVER
-   Matches common subjects (name-based) to a clean Lucide icon and
-   a restrained, rich academic accent. Any custom subject a Director
-   adds falls back deterministically (hash of the name) to a curated
-   muted academic color + the default BookOpen icon — so custom
-   subjects look native and never break.
+   DYNAMIC SUBJECT STYLE RESOLVER — luxury tactile clay sets
+   Each subject resolves to a Lucide icon plus a 5-token clay
+   hue recipe: hi (tile gloss highlight / bar top) · base (tile
+   body / bar bottom) · deep (tile shadow endpoint + pill text
+   & border) · shadow (outer bevel glow) · tint (pastel score
+   capsule / pill fill). Any custom subject a Director adds
+   falls back deterministically (djb2 hash of the name) to one
+   of 8 curated muted academic clay sets with the default
+   BookOpen icon — custom subjects look native, never break.
    ============================================================ */
-export type SubjectStyle = { icon: LucideIcon; color: string };
+export type SubjectStyle = {
+  icon: LucideIcon;
+  hi: string;     /* tile gloss highlight · progress-bar top    */
+  base: string;   /* tile body · progress-bar bottom            */
+  deep: string;   /* tile shadow endpoint · pill text & border  */
+  shadow: string; /* outer bevel glow (rgba)                    */
+  tint: string;   /* pastel score-capsule / pill fill           */
+};
 
-const CURATED_FALLBACK: string[] = [
-  "#4A5D94", "#7A5584", "#3F7A5A", "#964553", "#2F7A76", "#B5732C", "#A8823A", "#77824D",
+type ClayTile = { hi: string; base: string; deep: string; shadow: string };
+type ClayHue = ClayTile & { tint: string };
+
+const CURATED_FALLBACK: ClayHue[] = [
+  { hi: "#9AA6CC", base: "#55628F", deep: "#3F4A6E", shadow: "rgba(63,74,110,.4)", tint: "#DEE2EF" }, /* slate-indigo */
+  { hi: "#B49ACB", base: "#6E5A8A", deep: "#544466", shadow: "rgba(84,68,102,.4)", tint: "#E5DEEF" }, /* plum          */
+  { hi: "#8CCB9B", base: "#4A8A68", deep: "#376B50", shadow: "rgba(55,107,80,.4)", tint: "#DDEEDF" }, /* emerald       */
+  { hi: "#D68C97", base: "#92414E", deep: "#70303A", shadow: "rgba(112,48,58,.4)", tint: "#F0DCDF" }, /* burgundy      */
+  { hi: "#82C6CA", base: "#3E7A7A", deep: "#2E5F5F", shadow: "rgba(46,95,95,.4)", tint: "#DBEAEA" },  /* teal          */
+  { hi: "#D2A476", base: "#96623E", deep: "#744C30", shadow: "rgba(116,76,48,.4)", tint: "#EEDFCB" }, /* bronze        */
+  { hi: "#E9CD82", base: "#A8823A", deep: "#84662C", shadow: "rgba(132,102,44,.4)", tint: "#F3E8CB" }, /* antique gold  */
+  { hi: "#B7BD7A", base: "#737A44", deep: "#585D34", shadow: "rgba(88,93,52,.4)", tint: "#E7E9CE" },  /* olive         */
 ];
 
 const SUBJECT_RULES: { match: RegExp; style: SubjectStyle }[] = [
-  { match: /math|calc|algeb|geometr|arith|trig|statist|quantit/i, style: { icon: Sigma, color: "#4A5D94" } },
-  { match: /physic|mechanic|astronom|robotic/i, style: { icon: Atom, color: "#B5732C" } },
-  { match: /chem/i, style: { icon: FlaskConical, color: "#7A5584" } },
-  { match: /biolog|botan|zoolog|ecolog|anatom|genet|agricultur/i, style: { icon: Dna, color: "#3F7A5A" } },
-  { match: /english|literat|literac|composit|reading|writing/i, style: { icon: BookOpen, color: "#964553" } },
-  { match: /amharic|afaan|orom|sidam|tigrin|gurag|kiswahili|swahili|french|arabic|german|italian|language|linguist/i, style: { icon: Languages, color: "#9A7B3C" } },
-  { match: /civic|ethic|moral|citizen|social stud|character/i, style: { icon: Scale, color: "#2F7A76" } },
-  { match: /geograph|geolog|earth ?scien|environment/i, style: { icon: Globe2, color: "#77824D" } },
-  { match: /histor|archae|heritage|pastoral/i, style: { icon: Landmark, color: "#8A5A38" } },
-  { match: /econom|commerce|develop(ment)? stud/i, style: { icon: TrendingUp, color: "#8A5A6E" } },
-  { match: /business|account|entrepreneur|market|hotel|tourism|coop/i, style: { icon: Briefcase, color: "#5B7A8A" } },
-  { match: /\bict\b|information|computer|technolog|digital|coding|program|software|data/i, style: { icon: Monitor, color: "#5B5D78" } },
-  { match: /physical|p\.?e\.?|sport|athlet|health|games|fitness|gym/i, style: { icon: Volleyball, color: "#6E8A5A" } },
-  { match: /relig|theolog|bible|christian|islam|church|scriptur|catech|faith/i, style: { icon: Church, color: "#A8823A" } },
-  { match: /\b(art|arts|drawing|painting|design|craft|sculpture|calligraph)\b/i, style: { icon: Palette, color: "#A85B7A" } },
-  { match: /music|band|choir|instrum|piano|drum|singing/i, style: { icon: Music, color: "#7A5584" } },
+  /* Mathematics — antique-gold clay (Calculator replaces Sigma) */
+  { match: /math|calc|algeb|geometr|arith|trig|statist|quantit/i, style: { icon: Calculator, hi: "#F2C860", base: "#D69A2D", deep: "#B4831F", shadow: "rgba(180,131,31,.4)", tint: "#F3DFAA" } },
+  /* Physics — terracotta clay */
+  { match: /physic|mechanic|astronom|robotic/i, style: { icon: Atom, hi: "#DE8A4E", base: "#C2622E", deep: "#9A4E22", shadow: "rgba(154,78,34,.4)", tint: "#F0DCC8" } },
+  /* Chemistry — amethyst clay */
+  { match: /chem/i, style: { icon: FlaskConical, hi: "#B9A0E8", base: "#7C5CBF", deep: "#5D4496", shadow: "rgba(93,68,150,.4)", tint: "#E1D5F6" } },
+  /* Biology — emerald clay */
+  { match: /biolog|botan|zoolog|ecolog|anatom|genet|agricultur/i, style: { icon: Leaf, hi: "#6FCF8E", base: "#3E8E5A", deep: "#2E6B44", shadow: "rgba(46,107,68,.4)", tint: "#D5E9CE" } },
+  /* English — garnet clay */
+  { match: /english|literat|literac|composit|reading|writing/i, style: { icon: BookOpen, hi: "#D96C7A", base: "#B03A48", deep: "#8C2E39", shadow: "rgba(140,46,57,.4)", tint: "#F0D9DC" } },
+  /* Languages — gold-plum clay (champagne gloss over plum body) */
+  { match: /amharic|afaan|orom|sidam|tigrin|gurag|kiswahili|swahili|french|arabic|german|italian|language|linguist/i, style: { icon: Languages, hi: "#D9C589", base: "#7E6287", deep: "#5F4A66", shadow: "rgba(95,74,102,.4)", tint: "#E9DEE7" } },
+  /* Civics & Ethical Education — royal-blue clay */
+  { match: /civic|ethic|moral|citizen|social stud|character/i, style: { icon: Scale, hi: "#6B8CCB", base: "#3D5A9E", deep: "#2C4478", shadow: "rgba(44,68,120,.4)", tint: "#D5DEF0" } },
+  /* Geography — olive clay */
+  { match: /geograph|geolog|earth ?scien|environment/i, style: { icon: Globe2, hi: "#B3C77E", base: "#77824D", deep: "#5A6438", shadow: "rgba(90,100,56,.4)", tint: "#E6EBCF" } },
+  /* History — bronze clay */
+  { match: /histor|archae|heritage|pastoral/i, style: { icon: Landmark, hi: "#D0A078", base: "#8A5A38", deep: "#6B432A", shadow: "rgba(107,67,42,.4)", tint: "#F0E1D2" } },
+  /* Economics — mauve clay */
+  { match: /econom|commerce|develop(ment)? stud/i, style: { icon: TrendingUp, hi: "#C990A4", base: "#8A5A6E", deep: "#6B4354", shadow: "rgba(107,67,84,.4)", tint: "#EFDDE4" } },
+  /* Business — slate-blue clay */
+  { match: /business|account|entrepreneur|market|hotel|tourism|coop/i, style: { icon: Briefcase, hi: "#93ACCB", base: "#5B7A8A", deep: "#44606E", shadow: "rgba(68,96,110,.4)", tint: "#DEE8EE" } },
+  /* ICT — indigo-slate clay */
+  { match: /\bict\b|information|computer|technolog|digital|coding|program|software|data/i, style: { icon: Monitor, hi: "#A0A8CB", base: "#5B5D78", deep: "#44465E", shadow: "rgba(68,70,94,.4)", tint: "#E0E2EC" } },
+  /* Physical Education — jade clay */
+  { match: /physical|p\.?e\.?|sport|athlet|health|games|fitness|gym/i, style: { icon: Volleyball, hi: "#57B3A5", base: "#2F8A7A", deep: "#236B5E", shadow: "rgba(35,107,94,.4)", tint: "#D5E9CE" } },
+  /* Religious Education — cathedral gold clay */
+  { match: /relig|theolog|bible|christian|islam|church|scriptur|catech|faith/i, style: { icon: Church, hi: "#E8C468", base: "#B08A2E", deep: "#8F6F24", shadow: "rgba(143,111,36,.4)", tint: "#F3E3B8" } },
+  /* Art — rose clay */
+  { match: /\b(art|arts|drawing|painting|design|craft|sculpture|calligraph)\b/i, style: { icon: Palette, hi: "#E89AB4", base: "#B25A7E", deep: "#8C4460", shadow: "rgba(140,68,96,.4)", tint: "#F7DCE6" } },
+  /* Music — orchid clay */
+  { match: /music|band|choir|instrum|piano|drum|singing/i, style: { icon: Music, hi: "#D4A8D9", base: "#8A5FA0", deep: "#6B4A7A", shadow: "rgba(107,74,122,.4)", tint: "#EEDDF1" } },
 ];
 
 function hashName(name: string): number {
@@ -91,33 +128,65 @@ function hashName(name: string): number {
 export function getSubjectStyle(subjectName: string): SubjectStyle {
   const hit = SUBJECT_RULES.find((r) => r.match.test(subjectName));
   if (hit) return hit.style;
-  return { icon: BookOpen, color: CURATED_FALLBACK[hashName(subjectName) % CURATED_FALLBACK.length] };
+  return { icon: BookOpen, ...CURATED_FALLBACK[hashName(subjectName) % CURATED_FALLBACK.length] };
 }
 
-/* letter grade → restrained pastel tint */
-function gradeTint(letter: string): string {
+/* inline styles carry ONLY hue custom-property hooks (never paint) */
+function tileVars(t: ClayTile): React.CSSProperties {
+  return { "--c-hi": t.hi, "--c": t.base, "--c-deep": t.deep, "--c-shadow": t.shadow } as React.CSSProperties;
+}
+function pillVars(p: { deep: string; tint: string }): React.CSSProperties {
+  return { "--c-deep": p.deep, "--c-tint": p.tint } as React.CSSProperties;
+}
+function rowVars(s: SubjectStyle): React.CSSProperties {
+  return {
+    "--c-hi": s.hi, "--c": s.base, "--c-deep": s.deep, "--c-shadow": s.shadow, "--c-tint": s.tint,
+  } as React.CSSProperties;
+}
+
+/* letter grade → pastel clay pill hue (plum when ungraded) */
+function bandPillHue(letter: string | null): { deep: string; tint: string } {
   switch (letter) {
-    case "A": return "#3F7A5A";
-    case "B": return "#2F7A76";
-    case "C": return "#A8823A";
-    case "D": return "#B5732C";
-    case "E": return "#964553";
-    default: return "#964553";
+    case "A": return { deep: "#2E6B44", tint: "#D5E9CE" };
+    case "B": return { deep: "#236B5E", tint: "#D5E9CE" };
+    case "C": return { deep: "#B4831F", tint: "#F3DFAA" };
+    case "D": return { deep: "#9A4E22", tint: "#F0DCC8" };
+    case "E": return { deep: "#8C2E39", tint: "#F0D9DC" };
+    default: return { deep: "#5D4496", tint: "#E1D5F6" };
   }
 }
 
-const TIER_META: Record<string, { icon: LucideIcon; color: string }> = {
-  GOLD: { icon: Trophy, color: "#A8823A" },
-  SILVER: { icon: Medal, color: "#7D8894" },
-  BRONZE: { icon: Award, color: "#9A6B45" },
+/* shared clay tiles — gold foil · amber · emerald · silver · bronze */
+const GOLD_TILE: ClayTile = { hi: "#F2D98A", base: "#DFAD3F", deep: "#B4831F", shadow: "rgba(168,120,32,.4)" };
+const AMBER_TILE: ClayTile = { hi: "#F2C860", base: "#D69A2D", deep: "#B4831F", shadow: "rgba(180,131,31,.4)" };
+const EMERALD_TILE: ClayTile = { hi: "#6FCF8E", base: "#3E8E5A", deep: "#2E6B44", shadow: "rgba(46,107,68,.4)" };
+const SILVER_TILE: ClayTile = { hi: "#DCE1E9", base: "#9AA3B0", deep: "#6F7A86", shadow: "rgba(111,122,134,.4)" };
+const BRONZE_TILE: ClayTile = { hi: "#D2A476", base: "#96623E", deep: "#744C30", shadow: "rgba(116,76,48,.4)" };
+
+/* commendation tiers → clay tiles (gold foil · silver · bronze) */
+const TIER_META: Record<string, { icon: LucideIcon; tile: ClayTile }> = {
+  GOLD: { icon: Trophy, tile: GOLD_TILE },
+  SILVER: { icon: Medal, tile: SILVER_TILE },
+  BRONZE: { icon: Award, tile: BRONZE_TILE },
+};
+const TIER_FALLBACK: { icon: LucideIcon; tile: ClayTile } = { icon: Award, tile: SILVER_TILE };
+
+type StatVariant = "gold" | "lilac" | "mint";
+const STAT_VARIANT: Record<StatVariant, { card: string; kicker: string }> = {
+  gold: { card: "rc-card--gold", kicker: "#9E7218" },
+  lilac: { card: "rc-card--lilac", kicker: "#5D4496" },
+  mint: { card: "rc-card--mint", kicker: "#2E6B44" },
 };
 
 // ============================================================
-// SCREEN — REPORT CARD · luxury ivory academic dashboard
-// One compact student card, three KPI medallions, a semester
-// rail, the master subject ledger, two closing cards and a
-// gold-embossed print action — champagne gold + muted plum rules
-// on warm ivory parchment, identical in light and dark mode.
+// SCREEN — REPORT CARD · luxury tactile clay-stationery
+// Parchment canvas with cotton grain and swirl fiber, a crest
+// identity card with laurel accents and a graduation-cap
+// watermark, three tinted clay stat medallions, a gold-foil
+// semester rail, the master subject ledger with glossy clay
+// tiles and pastel score capsules, twin closing cards and a
+// gold-foil download action — theme-locked, identical in
+// light and dark mode.
 // ============================================================
 export function StudentReportCard({ studentId }: { studentId?: string }) {
   const nav = useNav();
@@ -152,9 +221,6 @@ export function StudentReportCard({ studentId }: { studentId?: string }) {
   const terms = isArchived ? [] : data.terms ?? [];
   const bandLetter = data.band ? data.band.split(" ")[0] : null;
   const bandWord = data.band ? data.band.split(" — ")[1] ?? data.band.split(" — ")[0] : null;
-  const sealedLabel = isArchived
-    ? `Sealed ${data.archived.archivedOn ? new Date(data.archived.archivedOn).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "at year-end"}`
-    : "Verified record";
 
   function switchYear(enrId: string | null) {
     setEnrollmentId(enrId);
@@ -171,18 +237,18 @@ export function StudentReportCard({ studentId }: { studentId?: string }) {
       <div className="mx-auto w-full max-w-xl px-3.5 pt-4 pb-24 space-y-3 lg:pb-12">
 
         {/* ---------- letterhead (print only) ---------- */}
-        <header className="rc-print-only flex items-center justify-between gap-3 pb-2" style={{ borderBottom: "1px solid rgba(196,162,101,.45)" }}>
+        <header className="rc-print-only flex items-center justify-between gap-3 pb-2" style={{ borderBottom: "1px solid rgba(198,152,62,.45)" }}>
           <div className="flex items-center gap-2.5">
             <CrestMark size={24} />
             <div>
-              <p className="font-fraunces text-[12px] font-bold leading-tight" style={{ color: C.ink }}>{data.school.name}</p>
-              <p className="font-data text-[7.5px] font-bold uppercase tracking-[.16em]" style={{ color: C.goldDeep }}>{data.school.city}</p>
+              <p className="font-fraunces text-[12px] font-bold leading-tight" style={{ color: INK.main }}>{data.school.name}</p>
+              <p className="font-data text-[7.5px] font-bold uppercase tracking-[.16em]" style={{ color: INK.gold }}>{data.school.city}</p>
             </div>
           </div>
           <div className="text-right">
-            <p className="font-data text-[8px] font-bold uppercase tracking-[.2em]" style={{ color: C.ink2 }}>Report card</p>
-            <p className="font-data text-[10px] font-bold" style={{ color: C.ink }}>{data.enrollment.term} · {data.enrollment.academicYear}</p>
-            <p className="font-data mt-0.5 text-[7.5px]" style={{ color: "#8B8267" }}>
+            <p className="font-data text-[8px] font-bold uppercase tracking-[.2em]" style={{ color: INK.muted }}>Report card</p>
+            <p className="font-data text-[10px] font-bold" style={{ color: INK.main }}>{data.enrollment.term} · {data.enrollment.academicYear}</p>
+            <p className="font-data mt-0.5 text-[7.5px]" style={{ color: INK.faint }}>
               Issued {new Date(data.generatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
             </p>
           </div>
@@ -196,20 +262,34 @@ export function StudentReportCard({ studentId }: { studentId?: string }) {
         )}
 
         {/* ---------- A · student identity card ---------- */}
-        <section className="rc-card p-3.5" aria-label="Student identity">
-          <div className="flex items-center gap-3">
-            <span className="rc-emblem" aria-hidden><CrestMark size={26} /></span>
+        <section className="rc-card p-3.5 relative overflow-hidden" aria-label="Student identity">
+          <span className="rc-capmark" aria-hidden="true">
+            <GraduationCap size={130} strokeWidth={1.2} />
+          </span>
+          <div className="relative z-[1] flex items-center gap-3">
+            <div className="relative shrink-0">
+              <span className="rc-crest" aria-hidden="true">
+                <CrestMark size={27} />
+              </span>
+              <span className="rc-laurel" aria-hidden="true" style={{ left: "-7px", bottom: "1px", transform: "rotate(-32deg)" }}>
+                <Leaf size={13} strokeWidth={2.2} />
+              </span>
+              <span className="rc-laurel" aria-hidden="true" style={{ right: "-7px", bottom: "1px", transform: "rotate(32deg)" }}>
+                <Leaf size={13} strokeWidth={2.2} />
+              </span>
+            </div>
+            <span className="rc-divider-v self-stretch" aria-hidden="true" />
             <div className="min-w-0 flex-1">
-              <h1 className="rc-name truncate">{titleCaseName(data.student.fullName)}</h1>
-              <div className="rc-meta flex min-w-0 items-center gap-1.5">
-                <span className="truncate font-medium">{data.student.id}</span>
-                <span className="rc-sep" aria-hidden>·</span>
-                <span className="truncate font-medium">{data.enrollment.sectionLabel}</span>
-                <span className="rc-sep" aria-hidden>·</span>
-                <span className="truncate font-medium">Roll {String(data.enrollment.rollNumber).padStart(2, "0")}</span>
+              <h1 className="rc-name break-words">{titleCaseName(data.student.fullName)}</h1>
+              <div className="rc-meta flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0">
+                <span className="font-medium">{data.student.id}</span>
+                <span className="rc-sep" aria-hidden="true">·</span>
+                <span className="font-medium">{data.enrollment.sectionLabel}</span>
+                <span className="rc-sep" aria-hidden="true">·</span>
+                <span className="font-medium">Roll {String(data.enrollment.rollNumber).padStart(2, "0")}</span>
                 {isArchived && (
                   <span className="rc-arch-chip">
-                    <Archive className="h-2.5 w-2.5" strokeWidth={2.2} />
+                    <Archive size={10} strokeWidth={2.2} />
                     Archived
                   </span>
                 )}
@@ -222,34 +302,37 @@ export function StudentReportCard({ studentId }: { studentId?: string }) {
           </div>
         </section>
 
-        {/* ---------- B · KPI statistics row ---------- */}
+        {/* ---------- B · tinted clay stat row ---------- */}
         <section className="grid grid-cols-3 gap-2.5" aria-label="Semester summary">
           <StatCard
-            icon={Gauge}
-            iconColor={C.goldDeep}
-            label="Average"
+            icon={Star}
+            variant="gold"
+            tileHue={GOLD_TILE}
+            kicker="Average"
             value={data.average !== null ? data.average.toFixed(1) : "—"}
             unit={data.average !== null ? "%" : ""}
             pill={bandWord ?? "Pending"}
-            pillColor={bandLetter ? gradeTint(bandLetter) : "#7A5584"}
+            pillHue={bandPillHue(bandLetter)}
           />
           <StatCard
             icon={Trophy}
-            iconColor={C.goldDeep}
-            label="Rank"
+            variant="lilac"
+            tileHue={AMBER_TILE}
+            kicker="Rank"
             value={data.rank ? String(data.rank.position) : "—"}
             unit={data.rank ? `/ ${data.rank.total}` : ""}
             pill={data.rank ? `Top ${100 - data.rank.percentile}%` : "Pending"}
-            pillColor="#7A5584"
+            pillHue={{ deep: "#5D4496", tint: "#E1D5F6" }}
           />
           <StatCard
             icon={CalendarCheck}
-            iconColor="#3F7A5A"
-            label="Attendance"
+            variant="mint"
+            tileHue={EMERALD_TILE}
+            kicker="Attendance"
             value={data.attendance.rate ? data.attendance.rate.toFixed(1) : "—"}
             unit={data.attendance.rate ? "%" : ""}
             pill={`${data.attendance.total} days`}
-            pillColor="#6E8A5A"
+            pillHue={{ deep: "#2E6B44", tint: "#D5E9CE" }}
           />
         </section>
 
@@ -278,7 +361,7 @@ export function StudentReportCard({ studentId }: { studentId?: string }) {
               </span>
             )}
             <button className="rc-seg" onClick={goProfile}>
-              <UserRound className="h-3.5 w-3.5 shrink-0" strokeWidth={1.9} />
+              <UserRound size={14} strokeWidth={1.9} />
               <span className="w-full">{isSelf ? "Profile" : "Back"}</span>
             </button>
           </div>
@@ -288,8 +371,8 @@ export function StudentReportCard({ studentId }: { studentId?: string }) {
         <section className="rc-card p-3.5" aria-label="Subject results">
           <header className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
-              <span className="rc-head-ico" aria-hidden>
-                <ScrollText className="h-3.5 w-3.5" strokeWidth={1.9} />
+              <span className="rc-head-ico" aria-hidden="true" style={tileVars(GOLD_TILE)}>
+                <BarChart3 size={13} strokeWidth={2.2} />
               </span>
               <h2 className="rc-h2 truncate">Subject Results</h2>
             </div>
@@ -309,21 +392,15 @@ export function StudentReportCard({ studentId }: { studentId?: string }) {
               {data.subjects.map((s) => {
                 const st = getSubjectStyle(s.subject.name);
                 const SubIcon = st.icon;
-                const letter = s.band ? s.band.split(" ")[0] : null;
                 return (
-                  <li key={s.subject.id} style={{ "--c": st.color } as React.CSSProperties}>
-                    <span className="rc-sub-ico" aria-hidden>
-                      <SubIcon className="h-3.5 w-3.5" strokeWidth={1.9} />
+                  <li key={s.subject.id} style={rowVars(st)}>
+                    <span className="rc-sub-ico" aria-hidden="true">
+                      <SubIcon size={17} strokeWidth={2.2} />
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2.5">
                         <h3 className="rc-sub-name" title={s.subject.name}>{s.subject.name}</h3>
-                        <p className="flex shrink-0 items-center gap-1.5">
-                          <span className="rc-score">{s.average !== null ? s.average.toFixed(1) : "—"}</span>
-                          {letter && (
-                            <span className="rc-grade" style={{ "--g": gradeTint(letter) } as React.CSSProperties}>{letter}</span>
-                          )}
-                        </p>
+                        <span className="rc-score-pill">{s.average !== null ? s.average.toFixed(1) : "—"}</span>
                       </div>
                       <div
                         className="rc-bar"
@@ -352,23 +429,28 @@ export function StudentReportCard({ studentId }: { studentId?: string }) {
         </section>
 
         {/* ---------- E · bottom dual cards ---------- */}
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-2.5 items-stretch">
           <section className="rc-card p-3" aria-label="Commendations">
             <header className="flex items-center gap-1.5">
-              <Award className="h-3.5 w-3.5 shrink-0" strokeWidth={1.9} style={{ color: C.goldDeep }} aria-hidden />
+              <span className="rc-ach-ico" aria-hidden="true" style={tileVars(GOLD_TILE)}>
+                <Trophy size={14} strokeWidth={2.2} />
+              </span>
               <h2 className="rc-h3">Commendations</h2>
+              <span className="rc-arrow-badge" aria-hidden="true">
+                <ArrowRight size={13} strokeWidth={2.4} />
+              </span>
             </header>
             {data.achievements.length === 0 ? (
               <p className="rc-empty !py-4">No commendations recorded this year.</p>
             ) : (
               <ul className="mt-2.5 space-y-2.5">
                 {data.achievements.map((a, i) => {
-                  const meta = TIER_META[a.tier] ?? { icon: Award, color: "#7D8894" };
+                  const meta = TIER_META[a.tier] ?? TIER_FALLBACK;
                   const Icon = meta.icon;
                   return (
-                    <li key={i} className="flex items-start gap-2" style={{ "--c": meta.color } as React.CSSProperties}>
-                      <span className="rc-ach-ico" aria-hidden>
-                        <Icon className="h-3 w-3" strokeWidth={1.9} />
+                    <li key={i} className="flex items-start gap-2">
+                      <span className="rc-ach-ico" aria-hidden="true" style={tileVars(meta.tile)}>
+                        <Icon size={14} strokeWidth={2.2} />
                       </span>
                       <p className="rc-ach-title">{a.title}</p>
                     </li>
@@ -380,9 +462,12 @@ export function StudentReportCard({ studentId }: { studentId?: string }) {
 
           <section className="rc-card p-3" aria-label="Class teacher's remark">
             <header className="flex items-center gap-1.5">
-              <Quote className="h-3.5 w-3.5 shrink-0" strokeWidth={1.9} style={{ color: C.goldDeep }} aria-hidden />
               <h2 className="rc-h3">Teacher&apos;s Remark</h2>
+              <span className="rc-arrow-badge" aria-hidden="true">
+                <ArrowRight size={13} strokeWidth={2.4} />
+              </span>
             </header>
+            <span className="rc-quotemark" aria-hidden="true">&ldquo;</span>
             <p className="rc-remark">&ldquo;{data.remark}&rdquo;</p>
             <p className="rc-remark-by">
               {data.enrollment.classTeacher ? titleCaseName(data.enrollment.classTeacher.fullName) : "Class teacher"}
@@ -393,22 +478,22 @@ export function StudentReportCard({ studentId }: { studentId?: string }) {
           </section>
         </div>
 
-        {/* ---------- colophon + print / download action ---------- */}
+        {/* ---------- colophon + download action ---------- */}
         <footer className="rc-no-print pt-1 text-center">
           <p className="rc-motto">&ldquo;{data.school.motto}&rdquo;</p>
           <p className="rc-colo">
             <span>{data.school.short}</span>
-            <span className="rc-sep" aria-hidden>·</span>
+            <span className="rc-sep" aria-hidden="true">·</span>
             <span>{data.school.city}</span>
-            <span className="rc-sep" aria-hidden>·</span>
+            <span className="rc-sep" aria-hidden="true">·</span>
             <span>{data.enrollment.academicYear}</span>
           </p>
         </footer>
 
-        <div className="rc-no-print flex justify-center pt-1">
-          <button className="rc-print-btn" onClick={() => window.print()}>
-            <Printer className="h-4 w-4" strokeWidth={2} />
-            Print / Download Report
+        <div className="rc-no-print pt-1">
+          <button className="rc-cta" onClick={() => window.print()}>
+            <Download size={16} strokeWidth={2.2} />
+            Download Report
           </button>
         </div>
       </div>
@@ -416,28 +501,43 @@ export function StudentReportCard({ studentId }: { studentId?: string }) {
   );
 }
 
-// ---------- one KPI medallion ----------
-function StatCard({ icon: Icon, iconColor, label, value, unit, pill, pillColor }: {
-  icon: LucideIcon; iconColor: string; label: string; value: string; unit?: string; pill: string; pillColor: string;
+// ---------- one tinted clay stat medallion ----------
+function StatCard({ icon: Icon, kicker, value, unit, pill, pillHue, tileHue, variant, pillIcon: PillIcon }: {
+  icon: LucideIcon;
+  kicker: string;
+  value: string;
+  unit?: string;
+  pill: string;
+  pillHue: { deep: string; tint: string };
+  tileHue: ClayTile;
+  variant: StatVariant;
+  pillIcon?: LucideIcon;
 }) {
+  const v = STAT_VARIANT[variant];
   return (
-    <section className="rc-card p-3 text-center" style={{ "--rc-k": iconColor } as React.CSSProperties}>
-      <p className="flex items-center justify-center gap-1.5">
-        <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={2} style={{ color: iconColor }} aria-hidden />
-        <span className="rc-kicker">{label}</span>
-      </p>
-      <p className="rc-num mt-2">
+    <section
+      className={cn("rc-card p-3 text-center", v.card)}
+      style={{ "--rc-k": v.kicker } as React.CSSProperties}
+    >
+      <span className="rc-stat-ico" aria-hidden="true" style={tileVars(tileHue)}>
+        <Icon size={17} strokeWidth={2.2} />
+      </span>
+      <p className="rc-kicker mt-2">{kicker}</p>
+      <p className="rc-num mt-1.5">
         {value}
-        {unit && <span className="rc-unit">{unit}</span>}
+        {unit ? <span className="rc-unit">{unit}</span> : null}
       </p>
       <div className="mt-2.5">
-        <span className="rc-pill" style={{ "--c": pillColor } as React.CSSProperties}>{pill}</span>
+        <span className="rc-pill" style={pillVars(pillHue)}>
+          {PillIcon ? <PillIcon size={10} strokeWidth={2.2} aria-hidden="true" /> : null}
+          {pill}
+        </span>
       </div>
     </section>
   );
 }
 
-// ---------- academic year menu (paper-styled) ----------
+// ---------- academic year menu (clay-styled) ----------
 function YearMenu({ years, value, onChange }: {
   years: ReportData["years"]; value: string | null; onChange: (v: string | null) => void;
 }) {
@@ -451,13 +551,13 @@ function YearMenu({ years, value, onChange }: {
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
-        <CalendarDays className="h-3 w-3 shrink-0" strokeWidth={2} style={{ color: C.goldDeep }} />
+        <CalendarDays size={12} strokeWidth={2} style={{ color: INK.gold }} />
         <span className="max-w-[160px] truncate">{active.label}</span>
-        <ChevronDown className={cn("h-3 w-3 shrink-0 transition-transform", open && "rotate-180")} style={{ color: C.goldDeep }} />
+        <ChevronDown size={12} strokeWidth={2} className={cn("shrink-0 transition-transform", open && "rotate-180")} style={{ color: INK.gold }} />
       </button>
       {open && (
         <>
-          <span className="fixed inset-0 z-40" aria-hidden onClick={() => setOpen(false)} />
+          <span className="fixed inset-0 z-40" aria-hidden="true" onClick={() => setOpen(false)} />
           <div className="rc-year-pop" role="listbox" aria-label="Choose academic year">
             {years.map((y) => {
               const v = y.enrollmentId ?? "CURRENT";
@@ -490,8 +590,10 @@ function ReportError({ message, onRetry }: { message: string; onRetry: () => voi
         <div className="rc-card p-5 text-center">
           <p className="rc-kicker">Report card</p>
           <p className="rc-name mt-2">Something went wrong</p>
-          <p className="mt-2 text-[11.5px] leading-relaxed" style={{ color: "#8B8267" }}>{message}</p>
-          <button className="rc-print-btn mx-auto mt-4" style={{ minWidth: 120, height: 38 }} onClick={onRetry}>Try again</button>
+          <p className="rc-empty mt-2 !py-0">{message}</p>
+          <button className="rc-cta mx-auto mt-4" style={{ minWidth: 120, height: 38 }} onClick={onRetry}>
+            Try again
+          </button>
         </div>
       </div>
     </div>
@@ -503,6 +605,7 @@ function ReportSkeleton() {
   return (
     <div className="rc-root rc-screen w-full flex-1" aria-busy="true" aria-label="Loading report card">
       <div className="mx-auto w-full max-w-xl px-3.5 pt-4 pb-24 space-y-3">
+        {/* identity card row */}
         <div className="rc-card p-3.5">
           <div className="flex items-center gap-3">
             <div className="rc-sk h-11 w-11 animate-pulse rounded-full" />
@@ -510,45 +613,56 @@ function ReportSkeleton() {
               <div className="rc-sk h-4 w-40 animate-pulse" />
               <div className="rc-sk h-2.5 w-56 animate-pulse" />
             </div>
-            <div className="rc-sk h-10 w-12 animate-pulse rounded-full" />
+            <div className="rc-sk h-11 w-14 animate-pulse rounded-full" />
           </div>
         </div>
+        {/* three tinted clay stat tiles */}
         <div className="grid grid-cols-3 gap-2.5">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="rc-card p-3">
-              <div className="mx-auto h-2.5 w-12 animate-pulse rounded-full bg-transparent rc-sk" />
-              <div className="rc-sk mx-auto mt-3 h-5 w-14 animate-pulse" />
-              <div className="rc-sk mx-auto mt-3 h-[18px] w-16 animate-pulse rounded-full" />
+          {["rc-card--gold", "rc-card--lilac", "rc-card--mint"].map((v) => (
+            <div key={v} className={cn("rc-card p-3 text-center", v)}>
+              <div className="rc-sk mx-auto h-9 w-9 animate-pulse rounded-[13px]" />
+              <div className="rc-sk mx-auto mt-2 h-2.5 w-12 animate-pulse rounded-full" />
+              <div className="rc-sk mx-auto mt-2 h-5 w-14 animate-pulse" />
+              <div className="rc-sk mx-auto mt-2.5 h-[18px] w-16 animate-pulse rounded-full" />
             </div>
           ))}
         </div>
-        <div className="rc-card p-1.5">
+        {/* semester segmented rail */}
+        <div className="rc-card rc-segbar">
           <div className="grid grid-cols-3 gap-2">
-            {[0, 1, 2].map((i) => <div key={i} className="rc-sk h-[34px] animate-pulse rounded-[10px]" />)}
+            {[0, 1, 2].map((i) => <div key={i} className="rc-sk h-9 animate-pulse rounded-[11px]" />)}
           </div>
         </div>
+        {/* master subject ledger */}
         <div className="rc-card p-3.5">
-          <div className="flex items-center justify-between">
-            <div className="rc-sk h-3 w-36 animate-pulse" />
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="rc-sk h-[26px] w-[26px] animate-pulse rounded-[9px]" />
+              <div className="rc-sk h-3 w-36 animate-pulse" />
+            </div>
             <div className="rc-sk h-5 w-20 animate-pulse rounded-full" />
           </div>
           <div className="mt-4 space-y-3.5">
             {[0, 1, 2, 3, 4].map((i) => (
               <div key={i} className="flex items-center gap-2.5">
-                <div className="rc-sk h-7 w-7 animate-pulse rounded-lg" />
+                <div className="rc-sk h-9 w-9 animate-pulse rounded-[13px]" />
                 <div className="flex-1 space-y-1.5">
                   <div className="rc-sk h-3 w-2/3 animate-pulse" />
-                  <div className="rc-sk h-1.5 w-full animate-pulse rounded-full" />
+                  <div className="rc-sk h-2 w-full animate-pulse rounded-full" />
                 </div>
-                <div className="rc-sk h-3.5 w-9 animate-pulse" />
+                <div className="rc-sk h-[26px] w-14 animate-pulse rounded-full" />
               </div>
             ))}
           </div>
         </div>
+        {/* bottom dual cards */}
         <div className="grid grid-cols-2 gap-2.5">
           {[0, 1].map((i) => (
             <div key={i} className="rc-card p-3">
-              <div className="rc-sk h-3 w-24 animate-pulse" />
+              <div className="flex items-center gap-1.5">
+                <div className="rc-sk h-[30px] w-[30px] animate-pulse rounded-[11px]" />
+                <div className="rc-sk h-3 w-24 animate-pulse" />
+              </div>
               <div className="rc-sk mt-2.5 h-4 w-full animate-pulse" />
               <div className="rc-sk mt-2 h-4 w-2/3 animate-pulse" />
               <div className="rc-sk mt-3 h-2.5 w-20 animate-pulse" />
