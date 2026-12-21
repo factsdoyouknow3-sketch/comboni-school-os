@@ -367,8 +367,9 @@ export function StudentReportCard({ studentId }: { studentId?: string }) {
           </div>
         </nav>
 
-        {/* ---------- D · master subject results card — all subjects, natural page scroll ---------- */}
-        <section className="rc-card p-3.5" aria-label="Subject results">
+        {/* ---------- D · master subject results card — all subjects, natural page scroll.
+              rc-card--ledger: in print this tall card may span pages; only rows are unbreakable ---------- */}
+        <section className="rc-card rc-card--ledger p-3.5" aria-label="Subject results">
           <header className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
               <span className="rc-head-ico" aria-hidden="true" style={tileVars(GOLD_TILE)}>
