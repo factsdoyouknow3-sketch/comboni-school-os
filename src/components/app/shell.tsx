@@ -392,7 +392,9 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
         </div>
       </div>
 
-      {isStudent && (
+      {/* the leaderboard FAB is hidden on the report card — its full-width
+          stationery cards must never be covered by floating chrome while reading */}
+      {isStudent && nav.module !== "report-card" && (
         <button onClick={() => nav.navigate("top50")} className="top50-fab" aria-label="Top 50 students">
           <span><Trophy size={16} /></span><b>Top 50</b>
         </button>
