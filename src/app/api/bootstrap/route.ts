@@ -9,11 +9,13 @@ export const GET = route(async () => {
   const [year, unreadNotifications, unreadChat] = await Promise.all([
     db.academicYear.findUnique({ where: { id: yearId }, include: { terms: { where: { isCurrent: true } } } }),
     db.notification.count({ where: { userId: user.id, read: false } }),
-    db.conversationParticipant.count({
+    /* a thread only counts while another member's messages sit unread —
+       open every conversation and the badge falls to zero, mirroring
+       the unread dots the chat list itself shows */
+    db.conversation.count({
       where: {
-        userId: user.id,
-        conversation: { messages: { some: {} } },
-        OR: [{ lastReadAt: null }, { lastReadAt: { lt: new Date() } }],
+        participants: { some: { userId: user.id } },
+        messages: { some: { senderId: { not: user.id }, readAt: null } },
       },
     }),
   ]);
@@ -23,8 +25,8 @@ export const GET = route(async () => {
     pendingQuestions = await db.conversation.count({
       where: {
         type: "DIRECT",
-        participants: { some: { userId: user.id, OR: [{ lastReadAt: null }, { lastReadAt: { lt: new Date() } }] } },
-        messages: { some: { senderId: { not: user.id } } },
+        participants: { some: { userId: user.id } },
+        messages: { some: { senderId: { not: user.id }, readAt: null } },
       },
     });
   }
