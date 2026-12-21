@@ -24,3 +24,6 @@ uploads/
 *.pem
 .vercel
 tsconfig.tsbuildinfo
+
+# agent scratch outputs
+tool-results/
