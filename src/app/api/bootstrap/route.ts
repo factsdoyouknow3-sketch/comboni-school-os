@@ -9,13 +9,14 @@ export const GET = route(async () => {
   const [year, unreadNotifications, unreadChat] = await Promise.all([
     db.academicYear.findUnique({ where: { id: yearId }, include: { terms: { where: { isCurrent: true } } } }),
     db.notification.count({ where: { userId: user.id, read: false } }),
-    /* a thread only counts while another member's messages sit unread —
-       open every conversation and the badge falls to zero, mirroring
-       the unread dots the chat list itself shows */
-    db.conversation.count({
+    /* the badge mirrors the chat inbox exactly: one per unread message
+       from another member — open every conversation and it falls to zero,
+       matching the unread dots the chat list itself shows */
+    db.message.count({
       where: {
-        participants: { some: { userId: user.id } },
-        messages: { some: { senderId: { not: user.id }, readAt: null } },
+        conversation: { participants: { some: { userId: user.id } } },
+        senderId: { not: user.id },
+        readAt: null,
       },
     }),
   ]);
