@@ -175,6 +175,63 @@ export const GET = route(async (req: Request, ctx: Params) => {
     requestsHandled: approvedCount + rejectedCount,
   };
 
+  // ---- LIVE ROLLUPS: academic + conduct averages across every
+  // section this teacher touches (their students only, ACTIVE only) ----
+  const rollupSections = [...new Map(portfolio.map((p) => [p.section.id, p])).values()];
+  const rollup: { overall: { academic: number | null; conduct: number | null; students: number }; sections: { sectionId: string; label: string; roster: number; academic: number | null; conduct: number | null }[] } = {
+    overall: { academic: null, conduct: null, students: 0 },
+    sections: [],
+  };
+  {
+    const { getConductRules, conductScore } = await import("@/lib/conduct");
+    const conductRules = await getConductRules();
+    let acadSum = 0, acadN = 0, condSum = 0, condN = 0, studentsTotal = 0;
+    for (const p of rollupSections) {
+      const enrollmentRows = await db.studentEnrollment.findMany({
+        where: { sectionId: p.section.id, isCurrent: true, student: { status: "ACTIVE" } },
+        select: { studentId: true },
+        take: 120,
+      });
+      const ids = enrollmentRows.map((e) => e.studentId);
+      studentsTotal += ids.length;
+      // academic: this teacher's published assessments for these students
+      const results = await db.result.findMany({
+        where: {
+          studentId: { in: ids },
+          assessment: { status: "PUBLISHED", subjectAssignment: { teacherId: id, academicYearId: yearId, sectionId: p.section.id } },
+        },
+        select: { score: true, assessment: { select: { maxScore: true } } },
+      });
+      const academic = results.length ? Math.round((results.reduce((s, r) => s + (r.score / r.assessment.maxScore) * 100, 0) / results.length) * 10) / 10 : null;
+      // conduct: mean conduct score of the section's students
+      const conductRows = await db.conductRecord.findMany({
+        where: { academicYearId: yearId, status: "ACTIVE", studentId: { in: ids } },
+        select: { studentId: true, severity: true },
+      });
+      const byStudent = new Map<string, { severity: string; status: string }[]>();
+      for (const r of conductRows) {
+        let list = byStudent.get(r.studentId);
+        if (!list) { list = []; byStudent.set(r.studentId, list); }
+        list.push({ severity: r.severity, status: "ACTIVE" });
+      }
+      let cSum = 0, cN = 0;
+      for (const sid of ids) {
+        if (!byStudent.has(sid)) continue;
+        cSum += conductScore(byStudent.get(sid) ?? [], conductRules);
+        cN += 1;
+      }
+      const conduct = cN ? Math.round((cSum / cN) * 10) / 10 : null;
+      if (academic !== null) { acadSum += academic * results.length; acadN += results.length; }
+      if (conduct !== null) { condSum += conduct * cN; condN += cN; }
+      rollup.sections.push({ sectionId: p.section.id, label: p.section.label, roster: ids.length, academic, conduct });
+    }
+    rollup.overall = {
+      academic: acadN ? Math.round((acadSum / acadN) * 10) / 10 : null,
+      conduct: condN ? Math.round((condSum / condN) * 10) / 10 : null,
+      students: studentsTotal,
+    };
+  }
+
   return ok({
     teacher: {
       id: teacher.id,
@@ -226,6 +283,7 @@ export const GET = route(async (req: Request, ctx: Params) => {
       sectionLabel: `Grade ${a.subjectAssignment.section.grade.level}${a.subjectAssignment.section.name}`,
     })),
     audit: audit.map((a) => ({ id: a.id, action: a.action, entityType: a.entityType, detail: a.detail, createdAt: a.createdAt })),
+    rollup,
     totals,
   });
 });
