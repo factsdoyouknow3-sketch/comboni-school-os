@@ -75,6 +75,7 @@ model AcademicYear {
   startDate  DateTime
   endDate    DateTime
   isCurrent  Boolean @default(false)
+  archived   Boolean @default(false) // closed years are kept for history but out of selectors
 
   terms         Term[]
   enrollments   StudentEnrollment[]
@@ -147,6 +148,9 @@ model Student {
   fullName    String
   firstName   String
   sex         String // "M" | "F"
+  dob         DateTime? // date of birth (optional, director-maintained)
+  phone       String? // student's own phone (optional)
+  emergencyContact String? // name + phone, free text
   photo       String? // synthetic, tracked
   photoSynthetic Boolean @default(true)
   guardianName  String?

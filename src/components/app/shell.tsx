@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -38,13 +38,17 @@ import { NewsScreen } from "@/components/screens/feed";
 import { TeacherHome } from "@/components/screens/teacher-home";
 import { TeacherCockpit } from "@/components/screens/teacher-cockpit";
 import { DirectorHome } from "@/components/screens/director-home";
-import { DirectorPeople } from "@/components/screens/director-people";
-import { DirectorCurriculum } from "@/components/screens/director-curriculum";
-import { DirectorCodes } from "@/components/screens/director-codes";
-import { DirectorTimetable } from "@/components/screens/director-timetable";
-import { DirectorGrading } from "@/components/screens/director-grading";
-import { DirectorCommendations } from "@/components/screens/director-commendations";
-import { DirectorPublish } from "@/components/screens/director-publish";
+/* Director Mode v3 — PRISM, the rebuilt console (dm3/*) */
+import { Dm3Home } from "@/components/dm3/home";
+import { Dm3Students } from "@/components/dm3/students";
+import { Dm3StudentProfile } from "@/components/dm3/student";
+import { Dm3Teachers, Dm3TeacherProfile } from "@/components/dm3/teachers";
+import { Dm3Academics } from "@/components/dm3/academics";
+import { Dm3Conduct } from "@/components/dm3/conduct";
+import { Dm3Analytics } from "@/components/dm3/analytics";
+import { Dm3News } from "@/components/dm3/news";
+import { Dm3Messages } from "@/components/dm3/messages";
+import { Dm3Years } from "@/components/dm3/years";
 import { TeacherAi } from "@/components/screens/teacher-ai";
 import { StudentTop50 } from "@/components/screens/student-top50";
 import { GlobalSearch } from "@/components/app/global-search";
@@ -105,13 +109,14 @@ const ADMIN_NAV: NavItem[] = [
   { key: "inbox", label: "Chat", icon: MessageSquare, world: "emerald" },
   { key: "me-hub", label: "Me", icon: IdCard, world: "mint" },
 ];
-/* the Director's own five-tab dock — no AI tab, no chat tab: command first */
+/* the Director's five-tab dock — Home, the two people areas, the
+   insights center, and ≡ Menu which opens the full console drawer */
 const DIRECTOR_NAV: NavItem[] = [
-  { key: "home", label: "Command", icon: Command, world: "indigo" },
-  { key: "director-people", label: "People", icon: Users, world: "emerald" },
-  { key: "director-curriculum", label: "Subjects", icon: BookOpen, world: "gold" },
-  { key: "director-codes", label: "Vault", icon: KeyRound, world: "cobalt" },
-  { key: "me-hub", label: "Me", icon: IdCard, world: "mint" },
+  { key: "home", label: "Home", icon: Home, world: "indigo" },
+  { key: "dm-students", label: "Students", icon: Users, world: "teal" },
+  { key: "dm-teachers", label: "Teachers", icon: GraduationCap, world: "tangerine" },
+  { key: "dm-analytics", label: "Insights", icon: ChartSpline, world: "fuchsia" },
+  { key: "menu", label: "Menu", icon: Menu, world: "graphite" },
 ];
 const GUARDIAN_NAV: NavItem[] = [
   { key: "home", label: "Children", icon: HeartHandshake, world: "rose" },
@@ -183,39 +188,44 @@ const ADMIN_GROUPS: Group[] = [
   { title: "Inbox", items: [{ key: "chat", label: "Messages", icon: MessageSquare, world: "emerald" }, { key: "notifications", label: "Alerts", icon: Bell, world: "coral" }] },
   { title: "Me", items: [{ key: "settings", label: "Settings", icon: Settings, world: "graphite" }] },
 ];
-/* the Director's eight-chapter sidebar — home hub + seven workspaces */
+/* the Director's rebuilt sidebar — ten areas, zero AI, zero legacy rooms */
 const DIRECTOR_GROUPS: Group[] = [
   {
     title: "Overview",
+    items: [{ key: "home", label: "Home", icon: Home, world: "indigo" }],
+  },
+  {
+    title: "People",
     items: [
-      { key: "home", label: "Command", icon: Command, world: "indigo" },
-      { key: "admin-analytics", label: "School Pulse", icon: Activity, world: "fuchsia" },
+      { key: "dm-students", label: "Students", icon: Users, world: "teal" },
+      { key: "dm-teachers", label: "Teachers", icon: GraduationCap, world: "tangerine" },
     ],
   },
   {
-    title: "Workspaces",
+    title: "Academics",
     items: [
-      { key: "director-people", label: "People & Roster", icon: Users, world: "emerald" },
-      { key: "director-curriculum", label: "Curriculum Matrix", icon: BookOpen, world: "gold" },
-      { key: "director-codes", label: "Codes Vault", icon: KeyRound, world: "cobalt" },
-      { key: "director-timetable", label: "Timetable & Rooms", icon: CalendarClock, world: "coral" },
-      { key: "director-grading", label: "Grading Rules", icon: ChartSpline, world: "plum" },
-      { key: "director-commendations", label: "Commendations", icon: Trophy, world: "teal" },
-      { key: "director-publish", label: "Publish & Sync", icon: Stamp, world: "navy" },
+      { key: "dm-academics", label: "Results", icon: PenSquare, world: "violet" },
+      { key: "dm-conduct", label: "Conduct & Attendance", icon: ClipboardCheck, world: "coral" },
     ],
   },
   {
-    title: "Oversight",
+    title: "Insights",
+    items: [{ key: "dm-analytics", label: "School Analytics", icon: ChartSpline, world: "fuchsia" }],
+  },
+  {
+    title: "Communications",
     items: [
-      { key: "admin-results", label: "Assessments", icon: PenSquare, world: "violet" },
-      { key: "admin-attendance", label: "Attendance Today", icon: ClipboardCheck, world: "lime" },
-      { key: "admin-term-progress", label: "Semester", icon: ChartSpline, world: "gold" },
-      { key: "admin-promotion", label: "Year End", icon: Flag, world: "gold" },
-      { key: "admin-audit", label: "Audit Log", icon: ScrollText, world: "graphite" },
+      { key: "dm-news", label: "News & Gallery", icon: Images, world: "rose" },
+      { key: "dm-messages", label: "Messages", icon: MessageSquare, world: "emerald" },
     ],
   },
-  { title: "Inbox", items: [{ key: "chat", label: "Messages", icon: MessageSquare, world: "emerald" }, { key: "notifications", label: "Alerts", icon: Bell, world: "coral" }] },
-  { title: "Me", items: [{ key: "settings", label: "Settings", icon: Settings, world: "graphite" }] },
+  {
+    title: "School",
+    items: [
+      { key: "dm-years", label: "Academic Years", icon: Flag, world: "gold" },
+      { key: "settings", label: "Settings", icon: Settings, world: "graphite" },
+    ],
+  },
 ];
 const GUARDIAN_GROUPS: Group[] = [
   { title: "Home", items: [{ key: "home", label: "Children", icon: HeartHandshake, world: "rose" }] },
@@ -236,12 +246,15 @@ export function ComboniApp({ initialUser }: { initialUser: SessionUser }) {
   return <UserApp key={initialUser.id} initialUser={initialUser} />;
 }
 
-/** Fresh nav + query cache per signed-in user. */
+/** Fresh nav + query cache per signed-in user. A refresh by the same
+ * user keeps their place (the history bridge); a switch starts clean. */
 function UserApp({ initialUser }: { initialUser: SessionUser }) {
-  const [client] = useState(() => {
-    useNav.getState().reset();
-    return new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1 } } });
-  });
+  const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1 } } }));
+  /* session scoping runs as an effect — the store already restores the
+   * boot module at module load, so there is no visible flash */
+  useEffect(() => {
+    useNav.getState().beginSession(initialUser.id);
+  }, [initialUser.id]);
   return (
     <QueryClientProvider client={client}>
       <AppInner initialUser={initialUser} />
@@ -352,7 +365,7 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
             {groups.map((g) => (
               <div key={g.title}>
                 <div className="px-3 pb-1.5">
-                  <p className="font-data text-[9px] font-semibold tracking-[0.24em] uppercase text-muted-foreground">{g.title}</p>
+                  <p className="font-data text-[9px] font-semibold tracking-[0.24em] uppercase text-foreground/65">{g.title}</p>
                 </div>
                 <div className="space-y-0.5">
                   {g.items.map((item) => (
@@ -436,7 +449,7 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
             key={screenKey}
             className={cn(
               "flex-1 min-h-0 flex flex-col screen-enter",
-              fullBleed ? "pb-[92px] lg:pb-0" : "pb-[110px] lg:pb-8",
+              fullBleed ? "pb-[92px] lg:pb-0" : "pb-[142px] lg:pb-8",
             )}
           >
             {fullBleed ? screen : <SpatialScreen tone={spatialTone}>{screen}</SpatialScreen>}
@@ -464,9 +477,18 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 px-4 pt-1 spatial-bottom-dock" aria-label="Primary">
         <div className="op-bar relative h-[64px]">
           <div className="grid h-full" style={{ gridTemplateColumns: `repeat(${primary.length}, minmax(0, 1fr))` }}>
-            {primary.map((item) => (
-              <BottomItem key={item.key} item={item} active={nav.module === item.key} badge={badge(item.key)} onClick={() => nav.navigate(item.key)} />
-            ))}
+            {primary.map((item) =>
+              isDirector && item.key === "menu" ? (
+                <BottomItem
+                  key="menu"
+                  item={item}
+                  active={drawerOpen}
+                  onClick={() => setDrawerOpen(true)}
+                />
+              ) : (
+                <BottomItem key={item.key} item={item} active={nav.module === item.key} badge={badge(item.key)} onClick={() => nav.navigate(item.key)} />
+              ),
+            )}
           </div>
         </div>
       </nav>
@@ -486,6 +508,16 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
 
 function toneForModule(module: Module, admin = false): "emerald" | "gold" | "violet" | "teal" | "coral" | "rose" | "graphite" | "indigo" {
   if (module === "home" && admin) return "indigo";
+  if (module.startsWith("dm-")) {
+    if (module === "dm-students" || module === "dm-student") return "teal";
+    if (module === "dm-teachers" || module === "dm-teacher") return "gold";
+    if (module === "dm-academics") return "violet";
+    if (module === "dm-conduct") return "coral";
+    if (module === "dm-analytics") return "rose";
+    if (module === "dm-news") return "gold";
+    if (module === "dm-messages") return "emerald";
+    if (module === "dm-years") return "gold";
+  }
   if (module === "director-people") return "emerald";
   if (module === "director-curriculum") return "gold";
   if (module === "director-codes") return "indigo";
@@ -512,6 +544,7 @@ function screenFor(user: SessionUser, module: Module, params: Record<string, str
   const isGuardian = user.role === "GUARDIAN";
   switch (module) {
     case "home":
+      if (user.role === "DIRECTOR") return <Dm3Home />;
       return isAdmin ? <DirectorHome /> : isTeacher ? <TeacherCockpit /> : isGuardian ? <GuardianHome /> : <StudentHome />;
     case "teacher-ai":
       return isTeacher ? <TeacherAi /> : <PlaceholderScreen title="MENTOR is for teachers" subtitle="Sign in with a teacher account to use the AI assistant." />;
@@ -543,13 +576,16 @@ function screenFor(user: SessionUser, module: Module, params: Record<string, str
     case "news-compose": return <NewsCompose />;
     case "admin-term-progress": return <AdminTermProgress />;
     case "guardian-child": return <GuardianChild studentId={String(params.studentId ?? "")} />;
-    case "director-people": return <DirectorPeople focus={params.focus ? String(params.focus) : undefined} initialTab={params.tab ? String(params.tab) : undefined} />;
-    case "director-curriculum": return <DirectorCurriculum focus={params.focus ? String(params.focus) : undefined} />;
-    case "director-codes": return <DirectorCodes focus={params.focus ? String(params.focus) : undefined} />;
-    case "director-timetable": return <DirectorTimetable focus={params.focus ? String(params.focus) : undefined} />;
-    case "director-grading": return <DirectorGrading />;
-    case "director-commendations": return <DirectorCommendations />;
-    case "director-publish": return <DirectorPublish focus={params.focus ? String(params.focus) : undefined} />;
+    case "dm-students": return <Dm3Students focus={params.focus ? String(params.focus) : undefined} />;
+    case "dm-student": return <Dm3StudentProfile studentId={String(params.studentId ?? "")} yearId={params.yearId ? String(params.yearId) : undefined} />;
+    case "dm-teachers": return <Dm3Teachers focus={params.focus ? String(params.focus) : undefined} />;
+    case "dm-teacher": return <Dm3TeacherProfile teacherId={String(params.teacherId ?? "")} />;
+    case "dm-academics": return <Dm3Academics />;
+    case "dm-conduct": return <Dm3Conduct initialTab={params.tab ? String(params.tab) : undefined} />;
+    case "dm-analytics": return <Dm3Analytics />;
+    case "dm-news": return <Dm3News />;
+    case "dm-messages": return <Dm3Messages />;
+    case "dm-years": return <Dm3Years focus={params.focus ? String(params.focus) : undefined} />;
     case "admin-dashboard": return <AdminDashboard />;
     case "admin-students": return <AdminStudents />;
     case "admin-student": return <AdminStudentWorkspace studentId={String(params.studentId ?? "")} />;
@@ -610,52 +646,49 @@ function drawerGroups(user: SessionUser): DrawerGroup[] {
     groups.push({ title: "Me", acc: "fuchsia", rows: [{ key: "settings", label: "Settings", hint: "Preferences", icon: Settings }] });
     return groups;
   }
-  /* the Director's console — the seven workspaces + oversight rooms */
+  /* the Director's rebuilt console — ten areas, zero AI */
   if (user.role === "DIRECTOR") {
     return [
       {
-        title: "People",
+        title: "Overview",
         acc: "green",
         rows: [
-          { key: "director-people", label: "People & Roster", hint: "Students · teachers", icon: Users },
-          { key: "director-people", params: { focus: "add" }, label: "Add Person", hint: "Quick enroll", icon: UserPlus },
+          { key: "home", label: "Home", hint: "Today at a glance", icon: Home },
+          { key: "dm-analytics", label: "School Analytics", hint: "Charts · trends", icon: ChartSpline },
+        ],
+      },
+      {
+        title: "People",
+        acc: "teal",
+        rows: [
+          { key: "dm-students", label: "Students", hint: "Grades · sections", icon: Users },
+          { key: "dm-students", params: { focus: "add" }, label: "Add Student", hint: "Quick enroll", icon: UserPlus },
+          { key: "dm-teachers", label: "Teachers", hint: "Faculty · subjects", icon: GraduationCap },
         ],
       },
       {
         title: "Academics",
         acc: "gold",
         rows: [
-          { key: "director-curriculum", label: "Curriculum", hint: "Subject matrix", icon: Network },
-          { key: "director-timetable", label: "Timetable & Rooms", hint: "Weekly grid", icon: CalendarClock },
-          { key: "director-grading", label: "Grading Rules", hint: "Bands · ranks", icon: ChartSpline },
+          { key: "dm-academics", label: "Results", hint: "Marks · publishing", icon: PenSquare },
+          { key: "dm-conduct", label: "Conduct & Attendance", hint: "Register · incidents", icon: ClipboardCheck },
         ],
       },
       {
-        title: "Access",
-        acc: "violet",
-        rows: [
-          { key: "director-codes", label: "Codes Vault", hint: "Issue · revoke", icon: KeyRound },
-          { key: "admin-audit", label: "Audit Log", hint: "Every write", icon: ScrollText },
-        ],
-      },
-      {
-        title: "Oversight",
+        title: "Communications",
         acc: "coral",
         rows: [
-          { key: "admin-analytics", label: "School Pulse", hint: "Averages · leaderboards", icon: Activity },
-          { key: "admin-attendance", label: "Attendance Today", hint: "Every class", icon: ClipboardCheck },
-          { key: "admin-term-progress", label: "Semester", hint: "Finish checklist", icon: ChartSpline },
-          { key: "admin-results", label: "Assessments", hint: "Publish queue", icon: PenSquare },
+          { key: "dm-news", label: "News & Gallery", hint: "Stories · albums", icon: Images },
+          { key: "dm-messages", label: "Messages", hint: "Conversations", icon: MessageSquare },
         ],
       },
       {
-        title: "Publish",
-        acc: "teal",
+        title: "School",
+        acc: "violet",
         rows: [
-          { key: "director-commendations", label: "Commendations", hint: "Gold ribbons", icon: Trophy },
-          { key: "director-publish", label: "Publish & Sync", hint: "Pre-flight · seal", icon: Stamp },
-          { key: "news-compose", label: "News", hint: "Write a story", icon: Newspaper },
-          { key: "gallery", label: "Gallery", hint: "Post photos", icon: Images },
+          { key: "dm-years", label: "Academic Years", hint: "Calendar spine", icon: Flag },
+          { key: "settings", label: "Settings", hint: "Preferences", icon: Settings },
+          { key: "admin-audit", label: "Audit Log", hint: "Every write", icon: ScrollText },
         ],
       },
     ];
