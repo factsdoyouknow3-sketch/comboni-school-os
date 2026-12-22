@@ -1381,3 +1381,27 @@ live; CSS chunk 1ym01elbkjy7h.css live; /downloads zip md5 byte-matches fresh pa
 renders (4 actions + code sheet + timetable sheet all functional), 3 removed items absent,
 hOverflow 0 light+dark, 0 console errors; VLM live check: luxury light + deep-elevation dark
 confirmed, no defects.
+
+## v79 DIRECTOR MODE v4 TERRA — COMPLETE REBUILD — DEPLOYED + LIVE-VERIFIED 2026-12-23 ~02:01 +08 (function v57, deployment 2135435444217737216)
+Ground-up Director Mode rebuild (dm4/*, 12 components, ~6300 lines) replacing dm3/PRISM. TERRA design system:
+claymorphism light (bone paper, puffy clay, extruded keys) + obsidian glass dark (independently authored),
+10 zone accent worlds. Screens: Home command deck (year-scoped, charts, quick keys, activity tape),
+Students (grade slabs → section keys → sortable roster w/ drag + a11y arrows + transfer + import),
+6-tab student dossier (report card with CONDUCT as graded subject per school rules), Teachers (subject rail,
+dossier, assignments, homeroom), Academics pipeline, Conduct ledger (severity keys, voiding, register board),
+Analytics (labeled charts + heat matrix + drill-down + private improvement lists), News desk (cover uploads,
+preview, feature, delete), Messages on real chat engine, Years (create/redate/archive/restore + promotion).
+QA iteration loop with VLM judge: dark contrast + glass edges fixed (7.5→8.5), year-select padding cascade bug
+fixed (.tfield shorthand overrode Tailwind pl-*, new .tfield--year), tab count cap 999+, transfer aria-label
+fixed, mobile: touch targets 42px, safe-area 96px stage padding, label wrap, conduct date hidden <sm,
+quick-action 2-line clamp. Lint: react-hooks/set-state-in-effect errors fixed via adjust-state-during-render.
+REAL CRUD browser-verified: student ST-2026-0420 created, incident recorded, roster reorder persisted
+(33→32), transfer 10A→10B (roll 31), news published w/ photo + deleted, director chat threads seeded +
+message sent. Director chat seeded via scripts/seed-director-chat.ts (5 threads, 15 messages).
+PIPELINE: git archive → repo-stage → npx next build (oayArNX8C5Z7S24YK-Gwh) → assemble-v78.py
+(2350 files, 172.5MB) → smoke 8/9 (section-results = known false positive) → src zip regenerated 17.3MB/505
+entries → deploy v56 → count-consistency fix (ACTIVE-only student counts) → rebuild → deploy v57 LIVE.
+LIVE VERIFIED: root 200, 5 demo accounts w/ director, src zip 206, director auto-login, Home/Students/Roster/
+Analytics light+dark VLM 8.5/10 "production-ready, real internally consistent data", 418 enrolled = slab sum.
+GITHUB: main pushed through merge with diverged remote history (42ecb95 → 1dedcd5), local v4 authoritative.
+LIVE LINK: https://comboni-school-mtg7.zai-ai.site
