@@ -38,17 +38,17 @@ import { NewsScreen } from "@/components/screens/feed";
 import { TeacherHome } from "@/components/screens/teacher-home";
 import { TeacherCockpit } from "@/components/screens/teacher-cockpit";
 import { DirectorHome } from "@/components/screens/director-home";
-/* Director Mode v3 — PRISM, the rebuilt console (dm3/*) */
-import { Dm3Home } from "@/components/dm3/home";
-import { Dm3Students } from "@/components/dm3/students";
-import { Dm3StudentProfile } from "@/components/dm3/student";
-import { Dm3Teachers, Dm3TeacherProfile } from "@/components/dm3/teachers";
-import { Dm3Academics } from "@/components/dm3/academics";
-import { Dm3Conduct } from "@/components/dm3/conduct";
-import { Dm3Analytics } from "@/components/dm3/analytics";
-import { Dm3News } from "@/components/dm3/news";
-import { Dm3Messages } from "@/components/dm3/messages";
-import { Dm3Years } from "@/components/dm3/years";
+/* Director Mode v4 — TERRA, the ground-up rebuild (dm4/*) */
+import { Dm4Home } from "@/components/dm4/home";
+import { Dm4Students } from "@/components/dm4/students";
+import { Dm4StudentProfile } from "@/components/dm4/student";
+import { Dm4Teachers, Dm4TeacherProfile } from "@/components/dm4/teachers";
+import { Dm4Academics } from "@/components/dm4/academics";
+import { Dm4Conduct } from "@/components/dm4/conduct";
+import { Dm4Analytics } from "@/components/dm4/analytics";
+import { Dm4News } from "@/components/dm4/news";
+import { Dm4Messages } from "@/components/dm4/messages";
+import { Dm4Years } from "@/components/dm4/years";
 import { TeacherAi } from "@/components/screens/teacher-ai";
 import { StudentTop50 } from "@/components/screens/student-top50";
 import { GlobalSearch } from "@/components/app/global-search";
@@ -544,7 +544,7 @@ function screenFor(user: SessionUser, module: Module, params: Record<string, str
   const isGuardian = user.role === "GUARDIAN";
   switch (module) {
     case "home":
-      if (user.role === "DIRECTOR") return <Dm3Home />;
+      if (user.role === "DIRECTOR") return <Dm4Home />;
       return isAdmin ? <DirectorHome /> : isTeacher ? <TeacherCockpit /> : isGuardian ? <GuardianHome /> : <StudentHome />;
     case "teacher-ai":
       return isTeacher ? <TeacherAi /> : <PlaceholderScreen title="MENTOR is for teachers" subtitle="Sign in with a teacher account to use the AI assistant." />;
@@ -576,16 +576,16 @@ function screenFor(user: SessionUser, module: Module, params: Record<string, str
     case "news-compose": return <NewsCompose />;
     case "admin-term-progress": return <AdminTermProgress />;
     case "guardian-child": return <GuardianChild studentId={String(params.studentId ?? "")} />;
-    case "dm-students": return <Dm3Students focus={params.focus ? String(params.focus) : undefined} />;
-    case "dm-student": return <Dm3StudentProfile studentId={String(params.studentId ?? "")} yearId={params.yearId ? String(params.yearId) : undefined} />;
-    case "dm-teachers": return <Dm3Teachers focus={params.focus ? String(params.focus) : undefined} />;
-    case "dm-teacher": return <Dm3TeacherProfile teacherId={String(params.teacherId ?? "")} />;
-    case "dm-academics": return <Dm3Academics />;
-    case "dm-conduct": return <Dm3Conduct initialTab={params.tab ? String(params.tab) : undefined} />;
-    case "dm-analytics": return <Dm3Analytics />;
-    case "dm-news": return <Dm3News />;
-    case "dm-messages": return <Dm3Messages />;
-    case "dm-years": return <Dm3Years focus={params.focus ? String(params.focus) : undefined} />;
+    case "dm-students": return <Dm4Students focus={params.focus ? String(params.focus) : undefined} gradeId={params.gradeId ? String(params.gradeId) : undefined} />;
+    case "dm-student": return <Dm4StudentProfile studentId={String(params.studentId ?? "")} yearId={params.yearId ? String(params.yearId) : undefined} />;
+    case "dm-teachers": return <Dm4Teachers focus={params.focus ? String(params.focus) : undefined} />;
+    case "dm-teacher": return <Dm4TeacherProfile teacherId={String(params.teacherId ?? "")} yearId={params.yearId ? String(params.yearId) : undefined} />;
+    case "dm-academics": return <Dm4Academics />;
+    case "dm-conduct": return <Dm4Conduct initialTab={params.tab ? String(params.tab) : undefined} record={params.record ? Number(params.record) : undefined} />;
+    case "dm-analytics": return <Dm4Analytics />;
+    case "dm-news": return <Dm4News compose={params.compose ? Number(params.compose) : undefined} />;
+    case "dm-messages": return <Dm4Messages />;
+    case "dm-years": return <Dm4Years focus={params.focus ? String(params.focus) : undefined} />;
     case "admin-dashboard": return <AdminDashboard />;
     case "admin-students": return <AdminStudents />;
     case "admin-student": return <AdminStudentWorkspace studentId={String(params.studentId ?? "")} />;

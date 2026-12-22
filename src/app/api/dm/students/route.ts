@@ -39,7 +39,7 @@ export const GET = route(async (req: Request) => {
         student: {
           select: {
             id: true, fullName: true, sex: true, status: true,
-            guardianPhone: true, guardianName: true,
+            guardianPhone: true, guardianName: true, createdAt: true,
             user: { select: { avatarColor: true, email: true } },
           },
         },
@@ -94,6 +94,7 @@ export const GET = route(async (req: Request) => {
       rollNumber: e.rollNumber,
       guardianPhone: e.student.guardianPhone,
       guardianName: e.student.guardianName,
+      createdAt: e.student.createdAt,
     })),
     total: rows.length,
   });
