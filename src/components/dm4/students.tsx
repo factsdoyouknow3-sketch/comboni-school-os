@@ -62,6 +62,7 @@ export function Dm4Students({ focus, gradeId: initialGrade }: { focus?: string; 
   const grades = list.data?.grades ?? [];
   const selectedGrade = grades.find((g) => g.id === gradeId) ?? null;
   const searching = q.trim().length > 0;
+  const activeCount = list.data?.students.filter((s) => s.status === "ACTIVE").length ?? 0;
 
   function pickGrade(id: string | null) {
     setGradeId(id);
@@ -71,7 +72,7 @@ export function Dm4Students({ focus, gradeId: initialGrade }: { focus?: string; 
 
   return (
     <TScreen zone="teal" overline="Director Mode · People" title="Students" icon={Users}
-      sub={list.data ? `${fmtNum(list.data.total, "0")} enrolled · ${activeYear || "…"}` : undefined}
+      sub={list.data ? `${fmtNum(activeCount, "0")} enrolled · ${activeYear || "…"}` : undefined}
       pills={
         <>
           <TChip tone="zone">{grades.length} grades</TChip>
@@ -137,10 +138,10 @@ export function Dm4Students({ focus, gradeId: initialGrade }: { focus?: string; 
                   <div className="min-w-0 flex-1">
                     <p className="font-bricolage font-[800] text-[15px]">Pick a grade to open its classes</p>
                     <p className="tv-sub">
-                      {fmtNum(list.data.total)} students across {grades.length} grades this year — tap a slab above, or search for anyone by name or ID.
+                      {fmtNum(activeCount)} students across {grades.length} grades this year — tap a slab above, or search for anyone by name or ID.
                     </p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
-                      <TChip tone="zone">{fmtNum(list.data.total)} students</TChip>
+                      <TChip tone="zone">{fmtNum(activeCount)} students</TChip>
                       <TChip tone="mute">{grades.length} grades</TChip>
                       <TChip tone="mute">{grades.reduce((n, g) => n + g.sections.length, 0)} classes</TChip>
                     </div>
