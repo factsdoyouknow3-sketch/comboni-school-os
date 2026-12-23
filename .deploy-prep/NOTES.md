@@ -1,4 +1,44 @@
 
+## v79 DIRECTOR MODE v5 AURORA CLAY — REDESIGN + ELITE QA ROUND — DEPLOYED + LIVE-VERIFIED 2026-12-23 ~07:14 +08 (function v58, deployment 2135514123455332352)
+THE REDESIGN (dm5/*): the Director gets a dedicated 7-destination shell (Home/Students/Teachers/Analysis/
+Chart/Chat/Settings) in its own design language — Claymorphism + Skeuomorphism + Glassmorphism, two
+independently authored worlds (light "Ivory Atelier", dark "Velvet Aurora", 8 accent zones per destination).
+Home = fixed canvas (quick tiles, grade bars, timetable rhythm, ranking river with filter popover); Students =
+zigzag year timeline (Ethiopian calendar) → grades → sections → roster (drag reorder + inline roll edit +
+search, full dossier popup: multi emails/phones, masked sign-in code + audited Regenerate, conduct
+record/correct/void); Teachers = subject-first + dossier with portfolio/homeroom/live assignment editor;
+Analysis = Result (all/passing/fail on live passMark) + Behavior (A–D on incidents+late+absent) + School
+(5 Top-10 boards); Chart = filtered chart studio; Chat = shared messaging (no AI); Settings = shared screen.
+QA ROUND (2 independent subagent reviews + VLM screenshot loops, light/dark, 390/1512px):
+· CRITICAL FIX — portaled popups lost the entire Aurora token world (cards/keys/wells collapsed to unstyled;
+  only the overlay blur masked it). Popup now re-mounts tokens via .d5.d5-host wrapper.
+· CRITICAL FIX — partial roster reorder (search-filtered drag) corrupted roll numbers into duplicates
+  (live-proven [1,1,2,2,...]). Server now validates full-section coverage (409 on partial, live-tested),
+  client freezes drag/roll-edit while searching, errors toast.
+· Year select now flips enrollment isCurrent (carry-forward rosters were invisible) + exactly-one current term.
+· Behavior A–D letter now reads the same evidence as the concern ranking (incidents + late + absent×2).
+· Focus system rescued from unlayered house rule (zone ring, material geometry), aria-current/aria-expanded,
+  Escape closes bell, WCAG badge ink in dark, ≥44px touch targets, dock labels fit 390px (measured),
+  mobile zigzag insets + popup 16px insets, dark hover shadows, de-blued severity accent (#3fa7e0→#279f9b),
+  vh fallback, Firefox scrollbars, personName() Title-Case display for legacy ALL-CAPS rows, analytics
+  totals respect grade/section filters, passMark-driven weak subjects, orphan GEOGRA Geography deleted,
+  "Teachers/faculty" + "Chart 76.2% average" tile labels, ranking fold melt + footer well.
+PIPELINE: repo-stage resynced (src+prisma+package.json) → npx next build exit 0 (BUILD_ID Iz2BTPwrvdpCVWPtVK6Eh)
+→ /tmp/server.js from .next/standalone/.deploy-prep/repo-stage/server.js + start.sh-v76.bak → assemble-v79.py
+(2394 files, 188.1MB, prisma shim @prisma/client-2c3a283f134fdcb6) → smoke :3100 200s (root, login, all dm/dm5
+APIs, reorder guard live) → deploy v58 (89.06MB package) → LIVE in ~11s.
+LIVE VERIFIED: root 200; director login 200; dm5/home (418 students real) + dm5/analysis (418 rows, B-grades
+consistent) + dm/teachers 200; Aurora CSS chunk 1yphjw6ppbbx9.css (78,055B) BYTE-MATCHES stage (md5
+4412ad63823fc51a442f933ff9467eb2); agent-browser live E2E: Director shell renders all 7 destinations,
+Behavior screen dark-mode instant toggle, zero console errors; VLM on live screenshots: no broken visuals.
+NOTE: VLM twice flagged "all grades 76% / all periods 11" as suspicious — verified REAL data via API
+(gradeAvgs 76.3/75.5/76.2/76.2; 11 concurrent classes every period). Data coincidence, not a binding bug.
+GITHUB: commit cbf6d89 (source: "Director Mode v5 AURORA CLAY — full redesign + QA hardening") + merge a84f5cb
+("Merge origin/main (TERRA v4 history) — AURORA CLAY v5 authoritative", -s ours: remote TERRA v4 fully
+superseded by local v5) pushed to main. NOTE: /tmp/server.js + /tmp/start.sh are session-volatile — recreate
+from repo-stage build output + start.sh-v76.bak on the next deploy.
+LIVE LINK: https://comboni-school-mtg7.zai-ai.site
+
 ## v78 SYNC-FROM-GITHUB — USER'S DIRECTOR MODE REBUILD — DEPLOYED + LIVE-VERIFIED 2026-12-22 ~05:49 +08 (function v54, deployment 2135130433759768576)
 User updated the GitHub repo heavily from another session (23 commits incl. "Director Mode ground-up rebuild:
 total AI purge, 8-workspace clay OS, live propagation" — new Director role + 8 clay workspaces w/ live
@@ -1381,3 +1421,27 @@ live; CSS chunk 1ym01elbkjy7h.css live; /downloads zip md5 byte-matches fresh pa
 renders (4 actions + code sheet + timetable sheet all functional), 3 removed items absent,
 hOverflow 0 light+dark, 0 console errors; VLM live check: luxury light + deep-elevation dark
 confirmed, no defects.
+
+## v79 DIRECTOR MODE v4 TERRA — COMPLETE REBUILD — DEPLOYED + LIVE-VERIFIED 2026-12-23 ~02:01 +08 (function v57, deployment 2135435444217737216)
+Ground-up Director Mode rebuild (dm4/*, 12 components, ~6300 lines) replacing dm3/PRISM. TERRA design system:
+claymorphism light (bone paper, puffy clay, extruded keys) + obsidian glass dark (independently authored),
+10 zone accent worlds. Screens: Home command deck (year-scoped, charts, quick keys, activity tape),
+Students (grade slabs → section keys → sortable roster w/ drag + a11y arrows + transfer + import),
+6-tab student dossier (report card with CONDUCT as graded subject per school rules), Teachers (subject rail,
+dossier, assignments, homeroom), Academics pipeline, Conduct ledger (severity keys, voiding, register board),
+Analytics (labeled charts + heat matrix + drill-down + private improvement lists), News desk (cover uploads,
+preview, feature, delete), Messages on real chat engine, Years (create/redate/archive/restore + promotion).
+QA iteration loop with VLM judge: dark contrast + glass edges fixed (7.5→8.5), year-select padding cascade bug
+fixed (.tfield shorthand overrode Tailwind pl-*, new .tfield--year), tab count cap 999+, transfer aria-label
+fixed, mobile: touch targets 42px, safe-area 96px stage padding, label wrap, conduct date hidden <sm,
+quick-action 2-line clamp. Lint: react-hooks/set-state-in-effect errors fixed via adjust-state-during-render.
+REAL CRUD browser-verified: student ST-2026-0420 created, incident recorded, roster reorder persisted
+(33→32), transfer 10A→10B (roll 31), news published w/ photo + deleted, director chat threads seeded +
+message sent. Director chat seeded via scripts/seed-director-chat.ts (5 threads, 15 messages).
+PIPELINE: git archive → repo-stage → npx next build (oayArNX8C5Z7S24YK-Gwh) → assemble-v78.py
+(2350 files, 172.5MB) → smoke 8/9 (section-results = known false positive) → src zip regenerated 17.3MB/505
+entries → deploy v56 → count-consistency fix (ACTIVE-only student counts) → rebuild → deploy v57 LIVE.
+LIVE VERIFIED: root 200, 5 demo accounts w/ director, src zip 206, director auto-login, Home/Students/Roster/
+Analytics light+dark VLM 8.5/10 "production-ready, real internally consistent data", 418 enrolled = slab sum.
+GITHUB: main pushed through merge with diverged remote history (42ecb95 → 1dedcd5), local v4 authoritative.
+LIVE LINK: https://comboni-school-mtg7.zai-ai.site
