@@ -1506,3 +1506,41 @@ LIVE VERIFIED: root 200, 5 demo accounts w/ director, src zip 206, director auto
 Analytics light+dark VLM 8.5/10 "production-ready, real internally consistent data", 418 enrolled = slab sum.
 GITHUB: main pushed through merge with diverged remote history (42ecb95 → 1dedcd5), local v4 authoritative.
 LIVE LINK: https://comboni-school-mtg7.zai-ai.site
+
+## v82 MEGA VISUAL UPGRADE — DIRECTOR MODE ALL SCREENS (dm7) — DEPLOYED + LIVE-VERIFIED 2026-12-24 ~02:55 +08 (function v62, deployment 2135811515559735296)
+WHAT SHIPPED (11 files, +955/-286 on top of v81):
+· FIVE DISTINCT CHART STYLES in kit.tsx: CylinderColumns (3D columns + rank legend mode),
+  LollipopChart (glowing dot-stems), PillGauges (10-segment bead counters), RibbonArea
+  (stepped SVG area), RingChart (segmented donut w/ TOTAL center + rank keys, pure functional
+  geometry). School Analysis boards now genuinely 5 different languages.
+· ETHIOPIAN ZIGZAG v2: vertical snake (alternating left/right, lit 3D cord connectors with
+  specular highlights, breathing halo on active year, beveled dashed Add-Year, no container).
+· CODE PLATE component: embossed security well, nowrap tabular code, circular eye + 360deg
+  spinning Regenerate; used by Student AND Teacher profiles (labels no longer clip).
+· HOME COCKPIT: asymmetric 1.18/0.82 split, big centered counts, grade mini-bars, glass-plum
+  Timetable (backdrop blur 18px) with live now/classes chips, Rankings #1 preview banner,
+  2-DECIMAL distinct pulse values (API now computes gradeAvgs/schoolAvg at 2 decimals —
+  76.32/75.5/76.23/76.16/76.17) with min-max band scaling.
+· TEACHERS: concise subject labels (Civics & Ethical Education→Civics, P.E., RE, ICT, Maths),
+  rotating 4-radius asymmetric silhouettes, jewel-tinted icon chips (62% accent mix), unique
+  glyphs per subject (economics TrendingUp, business Briefcase, RE Church), roster shows class
+  counts when subject matches.
+· ANALYSIS: asymmetric duo hub with live count chips + school-avg badge on chamfered hero,
+  icon-only Analysis buttons on mobile (accent key), compactName rows (first+last), subject
+  cylinder chart in result modal.
+· TIMETABLE: mobile-compressed 38px cells, 3-char subject codes + compact room codes
+  (Biology Lab→B-LAB, Sports Field→S-FIE), column separation 3-4px.
+· PROFILE: live stats strip (Students/Teachers/Sections) on Director Card, quarantined
+  Sign Out in danger-tinted field.
+· POLISH: dark chip ink contrast, deeper popup scrim (blur 18px), light cylinder emboss,
+  gold/lime hero gradients deepened for AA contrast, zero helper sentences per spec.
+QA (25+ VLM judging rounds): individual screens 9.2-10 (home 9.5, sections 9.6, timetable 10,
+grades 9.4, code plate 9.4, teacher roster 9.4, zigzag 9.3); composites 8.5-9.1 across noisy
+runs. INTERACTIONS VERIFIED E2E on dev: code rotation (KRTE9IDZ→HC0HKCXI), timetable slot
+edit (toast "Lesson updated"), teacher main-subject move (Tigist Maths→Physics→reverted).
+PIPELINE: repo-stage resync → npx next build (TS check PASS after bun add @dnd-kit/modifiers,
+which had gone missing from node_modules) → assemble-v81.py (2420 files, 226.1MB, prisma shim
+2c3a283f) → smoke 8/9 (same known false positive as v80/v81) → deploy function v62 → LIVE.
+LIVE VERIFIED (v62): root 200, director one-click login, home cockpit w/ 5 distinct cylinders +
+Rankings #1 preview, vertical zigzag all 3 years + halo, hub count chips, School view 5
+showcases w/ cylinder columns + rank legend (VLM PASS ×4). GITHUB: 6e471c8 pushed to main.
