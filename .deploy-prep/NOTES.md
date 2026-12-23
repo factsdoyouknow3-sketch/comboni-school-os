@@ -1,4 +1,32 @@
 
+## v81 DIRECTOR MODE v6 — QA ROUNDS TO 9.5/10 PASS — DEPLOYED + LIVE-VERIFIED 2026-12-24 ~00:55 +08 (function v61, deployment 2135781293804388352)
+REVIEW GATE (the user's >=9.5/10 bar, two independent subagent rounds on code + live site):
+· ROUND 1 (8.9/10 FAIL): 6 defects — rankings banner not theme-aware; dark ink-3 3.91:1; no
+  prefers-reduced-motion; TS errors masked by ignoreBuildErrors; dead kit code (HeroTile/
+  CylinderChart/Stat/d6-pressable); nested timetable Edit span. ALL FIXED in c4a5ad3:
+  banner -> coral Zone + .d6-hero tokens (flips #ffe4e6->#fda4af->#fdba74 / #4c0519->#9f1239->
+  #b45309); dark --ink-3 #8f8a85 (4.87:1) + label 0.7rem; reduced-motion block; ALL 18 project
+  TS errors fixed (4 API + 2 dm6 CopyBtn narrowing + 12 dm3/dm4/dm5 legacy) and
+  ignoreBuildErrors REMOVED (next build now type-checks, passed); dead code deleted (kit 384
+  lines); Edit -> real sibling <button aria-label>.
+· ROUND 2 (9.5/10 PASS): all 6 verified fixed independently (code + live computed styles +
+  CSS-rule walk); regression sweep clean (mobile 390 zero-scroll cockpit, dock 50px targets,
+  timetable sheet + edit + slot dialog, chat, profile, focus trap + Escape, console clean).
+· POST-PASS POLISH (1d80298): timetable cell micro-typography lifted (subject 0.62rem /
+  teacher 0.6rem / room 0.56rem) — clears the round-2 top nit.
+PIPELINE (x2): repo-stage resync -> npx next build WITH TypeScript check (exit 0, BUILD_IDs
+WiUi-O__qkOP5vmDY79bm then Xf0EPIvXXwNvj9AUW4mjS) -> assemble-v80.py (2420 files, 226.1MB,
+prisma shim 2c3a283f...) -> smoke 8/9 (known false positive) -> deploy function v60 + v61 ->
+LIVE in ~8s each.
+LIVE VERIFIED (v61): root 200; director one-click login; six destinations; rankings banner
+flips correctly in dark (computed #4c0519->#9f1239 gradient, ink #ffe4e6); timetable Edit is a
+real BUTTON; Students 418 / Teachers 28 tiles live; dark ink-3 #8f8a85; reduced-motion rules in
+deployed CSS (13 rules in DOM); ZERO console errors.
+GITHUB: c4a5ad3 (QA round 1) + 1d80298 (typography polish) pushed to main on top of afa890c
+(merge) + 02b5082 (v80 notes).
+LIVE LINK: https://comboni-school-mtg7.zai-ai.site
+
+
 ## v80 DIRECTOR MODE v6 OASIS CLAY (FULL DETAIL EDITION) — REDESIGN + FINAL-QA FIXES — DEPLOYED + LIVE-VERIFIED 2026-12-24 ~00:26 +08 (function v59, deployment 2135773860864360448)
 THE REBUILD (dm6/*): the Director's shell rebuilt to exactly six destinations (Home/Students/Teachers/
 Analysis/Chat/Profile) in the "OASIS CLAY" tactile world — clay bevels + glass blur + skeuomorphic keys,
