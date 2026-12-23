@@ -1,4 +1,37 @@
 
+## v80 DIRECTOR MODE v6 OASIS CLAY (FULL DETAIL EDITION) — REDESIGN + FINAL-QA FIXES — DEPLOYED + LIVE-VERIFIED 2026-12-24 ~00:26 +08 (function v59, deployment 2135773860864360448)
+THE REBUILD (dm6/*): the Director's shell rebuilt to exactly six destinations (Home/Students/Teachers/
+Analysis/Chat/Profile) in the "OASIS CLAY" tactile world — clay bevels + glass blur + skeuomorphic keys,
+per-destination accent zones (emerald/teal/gold/plum/coral), per-screen light+dark authoring, floating
+carved-glass mobile dock. Home = zero-scroll bento cockpit (hero tiles, grade bars, timetable rhythm,
+ranking river). Students = year/grade/section/roster drilldown + full dossier popup (masked sign-in code
+with audited Regenerate, subject averages, enrollment history, attendance, CRUD edit). Teachers =
+subject-first + dossier with classes/homeroom/assignment editor. Analysis = Result (all/passing/failing)
++ Behavior (A-D concern ranking) + School (Top-10 boards) with per-student popup breakdowns. Chat +
+Profile share the app-wide screens; rankings + timetable sheets open from Home.
+FINAL-QA ROUND (browser E2E on dev + live, light/dark, 390/1440px):
+· FIX — HubTile/PickTile rendered <icon>/<watermark> as unknown HTML tags (console errors, empty
+  medals). Renamed to capitalized component refs; 4/4 medals + 3/3 watermarks render SVGs now.
+· FIX — notifications drawer showed stale initialData ("No unread") while the badge showed live count;
+  opening now invalidates the query (6/6 rows render live).
+· FIX — greeting h2 hydration-hardened (suppressHydrationWarning) after a time-boundary mismatch.
+· CRUD proven live end-to-end: student emergency-contact set -> PATCH 200 -> DB row -> profile read;
+  clear -> PATCH null -> DB null (agent-browser fill "" is a CLI no-op, not an app bug — verified via
+  React native setter + direct API).
+GIT: remote had diverged (TERRA v4 + AURORA CLAY v5, Dec 22) with 50af66a never actually pushed; merged
+origin/main -X ours as afa890c (v6 authoritative, dm5 legacy retained unused), fixes f2e2375, pushed.
+PIPELINE: repo-stage resynced (src/prisma/public/scripts/uploads/db + root files + .env) -> npx next
+build exit 0 (BUILD_ID gS23FvHZCK-J9dPdbZfR_) -> /tmp/server.js + /tmp/start.sh from v76 bak ->
+assemble-v80.py (2420 files, 226.1MB, prisma shim @prisma/client-2c3a283f134fdcb6) -> smoke :3100 8/9
+(section-results = known false positive, valid data) + dm6 API sweep all 200 + d6 CSS chunk present ->
+deploy function v59 (226.1MB unpacked) -> LIVE in ~8s.
+LIVE VERIFIED: root 200; director login -> 6-destination shell with 418 students / 28 teachers live;
+students year->grade->section->roster->dossier dialog real data; analysis 4/4 SVG medals; notifications
+6/6 rows; dark mode instant; mobile dock 770-834/844; ZERO console errors. CSS chunk 28wm32_nhx18w.css
+hash-matches smoke build.
+LIVE LINK: https://comboni-school-mtg7.zai-ai.site
+
+
 ## v79 DIRECTOR MODE v5 AURORA CLAY — REDESIGN + ELITE QA ROUND — DEPLOYED + LIVE-VERIFIED 2026-12-23 ~07:14 +08 (function v58, deployment 2135514123455332352)
 THE REDESIGN (dm5/*): the Director gets a dedicated 7-destination shell (Home/Students/Teachers/Analysis/
 Chart/Chat/Settings) in its own design language — Claymorphism + Skeuomorphism + Glassmorphism, two
