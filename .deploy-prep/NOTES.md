@@ -1544,3 +1544,38 @@ which had gone missing from node_modules) → assemble-v81.py (2420 files, 226.1
 LIVE VERIFIED (v62): root 200, director one-click login, home cockpit w/ 5 distinct cylinders +
 Rankings #1 preview, vertical zigzag all 3 years + halo, hub count chips, School view 5
 showcases w/ cylinder columns + rank legend (VLM PASS ×4). GITHUB: 6e471c8 pushed to main.
+
+## v83 DIRECTOR MODE v7 — JELLY CLAY FLAGSHIP (Visual DNA rebuild) — DEPLOYED + LIVE-VERIFIED 2026-12-24 ~04:53 +08 (function v63, deployment 2135841206014476288)
+THE REBUILD (dm7/*, 6.1k lines): the MASSIVE FLAGSHIP REBUILD spec executed end-to-end —
+· os.css Visual DNA: glossy dome/jelly-gel medallions (curved specular arcs, bean reflections,
+  satin sheens, recessed vignettes, hue-matched glows), wave-cut clay + satin-glass cards
+  (micro-dot 3% grain, curved sweeps, luminous 1px rims, halo blooms), conic ring gauges with
+  glowing caps, 14 zone accent worlds each with light Champagne-Pearl / dark Obsidian-Lantern
+  gradients derived via color-mix, bokeh modal backdrops, floating 6-slot equal-flex dock.
+· Screens: zero-scroll bento cockpit (live "By grade" jewel bars with real per-grade counts,
+  faculty bead string, live period-rhythm strip P1–P7 with violet now-period, runner-up podium
+  #2/#3 chips), Rankings w/ gold-silver-bronze medals + tactile filter sheet, full timetable
+  grid + edit sheets, Ethiopian zigzag (timeline spine + lit-cord connectors + glowing nodes,
+  live enrollment counts per stone, anchored chooser head), 3-zone grade jewel ribbons (1-decimal
+  avg rings, section readiness strips on shared baselines), glass section tiles with avatar
+  stacks + capacity bars, roll-locked roster, subject-first teachers (subject-color re-themed
+  gels, 2-line names never ellipsized), bokeh student/teacher dossiers (nowrap CodePlate with
+  spinning Regenerate — verified live: WFWBJHJF -> 2NMAF65Z, Current/Last-Year rings, 4-pill
+  attendance, behavior ticks + edit/void, full edit forms), analysis hub + result/behavior rows
+  + 5 distinct chart languages (cylinders, lollipop, pill gauges, ribbon-area, radial donut),
+  Chat + Director Card/Settings profile.
+PIPELINE: @dnd-kit/modifiers reinstalled (node_modules drift had killed 4 legacy imports);
+full tsc --noEmit CLEAN; npx next build clean in main project (repo-stage symlink workaround
+no longer needed — assemble-v82.py reads the main build's NFT traces directly); stage 2674
+files / 225.1MB; zcode-site check live 200; deploy function v63 LIVE in ~4s.
+LIVE VERIFIED (v63): root 200; director one-click login; six destinations; Students 418 with
+63/63/214/78 by-grade bars; Teachers 28 + 14 subj; zigzag renders with spine+nodes; analysis
+hub; dark mode flips instantly (D7-SHELL-LIVE); ZERO console errors.
+VLM REVIEW ROUNDS (5): home 6.5 -> 7 -> 7.5 -> 8/10; zigzag 5 -> 6 -> 8/10; grades 6 -> 7.5-8/10;
+dark home 8.5/10. Fixes applied: real-data grade bars (student counts not section counts),
+Teachers card rim + bead string, popup-body flex scroll (the STUDENT-ID clipping was REAL,
+fixed with min-height:0), "Not set" fallbacks, gel-pod visibility, period-rhythm labels,
+timeline spine + nodes, shared bar baselines, 1-decimal rings, distinct grade hues
+(emerald/cyan/plum/ruby).
+GITHUB: ec05ee8 (flagship rebuild) + d52774d (merge, live v63 authoritative) pushed to main.
+LIVE LINK: https://comboni-school-mtg7.zai-ai.site
