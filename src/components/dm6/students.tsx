@@ -8,7 +8,7 @@ import { api, useNav } from "@/lib/store";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Card, Chip, Empty, Field, Key, Medal, Popup, SearchField, Shimmer, Zone,
-  ethiopianYearOf, useD6, useD6Post, fmtDay, personName, type Zone as Z,
+  ethiopianYearOf, useD6, useD6Post, personName, compactName, type Zone as Z,
 } from "./kit";
 import { Dm6StudentProfile } from "./student-profile";
 import { useToast } from "@/hooks/use-toast";
@@ -96,42 +96,37 @@ export function D6Students() {
       {/* ================= STEP 1 — the Ethiopian year zigzag ================= */}
       {step === "year" && (
         <Zone z="emerald" className="d6-enter flex min-h-0 flex-1 flex-col justify-center">
-          <p className="d6-label mb-1 px-2 text-center">Choose Year</p>
+          <p className="d6-label mb-2 px-2 text-center">Choose Year</p>
           {isLoading ? (
-            <div className="flex gap-6 py-10"><Shimmer h={110} className="w-[160px]" /><Shimmer h={110} className="w-[160px]" /></div>
+            <div className="flex flex-col items-center gap-4 py-8"><Shimmer h={110} className="w-[210px] self-start" /><Shimmer h={110} className="w-[210px] self-end" /></div>
           ) : (
-            <div className="relative">
-              <div className="d6-zig">
-                {yearsAsc.map((y) => (
-                  <div key={y.id} className="d6-zig-item">
-                    {yearsAsc.length > 0 && y !== yearsAsc[yearsAsc.length - 1] && <span className="d6-zig-slash" aria-hidden />}
-                    <button
-                      type="button"
-                      className="d6-stone"
-                      data-active={y.id === selectedYear}
-                      data-far={y.id !== selectedYear}
-                      onClick={() => { setYearId(y.id); setStep("grade"); }}
-                      aria-label={`Academic year ${y.id}`}
-                    >
-                      <span className="d6-data text-[1.22rem] font-bold" style={{ color: y.id === selectedYear ? "var(--hero-ink)" : "var(--ink)" }}>{y.id}</span>
-                      <span className="text-[0.72rem] font-bold" style={{ color: y.id === selectedYear ? "var(--hero-ink)" : "var(--ink-2)" }}>{ethiopianYearOf(y.startDate)} E.C.</span>
-                      <span className="mt-1 flex items-center gap-1">
-                        {y.isCurrent && <span className="d6-chip"><Sparkles size={9} strokeWidth={2.6} />Current</span>}
-                      </span>
-                    </button>
-                  </div>
-                ))}
-                <div className="d6-zig-item">
-                  <span className="d6-zig-slash" aria-hidden />
-                  <button type="button" className="d6-stone d6-stone-add" onClick={() => setPop("year")} aria-label="Add academic year">
-                    <span className="d6-stone-plus"><Plus size={20} strokeWidth={2.5} /></span>
-                    <span className="d6-display mt-1.5 text-[0.9rem]" style={{ color: "var(--ink-2)" }}>Add Year</span>
+            <div className="d6-zig">
+              {yearsAsc.map((y, idx) => (
+                <div key={y.id} className="d6-zig-item">
+                  {idx > 0 && <span className="d6-zig-slash" aria-hidden />}
+                  <button
+                    type="button"
+                    className="d6-stone"
+                    data-active={y.id === selectedYear}
+                    data-far={y.id !== selectedYear}
+                    onClick={() => { setYearId(y.id); setStep("grade"); }}
+                    aria-label={`Academic year ${y.id}`}
+                  >
+                    <span className="d6-data text-[1.22rem] font-bold" style={{ color: y.id === selectedYear ? "var(--hero-ink)" : "var(--ink)" }}>{y.id}</span>
+                    <span className="text-[0.72rem] font-bold" style={{ color: y.id === selectedYear ? "var(--hero-ink)" : "var(--ink-2)" }}>{ethiopianYearOf(y.startDate)} E.C.</span>
+                    <span className="mt-1 flex items-center gap-1">
+                      {y.isCurrent && <span className="d6-chip"><Sparkles size={9} strokeWidth={2.6} />Current</span>}
+                    </span>
                   </button>
                 </div>
+              ))}
+              <div className="d6-zig-item">
+                <span className="d6-zig-slash" aria-hidden />
+                <button type="button" className="d6-stone d6-stone-add" onClick={() => setPop("year")} aria-label="Add academic year">
+                  <span className="d6-stone-plus"><Plus size={20} strokeWidth={2.5} /></span>
+                  <span className="d6-display mt-1.5 text-[0.9rem]" style={{ color: "var(--ink-2)" }}>Add Year</span>
+                </button>
               </div>
-              {/* edge fades hint the timeline continues (mobile) */}
-              <div className="pointer-events-none absolute inset-y-0 left-0 w-8 lg:hidden" style={{ background: "linear-gradient(90deg, var(--bg), transparent)" }} aria-hidden />
-              <div className="pointer-events-none absolute inset-y-0 right-0 w-10 lg:hidden" style={{ background: "linear-gradient(270deg, var(--bg), transparent)" }} aria-hidden />
             </div>
           )}
         </Zone>
@@ -140,13 +135,15 @@ export function D6Students() {
       {/* ================= STEP 2 — grade jewel ribbons ================= */}
       {step === "grade" && (
         <div className="d6-stag mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-3">
-          {(data?.grades ?? []).map((g) => (
+          {(data?.grades ?? []).map((g, i) => (
             <GradeRibbon
               key={g.id}
               level={g.level}
               zone={gradeZone(g.level)}
               students={g.students}
               sections={g.sections.length}
+              tall={i % 2 === 0}
+              flip={i % 2 === 1}
               onClick={() => { setGradeId(g.id); setStep("section"); }}
             />
           ))}
@@ -159,16 +156,19 @@ export function D6Students() {
       {step === "section" && selectedGrade && (
         <Zone z={gradeZone(selectedGrade.level)} className="d6-stag mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-2.5">
           {selectedGrade.sections.map((s, i) => (
-            <SectionCapsule
-              key={s.id}
-              letter={s.name}
-              label={s.label}
-              zone={SECTION_ZONE[i % SECTION_ZONE.length]}
-              students={s.students}
-              room={s.room}
-              classTeacher={s.classTeacher}
-              onClick={() => { setSectionId(s.id); setStep("list"); }}
-            />
+            <div key={s.id} className="d6-stag" style={{ paddingLeft: i % 2 === 1 ? 18 : 0, paddingRight: i % 2 === 1 ? 0 : 14 }}>
+              <SectionCapsule
+                letter={s.name}
+                label={s.label}
+                zone={SECTION_ZONE[i % SECTION_ZONE.length]}
+                students={s.students}
+                room={s.room}
+                classTeacher={s.classTeacher}
+                flip={i % 2 === 1}
+                tall={i % 3 === 0}
+                onClick={() => { setSectionId(s.id); setStep("list"); }}
+              />
+            </div>
           ))}
           <AddTile icon={DoorOpen} label="Add Section" onClick={() => setPop("section")} />
         </Zone>
@@ -201,7 +201,7 @@ export function D6Students() {
                       style={{ background: "linear-gradient(150deg, color-mix(in srgb, var(--a) 26%, var(--card)), color-mix(in srgb, var(--a) 12%, var(--card)))", color: "var(--a-ink)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 4px color-mix(in srgb, var(--a) 20%, transparent)" }}>
                       {s.rollNumber}
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-[0.94rem] font-bold">{personName(s.fullName)}</span>
+                    <span className="min-w-0 flex-1 truncate text-[0.94rem] font-bold">{compactName(s.fullName)}</span>
                   </button>
                 ))}
               </div>
@@ -255,30 +255,51 @@ function Crumb({ label, icon: Icon, onClick, active, ec, last }: { label: string
   );
 }
 
-/* ---------------- grade ribbon: sculptural 3D jewel identity ---------------- */
-function GradeRibbon({ level, zone, students, sections, onClick }: { level: number; zone: Z; students: number; sections: number; onClick: () => void }) {
+/* ---------------- grade ribbon: sculptural 3D jewel identity.
+   Every ribbon gets its own silhouette: alternating heights,
+   mirrored corners, flipped layout (medal left vs right) and
+   different count-pill placement — no clones in the stack. ---------------- */
+function GradeRibbon({ level, zone, students, sections, tall, flip, onClick }: { level: number; zone: Z; students: number; sections: number; tall?: boolean; flip?: boolean; onClick: () => void }) {
   return (
     <Zone z={zone}>
-      <button type="button" className="d6-hero flex min-h-[76px] items-center gap-3.5 p-4 sm:p-5" onClick={onClick}>
+      <button
+        type="button"
+        className={cn(
+          "d6-hero relative flex items-center gap-3.5 overflow-hidden p-4 sm:p-5",
+          tall ? "min-h-[92px]" : "min-h-[66px]",
+          flip ? "d6-r-mirror flex-row-reverse" : "d6-r-leaf",
+        )}
+        onClick={onClick}
+      >
         <span className="d6-sweep" aria-hidden />
-        <span className="d6-ribbon" style={{ width: 90, height: 90, top: -30, right: -24, transform: "rotate(22deg)" }} aria-hidden />
-        <span className="d6-medal d6-data" style={{ width: 54, height: 54, fontSize: "1.3rem" }}>{level}</span>
-        <span className="relative z-[2] min-w-0 flex-1">
+        <span className="d6-ribbon" style={{ width: 90, height: 90, top: -30, right: flip ? -24 : undefined, left: flip ? -24 : undefined, transform: `rotate(${flip ? -22 : 22}deg)` }} aria-hidden />
+        <span className="d6-medal d6-data" style={{ width: tall ? 58 : 48, height: tall ? 58 : 48, fontSize: "1.28rem", borderRadius: tall ? "44%" : "34%" }}>{level}</span>
+        <span className={cn("relative z-[2] min-w-0 flex-1", flip && "text-right")}>
           <span className="d6-display block text-[1.25rem]">Grade {level}</span>
           <span className="d6-data block text-[0.74rem] font-bold opacity-75">{students} · {sections}</span>
         </span>
-        <ChevronRight size={20} strokeWidth={2.4} className="relative z-[2] shrink-0 opacity-70" />
+        <ChevronRight size={20} strokeWidth={2.4} className={cn("relative z-[2] shrink-0 opacity-70", flip && "rotate-180")} />
       </button>
     </Zone>
   );
 }
 
-/* ---------------- section capsule: neumorphic pill with jewel letter ---------------- */
-function SectionCapsule({ letter, label, zone, students, room, classTeacher, onClick }: { letter: string; label: string; zone: Z; students: number; room: string | null; classTeacher: string | null; onClick: () => void }) {
+/* ---------------- section capsule: tactile glass-clay row with
+   a thick left jewel letter block. Alternating silhouettes:
+   squircle/circle letter blocks, mirrored pod radii, heights. ---------------- */
+function SectionCapsule({ letter, label, zone, students, room, classTeacher, flip, tall, onClick }: { letter: string; label: string; zone: Z; students: number; room: string | null; classTeacher: string | null; flip?: boolean; tall?: boolean; onClick: () => void }) {
   return (
     <Zone z={zone}>
-      <button type="button" className="d6-card d6-r-pod flex h-[64px] items-center gap-3 px-3.5 text-left" onClick={onClick}>
-        <span className="d6-medal d6-data" style={{ width: 42, height: 42, fontSize: "1.05rem", borderRadius: "34%" }}>{letter}</span>
+      <button
+        type="button"
+        className={cn(
+          "d6-card flex items-center gap-3 px-3.5 text-left",
+          tall ? "h-[68px]" : "h-[58px]",
+          flip ? "d6-r-pod" : "d6-r-leaf",
+        )}
+        onClick={onClick}
+      >
+        <span className="d6-medal d6-medal-jewel d6-data" style={{ width: tall ? 44 : 40, height: tall ? 44 : 40, fontSize: "1.02rem", borderRadius: flip ? "50%" : "36%" }}>{letter}</span>
         <span className="relative z-[2] min-w-0 flex-1">
           <span className="d6-display block truncate text-[1.05rem]">{label}</span>
           <span className="d6-data block truncate text-[0.68rem] font-bold opacity-75">
@@ -455,9 +476,6 @@ function AddStudentPop({ open, section, yearId, onClose, onCreated }: { open: bo
             {loading ? "Enrolling…" : "Enroll"}
           </button>
         </div>
-        <p className="text-center text-[0.7rem] font-medium" style={{ color: "var(--ink-3)" }}>
-          A sign-in code is issued automatically · {fmtDay(new Date())}
-        </p>
       </div>
     </Popup>
   );

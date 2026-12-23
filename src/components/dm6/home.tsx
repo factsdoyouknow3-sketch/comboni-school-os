@@ -2,10 +2,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Users, GraduationCap, Trophy, ChevronRight, Funnel, ChevronDown,
-  SearchX, LineChart, CalendarClock, Clock, Sparkles, Crown,
+  SearchX, LineChart, CalendarClock, Clock, Crown,
   type LucideIcon,
 } from "lucide-react";
-import { useD6, Card, Medal, Shimmer, Zone, pctText, personName, shortClass, type Zone as Z } from "./kit";
+import { useD6, Card, Medal, Shimmer, Zone, pctText, personName, compactName, shortClass, type Zone as Z } from "./kit";
 import { useNav } from "@/lib/store";
 import { D6Timetable } from "./timetable";
 import { Dm6StudentProfile } from "./student-profile";
@@ -24,7 +24,7 @@ import type { CSSProperties } from "react";
 
 type HomePayload = {
   year: { id: string; name: string; termLabel: string };
-  counts: { students: number; teachers: number; sections: number; grades: number };
+  counts: { students: number; teachers: number; sections: number; grades: number; subjects?: number };
   schoolAvg: number | null;
   gradeAvgs: { gradeId: string; level: number; avg: number | null; students: number }[];
   timetable: { dayLabel: string; periods: { start: number; end: number; running: number }[]; nowPeriod: number | null } | null;
@@ -53,63 +53,94 @@ function Cockpit({ user, yearLabel, onRankings, onTimetable }: { user: SessionUs
   const first = nameWords[0] || user.displayName;
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2.5 overflow-hidden px-3 py-2 sm:gap-3.5 sm:px-5 sm:py-4">
+    <div className="mx-auto flex h-full min-h-0 w-full max-w-[880px] flex-col gap-2.5 overflow-hidden px-3 py-2 sm:gap-3.5 sm:px-5 sm:py-4">
       {/* ---------- greeting strip ---------- */}
       <div className="d6-enter flex items-center gap-3">
         <h2 className="d6-display shrink-0 text-[1.05rem] leading-tight sm:text-[1.5rem]" suppressHydrationWarning>
           {greet}, <span style={{ color: "var(--a)" }}>{first}</span>
         </h2>
-        <div className="d6-fade-x flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5 overflow-hidden">
           <span className="d6-chip d6-chip-plain shrink-0"><Users size={10} strokeWidth={2.4} />{data?.counts.students ?? "…"}</span>
           <span className="d6-chip d6-chip-plain shrink-0"><GraduationCap size={10} strokeWidth={2.4} />{data?.counts.teachers ?? "…"}</span>
-          <span className="d6-chip shrink-0"><Sparkles size={10} strokeWidth={2.4} />{data ? pctText(data.schoolAvg, 1) : "…"}</span>
         </div>
       </div>
 
       {/* ---------- the fixed bento canvas ---------- */}
-      <div className="grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1.05fr)_minmax(0,1fr)_auto] gap-2.5 sm:gap-3.5">
+      <div className="grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1.08fr)_minmax(0,1fr)_auto] gap-2.5 sm:gap-3.5">
         {/* ===== row A — the two asymmetric hero tiles ===== */}
-        <div className="grid min-h-0 grid-cols-2 gap-2.5 sm:gap-3.5">
+        <div className="grid min-h-0 grid-cols-[1.18fr_0.82fr] gap-2.5 sm:gap-3.5">
           <Zone z="emerald" className="min-h-0">
             <button type="button" className="d6-hero d6-r-leaf flex h-full w-full flex-col items-start p-3.5 sm:p-5" onClick={() => nav.navigate("dm6-students")}>
               <span className="d6-sweep" aria-hidden />
               <GraduationCap className="d6-watermark" size={120} strokeWidth={1.2} aria-hidden />
-              <span className="d6-medal d6-medal-proud" style={{ width: 40, height: 40 }}><Users size={19} strokeWidth={2.2} /></span>
-              <span className="relative z-[2] mt-auto flex w-full items-end justify-between gap-1 pt-2">
-                <span className="d6-display text-[1rem] leading-tight sm:text-[1.35rem]">Students</span>
-                <span className="d6-data text-[1.2rem] font-bold leading-none sm:text-[1.7rem]">{data?.counts.students ?? "—"}</span>
+              <div className="relative z-[2] flex w-full items-start justify-between">
+                <span className="d6-medal d6-medal-proud" style={{ width: 40, height: 40 }}><Users size={19} strokeWidth={2.2} /></span>
+                <span className="d6-chip d6-chip-plain d6-data shrink-0 text-[0.56rem]">{data?.counts.grades ?? "—"} grades</span>
+              </div>
+              <span className="relative z-[2] my-auto flex w-full items-end gap-2 py-1">
+                <span className="d6-data text-[1.9rem] font-bold leading-none sm:text-[2.5rem]">{data?.counts.students ?? "—"}</span>
+                <span className="d6-display pb-0.5 text-[1rem] leading-tight sm:text-[1.35rem]">Students</span>
+              </span>
+              <span className="relative z-[2] w-full" aria-hidden>
+                <span className="grid w-full grid-cols-4 gap-1">
+                  {(data?.grades ?? []).slice(0, 4).map((g) => {
+                    const cap = Math.max(...(data?.grades ?? []).map((x) => x.sections.length), 1);
+                    return (
+                      <span key={g.id} className="flex flex-col justify-end gap-0.5" style={{ height: 22 }}>
+                        <span className="w-full rounded-full" style={{ height: Math.max(4, Math.round((g.sections.length / cap) * 22)), background: "linear-gradient(180deg, rgba(255,255,255,.65), rgba(255,255,255,.18))", boxShadow: "inset 0 1px 1px rgba(255,255,255,.7), 0 2px 4px -2px rgba(4,71,63,.25)" }} />
+                        <span className="d6-data text-center text-[0.5rem] font-extrabold leading-none" style={{ color: "var(--hero-ink)", opacity: 0.75 }}>{g.level}</span>
+                      </span>
+                    );
+                  })}
+                </span>
               </span>
             </button>
           </Zone>
           <Zone z="gold" className="min-h-0">
-            <button type="button" className="d6-hero d6-r-mirror flex h-full w-full flex-col items-start p-3.5 sm:p-5" onClick={() => nav.navigate("dm6-teachers")}>
+            <button type="button" className="d6-hero d6-r-mirror flex h-full w-full flex-col items-start p-3.5 sm:p-4" onClick={() => nav.navigate("dm6-teachers")}>
               <span className="d6-sweep" aria-hidden />
-              <span className="d6-ribbon" style={{ width: 120, height: 120, top: -44, right: -38, transform: "rotate(20deg)" }} aria-hidden />
-              <GraduationCap className="d6-watermark" size={120} strokeWidth={1.2} aria-hidden />
-              <span className="d6-medal d6-medal-proud" style={{ width: 40, height: 40 }}><GraduationCap size={19} strokeWidth={2.2} /></span>
-              <span className="relative z-[2] mt-auto flex w-full items-end justify-between gap-1 pt-2">
-                <span className="d6-display text-[1rem] leading-tight sm:text-[1.35rem]">Teachers</span>
-                <span className="d6-data text-[1.2rem] font-bold leading-none sm:text-[1.7rem]">{data?.counts.teachers ?? "—"}</span>
+              <span className="d6-ribbon" style={{ width: 110, height: 110, top: -40, right: -34, transform: "rotate(20deg)" }} aria-hidden />
+              <div className="relative z-[2] flex w-full items-start justify-between">
+                <span className="d6-medal d6-medal-proud" style={{ width: 38, height: 38 }}><GraduationCap size={18} strokeWidth={2.2} /></span>
+                <span className="d6-chip d6-chip-plain d6-data shrink-0 text-[0.56rem]">{data?.counts.subjects ?? "—"} subj</span>
+              </div>
+              <span className="relative z-[2] my-auto flex w-full flex-col items-start gap-0.5 py-1">
+                <span className="d6-data text-[1.5rem] font-bold leading-none sm:text-[2rem]">{data?.counts.teachers ?? "—"}</span>
+                <span className="d6-display text-[0.95rem] leading-tight sm:text-[1.2rem]">Teachers</span>
               </span>
+              <span className="d6-chip d6-chip-plain d6-data relative z-[2] !px-2 !py-0.5 text-[0.56rem]">{data?.counts.sections ?? 0} homerooms</span>
             </button>
           </Zone>
         </div>
 
-        {/* ===== row B — Timetable clay tile + School Pulse glass chart ===== */}
+        {/* ===== row B — Timetable glass tile + School Pulse glass chart ===== */}
         <div className="grid min-h-0 grid-cols-2 gap-2.5 sm:gap-3.5">
-          {/* the Timetable tile — plum lantern */}
+          {/* the Timetable tile — true frosted plum glass */}
           <Zone z="plum" className="relative min-h-0">
-            <button type="button" className="d6-hero d6-r-chamfer flex h-full w-full flex-col p-3.5 sm:p-4" onClick={onTimetable}>
-              <span className="d6-sweep" aria-hidden />
-              <CalendarClock className="d6-watermark" size={104} strokeWidth={1.2} aria-hidden />
+            <button type="button" className="d6-glass-plum flex h-full w-full flex-col p-3.5 text-left sm:p-4" onClick={onTimetable}>
+              <CalendarClock className="d6-watermark !opacity-[0.1]" size={104} strokeWidth={1.2} aria-hidden />
               <div className="relative z-[2] flex items-center gap-2">
                 <span className="d6-medal" style={{ width: 36, height: 36 }}><CalendarClock size={17} strokeWidth={2.2} /></span>
                 <span className="d6-chip d6-chip-plain d6-data shrink-0 text-[0.6rem]">{data?.timetable?.periods.length ?? 0} P</span>
               </div>
-              <span className="d6-display relative z-[2] mt-auto text-[1rem] leading-tight sm:text-[1.2rem]">Timetable</span>
-              <span className="d6-label relative z-[2] pt-0.5">{data?.timetable?.dayLabel ?? "—"}</span>
+              <span className="relative z-[2] my-auto w-full py-1">
+                <span className="d6-display block text-[1.05rem] leading-tight sm:text-[1.3rem]">Timetable</span>
+                <span className="d6-label block pt-0.5">{data?.timetable?.dayLabel ?? "—"}</span>
+              </span>
+              <div className="relative z-[2] flex flex-wrap items-center gap-1.5">
+                {data?.timetable?.nowPeriod != null ? (
+                  <span className="d6-chip d6-data shrink-0 gap-1 text-[0.58rem]" style={{ background: "color-mix(in srgb, #a78bfa 22%, transparent)" }}>
+                    <Clock size={9} strokeWidth={2.6} />P{data.timetable.nowPeriod + 1} now
+                  </span>
+                ) : (
+                  <span className="d6-chip d6-chip-plain d6-data shrink-0 text-[0.58rem]">
+                    {data?.timetable ? data.timetable.periods.reduce((s, p) => s + p.running, 0) : "—"} classes
+                  </span>
+                )}
+                <span className="d6-chip d6-chip-plain d6-data shrink-0 text-[0.58rem]">{data?.counts.sections ?? 0} rooms</span>
+              </div>
             </button>
-            <button type="button" className="d6-key absolute right-3 top-3 h-7 gap-1 px-2.5 text-[0.62rem]" style={{ zIndex: 3 }} onClick={onTimetable} aria-label="Edit today's timetable">
+            <button type="button" className="d6-key d6-key-acc absolute right-3 top-3 h-7 gap-1 px-2.5 text-[0.62rem]" style={{ zIndex: 3 }} onClick={onTimetable} aria-label="Edit today's timetable">
               Edit
             </button>
           </Zone>
@@ -124,7 +155,7 @@ function Cockpit({ user, yearLabel, onRankings, onTimetable }: { user: SessionUs
               <PulseBars
                 data={[
                   ...(data?.gradeAvgs ?? []).slice(0, 4).map((g) => ({ label: `G${g.level}`, value: g.avg })),
-                  { label: "School", value: data?.schoolAvg ?? null },
+                  { label: "All", value: data?.schoolAvg ?? null },
                 ]}
                 loading={isLoading}
               />
@@ -148,7 +179,18 @@ function Cockpit({ user, yearLabel, onRankings, onTimetable }: { user: SessionUs
             <span className="d6-medal d6-medal-proud" style={{ width: 46, height: 46, background: "linear-gradient(145deg,#fde68a,#f59e0b 60%,#b45309)", color: "#57320a" }}>
               <Trophy size={21} strokeWidth={2.1} />
             </span>
-            <span className="d6-display relative z-[2] flex-1 text-left text-[1.15rem] leading-none sm:text-[1.5rem]">Rankings</span>
+            <span className="relative z-[2] flex min-w-0 flex-1 flex-col items-start text-left leading-none">
+              <span className="d6-display text-[1.15rem] sm:text-[1.5rem]">Rankings</span>
+              {data?.ranking[0] && (
+                <span className="mt-1 flex min-w-0 items-center gap-1.5">
+                  <span className="d6-data shrink-0 text-[0.6rem] font-extrabold" style={{ color: "#92400e" }}>#1</span>
+                  <span className="truncate text-[0.68rem] font-bold" style={{ color: "var(--hero-ink)" }}>{personName(data.ranking[0].name)}</span>
+                  <span className="d6-data shrink-0 text-[0.6rem] font-bold" style={{ color: "var(--hero-ink)", opacity: 0.8 }}>
+                    {data.ranking[0].avg == null ? "" : `${Math.round(data.ranking[0].avg)}%`}
+                  </span>
+                </span>
+              )}
+            </span>
             <span className="d6-data relative z-[2] hidden text-[0.8rem] font-bold opacity-90 sm:block">{data?.ranking.length ?? 0} ranked</span>
             <span className="d6-key relative z-[2] h-10 w-10 shrink-0" aria-hidden>
               <ChevronRight size={18} strokeWidth={2.6} />
@@ -161,26 +203,35 @@ function Cockpit({ user, yearLabel, onRankings, onTimetable }: { user: SessionUs
   );
 }
 
-/* ---------- the live pulse: 5 glowing cylinders, flex-proportional ---------- */
+/* ---------- the live pulse: 5 glowing cylinders, flex-proportional.
+   Values render with a decimal so grade averages never read as
+   identical clones; heights span the min–max band so the bars
+   always breathe at visibly different lengths. ---------- */
 const PULSE_PALETTES: [string, string][] = [
-  ["#6ee7b7", "#10b981"], ["#fcd34d", "#f59e0b"], ["#5eead4", "#14b8a6"], ["#fda4af", "#e11d48"], ["#d8b4fe", "#a855f7"],
+  ["#6ee7b7", "#10b981"], ["#fcd34d", "#f59e0b"], ["#5eead4", "#14b8a6"], ["#fda4af", "#e11d48"], ["#e9d5ff", "#a855f7"],
 ];
 function PulseBars({ data, loading }: { data: { label: string; value: number | null }[]; loading?: boolean }) {
-  const top = Math.max(100, ...data.map((d) => d.value ?? 0));
+  const vals = data.map((d) => d.value).filter((v): v is number => v != null);
+  const top = vals.length ? Math.max(...vals) : 1;
+  const floor = vals.length ? Math.max(0, Math.min(...vals) - 1.5) : 0;
   return (
     <div className="relative z-[1] flex min-h-0 flex-1 items-end justify-around gap-1.5 pt-1 sm:gap-2.5" role="img" aria-label="School performance by grade">
       {loading && [0, 1, 2, 3, 4].map((i) => <Shimmer key={i} h={70} className="w-full flex-1" />)}
       {!loading && data.map((d, i) => {
         const [c1, c2] = PULSE_PALETTES[i % PULSE_PALETTES.length];
+        /* span the bar across the min–max band with a floor offset —
+           distinct real averages produce distinct visible heights */
+        const span = Math.max(top - floor, 0.5);
+        const frac = d.value == null ? 0.16 : Math.max(0.22, Math.min(1, (d.value - floor) / span));
         return (
           <div key={d.label} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
-            <span className="d6-data text-[0.6rem] font-extrabold" style={{ color: d.value == null ? "var(--ink-3)" : "var(--ink)" }}>
-              {d.value == null ? "—" : `${Math.round(d.value)}`}
+            <span className="d6-data text-[0.58rem] font-extrabold sm:text-[0.6rem]" style={{ color: d.value == null ? "var(--ink-3)" : "var(--ink)", textShadow: "0 1px 2px rgba(0,0,0,.18)" }}>
+              {d.value == null ? "—" : d.value.toFixed(2)}
             </span>
             <div
               className="d6-cyl w-full"
               style={{
-                flexGrow: Math.max(d.value ?? 4, 8),
+                flexGrow: Math.max(frac * 100, 14),
                 flexShrink: 1,
                 flexBasis: 0,
                 "--c1": c1, "--c2": c2,
@@ -364,7 +415,7 @@ function RankingsView({ onBack }: { onBack: () => void }) {
                   >
                     {i + 1}
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-[0.88rem] font-bold sm:text-[0.94rem]">{personName(s.name)}</span>
+                  <span className="min-w-0 flex-1 truncate text-[0.88rem] font-bold sm:text-[0.94rem]">{compactName(s.name)}</span>
                   <span className="d6-chip d6-chip-plain d6-data shrink-0" title={s.sectionLabel}>{shortClass(s.sectionLabel)}</span>
                   <span className="d6-data w-[48px] shrink-0 text-right text-[0.86rem] font-bold" style={{ color: "var(--a-ink)" }}>
                     {s.avg == null ? "—" : `${Math.round(s.avg)}%`}
@@ -376,7 +427,7 @@ function RankingsView({ onBack }: { onBack: () => void }) {
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-8" style={{ background: "linear-gradient(180deg, transparent, var(--card))" }} aria-hidden />
           </div>
           <p className="d6-well mt-2 shrink-0 rounded-full px-3 py-1.5 text-center text-[0.64rem] font-bold uppercase tracking-[0.08em]" style={{ color: "var(--ink-3)" }}>
-            {rows.length} ranked by average
+            {rows.length} ranked
           </p>
         </Card>
       </Zone>

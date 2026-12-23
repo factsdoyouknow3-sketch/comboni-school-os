@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import {
   GraduationCap, UserPlus, ChevronRight, Users, BookMarked,
   Sigma, Atom, Dna, FlaskConical, Globe, ScrollText, Scale, Cpu,
-  Languages, Trophy, Palette, type LucideIcon,
+  Languages, Trophy, Palette, TrendingUp, Briefcase, Church, type LucideIcon,
 } from "lucide-react";
 import { api } from "@/lib/store";
 import { useQueryClient } from "@tanstack/react-query";
@@ -41,17 +41,39 @@ const SUBJECT_IDENTITIES: Record<string, { zone: Z; watermark: LucideIcon }> = {
   history: { zone: "tangerine", watermark: ScrollText },
   civics: { zone: "gold", watermark: Scale },
   "civic education": { zone: "gold", watermark: Scale },
+  economics: { zone: "lime", watermark: TrendingUp },
+  business: { zone: "gold", watermark: Briefcase },
   ict: { zone: "plum", watermark: Cpu },
   "information technology": { zone: "plum", watermark: Cpu },
   "physical education": { zone: "lime", watermark: Trophy },
+  "religious education": { zone: "rose", watermark: Church },
   art: { zone: "rose", watermark: Palette },
 };
 const SUBJECT_CYCLE: Z[] = ["emerald", "gold", "plum", "teal", "coral", "lime", "tangerine", "rose"];
-const WATERMARK_CYCLE: LucideIcon[] = [BookMarked, Sigma, Globe, ScrollText, Atom, Dna];
+const WATERMARK_CYCLE: LucideIcon[] = [BookMarked, Sigma, Globe, ScrollText, Atom, Dna, Briefcase, TrendingUp];
 
 function subjectIdentity(name: string, index: number): { zone: Z; watermark: LucideIcon } {
   const key = name.trim().toLowerCase();
   return SUBJECT_IDENTITIES[key] ?? { zone: SUBJECT_CYCLE[index % SUBJECT_CYCLE.length], watermark: WATERMARK_CYCLE[index % WATERMARK_CYCLE.length] };
+}
+
+/** concise display labels — no ellipsis truncation ever */
+const SUBJECT_SHORT: Record<string, string> = {
+  "civics & ethical education": "Civics",
+  "civic & ethical education": "Civics",
+  "civic education": "Civics",
+  "physical education": "P.E.",
+  "religious education": "RE",
+  "information technology": "ICT",
+  "information communication technology": "ICT",
+  "english language": "English",
+  "amharic language": "Amharic",
+  "mathematics": "Maths",
+  "business": "Business",
+};
+function subjectShort(name: string): string {
+  const key = name.trim().toLowerCase();
+  return SUBJECT_SHORT[key] ?? name.trim();
 }
 
 export function D6Teachers() {
@@ -104,14 +126,29 @@ export function D6Teachers() {
           {isLoading && [1, 2, 3, 4].map((i) => <Shimmer key={i} h={70} />)}
           {(data?.subjects ?? []).map((s, i) => {
             const identity = subjectIdentity(s.name, i);
+            const flip = i % 2 === 1;
+            const tall = i % 3 === 0;
+            /* a rotating family of asymmetric corner geometries —
+               no two adjacent ribbons share a silhouette */
+            const RADII = [
+              "34px 14px 34px 24px",
+              "14px 34px 24px 34px",
+              "26px 26px 10px 30px",
+              "30px 12px 30px 18px",
+            ];
             return (
               <Zone key={s.id} z={identity.zone}>
-                <button type="button" className="d6-hero flex min-h-[70px] items-center gap-3.5 p-4 sm:p-5" onClick={() => { setSubjectId(s.id); setStep("list"); }}>
+                <button
+                  type="button"
+                  className={cn("d6-hero flex items-center gap-3.5 p-4 sm:p-5", tall ? "min-h-[92px]" : "min-h-[62px]")}
+                  style={{ borderRadius: RADII[i % RADII.length] }}
+                  onClick={() => { setSubjectId(s.id); setStep("list"); }}
+                >
                   <span className="d6-sweep" aria-hidden />
-                  <span className="d6-ribbon" style={{ width: 80, height: 80, top: -26, right: -22, transform: "rotate(22deg)" }} aria-hidden />
+                  <span className="d6-ribbon" style={{ width: 84, height: 84, top: -28, right: flip ? -24 : undefined, left: flip ? -24 : undefined, transform: `rotate(${flip ? -24 : 24}deg)` }} aria-hidden />
                   <identity.watermark className="d6-watermark" size={100} strokeWidth={1.1} aria-hidden />
-                  <span className="d6-medal" style={{ width: 48, height: 48 }}><identity.watermark size={21} strokeWidth={2.1} /></span>
-                  <span className="d6-display relative z-[2] flex-1 truncate text-[1.2rem]">{s.name}</span>
+                  <span className="d6-medal d6-medal-jewel" style={{ width: tall ? 54 : 44, height: tall ? 54 : 44, borderRadius: tall ? "38%" : "44%" }}><identity.watermark size={tall ? 24 : 20} strokeWidth={2.1} /></span>
+                  <span className="d6-display relative z-[2] flex-1 truncate text-[1.2rem]">{subjectShort(s.name)}</span>
                   <span className="d6-chip relative z-[2] shrink-0 d6-data">{s.teachers}</span>
                   <ChevronRight size={19} strokeWidth={2.4} className="relative z-[2] shrink-0 opacity-70" />
                 </button>
@@ -148,7 +185,11 @@ export function D6Teachers() {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[0.94rem] font-bold">{titledName(t.title, t.fullName)}</span>
                       <span className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[0.72rem] font-bold" style={{ color: "var(--a)" }}>{t.subjectTaught}</span>
+                        {t.subjectTaught.trim().toLowerCase() === subject.name.trim().toLowerCase() ? (
+                          <span className="d6-chip d6-chip-plain d6-data">{t.classes} classes</span>
+                        ) : (
+                          <span className="text-[0.72rem] font-bold" style={{ color: "var(--a)" }}>{subjectShort(t.subjectTaught)}</span>
+                        )}
                         {t.homeroom && <span className="d6-chip d6-chip-plain">{t.homeroom}</span>}
                       </span>
                     </span>
@@ -266,9 +307,6 @@ function AddTeacherPop({ open, subjectName, onClose, onCreated }: { open: boolea
             {loading ? "Adding…" : "Add"}
           </button>
         </div>
-        <p className="text-center text-[0.7rem] font-medium" style={{ color: "var(--ink-3)" }}>
-          A sign-in account with a code is issued automatically
-        </p>
       </div>
     </Popup>
   );

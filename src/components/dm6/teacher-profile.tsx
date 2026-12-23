@@ -2,11 +2,11 @@
 import { useState } from "react";
 import {
   GraduationCap, Pencil, X, Mail, Phone, MapPin, KeyRound, Save,
-  BookOpen, DoorOpen, Plus, Trash2, Eye, EyeOff, Briefcase, Check, RefreshCw,
+  BookOpen, DoorOpen, Plus, Trash2, Briefcase, Check,
 } from "lucide-react";
 import { api } from "@/lib/store";
 import { useQueryClient } from "@tanstack/react-query";
-import { Avatar, Card, CopyBtn, Field, Key, Medal, Popup, Shimmer, Zone, useD6, useD6Post, pctText, titledName, personName, type Zone as Z } from "./kit";
+import { Avatar, Card, CodePlate, CopyBtn, Field, Key, Medal, Popup, Shimmer, Zone, useD6, useD6Post, pctText, titledName, personName, type Zone as Z } from "./kit";
 import { cn } from "@/lib/utils";
 
 /* ============================================================
@@ -117,27 +117,19 @@ export function Dm6TeacherProfile({ teacherId, onClose, onChanged }: { teacherId
 
             {/* ===== SIGN-IN CODE — plum embossed plate ===== */}
             <Zone z="plum">
-              <div className="d6-plate flex flex-wrap items-center gap-3 p-4">
-                <span className="d6-medal" style={{ width: 44, height: 44 }}><KeyRound size={19} strokeWidth={2.2} /></span>
-                <div className="min-w-0 flex-1">
-                  <p className="d6-label mb-0.5">Teacher ID · Sign-In Code</p>
-                  <p className="d6-plate-code text-[1.18rem]">
-                    {shownCode ? (codeShown ? shownCode : shownCode.replace(/./g, "•").slice(0, 8)) : "— no code —"}
-                  </p>
+              <Card className="d6-r-pod space-y-2.5 p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="d6-label flex items-center gap-1.5"><KeyRound size={13} strokeWidth={2.2} /> Sign-In Code</p>
+                  {shownCode && <CopyBtn text={shownCode} />}
                 </div>
-                {shownCode && (
-                  <>
-                    <button type="button" className="d6-key d6-key-round h-9 w-9" onClick={() => setCodeShown((s) => !s)} aria-label={codeShown ? "Hide code" : "Reveal code"}>
-                      {codeShown ? <EyeOff size={15} strokeWidth={2.3} /> : <Eye size={15} strokeWidth={2.3} />}
-                    </button>
-                    <CopyBtn text={shownCode} />
-                  </>
-                )}
-                <RegenerateCode
+                <RegeneratePlate
                   userId={data.teacher.userId}
+                  code={shownCode}
+                  hidden={!codeShown}
+                  onToggle={() => setCodeShown((s) => !s)}
                   onDone={(c) => { setCode(c); setCodeShown(true); refresh(); }}
                 />
-              </div>
+              </Card>
             </Zone>
 
             {/* ===== MAIN SUBJECT + CREDENTIALS ===== */}
@@ -218,31 +210,27 @@ export function Dm6TeacherProfile({ teacherId, onClose, onChanged }: { teacherId
   );
 }
 
-/* ---------------- regenerate code (spinning icon) ---------------- */
-function RegenerateCode({ userId, onDone }: { userId: string | null; onDone: (code: string) => void }) {
+/* ---------------- regenerate plate — embossed well + spinning
+   circular control, the code never wraps ---------------- */
+function RegeneratePlate({ userId, code, hidden, onToggle, onDone }: { userId: string | null; code: string | null; hidden: boolean; onToggle: () => void; onDone: (code: string) => void }) {
   const { loading, error, run } = useD6Post<{ code: string }>();
-  const [spin, setSpin] = useState(false);
   return (
-    <span className="flex items-center gap-2">
-      <button
-        type="button"
-        className="d6-key gap-1.5 px-3.5 py-2 text-[0.78rem]"
-        disabled={loading || !userId}
-        title="Issue a new code — the previous one stops working immediately"
-        onClick={() => {
-          setSpin(true);
-          setTimeout(() => setSpin(false), 460);
+    <div>
+      <CodePlate
+        label="Teacher ID"
+        code={code}
+        hidden={hidden}
+        onToggle={onToggle}
+        onRegenerate={() => {
           if (userId) {
             run(() => api<{ code: string }>("/api/admin/codes", { method: "PATCH", body: JSON.stringify({ userId, action: "rotate" }) }))
               ?.then((r) => { if (r) onDone(r.code); });
           }
         }}
-      >
-        <RefreshCw size={13} strokeWidth={2.4} className={cn(loading || spin ? "d6-spin" : undefined)} />
-        Regenerate
-      </button>
-      {error && <span className="text-[0.72rem] font-semibold" style={{ color: "var(--danger)" }}>{error}</span>}
-    </span>
+        regenerating={loading}
+      />
+      {error && <p className="mt-1 px-1 text-[0.72rem] font-semibold" style={{ color: "var(--danger)" }}>{error}</p>}
+    </div>
   );
 }
 

@@ -158,18 +158,18 @@ export function D6Timetable({ onBack }: { onBack: () => void }) {
           <div className="d6-scroll h-full">
             <div className="min-w-max pb-2">
               {/* period header */}
-              <div className="mb-1.5 flex items-center gap-[3px]">
-                <span className="w-[40px] shrink-0" aria-hidden />
+              <div className="mb-1.5 flex items-center gap-[3px] sm:gap-[4px]">
+                <span className="w-[34px] shrink-0 sm:w-[40px]" aria-hidden />
                 {PERIODS.map((p) => (
-                  <span key={p.n} className="d6-data w-[52px] shrink-0 text-center text-[0.6rem] font-extrabold uppercase" style={{ color: "var(--ink-3)" }} title={`${fmtTime(p.start)}–${fmtTime(p.end)}`}>
+                  <span key={p.n} className="d6-data w-[38px] shrink-0 text-center text-[0.58rem] font-extrabold uppercase sm:w-[52px] sm:text-[0.6rem]" style={{ color: "var(--ink-3)" }} title={`${fmtTime(p.start)}–${fmtTime(p.end)}`}>
                     P{p.n}
                   </span>
                 ))}
               </div>
               {/* day rows */}
               {DAYS.map((d) => (
-                <div key={d.n} className="mb-[3px] flex items-stretch gap-[3px]">
-                  <span className="d6-data flex w-[40px] shrink-0 items-center justify-center rounded-xl text-[0.62rem] font-extrabold uppercase" style={{ color: "var(--ink-2)", background: "var(--well)", boxShadow: "inset 0 2px 4px -1px var(--well-edge)" }}>
+                <div key={d.n} className="mb-[4px] flex items-stretch gap-[3px] sm:gap-[4px]">
+                  <span className="d6-data flex w-[34px] shrink-0 items-center justify-center rounded-xl text-[0.58rem] font-extrabold uppercase sm:w-[40px] sm:text-[0.62rem]" style={{ color: "var(--ink-2)", background: "var(--well)", boxShadow: "inset 0 2px 4px -1px var(--well-edge)" }}>
                     {d.label}
                   </span>
                   {PERIODS.map((p) => {
@@ -198,11 +198,6 @@ export function D6Timetable({ onBack }: { onBack: () => void }) {
                   <span key={p.n} className="d6-chip d6-chip-plain d6-data text-[0.6rem]">P{p.n} {fmtTime(p.start)}</span>
                 ))}
               </div>
-              {!edit && (
-                <p className="mt-2 text-center text-[0.68rem] font-semibold" style={{ color: "var(--ink-3)" }}>
-                  Tap Edit to modify periods, subjects, teachers and rooms
-                </p>
-              )}
             </div>
           </div>
         )}
@@ -270,7 +265,7 @@ function GridCell({ lessons, edit, day, period, onTap }: { lessons: Lesson[]; ed
       onClick={onTap}
       disabled={!edit}
       className={cn(
-        "relative flex h-[52px] w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl transition-all",
+        "relative flex h-[46px] w-[38px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl transition-all sm:h-[52px] sm:w-[52px]",
         !l && !edit && "cursor-default",
       )}
       style={l ? {
@@ -286,11 +281,11 @@ function GridCell({ lessons, edit, day, period, onTap }: { lessons: Lesson[]; ed
     >
       {l ? (
         <>
-          <span className="d6-data text-[0.62rem] font-extrabold leading-none" style={{ color: "var(--ink)" }}>{codeOf(l.subject.name)}</span>
-          <span className="max-w-full truncate px-0.5 text-[0.6rem] font-bold leading-none" style={{ color: "var(--ink-2)" }} title={l.teacher ? `${l.teacher.title ?? ""} ${l.teacher.fullName}`.trim() : ""}>
+          <span className="d6-data text-[0.56rem] font-extrabold leading-none sm:text-[0.62rem]" style={{ color: "var(--ink)", whiteSpace: "nowrap" }}>{codeOf(l.subject.name)}</span>
+          <span className="hidden max-w-full truncate px-0.5 text-[0.58rem] font-bold leading-none sm:block" style={{ color: "var(--ink-2)" }} title={l.teacher ? `${l.teacher.title ?? ""} ${l.teacher.fullName}`.trim() : ""}>
             {l.teacher ? shortTeacher(l.teacher.fullName) : "—"}
           </span>
-          {l.room && <span className="d6-data absolute bottom-0.5 right-1 text-[0.56rem] font-bold" style={{ color: "var(--ink-3)" }}>{l.room}</span>}
+          {l.room && <span className="d6-data max-w-full truncate px-0.5 text-[0.54rem] font-bold leading-none sm:text-[0.56rem]" style={{ color: "var(--ink-3)" }}>{shortRoom(l.room)}</span>}
           {lessons.length > 1 && <span className="d6-chip absolute -right-1 -top-1 h-4 min-w-4 px-0.5 text-[0.5rem] font-bold" style={{ background: "var(--danger)", color: "var(--badge-ink)" }}>{lessons.length}</span>}
         </>
       ) : edit ? (
@@ -301,10 +296,16 @@ function GridCell({ lessons, edit, day, period, onTap }: { lessons: Lesson[]; ed
 }
 
 function dayLabel(n: number): string { return DAYS.find((d) => d.n === n)?.label ?? "—"; }
-function codeOf(name: string): string { return name.slice(0, 4).toUpperCase(); }
+function codeOf(name: string): string { return name.slice(0, 3).toUpperCase(); }
 function shortTeacher(fullName: string): string {
   const parts = fullName.trim().split(/\s+/);
   return parts[0].slice(0, 6);
+}
+/** clean compact room codes — "Biology Lab" → "B-LAB", "Sports Field" → "S-FLD" */
+function shortRoom(room: string): string {
+  const words = room.trim().split(/\s+/);
+  if (words.length === 1) return words[0].slice(0, 6).toUpperCase();
+  return `${words[0][0].toUpperCase()}-${words[words.length - 1].slice(0, 3).toUpperCase()}`;
 }
 
 /* ---------------- the add / edit slot sheet ---------------- */

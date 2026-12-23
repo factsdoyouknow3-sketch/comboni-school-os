@@ -9,7 +9,8 @@ import { api } from "@/lib/store";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Card, Empty, Key, Medal, Popup, RankCylinders, Shimmer, Spinner, Zone, Showcase,
-  useD6, useD6Post, pctText, fmtDay, personName, shortClass, type Zone as Z,
+  CylinderColumns, LollipopChart, PillGauges, RibbonArea, RingChart,
+  useD6, useD6Post, pctText, fmtDay, personName, compactName, shortClass, type Zone as Z,
 } from "./kit";
 import { Dm6StudentProfile } from "./student-profile";
 import { cn } from "@/lib/utils";
@@ -70,14 +71,14 @@ export function D6Analysis() {
         </h2>
       </div>
 
-      {/* ============ LANDING — 2 asymmetric squircles + wide chamfered hero ============ */}
+      {/* ============ LANDING — asymmetric duo + wide chamfered hero ============ */}
       {view === "landing" && (
         <div className="d6-stag flex flex-1 flex-col justify-center gap-3 sm:gap-4">
-          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
-            <HubTile icon={BarChart3} label="Result" zone="emerald" radius="leaf" watermark={BarChart3} onClick={() => setView("result")} />
-            <HubTile icon={ShieldAlert} label="Behavior" zone="coral" radius="mirror" watermark={ShieldAlert} onClick={() => setView("behavior")} />
+          <div className="grid grid-cols-[1.15fr_0.85fr] gap-3 sm:grid-cols-2 sm:gap-4">
+            <HubTile icon={BarChart3} label="Result" zone="emerald" radius="leaf" watermark={BarChart3} count={data?.results.length} onClick={() => setView("result")} />
+            <HubTile icon={ShieldAlert} label="Behavior" zone="coral" radius="mirror" watermark={ShieldAlert} count={data?.behavior.length} onClick={() => setView("behavior")} />
           </div>
-          <HubTile icon={Trophy} label="School" zone="plum" radius="chamfer" watermark={Trophy} wide onClick={() => setView("school")} />
+          <HubTile icon={Trophy} label="School" zone="plum" radius="chamfer" watermark={Trophy} wide badge={data ? pctText(data.schoolAvg, 1) : undefined} onClick={() => setView("school")} />
         </div>
       )}
 
@@ -105,10 +106,10 @@ export function D6Analysis() {
                 {rows.map((s, i) => (
                   <div key={s.studentId} className="d6-row group">
                     <span className="d6-data w-7 shrink-0 text-center text-[0.7rem] font-bold" style={{ color: "var(--ink-3)" }}>{i + 1}</span>
-                    <span className="min-w-0 flex-1 truncate text-[0.9rem] font-bold">{personName(s.name)}</span>
+                    <span className="min-w-0 flex-1 truncate text-[0.84rem] font-bold leading-tight">{compactName(s.name)}</span>
                     <span className="d6-chip d6-chip-plain d6-data shrink-0" title={s.sectionLabel}>{shortClass(s.sectionLabel)}</span>
-                    <button type="button" className="d6-key h-8 shrink-0 gap-1 px-2.5 text-[0.72rem]" onClick={() => setAnalysis({ kind: "result", studentId: s.studentId, name: personName(s.name) })}>
-                      <BarChart3 size={12} strokeWidth={2.4} /> Analysis
+                    <button type="button" className="d6-key d6-key-acc h-8 shrink-0 gap-1 px-2.5" onClick={() => setAnalysis({ kind: "result", studentId: s.studentId, name: personName(s.name) })} aria-label={`Analysis · ${personName(s.name)}`}>
+                      <BarChart3 size={12} strokeWidth={2.4} /> <span className="hidden sm:inline">Analysis</span>
                     </button>
                     <button type="button" className="d6-key d6-key-round h-8 w-8 shrink-0" onClick={() => setInfoId(s.studentId)} aria-label={`Info · ${personName(s.name)}`} title="Open profile">
                       <Info size={14} strokeWidth={2.4} />
@@ -143,10 +144,10 @@ export function D6Analysis() {
                 {!isLoading && (data?.behavior ?? []).length === 0 && <Empty icon={Users} text="No students" />}
                 {(data?.behavior ?? []).map((s) => (
                   <div key={s.studentId} className="d6-row group">
-                    <span className="min-w-0 flex-1 truncate text-[0.9rem] font-bold">{personName(s.name)}</span>
+                    <span className="min-w-0 flex-1 truncate text-[0.84rem] font-bold leading-tight">{compactName(s.name)}</span>
                     <span className="d6-chip d6-chip-plain d6-data shrink-0" title={s.sectionLabel}>{shortClass(s.sectionLabel)}</span>
-                    <button type="button" className="d6-key h-8 shrink-0 gap-1 px-2.5 text-[0.72rem]" onClick={() => setAnalysis({ kind: "behavior", studentId: s.studentId, name: personName(s.name), grade: s.grade })}>
-                      <BarChart3 size={12} strokeWidth={2.4} /> Analysis
+                    <button type="button" className="d6-key d6-key-acc h-8 shrink-0 gap-1 px-2.5" onClick={() => setAnalysis({ kind: "behavior", studentId: s.studentId, name: personName(s.name), grade: s.grade })} aria-label={`Analysis · ${personName(s.name)}`}>
+                      <BarChart3 size={12} strokeWidth={2.4} /> <span className="hidden sm:inline">Analysis</span>
                     </button>
                     <button type="button" className="d6-key d6-key-round h-8 w-8 shrink-0" onClick={() => setInfoId(s.studentId)} aria-label={`Info · ${personName(s.name)}`} title="Open profile">
                       <Info size={14} strokeWidth={2.4} />
@@ -161,44 +162,41 @@ export function D6Analysis() {
         </Zone>
       )}
 
-      {/* ============ SCHOOL — five showcase graph boards ============ */}
+      {/* ============ SCHOOL — five showcase boards, each a DIFFERENT chart language ============ */}
       {view === "school" && (
-        <div className="d6-stag flex flex-col gap-4">
+        <div className="d6-stag flex flex-col gap-4 pb-2">
           {isLoading && <Spinner label="Boiling the school numbers…" />}
           {data && (
             <>
-              <Showcase title="Top 10 Scoring" paletteStart="#6ee7b7" paletteMid="#a3e635" paletteEnd="#fbbf24">
-                <RankCylinders
-                  palette={{ start: "#6ee7b7", mid: "#a3e635", end: "#fbbf24" }}
-                  suffix="%"
+              <Showcase title="Top 10 Scoring Students" paletteStart="#6ee7b7" paletteMid="#a3e635" paletteEnd="#fbbf24">
+                <CylinderColumns
                   max={100}
-                  data={data.school.topPerformers.map((r) => ({ label: `${personName(r.name)} · ${shortClass(r.sectionLabel)}`, value: r.value }))}
+                  suffix="%"
+                  legend
+                  data={data.school.topPerformers.map((r) => ({ label: firstNameOf(r.name), value: r.value, id: r.name }))}
                 />
               </Showcase>
-              <Showcase title="Top 10 Failing" paletteStart="#fda4af" paletteMid="#f43f5e" paletteEnd="#9f1239">
-                <RankCylinders
-                  palette={{ start: "#fda4af", mid: "#f43f5e", end: "#9f1239" }}
-                  suffix="%"
+              <Showcase title="Top 10 Failing Students" paletteStart="#fda4af" paletteMid="#f43f5e" paletteEnd="#9f1239">
+                <LollipopChart
                   max={100}
-                  data={data.school.failing.map((r) => ({ label: `${personName(r.name)} · ${shortClass(r.sectionLabel)}`, value: r.value }))}
+                  suffix="%"
+                  legend
+                  data={data.school.failing.map((r) => ({ label: firstNameOf(r.name), value: r.value, id: r.name }))}
                 />
               </Showcase>
               <Showcase title="Top 10 Bad Behavior" paletteStart="#f43f5e" paletteMid="#e879f9" paletteEnd="#7c3aed">
-                <RankCylinders
-                  palette={{ start: "#f43f5e", mid: "#e879f9", end: "#7c3aed" }}
-                  data={data.school.behavior.map((r) => ({ label: `${personName(r.name)} · ${shortClass(r.sectionLabel)}`, value: r.value, sub: r.sub }))}
+                <PillGauges
+                  data={data.school.behavior.map((r) => ({ label: `${firstNameOf(r.name)} · ${shortClass(r.sectionLabel)}`, value: r.value, sub: r.sub, id: r.name }))}
                 />
               </Showcase>
               <Showcase title="Top 10 Late Coming" paletteStart="#fbbf24" paletteMid="#fb923c" paletteEnd="#c2410c">
-                <RankCylinders
-                  palette={{ start: "#fbbf24", mid: "#fb923c", end: "#c2410c" }}
-                  data={data.school.late.map((r) => ({ label: `${personName(r.name)} · ${shortClass(r.sectionLabel)}`, value: r.value }))}
+                <RibbonArea
+                  data={data.school.late.map((r) => ({ label: firstNameOf(r.name), value: r.value, id: r.name }))}
                 />
               </Showcase>
               <Showcase title="Top 10 Absent" paletteStart="#c084fc" paletteMid="#f472b6" paletteEnd="#6b21a8">
-                <RankCylinders
-                  palette={{ start: "#c084fc", mid: "#f472b6", end: "#6b21a8" }}
-                  data={data.school.absent.map((r) => ({ label: `${personName(r.name)} · ${shortClass(r.sectionLabel)}`, value: r.value }))}
+                <RingChart
+                  data={data.school.absent.map((r) => ({ label: firstNameOf(r.name), value: r.value, id: r.name }))}
                 />
               </Showcase>
             </>
@@ -219,10 +217,10 @@ export function D6Analysis() {
 }
 
 /* ---------------- the sculpted hub tiles ---------------- */
-function HubTile({ icon: Icon, label, zone, radius, watermark: Watermark, wide, onClick }: { icon: LucideIcon; label: string; zone: Z; radius: "leaf" | "mirror" | "chamfer"; watermark: LucideIcon; wide?: boolean; onClick: () => void }) {
+function HubTile({ icon: Icon, label, zone, radius, watermark: Watermark, wide, count, badge, onClick }: { icon: LucideIcon; label: string; zone: Z; radius: "leaf" | "mirror" | "chamfer"; watermark: LucideIcon; wide?: boolean; count?: number; badge?: string; onClick: () => void }) {
   return (
     <Zone z={zone} className="h-full min-h-0">
-      <button type="button" onClick={onClick} className={cn("d6-hero group flex w-full flex-col items-center justify-center gap-3.5 py-8 text-center", `d6-r-${radius}`, wide ? "min-h-[130px] sm:min-h-[150px]" : "min-h-[160px] sm:min-h-[190px]")}>
+      <button type="button" onClick={onClick} className={cn("d6-hero group relative flex w-full flex-col items-center justify-center gap-3 py-7 text-center", `d6-r-${radius}`, wide ? "min-h-[118px] sm:min-h-[138px]" : "min-h-[150px] sm:min-h-[180px]")}>
         <span className="d6-sweep" aria-hidden />
         <span className="d6-ribbon" style={{ width: 110, height: 110, top: -36, right: -30, transform: "rotate(22deg)" }} aria-hidden />
         <Watermark className="d6-watermark" size={140} strokeWidth={1.1} aria-hidden />
@@ -230,6 +228,10 @@ function HubTile({ icon: Icon, label, zone, radius, watermark: Watermark, wide, 
           <Icon size={32} strokeWidth={2} />
         </span>
         <span className="d6-display relative z-[2] text-[1.3rem] leading-tight">{label}</span>
+        <span className="relative z-[2] flex items-center gap-1.5">
+          {count != null && <span className="d6-chip d6-data">{count}</span>}
+          {badge != null && <span className="d6-chip d6-data">{badge}</span>}
+        </span>
       </button>
     </Zone>
   );
@@ -247,6 +249,11 @@ function PickTile({ icon: Icon, label, zone, count, onClick }: { icon: LucideIco
       </button>
     </Zone>
   );
+}
+
+/* first given name — compact labels for column charts */
+function firstNameOf(name: string): string {
+  return personName(name).split(/\s+/)[0] ?? name;
 }
 
 /* ---------------- behavior grade chip ---------------- */
@@ -282,20 +289,37 @@ function ResultAnalysisPopup({ studentId, yearId, name, passMark, onClose }: { s
         ) : (
           <div className="space-y-4">
             {/* overall hero score */}
-            <div className="flex items-center gap-4">
-              <div className="d6-hero d6-r-pod flex min-w-[130px] flex-col items-center justify-center py-4" style={{ background: (data.academics.overall ?? 0) >= mark ? undefined : "linear-gradient(135deg,#ffe4e6 0%,#fda4af 52%,#e11d48 100%)", color: (data.academics.overall ?? 0) >= mark ? undefined : "#701a33" }}>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <div className="d6-hero d6-r-pod flex min-w-[124px] flex-col items-center justify-center py-4" style={{ background: (data.academics.overall ?? 0) >= mark ? undefined : "linear-gradient(135deg,#ffe4e6 0%,#fda4af 52%,#e11d48 100%)", color: (data.academics.overall ?? 0) >= mark ? undefined : "#701a33" }}>
                 <span className="d6-sweep" aria-hidden />
                 <p className="d6-label relative z-[2]">Overall</p>
                 <p className="d6-data relative z-[2] text-[1.9rem] font-bold leading-tight">{pctText(data.academics.overall, 1)}</p>
                 {data.academics.band && <span className="d6-chip d6-chip-plain relative z-[2]">{data.academics.band}</span>}
               </div>
-              <div className="min-w-0 flex-1 space-y-1">
+              <div className="min-w-[150px] flex-1 space-y-1">
                 <p className="text-[0.8rem] font-semibold" style={{ color: "var(--ink-2)" }}>{data.academics.resultCount} results</p>
-                <p className="text-[0.72rem] font-medium" style={{ color: "var(--ink-3)" }}>Pass mark {mark}% · subjects below it are flagged</p>
+                <p className="text-[0.72rem] font-medium" style={{ color: "var(--ink-3)" }}>Pass mark {mark}%</p>
               </div>
             </div>
 
-            {/* subject-by-subject colorful cylinders */}
+            {/* subject-by-subject colorful cylinders — a real chart */}
+            {(() => {
+              const scored = data.academics.subjects.filter((s) => s.avg != null);
+              if (scored.length === 0) return <p className="text-[0.85rem]" style={{ color: "var(--ink-3)" }}>No published results yet</p>;
+              return (
+                <div className="d6-showcase !p-3">
+                  <CylinderColumns
+                    max={100}
+                    suffix="%"
+                    height={150}
+                    colors={scored.map((s) => [s.color, `color-mix(in srgb, ${s.color} 45%, #ffffff)`] as [string, string])}
+                    data={scored.map((s) => ({ label: s.subjectName.slice(0, 3).toUpperCase(), value: s.avg as number, id: s.subjectId }))}
+                  />
+                </div>
+              );
+            })()}
+
+            {/* clean subject rows */}
             <div className="space-y-2.5">
               {data.academics.subjects.filter((s) => s.avg != null).length === 0 && (
                 <p className="text-[0.85rem]" style={{ color: "var(--ink-3)" }}>No published results yet</p>

@@ -172,6 +172,12 @@ export function D6DirectorShell({
 function D6Profile({ user, yearLabel, logout }: { user: SessionUser; yearLabel?: string; logout: () => void }) {
   const [view, setView] = useState<"card" | "settings">("card");
   const { resolvedTheme, setTheme } = useTheme();
+  const { data } = useQuery<{ counts: { students: number; teachers: number; sections: number } }>({
+    queryKey: ["d6", "/api/dm5/home"],
+    queryFn: () => api("/api/dm5/home"),
+    staleTime: 60_000,
+    retry: 1,
+  });
 
   if (view === "settings") {
     return (
@@ -202,6 +208,19 @@ function D6Profile({ user, yearLabel, logout }: { user: SessionUser; yearLabel?:
             {yearLabel && <span className="d6-chip d6-chip-plain">{yearLabel}</span>}
             <span className="d6-chip d6-chip-plain">Comboni · Hawassa</span>
           </div>
+          {/* live school stats strip — the school at a glance */}
+          <div className="relative z-[2] mt-2 grid w-full grid-cols-3 gap-2">
+            {[
+              { label: "Students", value: data?.counts.students },
+              { label: "Teachers", value: data?.counts.teachers },
+              { label: "Sections", value: data?.counts.sections },
+            ].map((s) => (
+              <div key={s.label} className="flex flex-col items-center gap-0.5 rounded-2 px-2 py-2" style={{ background: "color-mix(in srgb, #f59e0b 12%, transparent)", boxShadow: "inset 0 0 0 1px color-mix(in srgb, #f59e0b 24%, transparent), inset 0 1px 0 rgba(255,255,255,.4)" }}>
+                <span className="d6-data text-[1.1rem] font-bold" style={{ color: "var(--hero-ink)" }}>{s.value ?? "—"}</span>
+                <span className="text-[0.58rem] font-bold uppercase tracking-wide" style={{ color: "var(--hero-ink)", opacity: 0.8 }}>{s.label}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </Zone>
 
@@ -221,12 +240,23 @@ function D6Profile({ user, yearLabel, logout }: { user: SessionUser; yearLabel?:
           <span className="d6-display flex-1 text-[1.05rem]">{resolvedTheme === "dark" ? "Dark" : "Light"} Mode</span>
           <span className="d6-switch" data-on={resolvedTheme === "dark"} aria-hidden />
         </button>
-
-        <button type="button" className="d6-row py-3.5" style={{ color: "var(--danger)" }} onClick={logout}>
-          <span className="d6-rail-gem d6-z-coral"><LogOut size={17} strokeWidth={2.2} /></span>
-          <span className="d6-display flex-1 text-[1.05rem]" style={{ color: "var(--danger)" }}>Sign Out</span>
-        </button>
       </div>
+
+      {/* ---- sign out: quarantined in its own danger field ---- */}
+      <button
+        type="button"
+        className="d6-card relative flex items-center gap-3 rounded-[24px 14px 24px 16px] py-3.5 pl-4 pr-5 transition-transform active:scale-[0.98]"
+        style={{
+          background: "color-mix(in srgb, var(--danger) 8%, var(--card))",
+          boxShadow: "inset 0 0 0 1.5px color-mix(in srgb, var(--danger) 30%, transparent), inset 0 2px 3px rgba(255,255,255,.5), 0 8px 18px -10px color-mix(in srgb, var(--danger) 45%, transparent)",
+        }}
+        onClick={logout}
+      >
+        <span className="d6-rail-gem" style={{ background: "linear-gradient(150deg, color-mix(in srgb, var(--danger) 55%, var(--card)), color-mix(in srgb, var(--danger) 22%, var(--card)))", color: "var(--danger)" }}>
+          <LogOut size={17} strokeWidth={2.2} />
+        </span>
+        <span className="d6-display flex-1 text-left text-[1.05rem]" style={{ color: "var(--danger)" }}>Sign Out</span>
+      </button>
     </div>
   );
 }

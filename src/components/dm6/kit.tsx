@@ -3,7 +3,7 @@ import "./os.css";
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Search, X, Check, Copy, Loader2, type LucideIcon } from "lucide-react";
+import { Search, X, Check, Copy, Loader2, Eye, EyeOff, RotateCw, type LucideIcon } from "lucide-react";
 import { api } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -160,7 +160,7 @@ export function Popup({
             <div className="d6-popup-head">
               {Icon && <Medal icon={Icon} size={46} proud />}
               <div className="min-w-0 flex-1">
-                {typeof title === "string" ? <h2 className="d6-display truncate text-[1.3rem]">{title}</h2> : title}
+                {typeof title === "string" ? <h2 className="d6-display break-words text-[1.02rem] leading-tight sm:text-[1.3rem]">{title}</h2> : title}
               </div>
               {actions}
               <button type="button" onClick={onClose} aria-label="Close" className="d6-key d6-key-round h-10 w-10 shrink-0">
@@ -246,6 +246,322 @@ export function Showcase({ title, paletteStart, paletteMid, paletteEnd, children
         <div className="mt-5">{children}</div>
       </div>
     </section>
+  );
+}
+
+/* ============================================================
+   FIVE DISTINCT CHART STYLES — School Analysis showcase.
+   Each board is a genuinely different data-viz language:
+   cylinder columns · lollipop dot-stems · segmented pill
+   gauges · stepped ribbon-area · radial arc rings.
+   ============================================================ */
+
+type ChartRow = { label: string; value: number; sub?: string; id?: string };
+
+/** 1 — VERTICAL 3D CYLINDER COLUMNS (emerald → gold).
+    Elliptical caps, left gloss strips, floating tabular pills.
+    `colors` overrides the palette with explicit per-column stops.
+    `legend` swaps the under-bar name for a rank chip and lists
+    full names in a compact grid below (no truncation soup). */
+export function CylinderColumns({ data, max, suffix = "", height = 190, colors, legend }: { data: ChartRow[]; max?: number; suffix?: string; height?: number; colors?: [string, string][]; legend?: boolean }) {
+  const n = data.length;
+  const top = Math.max(max ?? 0, ...data.map((d) => d.value), 1);
+  if (n === 0) return <p className="py-6 text-center text-[0.85rem] font-medium" style={{ color: "var(--ink-3)" }}>No records yet</p>;
+  /* with many columns the floating pills would collide — the value
+     rides under the label instead, keeping every bar readable */
+  const pillMode = n <= 6 && !legend;
+  return (
+    <div role="img" aria-label="Ranked cylinder columns">
+      <div className="flex items-end justify-between gap-1.5 sm:gap-2" style={{ height }}>
+        {data.map((d, i) => {
+          const [c1, c2] = colors?.[i] ?? palette3("#6ee7b7", "#a3e635", "#fbbf24", Math.max(n, 2), i);
+          const h = Math.max(10, (d.value / top) * 100);
+          return (
+            <div key={`${d.id ?? d.label}-${i}`} className="group relative flex h-full min-w-0 flex-1 flex-col items-center justify-end">
+              {pillMode && (
+                <span className="d6-cyl-pill pointer-events-none absolute z-[3] -translate-x-1/2 left-1/2 whitespace-nowrap" style={{ bottom: `calc(${h}% + 26px)` }}>
+                  {Math.round(d.value * 10) / 10}{suffix}
+                </span>
+              )}
+              {!pillMode && !legend && (
+                <span className="d6-data mb-1 whitespace-nowrap text-[0.62rem] font-extrabold" style={{ color: "var(--ink)" }}>
+                  {Math.round(d.value)}{suffix}
+                </span>
+              )}
+              {legend && (
+                <span className="d6-data mb-1 whitespace-nowrap text-[0.6rem] font-extrabold" style={{ color: "var(--ink)" }}>
+                  {Math.round(d.value)}{suffix}
+                </span>
+              )}
+              <div
+                className="d6-cyl w-full"
+                style={{ height: `${h}%`, "--c1": c1, "--c2": c2 } as CSSProperties}
+              />
+              <span className="d6-cyl-pool !mt-0" aria-hidden />
+              <span className={cn("mt-1.5 text-center font-extrabold leading-tight", legend ? "d6-data w-full text-[0.6rem]" : "mt-1.5 w-full truncate text-[0.58rem] sm:text-[0.66rem]")} style={{ color: "var(--ink-2)" }}>
+                {legend ? i + 1 : d.label}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      {legend && <ChartLegend data={data} suffix={suffix} accent="#059669" />}
+    </div>
+  );
+}
+
+/** compact ranked legend grid shared by the column charts */
+function ChartLegend({ data, suffix, accent }: { data: ChartRow[]; suffix?: string; accent: string }) {
+  return (
+    <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 sm:grid-cols-3">
+      {data.map((d, i) => (
+        <div key={`${d.id ?? d.label}-${i}`} className="flex items-baseline justify-between gap-1.5">
+          <span className="flex min-w-0 items-baseline gap-1">
+            <span className="d6-data shrink-0 text-[0.62rem] font-bold" style={{ color: accent }}>{i + 1}</span>
+            <span className="truncate text-[0.74rem] font-bold" style={{ color: "var(--ink)" }}>{d.label}</span>
+          </span>
+          <span className="d6-data shrink-0 text-[0.7rem] font-bold" style={{ color: "var(--a-ink)" }}>{Math.round(d.value * 10) / 10}{suffix}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** 2 — LOLLIPOP DOT-STEM (coral → crimson). Glowing bead on a
+    thin stem; legend mode ranks by number + compact name grid. */
+export function LollipopChart({ data, max, suffix = "", legend }: { data: ChartRow[]; max?: number; suffix?: string; legend?: boolean }) {
+  const n = data.length;
+  const top = Math.max(max ?? 0, ...data.map((d) => d.value), 1);
+  if (n === 0) return <p className="py-6 text-center text-[0.85rem] font-medium" style={{ color: "var(--ink-3)" }}>No records yet</p>;
+  return (
+    <div role="img" aria-label="Lollipop dot-stem chart">
+      <div className="flex items-end justify-between gap-1.5 sm:gap-2.5" style={{ height: 170 }}>
+        {data.map((d, i) => {
+          const [c1, c2] = palette3("#fda4af", "#f43f5e", "#9f1239", Math.max(n, 2), i);
+          const h = Math.max(6, (d.value / top) * 100);
+          return (
+            <div key={`${d.id ?? d.label}-${i}`} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end">
+              <span className="d6-cyl-pill pointer-events-none z-[3] mb-1.5 whitespace-nowrap">{Math.round(d.value * 10) / 10}{suffix}</span>
+              <span className="d6-lolli-bead" style={{ "--c1": c1, "--c2": c2 } as CSSProperties} aria-hidden />
+              <span className="d6-lolli-stem" style={{ height: `calc(${h}% - 22px)`, "--c2": c2 } as CSSProperties} aria-hidden />
+              <span className={cn("mt-1.5 text-center font-extrabold leading-tight", legend ? "d6-data w-full text-[0.6rem]" : "w-full truncate text-[0.58rem] sm:text-[0.66rem]")} style={{ color: "var(--ink-2)" }}>
+                {legend ? i + 1 : d.label}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      {legend && <ChartLegend data={data} suffix={suffix} accent="#e11d48" />}
+    </div>
+  );
+}
+
+/** 3 — SEGMENTED PILL GAUGES (ruby → plum). A tactile pill split into
+    segments — filled segments carry the value like a bead counter. */
+export function PillGauges({ data, max, suffix = "" }: { data: ChartRow[]; max?: number; suffix?: string }) {
+  const n = data.length;
+  const top = Math.max(max ?? 0, ...data.map((d) => d.value), 1);
+  const SEGS = 10;
+  if (n === 0) return <p className="py-6 text-center text-[0.85rem] font-medium" style={{ color: "var(--ink-3)" }}>No records yet</p>;
+  return (
+    <div className="space-y-2.5" role="img" aria-label="Segmented pill gauges">
+      {data.map((d, i) => {
+        const [c1, c2] = palette3("#f43f5e", "#e879f9", "#7c3aed", Math.max(n, 2), i);
+        const filled = Math.round((d.value / top) * SEGS);
+        return (
+          <div key={`${d.id ?? d.label}-${i}`} className="flex items-center gap-2.5">
+            <span className="d6-data w-5 shrink-0 text-center text-[0.72rem] font-bold" style={{ color: i < 3 ? "var(--a)" : "var(--ink-3)" }}>{i + 1}</span>
+            <div className="min-w-0 flex-1">
+              <div className="mb-1 flex items-baseline justify-between gap-2">
+                <span className="truncate text-[0.84rem] font-bold" style={{ color: "var(--ink)" }}>{d.label}</span>
+                <span className="d6-data shrink-0 text-[0.78rem] font-bold" style={{ color: "var(--a-ink)" }}>{Math.round(d.value * 10) / 10}{suffix}</span>
+              </div>
+              <div className="d6-gauge" style={{ "--c1": c1, "--c2": c2 } as CSSProperties}>
+                {Array.from({ length: SEGS }).map((_, s) => (
+                  <span key={s} className="d6-gauge-seg" data-on={s < filled} style={{ "--c1": c1, "--c2": c2 } as CSSProperties} />
+                ))}
+              </div>
+              {d.sub && <p className="mt-0.5 text-[0.64rem] font-semibold" style={{ color: "var(--ink-3)" }}>{d.sub}</p>}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** 4 — STEPPED RIBBON-AREA (saffron → tangerine). SVG area with
+    stair-steps and a glowing gradient ribbon falling beneath the line. */
+export function RibbonArea({ data, max, suffix = "" }: { data: ChartRow[]; max?: number; suffix?: string }) {
+  const gid = useSafeId("ribbon");
+  const n = data.length;
+  const top = Math.max(max ?? 0, ...data.map((d) => d.value), 1);
+  if (n === 0) return <p className="py-6 text-center text-[0.85rem] font-medium" style={{ color: "var(--ink-3)" }}>No records yet</p>;
+  const W = 600, H = 150, PAD = 8;
+  const stepW = (W - PAD * 2) / n;
+  const ys = data.map((d) => H - PAD - (Math.max(d.value, 0.5) / top) * (H - PAD * 2));
+  /* stair-step path: horizontal run then vertical rise per entry */
+  let path = `M ${PAD} ${H - PAD}`;
+  ys.forEach((y, i) => {
+    const x = PAD + stepW * (i + 0.5);
+    path += ` L ${x - stepW / 2} ${ys[i - 1] ?? H - PAD}` + ` L ${x - stepW / 2} ${y}` + ` L ${x + stepW / 2} ${y}`;
+  });
+  path += ` L ${W - PAD} ${ys[ys.length - 1] ?? H - PAD} L ${W - PAD} ${H - PAD} Z`;
+  return (
+    <div role="img" aria-label="Stepped ribbon area chart">
+      <svg viewBox={`0 0 ${W} ${H}`} className="d6-ribbon-svg" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#fb923c" stopOpacity="0.85" />
+            <stop offset="55%" stopColor="#fbbf24" stopOpacity="0.42" />
+            <stop offset="100%" stopColor="#fbbf24" stopOpacity="0.06" />
+          </linearGradient>
+        </defs>
+        <path d={path} fill={`url(#${gid})`} />
+        <path d={path} fill="none" stroke="#ea580c" strokeWidth="2.5" strokeLinejoin="round" style={{ filter: "drop-shadow(0 2px 4px rgba(234,88,12,.45))" }} />
+        {data.map((d, i) => {
+          const x = PAD + stepW * (i + 0.5);
+          return <circle key={i} cx={x} cy={ys[i]} r="4.5" fill="#fde68a" stroke="#c2410c" strokeWidth="1.6" />;
+        })}
+      </svg>
+      <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 sm:grid-cols-3">
+        {data.map((d, i) => (
+          <div key={`${d.id ?? d.label}-${i}`} className="flex items-baseline justify-between gap-1.5">
+            <span className="flex min-w-0 items-baseline gap-1">
+              <span className="d6-data shrink-0 text-[0.62rem] font-bold" style={{ color: "#ea580c" }}>{i + 1}</span>
+              <span className="truncate text-[0.74rem] font-bold" style={{ color: "var(--ink)" }}>{d.label}</span>
+            </span>
+            <span className="d6-data shrink-0 text-[0.7rem] font-bold" style={{ color: "var(--a-ink)" }}>{Math.round(d.value * 10) / 10}{suffix}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** 5 — RADIAL SEGMENTED DONUT (orchid → rose). One glowing donut:
+    every student owns a proportional slice of the full ring, so
+    even small counts stay visible; rank keys ride the legend. */
+export function RingChart({ data, max, suffix = "" }: { data: ChartRow[]; max?: number; suffix?: string }) {
+  const gid = useSafeId("ring");
+  const n = data.length;
+  if (n === 0) return <p className="py-6 text-center text-[0.85rem] font-medium" style={{ color: "var(--ink-3)" }}>No records yet</p>;
+  const SIZE = 250;
+  const C = SIZE / 2;
+  const R_OUT = 100, R_IN = 68;
+  /* every entry gets a floor weight of 0.6 so tiny counts still
+     own a visible slice of the ring; slice geometry derives from
+     cumulative weights — a pure function of the data */
+  const weights = data.map((d) => Math.max(d.value, 0.6));
+  const cum: number[] = [];
+  weights.forEach((w, i) => cum.push((cum[i - 1] ?? 0) + w));
+  const total = cum[cum.length - 1] || 1;
+  const startOf = (i: number) => -Math.PI / 2 + ((cum[i - 1] ?? 0) / total) * Math.PI * 2;
+  const items = data.map((d, i) => {
+    const sweep = (weights[i] / total) * Math.PI * 2;
+    const a0 = startOf(i);
+    const a1 = a0 + sweep - 0.028; /* hairline gaps */
+    const mid = a0 + sweep / 2;
+    const large = sweep > Math.PI ? 1 : 0;
+    const x0 = C + R_OUT * Math.cos(a0), y0 = C + R_OUT * Math.sin(a0);
+    const x1 = C + R_OUT * Math.cos(a1), y1 = C + R_OUT * Math.sin(a1);
+    const x2 = C + R_IN * Math.cos(a1), y2 = C + R_IN * Math.sin(a1);
+    const x3 = C + R_IN * Math.cos(a0), y3 = C + R_IN * Math.sin(a0);
+    const path = `M ${x0} ${y0} A ${R_OUT} ${R_OUT} 0 ${large} 1 ${x1} ${y1} L ${x2} ${y2} A ${R_IN} ${R_IN} 0 ${large} 0 ${x3} ${y3} Z`;
+    return { path, mid };
+  });
+  const totalAbs = data.reduce((s, d) => s + d.value, 0);
+  return (
+    <div className="flex flex-col items-center gap-2" role="img" aria-label="Radial segmented donut chart">
+      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} width={230} height={230} className="d6-ring-svg">
+        <defs>
+          <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#c084fc" />
+            <stop offset="100%" stopColor="#f472b6" />
+          </linearGradient>
+        </defs>
+        {items.map((it, i) => {
+          const [c1] = palette3("#c084fc", "#f472b6", "#6b21a8", Math.max(n, 2), i);
+          return (
+            <path
+              key={`${data[i].id ?? data[i].label}-${i}`}
+              d={it.path}
+              fill={i === 0 ? `url(#${gid})` : c1}
+              opacity={i === 0 ? 1 : 0.88 - i * 0.02}
+              stroke="var(--card)"
+              strokeWidth="1.5"
+              style={{ filter: "drop-shadow(0 2px 5px rgba(192,132,252,.35))" }}
+            />
+          );
+        })}
+        <circle cx={C} cy={C} r={R_IN - 12} fill="var(--card)" />
+        <text x={C} y={C - 8} textAnchor="middle" className="d6-data" fontSize="26" fontWeight="800" fill="var(--ink)">
+          {Math.round(totalAbs * 10) / 10}{suffix}
+        </text>
+        <text x={C} y={C + 14} textAnchor="middle" fontSize="9" fontWeight="800" fill="var(--ink-3)">TOTAL</text>
+        {/* rank keys riding each slice */}
+        {items.map((it, i) => {
+          const rr = (R_OUT + R_IN) / 2;
+          return (
+            <text
+              key={`k-${i}`}
+              x={C + rr * Math.cos(it.mid)}
+              y={C + rr * Math.sin(it.mid) + 3.5}
+              textAnchor="middle"
+              className="d6-data"
+              fontSize="9"
+              fontWeight="800"
+              fill="#fff"
+              style={{ paintOrder: "stroke", stroke: "rgba(76,29,149,.35)", strokeWidth: 2.5 }}
+            >
+              {i + 1}
+            </text>
+          );
+        })}
+      </svg>
+      <div className="grid w-full grid-cols-2 gap-x-3 gap-y-1.5 sm:grid-cols-3">
+        {data.map((d, i) => (
+          <div key={`${d.id ?? d.label}-${i}`} className="flex items-baseline justify-between gap-1.5">
+            <span className="flex min-w-0 items-baseline gap-1">
+              <span className="d6-data shrink-0 text-[0.62rem] font-bold" style={{ color: "#9333ea" }}>{i + 1}</span>
+              <span className="truncate text-[0.74rem] font-bold" style={{ color: "var(--ink)" }}>{d.label}</span>
+            </span>
+            <span className="d6-data shrink-0 text-[0.7rem] font-bold" style={{ color: "var(--a-ink)" }}>{Math.round(d.value * 10) / 10}{suffix}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   THE SIGN-IN CODE PLATE — embossed security well with a
+   flush circular Regenerate control. The code never wraps:
+   tabular spacing, white-space: nowrap, wide tracking.
+   ============================================================ */
+export function CodePlate({
+  label, code, hidden, onToggle, onRegenerate, regenerating,
+}: { label: string; code: string | null; hidden?: boolean; onToggle?: () => void; onRegenerate?: () => void; regenerating?: boolean }) {
+  const display = code ? (hidden ? "• • • • • • • •" : code) : "no code";
+  return (
+    <div className="d6-plate">
+      <p className="d6-label mb-2 px-1">{label}</p>
+      <div className="d6-plate-well">
+        <span className="d6-plate-code">{display}</span>
+        <span className="flex shrink-0 items-center gap-1.5">
+          {onToggle && code && (
+            <button type="button" className="d6-key d6-key-round h-9 w-9" onClick={onToggle} aria-label={hidden ? "Reveal code" : "Hide code"}>
+              {hidden ? <Eye size={14} strokeWidth={2.4} /> : <EyeOff size={14} strokeWidth={2.4} />}
+            </button>
+          )}
+          {onRegenerate && (
+            <button type="button" className={cn("d6-key d6-key-round d6-regen h-9 w-9", regenerating && "d6-regen-spin")} onClick={onRegenerate} aria-label="Regenerate code" disabled={regenerating}>
+              <RotateCw size={14} strokeWidth={2.5} />
+            </button>
+          )}
+        </span>
+      </div>
+    </div>
   );
 }
 
@@ -350,6 +666,15 @@ export function personName(raw: string | null | undefined): string {
 /** Compact class label: "Grade 12B" → "12B". */
 export function shortClass(label: string): string {
   return label.replace(/^Grade\s+/i, "");
+}
+
+/** Compact person label: "Wubet Hailu Bekalu" → "Wubet Bekalu".
+    Keeps two meaningful words so mobile rows never truncate. */
+export function compactName(raw: string | null | undefined): string {
+  const t = personName(raw);
+  const words = t.split(/\s+/);
+  if (words.length <= 2) return t;
+  return `${words[0]} ${words[words.length - 1]}`;
 }
 
 export function fmtDay(iso: string | Date | null | undefined): string {

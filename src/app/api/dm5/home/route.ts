@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { requireRole, ok, route } from "@/lib/api";
-import { resolveYearId, yearPerformance, avgOf, avgBy } from "@/lib/dm";
+import { resolveYearId, yearPerformance } from "@/lib/dm";
 
 /**
  * DM5 HOME — the fixed home board payload. One request:
@@ -13,7 +13,7 @@ export const GET = route(async (req: Request) => {
   const url = new URL(req.url);
   const yearId = await resolveYearId(url.searchParams.get("yearId"));
 
-  const [year, enrollments, teacherCount, sections, grades, perf] = await Promise.all([
+  const [year, enrollments, teacherCount, sections, grades, subjects, perf] = await Promise.all([
     db.academicYear.findUnique({ where: { id: yearId }, include: { terms: { orderBy: { startDate: "asc" } } } }),
     db.studentEnrollment.findMany({
       where: { academicYearId: yearId },
@@ -25,6 +25,7 @@ export const GET = route(async (req: Request) => {
     db.teacher.count(),
     db.section.findMany({ include: { grade: true }, orderBy: [{ grade: { level: "asc" } }, { name: "asc" }] }),
     db.grade.findMany({ orderBy: { level: "asc" } }),
+    db.subject.count(),
     yearPerformance(yearId),
   ]);
 
@@ -54,8 +55,21 @@ export const GET = route(async (req: Request) => {
     })
     .sort((a, b) => (b.avg ?? -1) - (a.avg ?? -1) || a.name.localeCompare(b.name));
 
-  /* grade averages for the compact performance graph */
-  const gradeAvgs = avgBy(scoped, (r) => r.gradeId);
+  /* grade averages for the compact performance graph — computed at
+     2-decimal precision so genuinely close averages (76.18 vs
+     76.24) still render as distinct values and heights */
+  const gradeAcc = new Map<string, { sum: number; count: number }>();
+  for (const r of scoped) {
+    const key = r.gradeId as string;
+    const a = gradeAcc.get(key) ?? { sum: 0, count: 0 };
+    a.sum += r.pct;
+    a.count++;
+    gradeAcc.set(key, a);
+  }
+  const round2 = (n: number) => Math.round(n * 100) / 100;
+  const gradeAvgs = new Map<string, { avg: number; count: number }>();
+  for (const [k, a] of gradeAcc) gradeAvgs.set(k, { avg: round2(a.sum / a.count), count: a.count });
+  const schoolAvg = scoped.length ? round2(scoped.reduce((s, r) => s + r.pct, 0) / scoped.length) : null;
   const activeByGrade = new Map<string, number>();
   for (const e of active) activeByGrade.set(e.section.gradeId, (activeByGrade.get(e.section.gradeId) ?? 0) + 1);
 
@@ -95,8 +109,9 @@ export const GET = route(async (req: Request) => {
       teachers: teacherCount,
       sections: sections.length,
       grades: grades.length,
+      subjects,
     },
-    schoolAvg: avgOf(scoped),
+    schoolAvg,
     gradeAvgs: grades.map((g) => ({
       gradeId: g.id,
       level: g.level,

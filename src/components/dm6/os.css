@@ -137,7 +137,7 @@
 
 /* burnished saffron gold — the Teachers world */
 .d6-z-gold { --a: #d97706; --a2: #fcd34d; --a-deep: #7c4a05; --a-soft: rgba(217, 119, 6, 0.12); --a-glow: rgba(245, 158, 11, 0.4); --a-ink: #8a5306;
-  --h1: #fef3c7; --h2: #fcd34d; --h3: #f59e0b; --hero-ink: #5c3904; --hero-rim: rgba(255, 255, 255, 0.8); --hero-shadow: rgba(217, 119, 6, 0.28); }
+  --h1: #fde68a; --h2: #fbbf24; --h3: #f59e0b; --hero-ink: #452a03; --hero-rim: rgba(255, 255, 255, 0.85); --hero-shadow: rgba(217, 119, 6, 0.3); }
 .dark .d6-z-gold { --a: #fbbf24; --a2: #fde68a; --a-deep: #422f06; --a-soft: rgba(251, 191, 36, 0.15); --a-ink: #fde68a;
   --h1: #451a03; --h2: #92400e; --h3: #d97706; --hero-ink: #fef3c7; --hero-rim: rgba(251, 191, 36, 0.4); --hero-shadow: rgba(251, 191, 36, 0.35); }
 
@@ -161,7 +161,7 @@
 
 /* pistachio lime */
 .d6-z-lime { --a: #65a30d; --a2: #bef264; --a-deep: #365314; --a-soft: rgba(101, 163, 13, 0.12); --a-glow: rgba(132, 204, 22, 0.4); --a-ink: #4d7c0f;
-  --h1: #ecfccb; --h2: #bef264; --h3: #84cc16; --hero-ink: #37420b; --hero-rim: rgba(255, 255, 255, 0.75); --hero-shadow: rgba(101, 163, 13, 0.24); }
+  --h1: #d9f99d; --h2: #a3e635; --h3: #84cc16; --hero-ink: #26330a; --hero-rim: rgba(255, 255, 255, 0.8); --hero-shadow: rgba(101, 163, 13, 0.26); }
 .dark .d6-z-lime { --a: #a3e635; --a2: #d9f99d; --a-deep: #1a2e05; --a-soft: rgba(163, 230, 53, 0.14); --a-ink: #d9f99d;
   --h1: #1a2e05; --h2: #3f6212; --h3: #65a30d; --hero-ink: #ecfccb; --hero-rim: rgba(163, 230, 53, 0.4); --hero-shadow: rgba(163, 230, 53, 0.3); }
 
@@ -511,9 +511,10 @@ select.d6-input option { background: var(--card); color: var(--ink); }
   border-radius: 12px 12px 5px 5px;
   background: linear-gradient(180deg, var(--c1) 0%, var(--c2) 100%);
   box-shadow:
-    0 6px 14px -6px color-mix(in srgb, var(--c2) 70%, transparent),
-    inset 0 2px 2px rgba(255, 255, 255, 0.4),
-    inset -3px 0 6px -3px rgba(0, 0, 0, 0.22);
+    0 7px 16px -6px color-mix(in srgb, var(--c2) 75%, transparent),
+    inset 0 2px 2px rgba(255, 255, 255, 0.5),
+    inset -3px 0 6px -3px rgba(0, 0, 0, 0.26),
+    inset 0 -3px 6px -2px rgba(0, 0, 0, 0.12);
   transition: height 420ms var(--spring), filter 200ms var(--spring);
 }
 .d6-cyl::before {
@@ -734,9 +735,9 @@ select.d6-input option { background: var(--card); color: var(--ink); }
   align-items: center;
   justify-content: center;
   padding: 18px;
-  background: rgba(28, 18, 12, 0.34);
-  -webkit-backdrop-filter: blur(14px) saturate(0.9);
-  backdrop-filter: blur(14px) saturate(0.9);
+  background: rgba(28, 18, 12, 0.42);
+  -webkit-backdrop-filter: blur(18px) saturate(0.85);
+  backdrop-filter: blur(18px) saturate(0.85);
   animation: d6-fade 200ms var(--spring);
 }
 .dark .d6-overlay { background: rgba(2, 8, 6, 0.5); }
@@ -781,9 +782,9 @@ select.d6-input option { background: var(--card); color: var(--ink); }
   position: relative;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 4px 18px 20px;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
+  padding: 16px 18px 20px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12px, #000 calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 12px, #000 calc(100% - 14px), transparent 100%);
   scrollbar-width: thin;
   scrollbar-color: var(--edge-strong) transparent;
 }
@@ -824,35 +825,55 @@ select.d6-input option { background: var(--card); color: var(--ink); }
 .d6-spin { animation: d6-spin 420ms var(--spring); }
 
 /* ============================================================
-   ETHIOPIAN YEAR ZIGZAG — stepping stones + ribbon slashes
+   ETHIOPIAN YEAR ZIGZAG — a free-floating vertical snake.
+   Stones alternate left/right, linked by glowing diagonal
+   slashes. NO container, NO frame, open canvas.
    ============================================================ */
 .d6-zig {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
+  align-items: stretch;
   gap: 0;
-  overflow-x: auto;
-  overscroll-x: contain;
-  padding: 26px 18px 34px;
-  scrollbar-width: none;
+  padding: 10px 6px 18px;
 }
-.d6-zig::-webkit-scrollbar { display: none; }
-.d6-zig-item { display: flex; align-items: center; flex: none; }
-.d6-zig-item:nth-child(odd) { padding-top: 26px; }
-.d6-zig-item:nth-child(even) { padding-top: 0; }
-/* the glossy diagonal slash connecting the stones */
-.d6-zig-slash {
+.d6-zig-item {
   position: relative;
-  width: 46px;
-  height: 7px;
-  flex: none;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #fbbf24, #34d399);
-  opacity: 0.85;
-  transform: rotate(-14deg) translateX(4px);
-  box-shadow: 0 3px 8px -2px rgba(217, 119, 6, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+  display: flex;
+  align-items: center;
+  padding: 13px 0;
+  width: 100%;
 }
-.dark .d6-zig-slash { background: linear-gradient(90deg, #fbbf24, #2dd4bf); box-shadow: 0 3px 10px -2px rgba(251, 191, 36, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.3); }
-.d6-zig-item:nth-child(even) .d6-zig-slash { transform: rotate(14deg) translateX(4px); }
+/* alternate sides: odd stones hug the left rail, even the right */
+.d6-zig-item:nth-child(odd) { justify-content: flex-start; padding-right: 46px; }
+.d6-zig-item:nth-child(even) { justify-content: flex-end; padding-left: 46px; }
+/* the diagonal slash riding BETWEEN the stones — a glossy lit
+   cord that flips direction (/ then \) as the snake weaves */
+.d6-zig-slash {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 76px;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fde68a 0%, #fbbf24 38%, #34d399 100%);
+  opacity: 0.95;
+  transform: translate(-50%, -55%) rotate(-38deg);
+  box-shadow:
+    0 3px 10px -2px rgba(180, 83, 9, 0.45),
+    0 0 12px -2px rgba(52, 211, 153, 0.5),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.75),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.18);
+  z-index: 0;
+}
+.dark .d6-zig-slash {
+  background: linear-gradient(180deg, #fde68a 0%, #fbbf24 38%, #2dd4bf 100%);
+  box-shadow:
+    0 3px 12px -2px rgba(251, 191, 36, 0.4),
+    0 0 14px -2px rgba(45, 212, 191, 0.45),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.4),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.3);
+}
+.d6-zig-item:nth-child(even) .d6-zig-slash { transform: translate(-50%, -55%) rotate(38deg); }
 
 /* the year stone card */
 .d6-stone {
@@ -903,15 +924,25 @@ select.d6-input option { background: var(--card); color: var(--ink); }
   50% { box-shadow: 0 0 0 2px var(--card), 0 0 0 7px color-mix(in srgb, var(--a) 26%, transparent), 0 18px 34px -10px var(--hero-shadow), 0 0 22px color-mix(in srgb, var(--a) 36%, transparent), inset 0 2px 3px rgba(255, 255, 255, 0.6), inset 0 -6px 12px rgba(0, 0, 0, 0.1); }
 }
 /* future/past years: frosted translucent clay */
-.d6-stone[data-far="true"] { opacity: 0.82; }
+.d6-stone[data-far="true"] { opacity: 0.94; }
 
 /* the + Add Year pod */
 .d6-stone-add {
-  background: transparent;
-  border: 2px dashed color-mix(in srgb, var(--a) 42%, transparent);
-  box-shadow: none;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--a) 5%, var(--card)) 0%, var(--card-2) 100%);
+  border: 2px dashed color-mix(in srgb, var(--a) 45%, transparent);
+  box-shadow:
+    0 8px 16px -8px rgba(92, 64, 51, 0.18),
+    inset 0 2px 3px rgba(255, 255, 255, 0.6),
+    inset 0 -5px 10px rgba(0, 0, 0, 0.05);
 }
-.d6-stone-add:hover { background: color-mix(in srgb, var(--a) 8%, transparent); transform: translateY(-2px); box-shadow: none; }
+.dark .d6-stone-add {
+  background: linear-gradient(165deg, color-mix(in srgb, var(--a) 7%, var(--card)) 0%, var(--card-deep) 100%);
+  box-shadow:
+    0 8px 16px -8px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -6px 12px rgba(0, 0, 0, 0.3);
+}
+.d6-stone-add:hover { background: color-mix(in srgb, var(--a) 9%, var(--card)); transform: translateY(-2px); }
 .d6-stone-plus {
   display: grid;
   place-items: center;
@@ -1010,6 +1041,167 @@ select.d6-input option { background: var(--card); color: var(--ink); }
 .dark .d6-sev-MODERATE { background: color-mix(in srgb, #fbbf24 13%, transparent); color: #fde68a; }
 .dark .d6-sev-MAJOR { background: color-mix(in srgb, #fb923c 13%, transparent); color: #fed7aa; }
 .dark .d6-sev-SEVERE { background: color-mix(in srgb, #fb7185 13%, transparent); color: #fecdd3; }
+
+/* ============================================================
+   NEW CHART STYLES — lollipop beads, segmented gauges,
+   ribbon-area svg, radial rings, and the code-plate well.
+   ============================================================ */
+
+/* --- lollipop dot-stem: glowing bead on a thin stem --- */
+.d6-lolli-bead {
+  position: relative;
+  z-index: 2;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, var(--c1), var(--c2) 72%);
+  box-shadow:
+    0 0 0 2.5px var(--card),
+    0 0 10px 1px color-mix(in srgb, var(--c2) 60%, transparent),
+    0 0 0 3.5px color-mix(in srgb, var(--c1) 35%, transparent),
+    inset 0 1px 2px rgba(255, 255, 255, 0.55);
+}
+.dark .d6-lolli-bead { box-shadow: 0 0 0 2.5px var(--card-deep), 0 0 12px 2px color-mix(in srgb, var(--c2) 65%, transparent), 0 0 0 3.5px color-mix(in srgb, var(--c1) 30%, transparent), inset 0 1px 2px rgba(255, 255, 255, 0.45); }
+.d6-lolli-stem {
+  width: 5px;
+  min-height: 4px;
+  margin-top: 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c2) 88%, transparent), color-mix(in srgb, var(--c2) 26%, transparent));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4);
+}
+
+/* --- segmented pill gauge: recessed track + jewel bead segments --- */
+.d6-gauge {
+  display: flex;
+  gap: 3px;
+  padding: 3.5px;
+  border-radius: 999px;
+  background: var(--well);
+  box-shadow: inset 0 2px 5px -1px var(--well-edge), inset 0 0 0 1px var(--edge-soft);
+}
+.d6-gauge-seg {
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c2) 12%, transparent);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.06);
+  transition: background 200ms var(--spring), box-shadow 200ms var(--spring);
+}
+.d6-gauge-seg[data-on="true"] {
+  background: linear-gradient(180deg, var(--c1), var(--c2));
+  box-shadow: 0 1px 3px -1px color-mix(in srgb, var(--c1) 60%, transparent), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+/* --- stepped ribbon-area svg --- */
+.d6-ribbon-svg {
+  width: 100%;
+  height: 150px;
+  border-radius: var(--r-md);
+  background: linear-gradient(180deg, color-mix(in srgb, #fbbf24 6%, var(--card)), var(--card-2));
+  box-shadow: inset 0 0 0 1px var(--edge-soft), inset 0 2px 3px rgba(255, 255, 255, 0.4);
+}
+.dark .d6-ribbon-svg { background: linear-gradient(180deg, color-mix(in srgb, #fbbf24 5%, var(--card)), var(--card-deep)); }
+
+/* --- radial ring svg --- */
+.d6-ring-svg { filter: drop-shadow(0 6px 16px rgba(147, 51, 234, 0.18)); }
+
+/* ============================================================
+   THE CODE PLATE — embossed security well, flush controls.
+   The code sits in a recessed well with tabular tracking and
+   NEVER wraps; eye + regenerate ride on the right rail.
+   ============================================================ */
+.d6-plate-well {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 10px 16px;
+  border-radius: 18px 10px 18px 12px;
+  background:
+    linear-gradient(170deg, color-mix(in srgb, var(--a) 6%, var(--card)) 0%, var(--card-deep) 120%);
+  box-shadow:
+    inset 0 3px 8px -2px var(--well-edge),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 0 0 1.5px color-mix(in srgb, var(--a) 20%, transparent);
+}
+.dark .d6-plate-well {
+  background: linear-gradient(170deg, color-mix(in srgb, var(--a) 8%, var(--card)) 0%, var(--card-deep) 130%);
+  box-shadow:
+    inset 0 4px 10px -2px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1.5px color-mix(in srgb, var(--a) 24%, transparent),
+    0 4px 12px -6px color-mix(in srgb, var(--a) 35%, transparent);
+}
+.d6-plate-code {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  font-family: var(--font-sora), monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3em;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--a-ink);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.dark .d6-plate-code { text-shadow: 0 0 14px color-mix(in srgb, var(--a) 55%, transparent); }
+
+/* the circular Regenerate control — spins a full 360deg */
+.d6-regen { overflow: hidden; }
+.d6-regen-spin > svg { animation: d6-spin 650ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* ============================================================
+   GLASS TIMETABLE TILE — true frosted plum glass for the
+   Home cockpit middle row.
+   ============================================================ */
+.d6-glass-plum {
+  position: relative;
+  border-radius: 26px 26px 12px 30px;
+  background:
+    linear-gradient(150deg, color-mix(in srgb, #a78bfa 24%, transparent) 0%, color-mix(in srgb, #a78bfa 8%, transparent) 55%, transparent 100%),
+    var(--glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  backdrop-filter: blur(18px) saturate(1.35);
+  box-shadow:
+    0 14px 28px -10px rgba(76, 29, 149, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 0 0 1px color-mix(in srgb, #a78bfa 30%, transparent);
+}
+.dark .d6-glass-plum {
+  background:
+    linear-gradient(150deg, color-mix(in srgb, #a78bfa 28%, transparent) 0%, color-mix(in srgb, #a78bfa 10%, transparent) 55%, transparent 100%),
+    var(--glass);
+  box-shadow:
+    0 14px 28px -10px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 0 1px color-mix(in srgb, #a78bfa 34%, transparent);
+}
+
+/* ============================================================
+   YEAR STONE — responsive width for the vertical snake
+   ============================================================ */
+.d6-stone { width: min(210px, 62vw); }
+
+/* jewel medallion — icon chip tinted by its zone accent so every
+   subject ribbon carries its own hue instead of beige placeholders */
+.d6-medal-jewel {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--a) 62%, var(--card)) 0%, color-mix(in srgb, var(--a) 30%, var(--card)) 100%);
+  color: var(--a-ink);
+  box-shadow:
+    0 5px 12px -4px color-mix(in srgb, var(--a) 62%, transparent),
+    inset 0 2px 2px rgba(255, 255, 255, 0.55),
+    inset 0 -4px 8px color-mix(in srgb, var(--a) 38%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--a) 32%, transparent);
+}
+.dark .d6-medal-jewel {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--a) 38%, var(--card)) 0%, color-mix(in srgb, var(--a) 12%, var(--card-deep)) 100%);
+  box-shadow:
+    0 4px 12px -4px color-mix(in srgb, var(--a) 60%, transparent),
+    inset 0 1px 1px rgba(255, 255, 255, 0.2),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 1px color-mix(in srgb, var(--a) 32%, transparent);
+}
 
 /* focus visible ring — accessible, never wireframe */
 .d6-key:focus-visible, .d6-stone:focus-visible, .d6-row:focus-visible, .d6-hero:focus-visible, .d6-dock-item:focus-visible, .d6-rail-item:focus-visible, .d6-input:focus-visible {
