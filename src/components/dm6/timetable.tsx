@@ -286,11 +286,11 @@ function GridCell({ lessons, edit, day, period, onTap }: { lessons: Lesson[]; ed
     >
       {l ? (
         <>
-          <span className="d6-data text-[0.6rem] font-extrabold leading-none" style={{ color: "var(--ink)" }}>{codeOf(l.subject.name)}</span>
-          <span className="max-w-full truncate px-0.5 text-[0.54rem] font-bold leading-none" style={{ color: "var(--ink-2)" }} title={l.teacher ? `${l.teacher.title ?? ""} ${l.teacher.fullName}`.trim() : ""}>
+          <span className="d6-data text-[0.62rem] font-extrabold leading-none" style={{ color: "var(--ink)" }}>{codeOf(l.subject.name)}</span>
+          <span className="max-w-full truncate px-0.5 text-[0.6rem] font-bold leading-none" style={{ color: "var(--ink-2)" }} title={l.teacher ? `${l.teacher.title ?? ""} ${l.teacher.fullName}`.trim() : ""}>
             {l.teacher ? shortTeacher(l.teacher.fullName) : "—"}
           </span>
-          {l.room && <span className="d6-data absolute bottom-0.5 right-1 text-[0.46rem] font-bold" style={{ color: "var(--ink-3)" }}>{l.room}</span>}
+          {l.room && <span className="d6-data absolute bottom-0.5 right-1 text-[0.56rem] font-bold" style={{ color: "var(--ink-3)" }}>{l.room}</span>}
           {lessons.length > 1 && <span className="d6-chip absolute -right-1 -top-1 h-4 min-w-4 px-0.5 text-[0.5rem] font-bold" style={{ background: "var(--danger)", color: "var(--badge-ink)" }}>{lessons.length}</span>}
         </>
       ) : edit ? (
