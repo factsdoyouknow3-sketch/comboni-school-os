@@ -219,15 +219,15 @@ export function D6Analysis() {
 }
 
 /* ---------------- the sculpted hub tiles ---------------- */
-function HubTile({ icon, label, zone, radius, watermark, wide, onClick }: { icon: LucideIcon; label: string; zone: Z; radius: "leaf" | "mirror" | "chamfer"; watermark: LucideIcon; wide?: boolean; onClick: () => void }) {
+function HubTile({ icon: Icon, label, zone, radius, watermark: Watermark, wide, onClick }: { icon: LucideIcon; label: string; zone: Z; radius: "leaf" | "mirror" | "chamfer"; watermark: LucideIcon; wide?: boolean; onClick: () => void }) {
   return (
     <Zone z={zone} className="h-full min-h-0">
       <button type="button" onClick={onClick} className={cn("d6-hero group flex w-full flex-col items-center justify-center gap-3.5 py-8 text-center", `d6-r-${radius}`, wide ? "min-h-[130px] sm:min-h-[150px]" : "min-h-[160px] sm:min-h-[190px]")}>
         <span className="d6-sweep" aria-hidden />
         <span className="d6-ribbon" style={{ width: 110, height: 110, top: -36, right: -30, transform: "rotate(22deg)" }} aria-hidden />
-        <watermark className="d6-watermark" size={140} strokeWidth={1.1} aria-hidden />
+        <Watermark className="d6-watermark" size={140} strokeWidth={1.1} aria-hidden />
         <span className="d6-medal d6-medal-proud transition-transform group-hover:scale-105" style={{ width: 74, height: 74 }}>
-          <icon size={32} strokeWidth={2} />
+          <Icon size={32} strokeWidth={2} />
         </span>
         <span className="d6-display relative z-[2] text-[1.3rem] leading-tight">{label}</span>
       </button>
@@ -235,12 +235,12 @@ function HubTile({ icon, label, zone, radius, watermark, wide, onClick }: { icon
   );
 }
 
-function PickTile({ icon, label, zone, count, onClick }: { icon: LucideIcon; label: string; zone: Z; count?: number; onClick: () => void }) {
+function PickTile({ icon: Icon, label, zone, count, onClick }: { icon: LucideIcon; label: string; zone: Z; count?: number; onClick: () => void }) {
   return (
     <Zone z={zone}>
       <button type="button" className="d6-hero flex min-h-[74px] items-center gap-3.5 p-4 sm:p-5" onClick={onClick}>
         <span className="d6-sweep" aria-hidden />
-        <span className="d6-medal" style={{ width: 48, height: 48 }}><icon size={21} strokeWidth={2.1} /></span>
+        <span className="d6-medal" style={{ width: 48, height: 48 }}><Icon size={21} strokeWidth={2.1} /></span>
         <span className="d6-display relative z-[2] flex-1 text-[1.2rem]">{label}</span>
         {count != null && <span className="d6-chip relative z-[2] d6-data">{count}</span>}
         <ChevronLeft size={19} strokeWidth={2.4} className="relative z-[2] shrink-0 opacity-70 rotate-180" />

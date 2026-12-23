@@ -269,6 +269,17 @@ export function NotifBell({ initialUnread }: { initialUnread: number }) {
   });
   const unread = data?.unread ?? initialUnread;
 
+  /* the drawer must never show a stale list: opening it always
+     refetches (initialData is fresh for staleTime, so without an
+     explicit invalidation the popup could render "No unread" while
+     the badge shows a live count) */
+  const toggle = () => {
+    setOpen((o) => {
+      if (!o) qc.invalidateQueries({ queryKey: ["d6-notifs"] });
+      return !o;
+    });
+  };
+
   useEffect(() => {
     if (!open) return;
     const onDoc = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
@@ -294,7 +305,7 @@ export function NotifBell({ initialUnread }: { initialUnread: number }) {
       <button
         type="button"
         className="d6-key d6-key-round relative h-11 w-11 shrink-0"
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggle}
         aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
         aria-haspopup="dialog"
         aria-expanded={open}
