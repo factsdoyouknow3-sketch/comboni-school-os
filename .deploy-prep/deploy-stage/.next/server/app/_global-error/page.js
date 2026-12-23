@@ -6,6 +6,6 @@ R.c("server/chunks/ssr/[root-of-the-server]__16f1n-44h_53_._.js")
 R.c("server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js")
 R.c("server/chunks/ssr/node_modules_0gxlxpuufujz9._.js")
 R.c("server/chunks/ssr/[root-of-the-server]__0954o-19g2le2._.js")
-R.c("server/chunks/ssr/10h0__next-internal_server_app__global-error_page_actions_mjs_01hasqcs213b6._.js")
+R.c("server/chunks/ssr/_next-internal_server_app__global-error_page_actions_mjs_1ctekssbjfw_g._.js")
 R.m(42378)
 module.exports=R.m(42378).exports
