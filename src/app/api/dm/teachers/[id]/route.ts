@@ -208,7 +208,7 @@ export const PATCH = route<Ctx>(async (req: Request, ctx: Ctx) => {
   if (body.education !== undefined) data.education = body.education?.trim() || null;
   if (body.address !== undefined) data.address = body.address?.trim() || null;
   /* director-maintained extra contact lists */
-  const cleanList = (list: string[] | undefined, max = 6): string | null =>
+  const cleanList = (list: string[] | undefined, max = 6): string | null | undefined =>
     list === undefined ? undefined : JSON.stringify(list.map((x) => String(x).trim()).filter(Boolean).slice(0, max));
   const emailsJson = cleanList(body.emails);
   const phonesJson = cleanList(body.phones);

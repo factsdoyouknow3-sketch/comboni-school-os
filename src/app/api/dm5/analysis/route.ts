@@ -65,7 +65,7 @@ export const GET = route(async (req: Request) => {
   const [conductRows, attendanceRows] = await Promise.all([
     db.conductRecord.findMany({
       where: { academicYearId: yearId, status: "ACTIVE", studentId: { in: [...activeIds] } },
-      select: { studentId: true, severity: true },
+      select: { studentId: true, severity: true, status: true },
     }),
     db.dailyAttendance.findMany({
       where: { academicYearId: yearId, studentId: { in: [...activeIds] } },

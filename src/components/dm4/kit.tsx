@@ -41,7 +41,7 @@ export function TScreen({ zone, overline, title, sub, icon: Icon, pills, onBack,
       <div className={cn("tv-wrap", wide && "tv-wrap--wide")}>
         <header className="flex items-center gap-3 tv-rise relative z-10">
           {onBack ? (
-            <button onClick={onBack} className={cn("tbtn tbtn--ghost tbtn--ico", zoneClass(zone))} aria-label={backLabel ?? "Back"} title={backLabel ?? "Back" ?? undefined}>
+            <button onClick={onBack} className={cn("tbtn tbtn--ghost tbtn--ico", zoneClass(zone))} aria-label={backLabel ?? "Back"} title={backLabel ?? "Back"}>
               <ChevronLeft className="h-4 w-4" strokeWidth={2.5} />
             </button>
           ) : (
@@ -261,8 +261,8 @@ export function TField({ label, type = "text", value, onChange, placeholder, opt
   rows?: number;
   className?: string;
   id?: string;
-  min?: number;
-  max?: number;
+  min?: string | number;
+  max?: string | number;
   disabled?: boolean;
   hint?: string;
 }) {
@@ -428,8 +428,8 @@ export function TErr({ msg, retry, cap = "Something went wrong" }: { msg?: strin
     </div>
   );
 }
-export function TSkel({ className, h = 84 }: { className?: string; h?: number }) {
-  return <div className={cn("tskel", className)} style={{ height: h }} aria-hidden />;
+export function TSkel({ className, h = 84, w }: { className?: string; h?: number; w?: number }) {
+  return <div className={cn("tskel", className)} style={{ height: h, ...(w != null ? { width: w } : {}) }} aria-hidden />;
 }
 
 /* ---------- meter ---------- */

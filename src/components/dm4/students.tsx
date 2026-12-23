@@ -161,7 +161,7 @@ export function Dm4Students({ focus, gradeId: initialGrade }: { focus?: string; 
                       <button key={s.id} type="button" className="trow"
                         onClick={() => nav.navigate("dm-student", { studentId: s.id, yearId: activeYear })}
                         aria-label={`Open ${s.fullName}`}>
-                        <TAvatar name={s.fullName} color={s.avatarColor} sm />
+                        <TAvatar name={s.fullName} color={s.avatarColor} size="sm" />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[12.5px] font-[700]">{s.fullName}</span>
                           <span className="block truncate text-[10.5px] text-[var(--tv-ink-3)]">{s.sectionLabel} · {s.id}</span>
@@ -225,7 +225,7 @@ function StudentListRow({ s, onClick }: { s: StudentRow; onClick: () => void }) 
   return (
     <button type="button" className="trow" onClick={onClick}>
       <span className="tv-num text-[11px] w-7 text-center shrink-0 text-[var(--tv-ink-3)]" title={`Roll ${s.rollNumber}`}>{String(s.rollNumber).padStart(2, "0")}</span>
-      <TAvatar name={s.fullName} color={s.avatarColor} sm />
+      <TAvatar name={s.fullName} color={s.avatarColor} size="sm" />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-[700] text-[13px]">{s.fullName}</span>
         <span className="block truncate text-[11px] text-[var(--tv-ink-3)]">{s.id} · {s.sectionLabel}</span>
@@ -253,7 +253,7 @@ function SortRow({ s, onOpen, onTransfer }: { s: StudentRow; onOpen: () => void;
       </span>
       <button type="button" className="min-w-0 flex-1 flex items-center gap-2.5 text-left" onClick={onOpen}>
         <span className="tv-num text-[11px] w-7 text-center shrink-0 text-[var(--tv-ink-3)]">{String(s.rollNumber).padStart(2, "0")}</span>
-        <TAvatar name={s.fullName} color={s.avatarColor} sm />
+        <TAvatar name={s.fullName} color={s.avatarColor} size="sm" />
         <span className="min-w-0 flex-1">
           <span className="block truncate font-[700] text-[13px]">{s.fullName}</span>
           <span className="block truncate text-[11px] text-[var(--tv-ink-3)]">{s.id}{s.guardianPhone ? ` · ☏ ${s.guardianPhone}` : ""}</span>

@@ -98,7 +98,7 @@ function Cockpit({ user, yearLabel, onRankings, onTimetable }: { user: SessionUs
         {/* ===== row B — Timetable clay tile + School Pulse glass chart ===== */}
         <div className="grid min-h-0 grid-cols-2 gap-2.5 sm:gap-3.5">
           {/* the Timetable tile — plum lantern */}
-          <Zone z="plum" className="min-h-0">
+          <Zone z="plum" className="relative min-h-0">
             <button type="button" className="d6-hero d6-r-chamfer flex h-full w-full flex-col p-3.5 sm:p-4" onClick={onTimetable}>
               <span className="d6-sweep" aria-hidden />
               <CalendarClock className="d6-watermark" size={104} strokeWidth={1.2} aria-hidden />
@@ -108,9 +108,9 @@ function Cockpit({ user, yearLabel, onRankings, onTimetable }: { user: SessionUs
               </div>
               <span className="d6-display relative z-[2] mt-auto text-[1rem] leading-tight sm:text-[1.2rem]">Timetable</span>
               <span className="d6-label relative z-[2] pt-0.5">{data?.timetable?.dayLabel ?? "—"}</span>
-              <span className="d6-key absolute right-3 top-3 h-7 gap-1 px-2.5 text-[0.62rem]" style={{ zIndex: 3 }} onClick={(e) => { e.stopPropagation(); onTimetable(); }}>
-                Edit
-              </span>
+            </button>
+            <button type="button" className="d6-key absolute right-3 top-3 h-7 gap-1 px-2.5 text-[0.62rem]" style={{ zIndex: 3 }} onClick={onTimetable} aria-label="Edit today's timetable">
+              Edit
             </button>
           </Zone>
 
@@ -132,32 +132,29 @@ function Cockpit({ user, yearLabel, onRankings, onTimetable }: { user: SessionUs
           </Zone>
         </div>
 
-        {/* ===== row C — the Rankings banner ===== */}
-        <button
-          type="button"
-          className="d6-enter d6-r-stadium relative flex h-[68px] w-full items-center gap-3 overflow-hidden px-4 sm:h-[78px] sm:gap-4 sm:px-6"
-          onClick={onRankings}
-          style={{
-            background: "linear-gradient(135deg, #FFE4E6 0%, #FDA4AF 45%, #FDBA74 100%)",
-            boxShadow: "0 14px 28px -10px rgba(225,29,72,.28), inset 0 2px 3px rgba(255,255,255,.65), inset 0 -6px 12px rgba(0,0,0,.1)",
-            color: "#701a33",
-          }}
-        >
-          <span className="d6-sweep" aria-hidden />
-          {/* golden diagonal ribbon sweep across the right end */}
-          <span aria-hidden style={{
-            position: "absolute", right: "-34px", top: "-34px", width: 130, height: 130, borderRadius: "50%",
-            background: "linear-gradient(135deg, rgba(255,255,255,.5), rgba(253,230,138,.4))", filter: "blur(3px)", transform: "rotate(24deg)",
-          }} />
-          <span className="d6-medal d6-medal-proud" style={{ width: 46, height: 46, background: "linear-gradient(145deg,#fde68a,#f59e0b 60%,#b45309)", color: "#57320a" }}>
-            <Trophy size={21} strokeWidth={2.1} />
-          </span>
-          <span className="d6-display relative z-[2] flex-1 text-left text-[1.15rem] leading-none sm:text-[1.5rem]">Rankings</span>
-          <span className="d6-data relative z-[2] hidden text-[0.8rem] font-bold opacity-80 sm:block">{data?.ranking.length ?? 0} ranked</span>
-          <span className="d6-key relative z-[2] h-10 w-10 shrink-0" style={{ background: "linear-gradient(160deg,#fff,#fde8d8)" }} aria-hidden>
-            <ChevronRight size={18} strokeWidth={2.6} style={{ color: "#701a33" }} />
-          </span>
-        </button>
+        {/* ===== row C — the Rankings banner (coral zone, theme-aware) ===== */}
+        <Zone z="coral" className="min-h-0">
+          <button
+            type="button"
+            className="d6-enter d6-hero d6-r-stadium relative flex h-[68px] w-full items-center gap-3 overflow-hidden px-4 sm:h-[78px] sm:gap-4 sm:px-6"
+            onClick={onRankings}
+          >
+            <span className="d6-sweep" aria-hidden />
+            {/* golden diagonal ribbon sweep across the right end */}
+            <span aria-hidden style={{
+              position: "absolute", right: "-34px", top: "-34px", width: 130, height: 130, borderRadius: "50%",
+              background: "linear-gradient(135deg, rgba(255,255,255,.38), rgba(253,230,138,.34))", filter: "blur(3px)", transform: "rotate(24deg)",
+            }} />
+            <span className="d6-medal d6-medal-proud" style={{ width: 46, height: 46, background: "linear-gradient(145deg,#fde68a,#f59e0b 60%,#b45309)", color: "#57320a" }}>
+              <Trophy size={21} strokeWidth={2.1} />
+            </span>
+            <span className="d6-display relative z-[2] flex-1 text-left text-[1.15rem] leading-none sm:text-[1.5rem]">Rankings</span>
+            <span className="d6-data relative z-[2] hidden text-[0.8rem] font-bold opacity-90 sm:block">{data?.ranking.length ?? 0} ranked</span>
+            <span className="d6-key relative z-[2] h-10 w-10 shrink-0" aria-hidden>
+              <ChevronRight size={18} strokeWidth={2.6} />
+            </span>
+          </button>
+        </Zone>
       </div>
       {yearLabel && <span className="sr-only">Current academic year {yearLabel}</span>}
     </div>

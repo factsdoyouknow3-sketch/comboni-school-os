@@ -24,7 +24,7 @@ export const GET = route(async (req: Request) => {
         classTeacherOf: { select: { id: true, name: true, grade: { select: { level: true } } } },
         assignments: {
           where: { academicYearId: yearId },
-          select: { id: true, subjectId: true, sectionId: true, subject: { select: { name: true, code: true, color: true } }, section: { select: { name: true, gradeId: true } } },
+          select: { id: true, subjectId: true, sectionId: true, subject: { select: { id: true, name: true, code: true, color: true } }, section: { select: { name: true, gradeId: true } } },
         },
       },
       orderBy: { fullName: "asc" },

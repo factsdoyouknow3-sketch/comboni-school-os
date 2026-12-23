@@ -88,14 +88,14 @@ export function Dm5TeacherProfile({ teacherId, onClose, onChanged }: { teacherId
             <div className="grid gap-3 sm:grid-cols-2">
               <ClayPanel className="space-y-2.5 p-4">
                 <p className="d5-label flex items-center gap-1.5"><Mail size={13} strokeWidth={2.2} /> Contact</p>
-                {[data.teacher.accountEmail, data.teacher.email, ...data.teacher.emails].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).map((em) => (
+                {[data.teacher.accountEmail, data.teacher.email, ...data.teacher.emails].filter((v): v is string => Boolean(v)).filter((v, i, a) => a.indexOf(v) === i).map((em) => (
                   <div key={em} className="flex items-center gap-2">
                     <span className="d5-chip d5-chip-plain shrink-0"><Mail size={11} strokeWidth={2.3} /></span>
                     <span className="min-w-0 flex-1 truncate text-[0.86rem] font-medium" style={{ color: "var(--ink)" }}>{em}</span>
                     <CopyBtn text={em} />
                   </div>
                 ))}
-                {[data.teacher.phone, ...data.teacher.phones].filter(Boolean).map((ph) => (
+                {[data.teacher.phone, ...data.teacher.phones].filter((v): v is string => Boolean(v)).map((ph) => (
                   <div key={ph} className="flex items-center gap-2">
                     <span className="d5-chip d5-chip-plain shrink-0"><Phone size={11} strokeWidth={2.3} /></span>
                     <span className="min-w-0 flex-1 truncate text-[0.86rem] font-medium" style={{ color: "var(--ink)" }}>{ph}</span>

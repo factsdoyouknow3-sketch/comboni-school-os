@@ -20,35 +20,6 @@ export function Zone({ z, className, children, style }: { z: Zone; className?: s
   return <div className={cn(`d6-z-${z}`, className)} style={style}>{children}</div>;
 }
 
-/* ---------- the 4-layer sculpted hero tile ----------
-   clay gradient body + gloss sweep + watermark icon +
-   raised 3D medallion. One word label, count data pill. */
-export function HeroTile({
-  zone, medallion: Icon, label, count, pill, onClick, radius = "leaf", watermark, className, watermarkSize = 130,
-}: {
-  zone: Zone; medallion: LucideIcon; label: string; count?: number | string; pill?: string;
-  onClick?: () => void; radius?: "leaf" | "mirror" | "chamfer" | "pod" | "stadium"; watermark?: LucideIcon;
-  className?: string; watermarkSize?: number;
-}) {
-  return (
-    <Zone z={zone} className={cn("h-full min-h-0 min-w-0", className)}>
-      <button type="button" onClick={onClick} className={cn("d6-hero d6-pressable flex flex-col items-start gap-1.5 p-4 sm:p-5", `d6-r-${radius}`)}>
-        <span className="d6-sweep" aria-hidden />
-        {watermark && <Watermark icon={watermark} size={watermarkSize} className="hidden sm:block" />}
-        <span className="d6-medal d6-medal-proud" style={{ width: 42, height: 42 }}>
-          <Icon size={20} strokeWidth={2.1} />
-        </span>
-        <span className="relative z-[2] mt-auto flex w-full items-end justify-between gap-2 pt-2">
-          <span className="d6-display block text-[1.05rem] leading-tight sm:text-[1.3rem]">{label}</span>
-          {count != null && (
-            <span className="d6-data text-[1.15rem] font-bold leading-none sm:text-[1.5rem]">{count}</span>
-          )}
-          {pill && <span className="d6-chip">{pill}</span>}
-        </span>
-      </button>
-    </Zone>
-  );
-}
 
 /* ---------- the huge tilted watermark icon ---------- */
 export function Watermark({ icon: Icon, size = 130, className }: { icon: LucideIcon; size?: number; className?: string }) {
@@ -224,44 +195,6 @@ export function palette3(start: string, mid: string, end: string, n: number, i: 
   return [lerpHex(mid, end, (t - 0.5) * 2), lerpHex(mid, lerpHex(mid, end, (t - 0.5) * 2), (t - 0.5) * 2 + 0.18)];
 }
 
-/** vertical 3D cylinder chart — per-bar gradient fill, gloss strip,
- *  glow pool, floating tabular value pill */
-export function CylinderChart({
-  data, h = 190, palettes, showLabels = true, suffix = "", max,
-}: {
-  data: { label: string; value: number | null; hint?: string }[];
-  h?: number;
-  /** per-bar gradient [c1, c2] — omit to let palettes fxn apply */
-  palettes?: [string, string][];
-  showLabels?: boolean;
-  suffix?: string;
-  max?: number;
-}) {
-  const n = data.length;
-  const top = Math.max(max ?? 0, ...data.map((d) => d.value ?? 0), 1);
-  return (
-    <div className="flex items-end justify-around gap-1.5 sm:gap-2.5" style={{ height: h }}>
-      {data.map((d, i) => {
-        const [c1, c2] = palettes?.[i] ?? ["#6ee7b7", "#10b981"];
-        const pctH = d.value == null ? 5 : Math.max(14, (d.value / top) * (h - (showLabels ? 44 : 30)));
-        return (
-          <div key={`${d.label}-${i}`} className="d6-cylwrap h-full min-w-0 flex-1">
-            <span className="d6-cyl-pill mb-1.5">{d.value == null ? "—" : `${Math.round(d.value * 10) / 10}${suffix}`}</span>
-            <div
-              className="d6-cyl"
-              style={{ height: pctH, "--c1": c1, "--c2": c2 } as CSSProperties}
-              role="img"
-              aria-label={`${d.label}: ${d.value == null ? "no data" : d.value}`}
-              title={d.hint ?? `${d.label} · ${d.value ?? "—"}${suffix}`}
-            />
-            <span className="d6-cyl-pool" aria-hidden />
-            {showLabels && <span className="mt-1 max-w-full truncate text-[0.66rem] font-extrabold" style={{ color: "var(--ink-2)" }}>{d.label}</span>}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
 
 /** horizontal ranked cylinder list — Top-10 showcase boards */
 export function RankCylinders({
@@ -356,16 +289,6 @@ export function CopyBtn({ text, className }: { text: string; className?: string 
     >
       {done ? <Check size={14} strokeWidth={2.6} style={{ color: "var(--a)" }} /> : <Copy size={14} strokeWidth={2.4} />}
     </button>
-  );
-}
-
-/* ---------- tiny stat ---------- */
-export function Stat({ label, value, className }: { label: string; value: ReactNode; className?: string }) {
-  return (
-    <div className={cn("d6-well px-3.5 py-2.5", className)}>
-      <p className="d6-label mb-0.5">{label}</p>
-      <p className="d6-data text-[1.15rem] font-bold" style={{ color: "var(--ink)" }}>{value}</p>
-    </div>
   );
 }
 

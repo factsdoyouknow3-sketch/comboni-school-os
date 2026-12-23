@@ -200,7 +200,7 @@ export const PATCH = route<Ctx>(async (req: Request, ctx: Ctx) => {
   if (!Object.keys(data).length && body.email === undefined && body.emails === undefined && body.phones === undefined) throw new ApiError(400, "No fields to update");
 
   /* director-maintained extra contact lists (emails / phones) */
-  const cleanList = (list: string[] | undefined, max = 6): string | null =>
+  const cleanList = (list: string[] | undefined, max = 6): string | null | undefined =>
     list === undefined ? undefined : JSON.stringify(list.map((x) => String(x).trim()).filter(Boolean).slice(0, max));
   const emailsJson = cleanList(body.emails);
   const phonesJson = cleanList(body.phones);

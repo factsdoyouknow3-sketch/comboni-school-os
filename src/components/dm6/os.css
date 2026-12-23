@@ -92,7 +92,7 @@
   --bg-2: #0c1412;
   --ink: #f5f5f4;
   --ink-2: #a8a29e;
-  --ink-3: #7e7a76;
+  --ink-3: #8f8a85;
   --card: #12211d;
   --card-2: #101c19;
   --card-deep: #0d1715;
@@ -182,7 +182,7 @@
    ============================================================ */
 .d6-display { font-family: var(--font-bricolage), var(--font-outfit), sans-serif; font-weight: 800; letter-spacing: -0.015em; }
 .d6-data { font-family: var(--font-sora), ui-monospace, monospace; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
-.d6-label { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--ink-3); }
+.d6-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--ink-3); }
 
 /* ============================================================
    THE CLAY CARD — 4-layer sculptural system
@@ -1021,6 +1021,20 @@ select.d6-input option { background: var(--card); color: var(--ink); }
 .d6-fade-x {
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+}
+
+/* ---------- reduced motion: stillness on request ----------
+   Entrance staggers, shimmer, breathing glows, press transforms and
+   spin all collapse to near-zero so only opacity remains. */
+@media (prefers-reduced-motion: reduce) {
+  .d6 *, .d6 *::before, .d6 *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .d6-enter, .d6-stag > *, .d6-pop-in, .d6-cradle-in { animation: none !important; }
+  .d6-hero:hover, .d6-key:active, .d6-row:active { transform: none !important; }
 }
 
 } /* @layer components */

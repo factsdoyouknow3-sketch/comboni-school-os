@@ -15,7 +15,7 @@ import "./prism.css";
    ============================================================ */
 
 export type Zone = "jade" | "teal" | "honey" | "iris" | "coral" | "fuchsia" | "tang" | "lime" | "plum" | "slate";
-type IconCmp = React.ComponentType<{ className?: string; strokeWidth?: number }>;
+type IconCmp = React.ComponentType<{ className?: string; strokeWidth?: number; style?: React.CSSProperties }>;
 
 export const zoneClass = (z: Zone) => `pz--${z}`;
 
