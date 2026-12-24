@@ -1,4 +1,36 @@
 
+## v82 DIRECTOR MODE 8 — "CARBON & COPPER" FULL REBUILD — SANDBOX LIVE-VERIFIED 2026-12-24 ~22:50 EAT
+THE REBUILD (dm8/*): Director's Mode re-architected under the new 4-part spec — matte anodized
+"Carbon, Copper & Architectural Foil" (dark) / "Alabaster Drafting & Champagne Foil" (light)
+replacing the retired clay/glass/forest-green worlds. Dual-polarity :root tokens scoped ABOVE
+the shell so portal overlays resolve every var(); SVG feTurbulence micro-grain veil at 5–6%;
+drafting-line heroes; inset-specular top bevels + copper hairlines; glossy cabochon medallions
+icon-only (36–48px); "1 Raised Child" sub-card rule (Recessed Spec Well / Hairline Ledger Strip /
+Stamped Status Pill); Full-Name-First rows (line-clamp-2, one metric, one chevron); six-slot
+equal-width dock; every overlay in top-level createPortal with z-[60] scrim / z-[70] card and
+safe-area footer padding; single scroll owner per screen.
+SCREENS: Home (swept hero + publishing strip + asymmetric Students/Teachers pair + timetable
+tile + grade pulse + rankings ribbon), Students (years zigzag → 3-zone grade rows → spec-plate
+sections → name-first roster → student dossier with Contact Well / Sign-In Code Plate / 3-cell
+academic ledger / behavior severity signature), Teachers (subject plates + roster + dossier with
+Main Subject relocation), Timetable (day/grade/section picker + P1–P7 matrix + inline cell
+editor with locked period/time, chip quick-pick, search filter, atomic PATCH + conflict
+warning), Rankings (medallions + filter sheet), Analysis (Result/Behavior/School cards + FIVE
+distinct chart families: cylinder bars, lollipop, segmented gauges, stepped sparkline, ring
+matrix), Chat, Profile (per-screen polarity memory).
+CROSS-MODE CONTRACTS (all live-verified in sandbox): access-code rotation (dossier Regenerate →
+atomic revoke+issue → student code-login 200 with the fresh code CMB-2JHP); timetable cell
+PATCH (canonical key, optimistic grid, double-book clash warning on Mr. Alemayehu Bekele,
+Student/Teacher cache invalidation); news fan-out (3-field composer published "Semester 1
+parent-teacher conferences open Monday" → visible in /api/news feed with cover photo).
+SESSION FIX: /api/dm/teachers 500 (stale Prisma client missing AcademicYear.archived) →
+bun run db:generate + dev server restart → 200 with real faculty payload.
+VERIFIED (agent-browser, 390×844 + 1280×800): login → cockpit; years→grades(9:63/10:63/11:214/
+12:78)→sections→roster full names; dossier all four zones; code rotate; timetable edit+save+
+restore with conflict chip; 5 chart families; Add News publish; notifications drawer; light
+polarity (#F6F2EA canvas); zero console errors, zero 500s in dev.log (only deliberate 4xx probes).
+SOURCE PACKAGE: regenerated 17.8MB / 609 entries (session rows purged). GITHUB: this commit.
+
 ## v81 DIRECTOR MODE v6 — QA ROUNDS TO 9.5/10 PASS — DEPLOYED + LIVE-VERIFIED 2026-12-24 ~00:55 +08 (function v61, deployment 2135781293804388352)
 REVIEW GATE (the user's >=9.5/10 bar, two independent subagent rounds on code + live site):
 · ROUND 1 (8.9/10 FAIL): 6 defects — rankings banner not theme-aware; dark ink-3 3.91:1; no
