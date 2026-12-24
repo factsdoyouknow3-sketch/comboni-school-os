@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { requireRole, readJson, ApiError } from "@/lib/api";
 import { ok, route } from "@/lib/api";
+import { titled } from "@/lib/dm";
 import { dayKeyToDate, rosterForDate, saveDay, type DailyRecord } from "@/lib/daily-attendance";
 
 /**
@@ -55,7 +56,7 @@ export const GET = route(async (req: Request) => {
           sectionId: s.id,
           label: `Grade ${s.grade.level}${s.name}`,
           gradeLevel: s.grade.level,
-          classTeacher: s.classTeacher ? `${s.classTeacher.title} ${s.classTeacher.fullName}` : null,
+          classTeacher: s.classTeacher ? titled(s.classTeacher.title, s.classTeacher.fullName) : null,
           roster: rosterOf.get(s.id) ?? 0,
           taken: (counts?.total ?? 0) > 0,
           present: counts?.PRESENT ?? 0,
