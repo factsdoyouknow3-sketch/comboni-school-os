@@ -8,7 +8,11 @@ export const GET = route(async (req: Request) => {
   await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN", "DIRECTOR");
   const url = new URL(req.url);
   const status = url.searchParams.get("status") ?? "REVIEW";
-  const yearId = await currentYearId();
+  /* DM passes an explicit year; the legacy console keeps the current one */
+  const reqYear = url.searchParams.get("yearId");
+  const yearId = reqYear && (await db.academicYear.findUnique({ where: { id: reqYear }, select: { id: true } }))
+    ? reqYear
+    : await currentYearId();
   const assessments = await db.assessment.findMany({
     where: { status, subjectAssignment: { academicYearId: yearId } },
     include: {
@@ -18,7 +22,7 @@ export const GET = route(async (req: Request) => {
     orderBy: { date: "desc" },
   });
   const sectionIds = [...new Set(assessments.map((a) => a.subjectAssignment.sectionId))];
-  const counts = await db.studentEnrollment.groupBy({ by: ["sectionId"], where: { sectionId: { in: sectionIds }, isCurrent: true }, _count: true });
+  const counts = await db.studentEnrollment.groupBy({ by: ["sectionId"], where: { sectionId: { in: sectionIds }, academicYearId: yearId }, _count: true });
   const roster = new Map(counts.map((c) => [c.sectionId, c._count]));
   return ok({
     assessments: assessments.map((a) => ({
