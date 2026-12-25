@@ -40,13 +40,10 @@ import { TeacherCockpit } from "@/components/screens/teacher-cockpit";
 import { DirectorHome } from "@/components/screens/director-home";
 /* Director Mode v6 — OASIS CLAY (dm6/*). */
 import { D6DirectorShell } from "@/components/dm6/shell";
-/* Director Mode v8 — CARBON & COPPER hardware flagship (dm8/*):
-   matte anodized surfaces, copper/gold hairlines, micro-grain,
-   cabochon medallions, 6-slot dock with inline timetable
-   editing, dossier pop-ups in top-level portals, and the
-   cross-mode sync contracts (code rotation, canonical cells,
-   news/gallery fan-out). */
-import { D8DirectorShell } from "@/components/dm8/shell";
+/* Director Mode v7 — JELLY CLAY FLAGSHIP (dm7/*): the Visual DNA
+   rebuild — glossy gel medallions, wave-cut clay, ring gauges,
+   dual crafted light/dark worlds; six destinations. */
+import { D7DirectorShell } from "@/components/dm7/shell";
 import { TeacherAi } from "@/components/screens/teacher-ai";
 import { StudentTop50 } from "@/components/screens/student-top50";
 import { GlobalSearch } from "@/components/app/global-search";
@@ -277,13 +274,12 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
   }
 
   /* ══════════ THE DIRECTOR'S OWN WORLD ══════════
-     Director Mode v8 — CARBON & COPPER hardware flagship: a
-     dedicated shell with exactly six dock destinations (Home ·
-     Students · Teachers · Analysis · Chat · Profile) plus the
-     Timetable and Rankings consoles reached from Home. */
+     Director Mode v7 — JELLY CLAY FLAGSHIP: a dedicated shell with
+     exactly six destinations (Home · Students · Teachers ·
+     Analysis · Chat · Profile) in the Visual DNA design world. */
   if (isDirector) {
     return (
-      <D8DirectorShell
+      <D7DirectorShell
         user={user}
         yearLabel={boot?.year ? `${boot.year.id} · ${boot.year.termLabel}` : undefined}
         unreadChat={boot?.unreadChat ?? 0}

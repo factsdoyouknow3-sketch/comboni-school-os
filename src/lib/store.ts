@@ -20,9 +20,6 @@ export type Module =
   | "dm6-home" | "dm6-students" | "dm6-teachers" | "dm6-analysis" | "dm6-chat" | "dm6-profile"
   /* Director Mode v7 — JELLY CLAY flagship: six destinations */
   | "dm7-home" | "dm7-students" | "dm7-teachers" | "dm7-analysis" | "dm7-chat" | "dm7-profile"
-  /* Director Mode v8 — CARBON & COPPER hardware flagship: six dock
-     destinations + Timetable / Rankings consoles reached from Home */
-  | "dm8-home" | "dm8-students" | "dm8-teachers" | "dm8-analysis" | "dm8-chat" | "dm8-profile" | "dm8-timetable" | "dm8-rankings"
   /* the Director's mobile dock menu button — opens the console drawer, never a screen */
   | "menu";
 
