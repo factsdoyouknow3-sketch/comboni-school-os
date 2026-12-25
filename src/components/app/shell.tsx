@@ -8,7 +8,7 @@ import {
   Bell, Images, Newspaper, Megaphone, FileQuestion, Settings, Users,
   ClipboardCheck, PenSquare, ScrollText, LogOut, Moon, Sun, GraduationCap, Landmark,
   Flag, UserPlus, ChartSpline, Activity, BookUser, HeartHandshake, Menu, Grid3x3,
-  Stamp, Network, KeyRound, ChevronRight, Sparkles as SparklesIcon, Trophy, Command,
+  Stamp, Network, KeyRound, ChevronRight, Sparkles as SparklesIcon, Trophy,
 } from "lucide-react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useNav, api, clearClientSessionToken, type Module, type NavParams } from "@/lib/store";
@@ -37,13 +37,7 @@ import { GalleryScreen } from "@/components/screens/gallery";
 import { NewsScreen } from "@/components/screens/feed";
 import { TeacherHome } from "@/components/screens/teacher-home";
 import { TeacherCockpit } from "@/components/screens/teacher-cockpit";
-import { DirectorHome } from "@/components/screens/director-home";
-/* Director Mode v6 — OASIS CLAY (dm6/*). */
-import { D6DirectorShell } from "@/components/dm6/shell";
-/* Director Mode v7 — JELLY CLAY FLAGSHIP (dm7/*): the Visual DNA
-   rebuild — glossy gel medallions, wave-cut clay, ring gauges,
-   dual crafted light/dark worlds; six destinations. */
-import { D8DirectorShell } from "@/components/dm8/shell";
+import { DirectorAi } from "@/components/screens/director-ai";
 import { TeacherAi } from "@/components/screens/teacher-ai";
 import { StudentTop50 } from "@/components/screens/student-top50";
 import { GlobalSearch } from "@/components/app/global-search";
@@ -99,13 +93,11 @@ const TEACHER_NAV: NavItem[] = [
   { key: "me-hub", label: "Me", icon: IdCard, world: "violet" },
 ];
 const ADMIN_NAV: NavItem[] = [
-  { key: "home", label: "Command", icon: Command, world: "gold" },
+  { key: "home", label: "Command", icon: SparklesIcon, world: "gold" },
   { key: "manage-hub", label: "Manage", icon: Landmark, world: "tangerine" },
   { key: "inbox", label: "Chat", icon: MessageSquare, world: "emerald" },
   { key: "me-hub", label: "Me", icon: IdCard, world: "mint" },
 ];
-/* the Director's dock is owned by the v5 AURORA CLAY shell (dm5) —
-   seven destinations, its own design world, rendered separately */
 const GUARDIAN_NAV: NavItem[] = [
   { key: "home", label: "Children", icon: HeartHandshake, world: "rose" },
   { key: "school-hub", label: "School", icon: Landmark, world: "teal" },
@@ -155,8 +147,8 @@ const ADMIN_GROUPS: Group[] = [
   {
     title: "Overview",
     items: [
-      { key: "home", label: "Command", icon: Command, world: "gold" },
-      { key: "admin-analytics", label: "School Pulse", icon: Activity, world: "fuchsia" },
+      { key: "home", label: "Command", icon: SparklesIcon, world: "gold" },
+      { key: "admin-analytics", label: "Pulse", icon: Activity, world: "fuchsia" },
     ],
   },
   {
@@ -176,7 +168,6 @@ const ADMIN_GROUPS: Group[] = [
   { title: "Inbox", items: [{ key: "chat", label: "Messages", icon: MessageSquare, world: "emerald" }, { key: "notifications", label: "Alerts", icon: Bell, world: "coral" }] },
   { title: "Me", items: [{ key: "settings", label: "Settings", icon: Settings, world: "graphite" }] },
 ];
-/* the Director's sidebar is owned by the v5 shell — no group list here */
 const GUARDIAN_GROUPS: Group[] = [
   { title: "Home", items: [{ key: "home", label: "Children", icon: HeartHandshake, world: "rose" }] },
   {
@@ -237,9 +228,9 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
   const isAdmin = user.role === "ACADEMIC_ADMIN" || user.role === "SUPER_ADMIN";
   const isDirector = user.role === "DIRECTOR";
   const isGuardian = user.role === "GUARDIAN";
-  /* the four-tab dock for every non-Director role (the Director
-     lives in the v5 AURORA CLAY shell with its own dock) */
-  const primary = isAdmin
+  /* the four-tab dock for every role — the Director commands the same
+     console as the academic-admin tier (Command · Manage · Chat · Me) */
+  const primary = isDirector || isAdmin
     ? ADMIN_NAV
     : isStudent
       ? STUDENT_NAV
@@ -249,7 +240,7 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
   /* the daily register is the homeroom teacher's duty — teachers without
      a homeroom never see Attendance anywhere (hidden, not disabled) */
   const teacherHasHomeroom = !!user.teacher?.homeroomSectionId;
-  const groups = isAdmin
+  const groups = isDirector || isAdmin
     ? ADMIN_GROUPS
     : isStudent
       ? STUDENT_GROUPS
@@ -258,9 +249,8 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
           ? TEACHER_GROUPS
           : TEACHER_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => i.key !== "teacher-attendance") }))
         : GUARDIAN_GROUPS;
-  /* the ☰ console drawer — teachers & academic admins (the Director has
-     the v5 shell with its own complete navigation) */
-  const showConsole = isTeacher || isAdmin;
+  /* the ☰ console drawer — teachers & leadership only (students/guardians keep the four-tab world) */
+  const showConsole = isTeacher || isDirector || isAdmin;
 
   async function logout() {
     try {
@@ -273,28 +263,11 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
     window.location.assign("/");
   }
 
-  /* ══════════ THE DIRECTOR'S OWN WORLD ══════════
-     Director Mode v7 — JELLY CLAY FLAGSHIP: a dedicated shell with
-     exactly six destinations (Home · Students · Teachers ·
-     Analysis · Chat · Profile) in the Visual DNA design world. */
-  if (isDirector) {
-    return (
-      <D8DirectorShell
-        user={user}
-        yearLabel={boot?.year ? `${boot.year.id} · ${boot.year.termLabel}` : undefined}
-        unreadChat={boot?.unreadChat ?? 0}
-        unreadNotifications={boot?.unreadNotifications ?? 0}
-        logout={logout}
-      />
-    );
-  }
-
   const screen = screenFor(user, nav.module, nav.params, logout);
 
-  /* full-bleed screens (the teacher AI cockpit) skip the spatial padding —
-     the conversation IS the screen, edge to edge. The Director's command
-     deck is a normal workspace: it owns its own bento canvas. */
-  const fullBleed = nav.module === "teacher-ai";
+  /* full-bleed screens (AI chat cockpits) skip the spatial padding —
+     the conversation IS the screen, edge to edge */
+  const fullBleed = (nav.module === "home" && (isDirector || isAdmin)) || nav.module === "teacher-ai";
 
   const badge = (key: Module) => {
     if (key === "inbox") return (boot?.unreadChat ?? 0) + (boot?.unreadNotifications ?? 0);
@@ -442,18 +415,9 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 px-4 pt-1 spatial-bottom-dock" aria-label="Primary">
         <div className="op-bar relative h-[64px]">
           <div className="grid h-full" style={{ gridTemplateColumns: `repeat(${primary.length}, minmax(0, 1fr))` }}>
-            {primary.map((item) =>
-              isDirector && item.key === "menu" ? (
-                <BottomItem
-                  key="menu"
-                  item={item}
-                  active={drawerOpen}
-                  onClick={() => setDrawerOpen(true)}
-                />
-              ) : (
-                <BottomItem key={item.key} item={item} active={nav.module === item.key} badge={badge(item.key)} onClick={() => nav.navigate(item.key)} />
-              ),
-            )}
+            {primary.map((item) => (
+              <BottomItem key={item.key} item={item} active={nav.module === item.key} badge={badge(item.key)} onClick={() => nav.navigate(item.key)} />
+            ))}
           </div>
         </div>
       </nav>
@@ -472,24 +436,7 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
 }
 
 function toneForModule(module: Module, admin = false): "emerald" | "gold" | "violet" | "teal" | "coral" | "rose" | "graphite" | "indigo" {
-  if (module === "home" && admin) return "indigo";
-  if (module.startsWith("dm-")) {
-    if (module === "dm-students" || module === "dm-student") return "teal";
-    if (module === "dm-teachers" || module === "dm-teacher") return "gold";
-    if (module === "dm-academics") return "violet";
-    if (module === "dm-conduct") return "coral";
-    if (module === "dm-analytics") return "rose";
-    if (module === "dm-news") return "gold";
-    if (module === "dm-messages") return "emerald";
-    if (module === "dm-years") return "gold";
-  }
-  if (module === "director-people") return "emerald";
-  if (module === "director-curriculum") return "gold";
-  if (module === "director-codes") return "indigo";
-  if (module === "director-timetable") return "coral";
-  if (module === "director-grading") return "violet";
-  if (module === "director-commendations") return "teal";
-  if (module === "director-publish") return "graphite";
+  if (module === "home" && admin) return "gold";
   if (module === "teacher-ai") return "violet";
   if (module.startsWith("admin")) return module === "admin-analytics" ? "indigo" : "gold";
   if (module.includes("attendance")) return "emerald";
@@ -509,7 +456,7 @@ function screenFor(user: SessionUser, module: Module, params: Record<string, str
   const isGuardian = user.role === "GUARDIAN";
   switch (module) {
     case "home":
-      return isAdmin ? <DirectorHome /> : isTeacher ? <TeacherCockpit /> : isGuardian ? <GuardianHome /> : <StudentHome />;
+      return isAdmin ? <DirectorAi /> : isTeacher ? <TeacherCockpit /> : isGuardian ? <GuardianHome /> : <StudentHome />;
     case "teacher-ai":
       return isTeacher ? <TeacherAi /> : <PlaceholderScreen title="MENTOR is for teachers" subtitle="Sign in with a teacher account to use the AI assistant." />;
     case "school-hub": return <SchoolHub />;
@@ -540,12 +487,7 @@ function screenFor(user: SessionUser, module: Module, params: Record<string, str
     case "news-compose": return <NewsCompose />;
     case "admin-term-progress": return <AdminTermProgress />;
     case "guardian-child": return <GuardianChild studentId={String(params.studentId ?? "")} />;
-    /* legacy dm-* modules (Director Mode v4) are retired — the Director
-       now lives in the v5 shell; other roles can never reach these keys */
-    case "dm-students": case "dm-student": case "dm-teachers": case "dm-teacher":
-    case "dm-academics": case "dm-conduct": case "dm-analytics": case "dm-news":
-    case "dm-messages": case "dm-years":
-      return <PlaceholderScreen title="This area moved" subtitle="The Director's new workspace is in the updated Director Mode." />;
+    case "admin-command": return <DirectorAi />;
     case "admin-dashboard": return <AdminDashboard />;
     case "admin-students": return <AdminStudents />;
     case "admin-student": return <AdminStudentWorkspace studentId={String(params.studentId ?? "")} />;
@@ -606,7 +548,7 @@ function drawerGroups(user: SessionUser): DrawerGroup[] {
     groups.push({ title: "Me", acc: "fuchsia", rows: [{ key: "settings", label: "Settings", hint: "Preferences", icon: Settings }] });
     return groups;
   }
-  /* academic admin / super admin console */
+  /* director / academic admin / super admin console */
   return [
     {
       title: "People",
@@ -665,8 +607,8 @@ function ConsoleDrawer({ open, onOpenChange, user, yearLabel, activeModule, acti
     ? `${user.teacher.subjectTaught}${user.teacher.homeroomSectionId ? ` · Homeroom ${user.teacher.homeroomSectionId}` : ""}`
     : roleWord;
 
-  /* two rows can share one destination module (Add Person lands on
-     director-people; Subjects/Homerooms both on admin-sections) — the
+  /* two rows can share one destination module (Add Marks / Finish Semester both
+     land on teacher-results; Subjects / Homerooms both on admin-sections) — the
      param presence disambiguates which console room is "lit". */
   function rowActive(row: DrawerRow): boolean {
     if (activeModule !== row.key) return false;
