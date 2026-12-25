@@ -43,7 +43,7 @@ import { D6DirectorShell } from "@/components/dm6/shell";
 /* Director Mode v7 — JELLY CLAY FLAGSHIP (dm7/*): the Visual DNA
    rebuild — glossy gel medallions, wave-cut clay, ring gauges,
    dual crafted light/dark worlds; six destinations. */
-import { D7DirectorShell } from "@/components/dm7/shell";
+import { D8DirectorShell } from "@/components/dm8/shell";
 import { TeacherAi } from "@/components/screens/teacher-ai";
 import { StudentTop50 } from "@/components/screens/student-top50";
 import { GlobalSearch } from "@/components/app/global-search";
@@ -279,7 +279,7 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
      Analysis · Chat · Profile) in the Visual DNA design world. */
   if (isDirector) {
     return (
-      <D7DirectorShell
+      <D8DirectorShell
         user={user}
         yearLabel={boot?.year ? `${boot.year.id} · ${boot.year.termLabel}` : undefined}
         unreadChat={boot?.unreadChat ?? 0}

@@ -1,0 +1,94 @@
+/* ============================================================
+   COMBONI SCHOOL OS · DM8 TEACHERS — flow-local extras.
+   The D8Popup portals to <body>, escaping the screen's
+   [data-t] scope, so every teachers-flow popup carries a
+   .d8-tpop marker and the double-border frame + primitives
+   re-theme through these :has() rules (light gold dossier).
+   ============================================================ */
+
+/* --- dossier ring · dark: lilac → deep violet → silver --- */
+.d8-pop-backdrop:has(.d8-tpop[data-t="dark"]) {
+  color: #f4f1ea;
+  --pop-ring-outer: linear-gradient(150deg, rgba(196, 181, 253, 0.55), #4c1d95 50%, #b8c1d9);
+  --pop-ring-inner: rgba(255, 255, 255, 0.24);
+}
+
+/* --- dossier · light: creamy champagne --- */
+.d8-pop-backdrop:has(.d8-tpop[data-t="light"]) {
+  color: #241f31;
+  --pop-bg: linear-gradient(170deg, #fffdf8, #f5eede);
+  --pop-ring-outer: linear-gradient(150deg, #e8d5b5, #c9a96e 78%);
+  --pop-ring-inner: rgba(201, 169, 110, 0.6);
+  --pop-backdrop: rgba(36, 25, 54, 0.42);
+  --pop-head-bg: rgba(201, 169, 110, 0.1);
+  --pop-edge: rgba(24, 20, 31, 0.09);
+  --sec-bg: #faf5ea;
+  --sec-edge: rgba(24, 20, 31, 0.08);
+  --key-ink: #241f31;
+  --chip-ink: #3a3448;
+  --input-ink: #1c1728;
+  --input-bg: #ffffff;
+  --input-edge: rgba(24, 20, 31, 0.12);
+  --input-ph: #8a8494;
+  --input-focus: rgba(124, 58, 237, 0.55);
+  --input-focus-ring: rgba(124, 58, 237, 0.16);
+}
+
+/* light primitives inside the portaled popup (these normally
+   flip through .d8x[data-t="light"], which the portal escapes) */
+.d8-pop-backdrop:has(.d8-tpop[data-t="light"]) .d8-key {
+  background: linear-gradient(180deg, #ffffff, #f2f0ea);
+  border-color: rgba(24, 20, 31, 0.12);
+  color: #241f31;
+  box-shadow: inset 0 1px 0 #ffffff, 0 6px 16px rgba(24, 20, 31, 0.09);
+}
+.d8-pop-backdrop:has(.d8-tpop[data-t="light"]) .d8-key-acc {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.25);
+  background:
+    radial-gradient(120% 150% at 16% 6%, rgba(255, 255, 255, 0.26), transparent 44%),
+    linear-gradient(168deg, var(--ka, #7c3aed), color-mix(in srgb, var(--ka, #7c3aed) 70%, #000));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 22px -8px var(--kglow, rgba(124, 58, 237, 0.55));
+}
+.d8-pop-backdrop:has(.d8-tpop[data-t="light"]) .d8-chip {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(24, 20, 31, 0.1);
+  color: #3a3448;
+}
+.d8-pop-backdrop:has(.d8-tpop[data-t="light"]) .d8-hbtn {
+  background: linear-gradient(145deg, #ffffff, #f6f3ec);
+  border-color: rgba(24, 20, 31, 0.12);
+  color: #241f31;
+  box-shadow: inset 0 1px 0 #ffffff, 0 6px 16px rgba(24, 20, 31, 0.09);
+}
+.d8-pop-backdrop:has(.d8-tpop[data-t="light"]) .d8-seg {
+  background: rgba(255, 255, 255, 0.75);
+  border-color: rgba(24, 20, 31, 0.1);
+  box-shadow: inset 0 2px 5px rgba(24, 20, 31, 0.05);
+}
+.d8-pop-backdrop:has(.d8-tpop[data-t="light"]) .d8-seg-item {
+  color: #6e6880;
+}
+.d8-pop-backdrop:has(.d8-tpop[data-t="light"]) .d8-switch {
+  border-color: rgba(24, 20, 31, 0.2);
+  background: rgba(24, 20, 31, 0.08);
+}
+.d8-pop-backdrop:has(.d8-tpop[data-t="light"]) .d8-skel {
+  background: linear-gradient(100deg, rgba(24, 20, 31, 0.05) 30%, rgba(24, 20, 31, 0.1) 50%, rgba(24, 20, 31, 0.05) 70%);
+  background-size: 240% 100%;
+  animation: d8-skel 1.3s ease-in-out infinite;
+}
+
+/* --- hover / tap elevation for the dashed end-of-list cards --- */
+.d8-add-subject,
+.d8-add-teacher {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, border-color 220ms ease;
+}
+.d8-add-subject:hover,
+.d8-add-teacher:hover {
+  transform: translateY(-2px);
+}
+.d8-add-subject:active,
+.d8-add-teacher:active {
+  transform: scale(0.985);
+}
