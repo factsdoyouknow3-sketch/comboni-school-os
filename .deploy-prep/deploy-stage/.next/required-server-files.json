@@ -4,7 +4,7 @@
     "env": {},
     "webpack": null,
     "typescript": {
-      "ignoreBuildErrors": true
+      "ignoreBuildErrors": false
     },
     "typedRoutes": false,
     "distDir": ".next",
@@ -363,8 +363,8 @@
     },
     "distDirRoot": ".next"
   },
-  "appDir": "/home/z/my-project/.deploy-prep/repo-stage",
-  "relativeAppDir": ".deploy-prep/repo-stage",
+  "appDir": "/home/z/my-project",
+  "relativeAppDir": "",
   "files": [
     ".next/package.json",
     ".next/routes-manifest.json",

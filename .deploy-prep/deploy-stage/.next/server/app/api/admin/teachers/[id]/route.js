@@ -1,10 +1,10 @@
 var R=require("../../../../../chunks/[turbopack]_runtime.js")("server/app/api/admin/teachers/[id]/route.js")
-R.c("server/chunks/_deploy-prep_repo-stage_src_lib_1vi4zhxw20mp0._.js")
-R.c("server/chunks/_deploy-prep_repo-stage_src_lib_compute_ts_02kgg3_6kaqpl._.js")
-R.c("server/chunks/[root-of-the-server]__0kf-6av9-5emc._.js")
-R.c("server/chunks/_16iinvjass4d1._.js")
-R.c("server/chunks/_16o4o61w0416f._.js")
+R.c("server/chunks/src_lib_1ex9t3pbsy_aj._.js")
+R.c("server/chunks/src_lib_compute_ts_1f-wlt49f7-lu._.js")
+R.c("server/chunks/[root-of-the-server]__0r_9hpw28f0yb._.js")
+R.c("server/chunks/_06c-6aqnfgx6s._.js")
+R.c("server/chunks/_1q18b4jf0ljbg._.js")
 R.c("server/chunks/[root-of-the-server]__189cpoqm8jved._.js")
-R.c("server/chunks/130m_server_app_api_admin_teachers_[id]_route_actions_mjs_0-13g0_3i06op._.js")
-R.m(82444)
-module.exports=R.m(82444).exports
+R.c("server/chunks/1oeh_server_app_api_admin_teachers_[id]_route_actions_mjs_1frfs5envc4g6._.js")
+R.m(47036)
+module.exports=R.m(47036).exports

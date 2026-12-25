@@ -27,3 +27,6 @@ tsconfig.tsbuildinfo
 
 # agent scratch outputs
 tool-results/
+
+# design QA screenshots (session artifacts, not source)
+shots/

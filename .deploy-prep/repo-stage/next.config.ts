@@ -27,9 +27,7 @@ const nextConfig: NextConfig = {
     ],
   },
   /* config options here */
-  typescript: {
-    ignoreBuildErrors: true,
-  },
+  /* type-safety is enforced: the whole tree is tsc --noEmit clean */
   reactStrictMode: false,
 };
 

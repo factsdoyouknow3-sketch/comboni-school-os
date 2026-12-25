@@ -1,0 +1,58 @@
+@layer components;
+/* prevent the components layer from stripping the file when tree-shaken */
+
+/* ============================================================
+   DIRECTOR MODE v8 · STUDENTS FLOW — flow-local motion only.
+   All clay surfaces, tokens and card geometry live in os.css.
+   ============================================================ */
+
+@layer components {
+
+/* ---- the 4-level state machine transitions ----------------
+   forward = slide-left + scale-in, back = mirrored reverse. The
+   level root remounts on every level change (keyed), so the
+   animation replays on each hop. */
+@keyframes d8-lvl-fwd {
+  from { opacity: 0; transform: translateX(48px) scale(0.972); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes d8-lvl-back {
+  from { opacity: 0; transform: translateX(-48px) scale(0.972); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+.d8-lvl {
+  animation: d8-lvl-fwd 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.d8-lvl[data-dir="back"] {
+  animation-name: d8-lvl-back;
+}
+
+/* ---- the 3D bottom sheet (L1 "Choose Year" picker) ---- */
+@keyframes d8-sheet-in {
+  from { transform: translateY(76%); }
+  to { transform: translateY(0); }
+}
+.d8-sheet {
+  animation: d8-sheet-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---- dropdown panels anchored under filter capsules ---- */
+@keyframes d8-drop-in {
+  from { opacity: 0; transform: translateY(-7px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.d8-drop {
+  animation: d8-drop-in 230ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top center;
+}
+
+/* ---- bokeh micro-particles (section cards) ---- */
+@keyframes d8-bokeh {
+  0%, 100% { opacity: 0.18; transform: translateY(0); }
+  50% { opacity: 0.5; transform: translateY(-3px); }
+}
+.d8-bokeh {
+  animation: d8-bokeh 3.6s ease-in-out infinite;
+}
+
+} /* end @layer components */

@@ -29,7 +29,7 @@ type Applicant = {
 /* GET — the desk                                                  */
 /* -------------------------------------------------------------- */
 export const GET = route(async () => {
-  await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN");
+  await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN", "DIRECTOR");
 
   const yearId = await currentYearId();
   const [year, grade9] = await Promise.all([
@@ -168,7 +168,7 @@ function hashStr(s: string): number {
 }
 
 export const POST = route(async (req) => {
-  const admin = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN");
+  const admin = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN", "DIRECTOR");
   const body = await readJson<EnrollBody>(req);
 
   const applicants = Array.isArray(body.applicants) ? body.applicants : [];

@@ -1,0 +1,336 @@
+2. 
+
+# COMPLETE SELF-CONTAINED PROMPT: COMBONI OS — STUDENTS SECTION (DIRECTOR'S MODE)
+# (NO EXTERNAL IMAGES REQUIRED — FULL VISUAL, 2D/3D, COLOR, SHADOW & CODE SPECIFICATION)
+
+Build and transform the **Students Section** in **Director's Mode** for **Comboni OS** into a high-craft, 2D/3D sculpted mobile-first grade directory screen. Default to a **luminous White & Cream Light Mode** with warm champagne, soft iris cream, blush rose, and mint jade accent cards, while supporting a synchronized **Obsidian Dark Mode** toggle. Do NOT rely on external image assets or truncated labels (`Grad...`, `0 student...`, `0 students · 2 se...`), flat teal-slate boxes, blurry glassmorphism overlays, or `Made in Z.ai` watermarks.
+
+---
+
+## 1. Viewport, Layout Rhythm & Spacing Architecture
+- **Mobile Container:** Centered vertical mobile frame (`max-width: 430px`, `min-height: 100dvh`) on desktop; edge-to-edge on mobile screens.
+- **Horizontal Padding:** `16px` outer gutter.
+- **Vertical Stack Spacing:**
+  - Top status/safe-area clearance: `12px–16px`.
+  - Top App Bar height: `56px–60px`.
+  - Breadcrumb pill row: `12px` below Top App Bar, gap `8px` between pills.
+  - Grade cards stack: `16px` below breadcrumb row; `14px` vertical gap between cards.
+  - `Add Grade` capsule button: `16px` below the last grade card (`min-height: 58px`).
+  - Bottom Navigation Dock: fixed/sticky at bottom with `12px` horizontal inset, `12px` bottom safe-area offset, `68px–74px` height, and bottom content padding (`96px`) so cards never collide with the dock.
+
+---
+
+## 2. Theme System: White & Cream Light Mode (Default) + Dark Mode Parity
+
+### A. White & Cream Light Mode (Primary Default)
+- **Canvas Background:** Smooth vertical + soft radial ivory/cream gradient:
+  - Top: `#FFFDF9`
+  - Mid: `#FAF3E6`
+  - Bottom: `#F3E7D3`
+  - Ambient subtle corner blooms (very low opacity `0.12–0.18`): warm gold top-left, soft lilac mid-right, mint-cream bottom-left.
+- **Zero Muddy Neutrals:** Never use grey or brown flat backgrounds, never use heavy frosted glass blur over text, and never use purple neon borders around non-violet elements.
+- **Text & Ink Contrast:**
+  - Primary ink: `#1D1812` (warm deep espresso-charcoal, high contrast).
+  - Secondary ink: `#5C5142`.
+  - Muted/disabled ink: `#8A7D6B`.
+  - Tabular numeric alignment (`font-variant-numeric: tabular-nums`) on all percentages, student counts, badges, and academic years.
+
+### B. 3D Sculpted Material & Shadow Language (2D/3D Hybrid)
+- **Outer Elevation:** Multi-layer soft shadows combining a crisp contact shadow and a color-matched diffused glow:
+  - Base contact: `0 6px 14px -4px rgba(29, 24, 18, 0.10)`
+  - Colored ambient lift: `0 14px 28px -10px <CARD_SHADOW_RGBA>`
+- **Inner 3D Bevel & Rim:**
+  - Top-left specular catchlight: `inset 0 1.5px 1.5px rgba(255, 255, 255, 0.92)`
+  - Bottom-right sculpted depth: `inset 0 -3px 7px rgba(29, 24, 18, 0.08)`
+  - Outer rim stroke: `1.5px solid <CARD_RIM_HEX>` with a subtle `1px` bright inner highlight ring.
+- **Curved Ribbon / Silk Sheen (2D Vector Overlay):** Subtle sweeping bezier highlight arcs tucked along the top-right and bottom-left corners of each card (`opacity: 0.22–0.35`, `pointer-events: none`) to give tactile 3D ribbon depth without obscuring text.
+
+### C. Dark Mode Parity (When Toggled)
+- Canvas: `#09090B` with faint diagonal metallic gold/violet ribbon accents (`opacity: 0.16`).
+- Surfaces shift to deep obsidian-tinted gradients matching each grade's hue while keeping identical card geometry, medallion layout, donut rings, and typography.
+
+---
+
+## 3. Top Header & Breadcrumb Controls
+
+### Top App Bar
+- **Left Group:**
+  - Embossed school crest emblem (`38px–42px`, crisp vector shield/monogram with 2D/3D highlight rim).
+  - Vertical hairline divider (`1px` wide, `26px` tall, `rgba(29, 24, 18, 0.18)` in light mode).
+  - Section title: **`Students`** (`24px`, `font-weight: 700`, `letter-spacing: -0.02em`, solid `#1D1812`).
+- **Right Utility Cluster (3 circular 3D buttons, `40px–42px` diameter):**
+  1. **Notifications Bell:** Cream/white 3D circular button with outline bell icon (`#2B241B`) + top-right pill badge (`0` or active count, `#E11D48` background, `#FFFFFF` `10px` bold text, `2px` border matching canvas).
+  2. **Theme Toggle:** Matching 3D circular button with moon icon (in light mode) / sun icon (in dark mode) to switch themes smoothly.
+  3. **Director Monogram (`MG`):** Circular high-contrast badge with rich gold-to-amber gradient (`#F5C451` → `#C6841A`), crisp centered white/ivory `MG` (`13px`, `font-weight: 800`), subtle rim shadow.
+
+### Breadcrumb & Academic Year Pills
+- **Pill 1 (Section):** Rounded pill (`border-radius: 999px`, `padding: 7px 14px`), cream-lavender tint (`#F6F1FF`), `1.5px` border `#C4B5FD`, users icon + **`Students`** (`13px`, `font-weight: 600`, `#3B2868`).
+- **Separator:** Crisp `>` chevron (`14px`, `#7C6F5B`).
+- **Pill 2 (Academic Year):** Rounded pill (`border-radius: 999px`, `padding: 7px 14px`), warm cream-amber tint (`#FFF6E5`), `1.5px` border `#F59E0B`, calendar-grid icon + **`2024/25`** (`13px`, `font-weight: 700`, `#7C4A03`).
+
+---
+
+## 4. Grade Cards Stack (Exact 4-Card Spec)
+
+Each card is a full-width rounded capsule (`border-radius: 28px`, `min-height: 98px`, `padding: 14px 16px`, horizontal flex layout with `gap: 12px`, `align-items: center`):
+
+1. **Left 3D Medallion (`64px × 64px` circular):**
+   - Outer metallic/glossy bevel ring + recessed inner well + centered **graduation cap over open book** vector glyph (`28px`).
+   - Vertical hairline divider (`1px` × `46px`) to its right.
+2. **Center Metadata Column (`flex: 1`, `min-width: 0`):**
+   - **Title:** `Grade 9` / `Grade 10` / `Grade 11` / `Grade 12` (`19px–20px`, `font-weight: 700`, `line-height: 1.2`, no ellipsis).
+   - **Subtitle:** Small 2D users icon (`14px`) + `156 students` / `0 students` / `0 students` / `0 students` (`13px`, `font-weight: 500`, `gap: 6px`).
+3. **Right Progress Ring & Chevron:**
+   - **Circular Donut Gauge (`62px × 62px`, SVG `stroke-width: 6`, `stroke-linecap: round`):**
+     - Track ring in pale tint of the card's hue.
+     - Active arc proportional to average (`76.3%`, `75.5%`, `76.2%`, `76.2%`).
+     - Centered stacked label: value (`13.5px`, `font-weight: 800`) above `AVG` (`9px`, `font-weight: 700`, `letter-spacing: 0.06em`, uppercase).
+   - **Chevron Action:** Crisp `>` icon (`18px`, `stroke-width: 2.4`) with `4px` right-shift on hover.
+
+### Exact Per-Card Color Tokens (Light Mode)
+- **Grade 9 — Warm Champagne Gold & Cream:**
+  - Gradient: `linear-gradient(135deg, #FFFDF8 0%, #FDF2DC 55%, #F4DCA9 100%)`
+  - Rim: `#D99B26` | Shadow: `rgba(217, 155, 38, 0.22)` | Ring fill: `#D98A1C` | Track: `#EFE0C2` | Text: `#2B1D07` / `#6D4F1D`
+- **Grade 10 — Soft Iris Cream & Royal Violet:**
+  - Gradient: `linear-gradient(135deg, #FFFDFF 0%, #F3ECFF 55%, #DFCEFF 100%)`
+  - Rim: `#7C3AED` | Shadow: `rgba(124, 58, 237, 0.20)` | Ring fill: `#7C3AED` | Track: `#E4D9FA` | Text: `#221242` / `#5A408A`
+- **Grade 11 — Blush Cream & Rose Magenta:**
+  - Gradient: `linear-gradient(135deg, #FFFDFD 0%, #FFEAF2 55%, #F8C4DA 100%)`
+  - Rim: `#DB2777` | Shadow: `rgba(219, 39, 119, 0.20)` | Ring fill: `#DB2777` | Track: `#F7D6E5` | Text: `#3A0C22` / `#872756`
+- **Grade 12 — Mint Cream & Emerald Jade:**
+  - Gradient: `linear-gradient(135deg, #FCFFFE 0%, #E6FAF2 55%, #B6ECD5 100%)`
+  - Rim: `#059669` | Shadow: `rgba(5, 150, 105, 0.20)` | Ring fill: `#059669` | Track: `#CFF0E2` | Text: `#092D21` / `#1D684F`
+
+---
+
+## 5. "Add Grade" Action Capsule
+- Full-width pill (`border-radius: 999px`, `padding: 12px 18px`).
+- Background: `linear-gradient(90deg, #F6EEFF 0%, #FFFDF8 50%, #FFF3DC 100%)`.
+- Border: `1.5px solid transparent` with subtle dual-tone violet-to-amber rim and `0 10px 24px -10px rgba(92, 81, 66, 0.22)`.
+- Contents: Left `36px` circular `+` medallion (`#7C3AED` → `#5B21B6`, white `+`), vertical hairline divider, centered **`Add Grade`** (`16px`, `font-weight: 700`, `#1D1812`), right double-chevron `>>` (`#D99B26`).
+
+---
+
+## 6. Bottom Navigation Dock
+- Rounded capsule bar (`border-radius: 28px`, `padding: 8px 10px`).
+- Light mode surface: `linear-gradient(180deg, #FFFFFF 0%, #FAF3E8 100%)`, border `1px solid rgba(29, 24, 18, 0.08)`, shadow `0 -6px 24px rgba(29, 24, 18, 0.08), 0 12px 28px rgba(29, 24, 18, 0.14)`.
+- **4 Tabs:** `Home`, `School`, `Chat`, `More`.
+- **Active Tab (`Home` or active route):** Soft violet-cream sculpted pill (`#EFE6FF` with `#7C3AED` rim highlight in light mode), bold icon + label (`11.5px`, `font-weight: 700`).
+- **Inactive Tabs:** Clean outline icons + `11.5px` medium labels (`#5C5142`).
+
+---
+
+## 7. Micro-Interactions & Deliverable Requirements
+- **Press & Hover States:** Cards lift `2px` on hover and compress to `scale(0.985)` on active press with slightly tighter inner shadow.
+- **Interactive Wiring:** Clicking a grade card opens the grade detail/sections view (preserving the `Students > 2024/25 > Grade X` breadcrumb); clicking `Add Grade` opens a styled cream-and-gold modal/drawer; clicking the theme button toggles White & Cream Light Mode ↔ Obsidian Dark Mode cleanly.
+- **Code Output:** Provide clean, modular React + Tailwind CSS (or CSS variables + SVG rings) ready to drop straight into the Director's Mode Students view.
+
+3. 
+ULTIMATE ZERO-REFERENCE DUAL-THEME UI UPGRADE PROMPT — COMBONI OS (DIRECTOR MODE: "SECTIONS" DRILL-DOWN)
+
+MISSION & EXECUTION DIRECTIVE:
+You are upgrading the "Sections" drill-down screen inside Director Mode of Comboni OS—the exact screen reached after clicking a specific grade (such as "Grade 9" in "Students > 2024/25 · 2017 E.C. > Grade 9").
+NO REFERENCE IMAGES WILL BE PROVIDED TO THE CODING AGENTS. Every single visual rule, 3D claymorphic bevel, rim-light gradient, hex color stop, ambient bloom, inset shadow, wave crest, sparkle flare, typography weight, spacing token, and light/dark transition must be executed strictly from this specification.
+
+STRICT SCOPE & HARD GUARDRAILS:
+- Transform ONLY the Sections drill-down body area: (1) the centered "Sections" pill badge, (2) the vertical stack of Section cards, and (3) the bottom "Add Section" action bar.
+- Preserve the outer app shell (top header bar with crest, title, notification bell, theme toggle, MG badge; breadcrumb pills; outer viewport frame; and bottom navigation dock), only ensuring seamless polarity harmony when toggling themes.
+- NEVER use grey or brown neutral washes, NEVER apply shimmering/animated gradient text, NEVER use purple glowing borders in Light Mode, NEVER use opaque glass slabs that block background artwork or text, and keep all text solid, crisp, and high-contrast.
+
+====================================================================
+SECTION 1: SHARED 3D CLAYMORPHIC ARCHITECTURE & LAYOUT GEOMETRY
+====================================================================
+- Container: Single-column vertical stack inside the mobile/responsive drill-down canvas (360px–430px primary viewport, centered max-width ~440px on larger screens), with 16–20px vertical spacing between cards.
+- Card Silhouette: Full-width capsule/stadium pill geometry (border-radius: 32px–9999px proportional to ~84–92px card height), generous horizontal padding (18–22px), zero harsh clipping of outer glow halos (use `overflow: visible` on the outer glow wrapper and `overflow: hidden` only on the inner sculpted clip layer).
+- Internal 4-Zone Horizontal Layout (strictly identical structure in Dark & Light modes):
+  1. Left Identity Zone (flex-1, min-w-0):
+     - Primary title: Bold sans-serif (`Grade 9A`, `Grade 9B`, `Grade 9E`) where the trailing section letter (`A`, `B`, `E`) is tinted to the card's signature hue.
+     - Secondary row (6–8px below title): Flex row with a 15–16px two-person group icon + tabular count label (`156 students`, `0 students`).
+  2. Hairline Vertical Divider: 1px wide, ~44–52px tall, vertically centered, fading to transparent at both ends via vertical gradient mask.
+  3. Hero Orbital Metric Ring (fixed ~66–74px diameter, flex-shrink-0):
+     - Circular hollow/recessed orbital halo (NOT a solid flat disc) with a 2.5–3.5px gradient stroke, inner recessed well, and crisp 4-point star/sparkle flare anchored along the upper-right arc.
+     - Centered stack inside the ring: micro uppercase `AVG` label (9–10px, tracking-wider) directly above a bold tabular metric (`76.3%`, `76%`, `0%`).
+  4. Far-Right Chevron Well (fixed ~36–40px diameter, flex-shrink-0):
+     - Circular recessed glass/clay button with a subtle border and a crisp right-pointing `>` chevron.
+
+- Sculpted Wave & Particle Layer (inside each card's clipped interior):
+  - Multi-stop organic SVG wave/dune ribbon hugging the lower 35–55% of the card, with a bright crest stroke along the ridge.
+  - Micro bokeh particles (2–5px soft circles) and 1–2 tiny 4-point sparkles near the ring and outer corners; zero particles overlapping text baselines.
+
+====================================================================
+SECTION 2: DARK MODE — OBSIDIAN LUMINOUS CLAYMORPHISM (EXACT SPEC)
+====================================================================
+- Canvas & Atmosphere:
+  - Background: Deep obsidian-indigo vertical gradient (`#090712` -> `#0D0A18` -> `#08060E`).
+  - Ambient Backlight Blooms: Three wide blurred radial pools (`blur: 80–120px`, opacity `0.15–0.24`) aligned behind the stack (gold top, violet middle, magenta/rose lower).
+- "Sections" Header Pill:
+  - Dark obsidian-charcoal clay fill (`#161224` -> `#0E0B18`), 1.5px warm champagne-gold rim (`#FFFBEB` -> `#F59E0B` -> `#92400E`), soft downward golden bloom (`0 8px 22px rgba(245,158,11,0.22)`), inset highlight (`inset 0 1px 2px rgba(255,255,255,0.18)`), gold group icon, solid white `Sections` text.
+- Card Clay & Shadow Physics (5-Layer Stack):
+  - Outer shadow: `0 16px 32px rgba(0,0,0,0.68)` + color-matched ambient halo (`0 0 28px <accent-alpha>`).
+  - Rim border: 2px directional gradient brightest at top-left & bottom-right curves.
+  - Inner bevel: `inset 0 2px 6px rgba(0,0,0,0.7), inset 0 -2px 8px rgba(255,255,255,0.09)`.
+  - Wave crest: Luminous translucent ribbon with crisp edge highlight.
+  - Text shadow: `0 1px 3px rgba(0,0,0,0.8)` on all labels and ring readouts.
+- Per-Card Palettes:
+  - Card 1 (Grade 9A — Warm Gold / Champagne): Rim `#FFFBEB` -> `#FBBF24` -> `#B45309`; Body `#1B140C` -> `#3A250B`; Wave `#F59E0B` / `#FDE047`; Glow `rgba(245,158,11,0.36)`.
+  - Card 2 (Grade 9B — Royal Violet / Amethyst): Rim `#F5D0FE` -> `#A855F7` -> `#6B21A8`; Body `#160D24` -> `#3B1764`; Wave `#C084FC` / `#A855F7`; Glow `rgba(168,85,247,0.36)`.
+  - Card 3 (Grade 9E — Magenta / Rose Crimson): Rim `#FCE7F3` -> `#EC4899` -> `#9D174D`; Body `#1D0B16` -> `#561336`; Wave `#F472B6` / `#EC4899`; Glow `rgba(236,72,153,0.35)`.
+- "Add Section" Bar (Dark):
+  - Dual-tone rim transitioning left-to-right from violet (`#A855F7`) to warm gold (`#F59E0B`), recessed dark body (`#141022` -> `#1F1816`), dual-hue soft outer glow, glowing purple `+` circle on left, hairline divider, solid white `Add Section`, gold/white `>>` on right.
+
+====================================================================
+SECTION 3: LIGHT MODE — CREAM & JEWEL-TONE 3D CLAYMORPHISM (SAME LAYOUT, INVERTED POLARITY)
+====================================================================
+- Canvas & Atmosphere:
+  - Keep the exact same layout, proportions, wave curves, orbital rings, and sparkle placement as Dark Mode, but shift polarity to a warm sunlit cream canvas (`#FFFDF8` -> `#FDF6EA` -> `#FAF0DF`) with soft cream/peach/mint/rose ambient washes (`opacity 0.12–0.20`).
+  - Zero purple glowing borders or dark neon slabs.
+- "Sections" Header Pill (Light):
+  - Warm cream-to-champagne clay fill (`#FFFDF7` -> `#FEF3C7`), 1.5px honey-gold border (`#F59E0B` -> `#D97706`), soft upward specular highlight (`inset 0 1.5px 2px rgba(255,255,255,0.95)`), grounded warm shadow (`0 10px 22px rgba(217,119,6,0.16)`), amber icon, solid high-contrast dark espresso text (`#1F1610`).
+- Card Clay & Shadow Physics (Light):
+  - Grounded 3D clay elevation: `0 14px 28px <hue-shadow-rgba>` + subtle top-edge cream sheen (`inset 0 2px 5px rgba(255,255,255,0.92)`) + subtle bottom-inner depth (`inset 0 -4px 10px rgba(15,23,42,0.06)`).
+  - Rim border: 2px sunlit enamel gradient transitioning from bright cream highlight to saturated jewel edge.
+  - Wave overlay: Smooth cream-to-tinted lower dune with a soft glossy crest line (ensuring >= 4.5:1 contrast for all dark ink text).
+- Per-Card Palettes (Light — vibrant, colorful, cream-balanced):
+  - Card 1 (Grade 9A — Honey Gold & Cream): Rim `#FFFFFF` -> `#F59E0B` -> `#D97706`; Body `#FFFDF7` -> `#FEF3C7`; Wave `#FDE68A` / `#FBBF24` (35% alpha); Ink `#1F1610`, accent `#B45309`; Shadow `rgba(217,119,6,0.18)`.
+  - Card 2 (Grade 9B — Emerald Mint & Cream): Rim `#FFFFFF` -> `#10B981` -> `#047857`; Body `#FCFFFD` -> `#D1FAE5`; Wave `#6EE7B7` / `#34D399` (30% alpha); Ink `#0B2922`, accent `#047857`; Shadow `rgba(16,185,129,0.18)`.
+  - Card 3 (Grade 9E — Coral Rose & Cream): Rim `#FFFFFF` -> `#F43F5E` -> `#BE123C`; Body `#FFFDFD` -> `#FFE4E6`; Wave `#FDA4AF` / `#FB7185` (30% alpha); Ink `#2A0D18`, accent `#BE123C`; Shadow `rgba(244,63,94,0.18)`.
+- "Add Section" Bar (Light):
+  - Cream-to-honey clay surface (`#FFFDF8` -> `#FEF3C7`), 1.5px honey-gold-to-emerald rim, warm elevation shadow (`0 10px 22px rgba(217,119,6,0.14)`), glossy amber-coral `+` badge on left, hairline divider, solid dark espresso `Add Section`, warm amber `>>` on right.
+
+====================================================================
+SECTION 4: STATES, MOTION & DELIVERABLE REQUIREMENTS
+====================================================================
+- Zero/Empty States (`0 students`, `0%`): Retain full 3D card silhouette, hue identity, and orbital ring; never collapse or grey out into a flat disabled box.
+- Transitions: Smooth `200ms cubic-bezier(0.22, 1, 0.36, 1)` hover/press lift (`translateY(-2px) scale(1.01)`), intensified rim & shadow, `+3px` chevron nudge, and accessible focus-visible rings.
+- Code Output: Deliver complete, clean React + Tailwind CSS + semantic CSS variables (`[data-theme="dark"]` / `[data-theme="light"]`), reusable SVG wave/sparkle/ring components, zero placeholder stubs, and verified mobile layout fidelity.
+
+
+4.
+You are implementing a massive UI/UX and 3D visual upgrade for the Director Mode "Students" portal inside Comboni OS. You will NOT be given any reference images, so every visual detail, 3D surface, shadow, wave ribbon, color token, typography rule, theme switch, and exact click/tap behavior must be built strictly from this specification.
+
+====================================================================
+PART 1: EXACT CLICK-BY-CLICK & TAP-BY-TAP BEHAVIOR (STATE MACHINE)
+====================================================================
+
+The entire "Students" section operates as a 4-level hierarchical drill-down state machine with a persistent top bar, a contextual filter/action capsule, a vertical timeline/card stage, and a floating bottom dock. Every interaction must update the URL/state stack, breadcrumb trail, header affordances, and animated transition direction (forward = slide left + scale in; back = slide right + scale out).
+
+1. ENTRY POINT — Director Mode "Students" Root (Level 1: Academic Years)
+   - Trigger: User taps "Students" (or the active School/Students dock destination in Director Mode).
+   - What appears:
+     * Top header shows the school crest, vertical hairline divider, bold title "Students", notification bell (with red/coral badge "6"), theme toggle button (Moon in Dark Mode, Sun in Light Mode), and "MG" avatar orb.
+     * Below the header sits the pill capsule: calendar icon + "CHOOSE YEAR v" + "3 years v".
+     * Main stage shows the vertical center spine with 3 glowing connector nodes and 3 staggered 3D cards: "2024/25" (2017 E.C., 156 students), "2025/26" (2018 E.C., 214 students), and "2026/27" (2019 E.C., "• Current", 418 students).
+   - Interactive triggers on Level 1:
+     * Tap "CHOOSE YEAR v": Opens a 3D bottom sheet / dropdown popover listing all academic years with student counts and a "Current" tag. Selecting a year immediately jumps to Level 2 (Grades) for that year.
+     * Tap "3 years v": Opens a range selector ("All years", "3 years", "5 years") that filters the timeline spine and smoothly animates cards in/out without breaking the spine alignment.
+     * Tap Notification Bell (6): Opens the notifications drawer/popover with unread alerts and a "Mark all read" action (hiding badge "6").
+     * Tap Theme Toggle (Moon / Sun): Cross-fades the entire screen (background waves, spine, cards, text, shadows, top bar, dock) between Dark Mode and Colorful Creamy Light Mode in 250ms.
+     * Tap "MG" Avatar: Opens the Director profile/session quick menu.
+     * Tap any Year Card (or its circular ">" button): Locks in that year's semantic hue family (Violet for 2024/25, Amber-Gold for 2025/26, Magenta-Rose for 2026/27), compresses the card on press (scale 0.97), and transitions to Level 2 (Grades).
+
+2. LEVEL 2 — Grades View (After clicking a specific Academic Year)
+   - Trigger: User clicks "2024/25", "2025/26", or "2026/27".
+   - Header update: A crisp back chevron ("<") animates in next to the crest/title; title reads "Grades" with a subtle subtitle/pill showing the active year (e.g., "2026/27 · 2019 E.C.").
+   - Filter capsule update: Changes from "CHOOSE YEAR" to "ALL GRADES v" + total student count for that year (e.g., "418 students").
+   - Stage content: Replaces the year timeline with 3D Grade cards (e.g., Grade 9, Grade 10, Grade 11, Grade 12) arranged in a 2-column staggered 3D grid or vertical timeline. Each card shows the grade name, section count (e.g., "4 sections"), total students, a subtle wave ribbon in the bottom-right corner, and a circular ">" button.
+   - Interactive triggers on Level 2:
+     * Tap "<" back button: Returns to Level 1 (Academic Years) with the previously tapped year card highlighted.
+     * Tap any Grade Card: Stores `selectedGrade`, shifts the accent highlight, and transitions to Level 3 (Sections).
+
+3. LEVEL 3 — Sections View (After clicking a specific Grade)
+   - Trigger: User clicks e.g. "Grade 11".
+   - Header update: Title reads "Sections", with breadcrumb context "2026/27 · Grade 11".
+   - Filter capsule update: Changes to "SORT / FILTER v" + section count (e.g., "3 sections").
+   - Stage content: Displays sculpted 3D section cards (e.g., "11A", "11B", "11C") featuring a large section badge, homeroom/advisor name, room number, current enrollment vs. capacity bar, and circular ">" button.
+   - Interactive triggers on Level 3:
+     * Tap "<" back button: Returns to Level 2 (Grades).
+     * Tap any Section Card: Stores `selectedSection` and transitions to Level 4 (Student List).
+
+4. LEVEL 4 — Student List View (After clicking a specific Section)
+   - Trigger: User clicks e.g. "11B".
+   - Header update: Title reads "11B Students", with breadcrumb context "2026/27 · Grade 11 · 11B" and a quick-export/filter icon if space allows.
+   - Search & filter capsule: Pill-shaped search bar ("Search name or ID...") + status filter chips ("All", "Active", "Transferred", "Pending").
+   - Stage content: Elevated 3D roster rows/cards showing a 3D monogram/avatar disc, full student name, student ID/roll number, attendance/status pill, and right chevron.
+   - Interactive triggers on Level 4:
+     * Tap a Student Row: Opens a 3D slide-up Student Profile sheet (ID, guardian contact, GPA/standing, attendance summary, quick actions).
+     * Tap "<" back button: Returns to Level 3 (Sections).
+
+5. BOTTOM DOCK BEHAVIOR (Across All 4 Levels)
+   - Floating rounded pill dock pinned at the bottom with 4 evenly spaced tabs (e.g., Home, School/Students, Chat, More — matching Comboni OS Director Mode).
+   - Tapping the ALREADY ACTIVE "Students/School" tab while on Level 2, 3, or 4 pops the stack back to Level 1 (Academic Years) and scrolls smoothly to the top.
+   - Tapping another tab switches Director Mode routes cleanly.
+
+====================================================================
+PART 2: DEEP 3D VISUAL SPECIFICATION (NO REFERENCE IMAGES)
+====================================================================
+
+A. Viewport & Spatial Hierarchy
+- Mobile-first portrait layout (390px–430px reference width, responsive up to tablet/desktop centered frame).
+- 5 explicit z-layers:
+  * z-0: Full-bleed background canvas + sweeping S-curve wave ribbons.
+  * z-1: Vertical timeline spine (center x = 50%) + circular connector nodes.
+  * z-2: 3D sculpted cards (Year / Grade / Section / Student rows) with tinted drop shadows.
+  * z-3: Sticky top app bar + filter/search capsule.
+  * z-4: Floating bottom navigation dock + modal/bottom sheets.
+
+B. 3D Card Anatomy (The Signature Upgrade)
+Every Year, Grade, and Section card must look like a physical, rounded 3D clay/silk-bevel tile—NEVER a flat rectangle or blurry glass pane:
+- Corner radius: 26px on Year/Grade cards, 22px on Section cards, 18px on Student rows.
+- Outer rim bevel: 1.2px–1.5px directional border (brighter specular sheen along top-left, fading to soft rim along bottom-right).
+- Inner highlight: Inset top lip (`inset 0 1.5px 2px rgba(255,255,255,0.32)`) and subtle bottom-edge depth shadow (`inset 0 -6px 14px rgba(0,0,0,0.18)`).
+- Sweeping Wave Overlay: Inside each card, clip an organic S-curve ribbon across the lower-right quadrant (`overflow: hidden`). Make this ribbon 15–25% brighter/more saturated than the card body so it reads as a folded 3D silk/clay wave behind the circular `>` chevron button.
+- Chevron Button: 28px–32px circular 3D disc anchored at the bottom-right corner with a crisp `>` glyph and subtle outer shadow.
+- Directional Drop Shadow: Colored to match the card's hue (NOT flat black) so the card visibly hovers above the background waves.
+
+C. Vertical Timeline Spine & Nodes (Level 1)
+- Continuous vertical line at `left: 50%`, width `2.5px`, rounded caps.
+- Color gradient flows top-to-bottom from violet -> amber-gold -> magenta-rose.
+- NO crisscrossing diagonal sticks or rods between cards.
+- Each card has a matching circular node on the spine aligned to its vertical center: 18px outer translucent halo ring + 10px bright 3D bead core.
+
+D. Card Layout & Stagger (Level 1)
+- Card 1 ("2024/25", "2017 E.C.", "156 students"): Left-aligned, slightly above center, paired with violet spine node.
+- Card 2 ("2025/26", "2018 E.C.", "214 students"): Right-aligned, staggered ~48px lower, paired with amber-gold spine node.
+- Card 3 ("2026/27", "2019 E.C.", "• Current", "418 students"): Left-aligned, staggered ~48px lower, paired with magenta-rose spine node.
+
+====================================================================
+PART 3: DARK MODE PALETTE & LIGHTING
+====================================================================
+
+- Background Canvas: Deep obsidian-indigo (`#080614` -> `#0E091E`) with sweeping organic waves:
+  * Top-left royal violet bloom (`rgba(124, 58, 237, 0.28)`).
+  * Mid-right amber-copper bloom (`rgba(217, 119, 6, 0.22)`).
+  * Lower-left magenta-rose bloom (`rgba(219, 39, 119, 0.26)`).
+  * Bottom edge dual violet/amber wave crests behind the dock.
+- Top Header & Controls: Dark translucent plum-slate discs (`rgba(24, 15, 42, 0.78)`), `1px` violet rim, crisp white icons, red-coral notification badge "6" (`#F43F5E` -> `#E11D48`), spherical "MG" orb (`#7E22CE` -> `#3B0764`).
+- Filter Capsule: Dark plum gradient pill (`rgba(59, 17, 102, 0.75)` to `rgba(24, 14, 38, 0.85)`), `1px solid rgba(192, 132, 252, 0.35)`.
+- Card 1 (2024/25): Deep indigo-violet body (`#2E1065` -> `#4C1D95` -> `#6D28D9`), electric purple wave (`#7C3AED` -> `#A855F7`), violet shadow (`0 16px 34px -8px rgba(124, 58, 237, 0.55)`), crisp white text.
+- Card 2 (2025/26): Burnt-amber-to-espresso body (`#451A03` -> `#78350F` -> `#B45309`), honey-gold wave (`#D97706` -> `#F59E0B`), amber shadow (`0 16px 34px -8px rgba(217, 119, 6, 0.50)`), crisp white text.
+- Card 3 (2026/27): Plum-berry-to-magenta body (`#500724` -> `#9D174D` -> `#DB2777`), rose-pink wave (`#EC4899` -> `#F472B6`), magenta shadow (`0 16px 34px -8px rgba(219, 39, 119, 0.55)`), crisp white text + bright pink "• Current" dot.
+- Bottom Dock: Dark plum-charcoal pill (`rgba(18, 12, 30, 0.88)`), subtle violet border, active tab wrapped in a `#7C3AED` -> `#A855F7` 3D capsule.
+
+====================================================================
+PART 4: COLORFUL CREAMY LIGHT MODE (DETAILED SPECIFICATION)
+====================================================================
+
+Light Mode must feel warm, luminous, colorful, and creamy—NEVER flat grey, NEVER muddy brown, NEVER harsh sterile white, and NEVER blocked by heavy frosted glass:
+- Background Canvas: Warm creamy porcelain gradient (`#FFFDF8` top to `#FBF3E4` bottom) with layered pastel wave ribbons:
+  * Top-left lavender-cream wave (`rgba(196, 181, 253, 0.42)`).
+  * Mid-right honey-peach cream wave (`rgba(253, 210, 152, 0.45)`).
+  * Lower-left blush-rose cream wave (`rgba(251, 182, 206, 0.38)`).
+  * Subtle mint-cream edge accents (`rgba(167, 243, 208, 0.25)`).
+- Top Header & Controls: Creamy white tactile discs (`#FFFDFB`), `1px solid rgba(139, 92, 246, 0.18)`, soft warm shadow (`0 6px 14px rgba(109, 40, 217, 0.12)`), deep indigo crest & icons, bright coral-red "6" badge, vibrant violet "MG" orb (`#8B5CF6` -> `#6D28D9`).
+- Filter Capsule: Creamy ivory pill (`#FFFCF5`), soft lavender-to-peach rim (`rgba(167, 139, 250, 0.35)`), warm shadow (`0 10px 24px rgba(91, 33, 182, 0.08)`).
+- Vertical Spine: Saturated pastel-to-rich vertical gradient (lavender-violet -> honey-gold -> berry-rose) with crisp nodes (no harsh neon bloom).
+- Card 1 (2024/25): Creamy lavender-periwinkle gradient (`#F5F0FF` -> `#EAE0FF` -> `#DDD0FE`), lilac-violet wave ribbon (`#C4B5FD` -> `#A78BFA`), `1.5px solid #D8B4FE` rim, warm violet clay shadow (`0 14px 28px -8px rgba(109, 40, 217, 0.22)`), deep indigo ink (`#2E1065`), saturated `#7C3AED` ">" pill with white chevron.
+- Card 2 (2025/26): Warm apricot-honey cream gradient (`#FFFBEB` -> `#FEF3C7` -> `#FDE68A`), golden-peach wave ribbon (`#FCD34D` -> `#FBBF24`), `1.5px solid #FDE68A` rim, warm amber clay shadow (`0 14px 28px -8px rgba(180, 83, 9, 0.22)`), deep espresso-umber ink (`#451A03`), rich `#D97706` ">" pill with white chevron.
+- Card 3 (2026/27): Soft rose-blush cream gradient (`#FFF1F2` -> `#FFE4E6` -> `#FECDD3`), cotton-rose wave ribbon (`#FDA4AF` -> `#FB7185`), `1.5px solid #FECDD3` rim, warm rose clay shadow (`0 14px 28px -8px rgba(190, 18, 60, 0.20)`), deep berry-plum ink (`#4C0519`), vibrant `#E11D48` "• Current" dot and ">" pill.
+- Bottom Dock: Creamy ivory floating pill (`rgba(255, 253, 248, 0.94)`), warm lavender border, soft clay shadow (`0 14px 30px rgba(91, 33, 182, 0.12)`), active tab in a `#8B5CF6` -> `#A78BFA` capsule with crisp white icon/text; inactive tabs in deep slate-indigo.
+
+====================================================================
+PART 5: TYPOGRAPHY & MOTION GUARDRAILS
+====================================================================
+
+- Use high-contrast solid typography for readability across all 4 drill-down levels.
+- Do NOT apply shimmering/animated gradient text or thick glowing neon borders around text/cards.
+- Keep press animations snappy (`scale(0.97)` on active pointer down, spring release), drill-down transitions directional and reversible, and theme switches synchronized across every layer.

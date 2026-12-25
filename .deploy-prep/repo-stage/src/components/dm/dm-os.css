@@ -1,0 +1,862 @@
+/* ============================================================
+   DIRECTOR MODE v2 — "CLAY ATELIER" DESIGN SYSTEM
+   A ground-up material language for the Director's console.
+
+   PHILOSOPHY
+   · Claymorphism: puffy tinted squircles with real depth —
+     an upper light source, a soft ambient drop, a lower bevel.
+   · Liquid glass: refractive translucent panels for layered,
+     floating surfaces (popovers, headers, overlays).
+   · One hue world per screen (zones), never adjacent repeats.
+   · Light mode: warm ivory studio — opaque candy clay, crisp
+     colored shadows, dark ink.
+   · Dark mode: midnight atelier — tinted glass-clay panels on a
+     deep aurora canvas, glow shadows instead of drop shadows,
+     light ink. NOT an inversion: different materials, different
+     light physics, tuned independently.
+
+   ZONES (10 hue worlds)
+     jade     home            #12A56F
+     teal     students        #0E9488
+     honey    teachers        #C68A21
+     iris     academics       #8758D6
+     coral    conduct         #E2574C
+     berry    analytics       #D6467E
+     tang     news & gallery  #E0741F
+     sprout   messages        #4CA158
+     plum    academic years   #7C6BAE
+     smoke    settings        #6F6A80
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. ZONE TOKENS + CANVAS
+   ------------------------------------------------------------ */
+.dmv {
+  /* light canvas — warm ivory studio */
+  --dmc-base: #f5f2ea;
+  --dmc-ink: #262231;
+  --dmc-ink2: #5f5872;
+  --dmc-ink3: #8b83a0;
+  --dmc-line: color-mix(in srgb, var(--z-deep, #1c1930) 16%, transparent);
+  --dmc-hispec: rgba(255, 255, 255, 0.92);
+  --dmc-bevel: color-mix(in srgb, var(--z-deep, #1c1930) 22%, transparent);
+  color: var(--dmc-ink);
+  color-scheme: light;
+}
+.dark .dmv {
+  /* dark canvas — midnight atelier */
+  --dmc-base: #14121b;
+  --dmc-ink: #f3f1fb;
+  --dmc-ink2: #c4bede;
+  --dmc-ink3: #948dba;
+  --dmc-line: color-mix(in srgb, var(--z, #8b5cf6) 26%, rgba(255, 255, 255, 0.06));
+  --dmc-hispec: rgba(255, 255, 255, 0.2);
+  --dmc-bevel: rgba(0, 0, 0, 0.46);
+  color-scheme: dark;
+}
+
+.dmv--jade   { --z: #12a56f; --z-deep: #0a7a50; --z-soft: #d9f3e6; }
+.dmv--teal   { --z: #0e9488; --z-deep: #0a6f66; --z-soft: #d4f1ee; }
+.dmv--honey  { --z: #c68a21; --z-deep: #96660f; --z-soft: #faedcf; }
+.dmv--iris   { --z: #8758d6; --z-deep: #62399f; --z-soft: #e9e0fa; }
+.dmv--coral  { --z: #e2574c; --z-deep: #b03930; --z-soft: #fde4e0; }
+.dmv--berry  { --z: #d6467e; --z-deep: #a32a5c; --z-soft: #fbe1ec; }
+.dmv--tang   { --z: #e0741f; --z-deep: #aa5310; --z-soft: #fce5d2; }
+.dmv--sprout { --z: #4ca158; --z-deep: #34703d; --z-soft: #e0f1e1; }
+.dmv--plum   { --z: #7c6bae; --z-deep: #574a80; --z-soft: #e9e5f5; }
+.dmv--smoke  { --z: #6f6a80; --z-deep: #4d4959; --z-soft: #e9e8ee; }
+.dark .dmv--jade   { --z-soft: rgba(18, 165, 111, 0.18); }
+.dark .dmv--teal   { --z-soft: rgba(14, 148, 136, 0.18); }
+.dark .dmv--honey  { --z-soft: rgba(198, 138, 33, 0.18); }
+.dark .dmv--iris   { --z-soft: rgba(135, 88, 214, 0.2); }
+.dark .dmv--coral  { --z-soft: rgba(226, 87, 76, 0.18); }
+.dark .dmv--berry  { --z-soft: rgba(214, 70, 126, 0.18); }
+.dark .dmv--tang   { --z-soft: rgba(224, 116, 31, 0.18); }
+.dark .dmv--sprout { --z-soft: rgba(76, 161, 88, 0.18); }
+.dark .dmv--plum   { --z-soft: rgba(124, 107, 174, 0.2); }
+.dark .dmv--smoke  { --z-soft: rgba(111, 106, 128, 0.2); }
+
+/* ------------------------------------------------------------
+   2. SCREEN CANVAS — the zone-tinted studio floor
+   ------------------------------------------------------------ */
+.dmv-screen {
+  min-height: 100%;
+  position: relative;
+  background:
+    radial-gradient(110% 60% at 88% -8%, color-mix(in srgb, var(--z) 15%, transparent), transparent 62%),
+    radial-gradient(70% 40% at -6% 30%, color-mix(in srgb, var(--z) 8%, transparent), transparent 60%),
+    var(--dmc-base);
+  padding: 14px 12px calc(112px + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 640px) {
+  .dmv-screen { padding: 20px 18px calc(118px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (min-width: 1024px) {
+  .dmv-screen { padding: 26px 26px 56px; }
+}
+
+.dmv-wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+@media (min-width: 640px) { .dmv-wrap { gap: 16px; } }
+
+/* ------------------------------------------------------------
+   3. CLAY CARD — the primary puffy surface
+   LIGHT: opaque candy clay, colored ambient shadow
+   DARK: tinted glass-clay, glow shadow + inner light
+   ------------------------------------------------------------ */
+.dmc {
+  position: relative;
+  border-radius: 24px;
+  background: linear-gradient(168deg,
+    color-mix(in srgb, var(--z) 14%, var(--dmc-base)),
+    color-mix(in srgb, var(--z) 7.5%, var(--dmc-base)) 55%,
+    color-mix(in srgb, var(--z) 3.5%, var(--dmc-base)));
+  border: 1px solid color-mix(in srgb, var(--z) 24%, transparent);
+  box-shadow:
+    0 22px 38px -24px color-mix(in srgb, var(--z-deep) 52%, transparent),
+    0 7px 16px -10px color-mix(in srgb, var(--z-deep) 30%, transparent),
+    inset 0 1.5px 0 var(--dmc-hispec),
+    inset 0 -9px 14px -11px var(--dmc-bevel);
+}
+.dark .dmc {
+  background: linear-gradient(168deg,
+    color-mix(in srgb, var(--z) 13%, #1d1a27),
+    color-mix(in srgb, var(--z) 6%, #171420) 58%,
+    #15121d);
+  border: 1px solid color-mix(in srgb, var(--z) 30%, rgba(255, 255, 255, 0.05));
+  box-shadow:
+    0 26px 48px -26px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(255, 255, 255, 0.02) inset,
+    inset 0 1px 0 color-mix(in srgb, var(--z) 32%, rgba(255, 255, 255, 0.1)),
+    inset 0 -12px 20px -14px rgba(0, 0, 0, 0.55);
+}
+.dmc--flat {
+  box-shadow:
+    inset 0 1.5px 0 var(--dmc-hispec),
+    inset 0 -8px 12px -10px var(--dmc-bevel);
+}
+.dark .dmc--flat {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--z) 30%, rgba(255, 255, 255, 0.09)),
+    inset 0 -10px 18px -14px rgba(0, 0, 0, 0.5);
+}
+.dmc--hero { border-radius: 30px; }
+.dmc--sq   { border-radius: 20px; }
+.dmc--pill { border-radius: 999px; }
+
+/* glass panel — for floating layers & toolbars */
+.dmg {
+  position: relative;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--dmc-base) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--z) 22%, transparent);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow:
+    0 14px 30px -18px color-mix(in srgb, var(--z-deep) 40%, transparent),
+    inset 0 1px 0 var(--dmc-hispec);
+}
+.dark .dmg {
+  background: color-mix(in srgb, #1b1826 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--z) 28%, rgba(255, 255, 255, 0.05));
+  box-shadow:
+    0 18px 40px -20px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 color-mix(in srgb, var(--z) 30%, rgba(255, 255, 255, 0.1));
+}
+
+/* ------------------------------------------------------------
+   4. TYPOGRAPHY
+   ------------------------------------------------------------ */
+.dmv-eyebrow {
+  font-family: var(--font-sora), ui-sans-serif, sans-serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--z-deep) 82%, var(--dmc-ink));
+}
+.dmv-title {
+  font-family: var(--font-bricolage), var(--font-outfit), sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--dmc-ink);
+}
+.dmv-num {
+  font-family: var(--font-sora), ui-monospace, monospace;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.dmv-sub { color: var(--dmc-ink2); }
+
+/* ------------------------------------------------------------
+   5. SCULPTED BUTTONS — puffy, tactile, dimensional
+   ------------------------------------------------------------ */
+.dmb {
+  --dmb-ink: #fff;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--z) 40%, transparent);
+  background: linear-gradient(172deg,
+    color-mix(in srgb, var(--z) 92%, #ffffff 8%),
+    color-mix(in srgb, var(--z-deep) 96%, #000 4%) 92%);
+  color: var(--dmb-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  user-select: none;
+  box-shadow:
+    0 10px 18px -10px color-mix(in srgb, var(--z-deep) 62%, transparent),
+    0 3px 6px -3px color-mix(in srgb, var(--z-deep) 38%, transparent),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -3px 5px -2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.14s cubic-bezier(0.34, 1.4, 0.44, 1), box-shadow 0.14s ease, filter 0.14s ease;
+}
+.dmb:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.dmb:active {
+  transform: translateY(1.5px);
+  box-shadow:
+    0 4px 8px -6px color-mix(in srgb, var(--z-deep) 55%, transparent),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 3px -1px rgba(0, 0, 0, 0.2);
+}
+.dmb:disabled { opacity: 0.55; pointer-events: none; }
+.dark .dmb {
+  background: linear-gradient(172deg,
+    color-mix(in srgb, var(--z) 80%, #ffffff 4%),
+    color-mix(in srgb, var(--z-deep) 88%, #000 12%) 92%);
+  box-shadow:
+    0 12px 24px -12px color-mix(in srgb, var(--z-deep) 66%, transparent),
+    0 0 18px -6px color-mix(in srgb, var(--z) 42%, transparent),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -3px 6px -3px rgba(0, 0, 0, 0.35);
+}
+
+/* ghost variant — quiet secondary action */
+.dmb--ghost {
+  background: linear-gradient(170deg,
+    color-mix(in srgb, var(--z) 10%, var(--dmc-base)),
+    color-mix(in srgb, var(--z) 5%, var(--dmc-base)));
+  color: color-mix(in srgb, var(--z-deep) 88%, var(--dmc-ink));
+  border: 1px solid color-mix(in srgb, var(--z) 26%, transparent);
+  box-shadow:
+    0 8px 14px -10px color-mix(in srgb, var(--z-deep) 34%, transparent),
+    inset 0 1px 0 var(--dmc-hispec),
+    inset 0 -4px 8px -6px var(--dmc-bevel);
+}
+.dark .dmb--ghost {
+  background: linear-gradient(170deg,
+    color-mix(in srgb, var(--z) 15%, #221e2e),
+    color-mix(in srgb, var(--z) 7%, #191623));
+  color: color-mix(in srgb, var(--z) 62%, #fff);
+  border: 1px solid color-mix(in srgb, var(--z) 32%, transparent);
+  box-shadow:
+    0 10px 20px -12px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 color-mix(in srgb, var(--z) 26%, rgba(255, 255, 255, 0.1));
+}
+.dmb--ghost:hover { filter: brightness(1.05); }
+
+/* danger variant */
+.dmb--danger {
+  --z: #e2574c;
+  --z-deep: #b03930;
+}
+
+/* small icon square button */
+.dmb--ico { min-height: 36px; width: 36px; min-width: 36px; padding: 0; border-radius: 13px; }
+.dmb--sm { min-height: 32px; padding: 0 12px; font-size: 11.5px; border-radius: 12px; }
+
+/* ------------------------------------------------------------
+   6. CHIPS & PILLS
+   ------------------------------------------------------------ */
+.dmp {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--z-deep) 86%, var(--dmc-ink));
+  background: linear-gradient(175deg,
+    color-mix(in srgb, var(--z) 15%, var(--dmc-base)),
+    color-mix(in srgb, var(--z) 8%, var(--dmc-base)));
+  border: 1px solid color-mix(in srgb, var(--z) 24%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--dmc-hispec),
+    inset 0 -3px 6px -4px var(--dmc-bevel);
+}
+.dark .dmp {
+  color: color-mix(in srgb, var(--z) 58%, #fff);
+  background: linear-gradient(175deg,
+    color-mix(in srgb, var(--z) 20%, #211d2c),
+    color-mix(in srgb, var(--z) 10%, #1a1724));
+  border: 1px solid color-mix(in srgb, var(--z) 30%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--z) 26%, rgba(255, 255, 255, 0.08));
+}
+.dmp--ok     { --z: #12a56f; --z-deep: #0a7a50; }
+.dmp--warn   { --z: #c68a21; --z-deep: #96660f; }
+.dmp--fix    { --z: #e2574c; --z-deep: #b03930; }
+.dmp--info   { --z: #8758d6; --z-deep: #62399f; }
+.dmp--mute   { --z: #6f6a80; --z-deep: #4d4959; }
+.dmp--dot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  box-shadow: 0 0 6px color-mix(in srgb, currentColor 70%, transparent);
+}
+
+/* ------------------------------------------------------------
+   7. GEM — the sculpted icon bezel
+   ------------------------------------------------------------ */
+.dmg-em {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  color: color-mix(in srgb, var(--z-deep) 90%, #fff 12%);
+  background: linear-gradient(165deg,
+    color-mix(in srgb, var(--z) 22%, var(--dmc-base)),
+    color-mix(in srgb, var(--z) 10%, var(--dmc-base)));
+  border: 1px solid color-mix(in srgb, var(--z) 30%, transparent);
+  box-shadow:
+    0 8px 14px -10px color-mix(in srgb, var(--z-deep) 48%, transparent),
+    inset 0 1.5px 0 var(--dmc-hispec),
+    inset 0 -5px 8px -6px var(--dmc-bevel);
+}
+.dark .dmg-em {
+  color: color-mix(in srgb, var(--z) 60%, #fff);
+  background: linear-gradient(165deg,
+    color-mix(in srgb, var(--z) 26%, #221e2e),
+    color-mix(in srgb, var(--z) 12%, #191623));
+  border: 1px solid color-mix(in srgb, var(--z) 34%, transparent);
+  box-shadow:
+    0 10px 18px -12px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 color-mix(in srgb, var(--z) 32%, rgba(255, 255, 255, 0.14));
+}
+.dmg-em--sm { width: 30px; height: 30px; border-radius: 11px; }
+.dmg-em--lg { width: 48px; height: 48px; border-radius: 18px; }
+/* solid gem — the filled lacquer variant for emphasis */
+.dmg-em--solid {
+  color: #fff;
+  background: linear-gradient(165deg,
+    color-mix(in srgb, var(--z) 94%, #fff 6%),
+    color-mix(in srgb, var(--z-deep) 96%, #000 4%));
+  border-color: color-mix(in srgb, var(--z-deep) 60%, transparent);
+  box-shadow:
+    0 8px 16px -10px color-mix(in srgb, var(--z-deep) 60%, transparent),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -4px 7px -3px rgba(0, 0, 0, 0.28);
+}
+.dark .dmg-em--solid { color: #fff; }
+
+/* ------------------------------------------------------------
+   8. STAT POD — compact metric tile
+   ------------------------------------------------------------ */
+.dms {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 18px;
+  text-align: left;
+  background: linear-gradient(168deg,
+    color-mix(in srgb, var(--z) 13%, var(--dmc-base)),
+    color-mix(in srgb, var(--z) 6%, var(--dmc-base)));
+  border: 1px solid color-mix(in srgb, var(--z) 22%, transparent);
+  box-shadow:
+    0 12px 22px -16px color-mix(in srgb, var(--z-deep) 42%, transparent),
+    inset 0 1.5px 0 var(--dmc-hispec),
+    inset 0 -6px 10px -8px var(--dmc-bevel);
+  transition: transform 0.15s cubic-bezier(0.34, 1.4, 0.44, 1), filter 0.15s ease;
+  cursor: default;
+}
+button.dms, a.dms { cursor: pointer; }
+button.dms:hover, a.dms:hover { transform: translateY(-2px); filter: brightness(1.03); }
+button.dms:active, a.dms:active { transform: translateY(1px); }
+.dark .dms {
+  background: linear-gradient(168deg,
+    color-mix(in srgb, var(--z) 14%, #1e1a29),
+    color-mix(in srgb, var(--z) 6%, #171420));
+  border: 1px solid color-mix(in srgb, var(--z) 28%, rgba(255, 255, 255, 0.05));
+  box-shadow:
+    0 16px 26px -18px rgba(0, 0, 0, 0.66),
+    inset 0 1px 0 color-mix(in srgb, var(--z) 28%, rgba(255, 255, 255, 0.1));
+}
+
+/* ------------------------------------------------------------
+   9. BIG 3D GRADE / SUBJECT / SECTION BUTTONS
+   ------------------------------------------------------------ */
+.dmg3 {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 4px;
+  width: 100%;
+  min-height: 118px;
+  padding: 16px;
+  border-radius: 28px;
+  text-align: left;
+  cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--z) 30%, transparent);
+  background:
+    radial-gradient(120% 90% at 18% 0%, color-mix(in srgb, var(--z) 26%, transparent), transparent 55%),
+    linear-gradient(165deg,
+      color-mix(in srgb, var(--z) 15%, var(--dmc-base)),
+      color-mix(in srgb, var(--z) 7%, var(--dmc-base)) 60%,
+      var(--dmc-base));
+  box-shadow:
+    0 24px 38px -22px color-mix(in srgb, var(--z-deep) 52%, transparent),
+    0 8px 16px -10px color-mix(in srgb, var(--z-deep) 30%, transparent),
+    inset 0 1.5px 0 var(--dmc-hispec),
+    inset 0 -12px 18px -12px var(--dmc-bevel);
+  transition: transform 0.18s cubic-bezier(0.34, 1.4, 0.44, 1), box-shadow 0.18s ease, filter 0.18s ease;
+}
+.dmg3:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 30px 44px -22px color-mix(in srgb, var(--z-deep) 58%, transparent),
+    0 10px 20px -10px color-mix(in srgb, var(--z-deep) 32%, transparent),
+    inset 0 1.5px 0 var(--dmc-hispec),
+    inset 0 -12px 18px -12px var(--dmc-bevel);
+}
+.dmg3:active { transform: translateY(1px); filter: brightness(0.98); }
+.dark .dmg3 {
+  border: 1px solid color-mix(in srgb, var(--z) 34%, rgba(255, 255, 255, 0.06));
+  background:
+    radial-gradient(120% 90% at 18% 0%, color-mix(in srgb, var(--z) 30%, transparent), transparent 55%),
+    linear-gradient(165deg,
+      color-mix(in srgb, var(--z) 15%, #201c2b),
+      color-mix(in srgb, var(--z) 7%, #171420) 60%,
+      #14111c);
+  box-shadow:
+    0 28px 44px -24px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 color-mix(in srgb, var(--z) 30%, rgba(255, 255, 255, 0.12)),
+    inset 0 -14px 22px -12px rgba(0, 0, 0, 0.5);
+}
+.dmg3:disabled, .dmg3[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
+
+/* the giant dimensional numeral on grade buttons */
+.dmg3-num {
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 800;
+  font-size: 42px;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  color: var(--dmc-ink);
+  text-shadow:
+    0 1.5px 0 var(--dmc-hispec),
+    0 -1px 2px color-mix(in srgb, var(--z-deep) 34%, transparent);
+}
+.dark .dmg3-num {
+  text-shadow:
+    0 1px 0 color-mix(in srgb, var(--z) 40%, rgba(255, 255, 255, 0.18)),
+    0 -1px 3px rgba(0, 0, 0, 0.6);
+}
+
+/* medium 3D chip (section letters, subject cards) */
+.dmg3--md { min-height: 86px; border-radius: 22px; padding: 13px 14px; }
+
+/* ------------------------------------------------------------
+   10. SEARCH BAR — glass field
+   ------------------------------------------------------------ */
+.dmq {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  width: 100%;
+  padding: 0 14px;
+  border-radius: 15px;
+  background: linear-gradient(178deg,
+    color-mix(in srgb, var(--z) 5%, var(--dmc-base)),
+    var(--dmc-base));
+  border: 1px solid color-mix(in srgb, var(--z) 24%, transparent);
+  box-shadow:
+    inset 0 2px 5px -2px var(--dmc-bevel),
+    inset 0 -1px 0 var(--dmc-hispec),
+    0 6px 12px -10px color-mix(in srgb, var(--z-deep) 30%, transparent);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.dmq:focus-within {
+  border-color: color-mix(in srgb, var(--z) 55%, transparent);
+  box-shadow:
+    inset 0 2px 5px -2px var(--dmc-bevel),
+    0 0 0 3px color-mix(in srgb, var(--z) 22%, transparent),
+    0 8px 14px -10px color-mix(in srgb, var(--z-deep) 34%, transparent);
+}
+.dark .dmq {
+  background: linear-gradient(178deg,
+    color-mix(in srgb, var(--z) 8%, #14111d),
+    #100e18);
+  box-shadow:
+    inset 0 2px 6px -2px rgba(0, 0, 0, 0.55),
+    inset 0 -1px 0 color-mix(in srgb, var(--z) 24%, rgba(255, 255, 255, 0.08));
+}
+.dmq input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--dmc-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.dmq input::placeholder { color: var(--dmc-ink3); font-weight: 500; }
+
+/* text inputs inside clay forms */
+.dmf {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 13px;
+  border-radius: 13px;
+  background: linear-gradient(178deg,
+    color-mix(in srgb, var(--z) 4%, var(--dmc-base)),
+    var(--dmc-base));
+  border: 1px solid color-mix(in srgb, var(--z) 24%, transparent);
+  box-shadow:
+    inset 0 2px 5px -3px var(--dmc-bevel),
+    inset 0 -1px 0 var(--dmc-hispec);
+  color: var(--dmc-ink);
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.dmf:focus {
+  border-color: color-mix(in srgb, var(--z) 55%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--z) 20%, transparent);
+}
+.dmf::placeholder { color: var(--dmc-ink3); font-weight: 500; }
+.dark .dmf {
+  background: linear-gradient(178deg,
+    color-mix(in srgb, var(--z) 7%, #15121e),
+    #100e18);
+  box-shadow:
+    inset 0 2px 6px -3px rgba(0, 0, 0, 0.55),
+    inset 0 -1px 0 color-mix(in srgb, var(--z) 22%, rgba(255, 255, 255, 0.07));
+}
+select.dmf {
+  appearance: none;
+  background-image: none;
+  padding-right: 30px;
+  cursor: pointer;
+}
+.dmf-label {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dmc-ink3);
+  margin-bottom: 5px;
+}
+
+/* ------------------------------------------------------------
+   11. TABS — clay segmented rail
+   ------------------------------------------------------------ */
+.dmtabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 18px;
+  background: linear-gradient(178deg,
+    color-mix(in srgb, var(--z) 7%, var(--dmc-base)),
+    color-mix(in srgb, var(--z) 3%, var(--dmc-base)));
+  border: 1px solid color-mix(in srgb, var(--z) 20%, transparent);
+  box-shadow:
+    inset 0 2px 5px -3px var(--dmc-bevel),
+    inset 0 -1px 0 var(--dmc-hispec);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.dmtabs::-webkit-scrollbar { display: none; }
+.dark .dmtabs {
+  background: linear-gradient(178deg,
+    color-mix(in srgb, var(--z) 8%, #1a1724),
+    #131019);
+}
+.dmtab {
+  flex: 1 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--dmc-ink2);
+  cursor: pointer;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  transition: all 0.16s cubic-bezier(0.34, 1.3, 0.44, 1);
+}
+.dmtab:hover { color: var(--dmc-ink); }
+.dmtab[aria-selected="true"], .dmtab[data-on="true"] {
+  color: color-mix(in srgb, var(--z-deep) 90%, var(--dmc-ink));
+  background: linear-gradient(172deg,
+    color-mix(in srgb, var(--z) 18%, var(--dmc-base)),
+    color-mix(in srgb, var(--z) 10%, var(--dmc-base)));
+  border-color: color-mix(in srgb, var(--z) 30%, transparent);
+  box-shadow:
+    0 6px 12px -8px color-mix(in srgb, var(--z-deep) 42%, transparent),
+    inset 0 1.5px 0 var(--dmc-hispec);
+}
+.dark .dmtab { color: var(--dmc-ink3); }
+.dark .dmtab:hover { color: var(--dmc-ink2); }
+.dark .dmtab[aria-selected="true"], .dark .dmtab[data-on="true"] {
+  color: color-mix(in srgb, var(--z) 62%, #fff);
+  background: linear-gradient(172deg,
+    color-mix(in srgb, var(--z) 24%, #231f2f),
+    color-mix(in srgb, var(--z) 12%, #181420));
+  border-color: color-mix(in srgb, var(--z) 38%, transparent);
+  box-shadow:
+    0 8px 14px -10px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 color-mix(in srgb, var(--z) 30%, rgba(255, 255, 255, 0.14));
+}
+
+/* ------------------------------------------------------------
+   12. ROWS — roster/list rows on clay
+   ------------------------------------------------------------ */
+.dmr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 10px;
+  border-radius: 16px;
+  text-align: left;
+  border: 1px solid transparent;
+  transition: all 0.14s ease;
+  cursor: pointer;
+  background: transparent;
+}
+.dmr:hover {
+    background: color-mix(in srgb, var(--z) 7%, transparent);
+    border-color: color-mix(in srgb, var(--z) 18%, transparent);
+}
+.dmr:active { transform: scale(0.995); }
+.dmr[aria-grabbed="true"] {
+  opacity: 0.45;
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--z) 50%, transparent);
+}
+.dark .dmr:hover {
+  background: color-mix(in srgb, var(--z) 10%, transparent);
+  border-color: color-mix(in srgb, var(--z) 24%, transparent);
+}
+
+/* the 3D initial avatar */
+.dmv-av {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 15px;
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 800;
+  font-size: 13.5px;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.24);
+  box-shadow:
+    0 6px 10px -7px rgba(15, 10, 30, 0.5),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.36),
+    inset 0 -4px 6px -3px rgba(0, 0, 0, 0.24);
+}
+.dmv-av--sm { width: 30px; height: 30px; border-radius: 11px; font-size: 11px; }
+.dmv-av--lg { width: 56px; height: 56px; border-radius: 20px; font-size: 18px; }
+
+/* ------------------------------------------------------------
+   13. MISC UTILITIES
+   ------------------------------------------------------------ */
+/* skeletons */
+.dmv-skel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--z) 8%, var(--dmc-base));
+}
+.dmv-skel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--dmc-base) 60%, #fff 40%) 50%, transparent 70%);
+  animation: dmv-shimmer 1.6s infinite;
+}
+.dark .dmv-skel::after {
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.07) 50%, transparent 70%);
+}
+@keyframes dmv-shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+/* slim scrollbars inside dmv surfaces */
+.dmv-scroll {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--z) 38%, transparent) transparent;
+}
+.dmv-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.dmv-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--z) 36%, transparent);
+}
+.dmv-scroll::-webkit-scrollbar-track { background: transparent; }
+
+/* dividers */
+.dmv-hr {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--z) 28%, transparent), transparent);
+}
+
+/* focus visibility — always visible for keyboard users */
+.dmv :focus-visible,
+.dmv button:focus-visible,
+.dmv [role="button"]:focus-visible,
+.dmv input:focus-visible,
+.dmv select:focus-visible,
+.dmv a:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--z) 75%, transparent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* press micro-interaction shared by interactive clay */
+.dmv-press { transition: transform 0.12s cubic-bezier(0.34, 1.4, 0.44, 1); }
+.dmv-press:active { transform: translateY(1.5px) scale(0.99); }
+
+/* staggered entrance */
+@keyframes dmv-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.dmv-rise { animation: dmv-rise 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.dmv-rise-2 { animation: dmv-rise 0.34s 0.05s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.dmv-rise-3 { animation: dmv-rise 0.34s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* live pulse dot */
+@keyframes dmv-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--z) 55%, transparent); }
+  55% { box-shadow: 0 0 0 6px transparent; }
+}
+.dmv-live {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--z);
+  animation: dmv-pulse 2.2s infinite;
+}
+
+/* chart surface + tooltip */
+.dmv-chart-tip {
+  border-radius: 14px !important;
+  padding: 8px 12px !important;
+  border: 1px solid color-mix(in srgb, var(--z) 30%, transparent) !important;
+  background: color-mix(in srgb, var(--dmc-base) 88%, transparent) !important;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 24px -12px color-mix(in srgb, var(--z-deep) 48%, transparent) !important;
+  font-family: var(--font-sora), sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 600;
+}
+
+/* heat cells for matrices */
+.dmv-heat {
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  min-height: 34px;
+  font-family: var(--font-sora), monospace;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid color-mix(in srgb, var(--z) 18%, transparent);
+  box-shadow: inset 0 1px 0 var(--dmc-hispec);
+  transition: transform 0.12s ease;
+}
+.dmv-heat:hover { transform: translateY(-1px); }
+
+/* reduced motion — respect the user */
+@media (prefers-reduced-motion: reduce) {
+  .dmv *,
+  .dmv *::before,
+  .dmv *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* printable clay keeps contrast on paper */
+@media print {
+  .dmv-screen { padding: 0; background: #fff; }
+  .dmc, .dmg3, .dms, .dmb { box-shadow: none !important; }
+}
+
+/* custom range slider (weight controls) */
+.dmv-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--z) 55%, var(--dmc-base)),
+    var(--dmc-base));
+  box-shadow: inset 0 2px 4px -2px var(--dmc-bevel), inset 0 -1px 0 var(--dmc-hispec);
+  outline: none;
+}
+.dmv-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--z) 92%, #fff 8%), var(--z-deep));
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 4px 8px -3px color-mix(in srgb, var(--z-deep) 55%, transparent),
+    inset 0 -3px 5px -2px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+.dmv-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--z) 92%, #fff 8%), var(--z-deep));
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+}

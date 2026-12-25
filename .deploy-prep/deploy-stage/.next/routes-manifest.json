@@ -111,6 +111,22 @@
       "namedRegex": "^/api/classes/(?<nxtPsectionId>[^/]+?)/assessments(?:/)?$"
     },
     {
+      "page": "/api/dm/students/[id]",
+      "regex": "^/api/dm/students/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/dm/students/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/dm/teachers/[id]",
+      "regex": "^/api/dm/teachers/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/dm/teachers/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
       "page": "/api/files/[id]",
       "regex": "^/api/files/([^/]+?)(?:/)?$",
       "routeKeys": {
@@ -459,6 +475,72 @@
       "regex": "^/api/chat/conversations(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/chat/conversations(?:/)?$"
+    },
+    {
+      "page": "/api/dm/analytics",
+      "regex": "^/api/dm/analytics(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/dm/analytics(?:/)?$"
+    },
+    {
+      "page": "/api/dm/gallery",
+      "regex": "^/api/dm/gallery(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/dm/gallery(?:/)?$"
+    },
+    {
+      "page": "/api/dm/news",
+      "regex": "^/api/dm/news(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/dm/news(?:/)?$"
+    },
+    {
+      "page": "/api/dm/overview",
+      "regex": "^/api/dm/overview(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/dm/overview(?:/)?$"
+    },
+    {
+      "page": "/api/dm/students",
+      "regex": "^/api/dm/students(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/dm/students(?:/)?$"
+    },
+    {
+      "page": "/api/dm/teachers",
+      "regex": "^/api/dm/teachers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/dm/teachers(?:/)?$"
+    },
+    {
+      "page": "/api/dm/years",
+      "regex": "^/api/dm/years(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/dm/years(?:/)?$"
+    },
+    {
+      "page": "/api/dm5/analysis",
+      "regex": "^/api/dm5/analysis(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/dm5/analysis(?:/)?$"
+    },
+    {
+      "page": "/api/dm5/enroll",
+      "regex": "^/api/dm5/enroll(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/dm5/enroll(?:/)?$"
+    },
+    {
+      "page": "/api/dm5/home",
+      "regex": "^/api/dm5/home(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/dm5/home(?:/)?$"
+    },
+    {
+      "page": "/api/dm5/staff",
+      "regex": "^/api/dm5/staff(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/dm5/staff(?:/)?$"
     },
     {
       "page": "/api/events",

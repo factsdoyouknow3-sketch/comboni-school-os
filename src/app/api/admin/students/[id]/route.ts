@@ -115,7 +115,7 @@ export const GET = route<Ctx>(async (_req, ctx) => {
 
 /** Edit identity fields. */
 export const PUT = route<Ctx>(async (req, ctx) => {
-  const user = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN");
+  const user = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN", "DIRECTOR");
   const { id } = await ctx.params;
   const body = await readJson<{ fullName?: string; guardianName?: string; guardianPhone?: string; address?: string; status?: "ACTIVE" | "SUSPENDED" | "ARCHIVED" }>(req);
   const before = await db.student.findUnique({ where: { id } });

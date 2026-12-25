@@ -15,7 +15,7 @@ const RELATIONS = ["Mother", "Father", "Grandmother", "Grandfather", "Aunt", "Un
  * notified, so the family always knows who can see what.
  */
 export const POST = route<Ctx>(async (req, ctx) => {
-  const user = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN");
+  const user = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN", "DIRECTOR");
   const { id } = await ctx.params;
   const body = await readJson<{ guardianUserId?: string; relation?: string }>(req);
   if (!body?.guardianUserId) throw new ApiError(400, "Pick a guardian account first");
@@ -52,7 +52,7 @@ export const POST = route<Ctx>(async (req, ctx) => {
 });
 
 export const DELETE = route<Ctx>(async (req, ctx) => {
-  const user = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN");
+  const user = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN", "DIRECTOR");
   const { id } = await ctx.params;
   const url = new URL(req.url);
   const linkId = url.searchParams.get("linkId");

@@ -1,0 +1,421 @@
+# COMBONI SCHOOL OS — DIRECTOR’S MODE MASTER REBUILD (PART 1 OF 3)
+## Architecture, Bug Elimination, Visual System, Textures, Typography & Sub-Card Physics
+
+You are a principal mobile OS product designer and senior full-stack frontend engineer completely rebuilding **Director’s Mode** for **Comboni School OS** (Comboni Senior Secondary School, Hawassa, Ethiopia).
+
+This is **PART 1 OF 3** of one unified specification. Execute every rule below strictly across the entire Director’s Mode application. Do **NOT** revert to generic dashboard templates, puffy claymorphism, milky glassmorphism, or dark-green backgrounds anywhere.
+
+---
+
+## 1. Hard Bans & Zero-Tolerance Bug Elimination
+
+Before writing any feature UI, enforce these non-negotiable removals and fixes:
+
+1. **Ban dark-green / swamp palettes:** Completely eliminate all forest-green, emerald-slate, and muddy teal-black backgrounds in Dark Mode. Dark Mode MUST sit on **true carbon/obsidian black (`#060709` → `#0D1014`)** accented with **burnt orange (`#EA580C`), amber-copper (`#F59E0B` / `#FB923C`), champagne gold (`#FDE68A`), warm bone-white ink (`#F7F4EE`), and crimson (`#FB7185`)** strictly for risk/failing metrics.
+2. **Ban claymorphism & milky glassmorphism:** Remove all puffy matte blob shadows, generic frosted gray slabs, soft pastel dome buttons, and `1px` muddy dark borders. Every surface uses **matte anodized/textured hardware, crisp specular top bevels, brushed copper/gold hairlines, subtle contour/grain textures, and glossy cabochon-enamel focal medallions** (strictly for small icon badges/quick-nav triggers — never puffy slab cards).
+3. **Eliminate scroll traps permanently:**
+   - Never lock Student, Teacher, Subject, Grade, Section, Rankings, or Analysis list views inside `h-screen overflow-hidden` parents or flex children missing `min-h-0`.
+   - Every screen uses **one primary vertical scroll owner**: `overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;`
+   - Every scrollable list MUST include bottom safe clearance so the last row is never trapped behind the bottom dock or floating buttons: `padding-bottom: calc(104px + env(safe-area-inset-bottom));`
+4. **Eliminate floating button collisions:**
+   - NEVER use `position: fixed` or floating `Add Teacher` / `Add Student` / `Add Grade` / `Add Section` buttons hovering over the middle of rows.
+   - Anchor primary `Add` actions either in the screen’s top toolbar or in a clean non-overlapping footer bar placed cleanly inside/below the scroll flow *above* the 6-slot dock.
+5. **Eliminate broken/truncated data:**
+   - Never render `Rom...`, `Gen...`, `Ume...`, `Alm...`, `Grad...`, `Tim...`, `Civics & Ethical...`, or `156 student...` when full labels can fit.
+   - Never render empty placeholders like `— grades`, `— subj`, `0 P`, or `0 students` for populated sections.
+6. **Eliminate overlay, scrim & dock collisions:**
+   - Bottom dock has **exactly 6 equal-width slots**: `Home`, `Students`, `Teachers`, `Analysis`, `Chat`, `Profile`.
+   - Active tab uses a crisp **copper/gold top underline + subtle recessed plate** — NEVER an oversized glowing circle or pill that collides with adjacent tab labels.
+   - Add safe right/bottom layout spacing so no embedded watermark or OS navigation bar overlaps `Chat` or `Profile`.
+   - Every drawer, pop-up, and modal renders inside a **top-level Portal** above the dock (`z-[60]` scrim, `z-[70]` dialog) with a solid/blurred matte backdrop (`backdrop-filter: blur(10px)`) so underlying table rows never slice through or compete visually.
+
+---
+
+## 2. Dual-Polarity Material & Color Tokens
+
+Define and apply these exact CSS custom properties / Tailwind tokens across all Director’s Mode views.
+
+### A. Dark Mode — "Carbon, Copper & Architectural Foil"
+```css
+:root[data-theme="dark"] {
+  --bg-canvas: #060709;
+  --bg-depth: #0B0D11;
+  --bg-surface: #11141A;
+  --bg-surface-elevated: #161B23;
+  --bg-well: #090B0E;            /* Recessed sub-card well */
+  --border-hairline: rgba(245, 158, 11, 0.22);
+  --border-strong: rgba(251, 146, 60, 0.45);
+  --border-specular: rgba(255, 255, 255, 0.14);
+  --ink-primary: #F7F4EE;        /* Warm bone white */
+  --ink-secondary: #A8A29E;      /* Warm stone */
+  --ink-muted: #6B6661;          /* Slate umber */
+  --accent-primary: #EA580C;     /* Burnt orange */
+  --accent-amber: #F59E0B;       /* Copper-amber */
+  --accent-gold: #FDE68A;        /* Champagne gold */
+  --status-pass: #34D399;        /* Dot/pill ONLY — never full backgrounds */
+  --status-risk: #FB7185;        /* Failing / High behavior risk */
+  --status-warn: #FBBF24;        /* Late / Medium risk */
+}
+B. Light Mode — "Alabaster Drafting & Champagne Foil"
+CSS
+:root[data-theme="light"] {
+  --bg-canvas: #F6F2EA;
+  --bg-depth: #EDE5D7;
+  --bg-surface: #FFFDF9;
+  --bg-surface-elevated: #FFFFFF;
+  --bg-well: #F1EAE0;            /* Recessed warm linen well */
+  --border-hairline: rgba(180, 83, 9, 0.20);
+  --border-strong: rgba(194, 65, 12, 0.42);
+  --border-specular: rgba(255, 255, 255, 0.92);
+  --ink-primary: #181410;        /* Deep espresso charcoal */
+  --ink-secondary: #575049;      /* Warm graphite */
+  --ink-muted: #8A8178;
+  --accent-primary: #C2410C;     /* Burnt sienna (high contrast on ivory) */
+  --accent-amber: #B45309;       /* Antique gold */
+  --accent-gold: #FDE68A;
+  --status-pass: #059669;
+  --status-risk: #E11D48;
+  --status-warn: #D97706;
+}
+3. Texture Stack & Anti-Rectangle Surface Physics
+Never leave a card or background as a flat solid fill. Layer these 3 subtle tactile cues:
+
+
+1.	Base Micro-Grain: Apply a lightweight inline SVG <feTurbulence> noise overlay at 2.5%–3.5% opacity (pointer-events: none) on both Dark carbon and Light alabaster canvases so surfaces read like milled anodized aluminum or heavy cotton paper.
+2.	Architectural Drafting Lines: Render faint 1px diagonal sheen bands, corner registration ticks, or soft contour curves at 4%–7% opacity behind hero cards and open timeline canvases (stronger on heroes, minimal on dense lists).
+3.	Edge Physics (No Puffy Blobs):
+o	Top edge: box-shadow: inset 0 1px 0 var(--border-specular).
+o	Outer border: 1px solid var(--border-hairline) (upgrade to --border-strong on active/focused cards).
+o	Elevation shadow: subtle warm-tinted drop shadow only on hero cards, active year rings, and modals — keep list rows crisp and grounded.
+4. Typography, Hierarchy & "Full Name First" Law
+Font Pairing
+•	Display, Names & Headings: Plus Jakarta Sans or Inter Tight (geometric neo-grotesque with crisp x-height).
+•	Amharic / Ge'ez Support: Noto Sans Ethiopic fallback with line-height: 1.38 so Ge'ez characters never clip vertically.
+•	Metrics, Codes, Averages & Dates: Always apply font-variant-numeric: tabular-nums; so aligned columns (87%, 76.2%, 2026/27, R-105, P1–P7) never jitter.
+4-Tier Hierarchy Scale
+•	T1 — Anchor (Hero numbers & Full Person Names):
+o	Hero metrics: 30px–36px, weight 800, tracking -0.03em.
+o	Person names in lists/rows: 15.5px–17px, weight 700, tracking -0.015em, --ink-primary.
+•	T2 — Primary Value (Averages, Ranks, Grade Titles): 14px–17px, weight 700, tabular-nums.
+•	T3 — Context / Spec (Room, Subject, Homeroom, Section): 12px–13px, weight 500–600, --ink-secondary.
+•	T4 — Micro Eyebrow (Kickers & Units): 10px–11px, weight 700, uppercase, tracking +0.09em, --ink-muted.
+The Mandatory "Full Name First" Row Rule
+On every Student list, Teacher list, Ranking row, Result Analysis row, and Behavior Analysis row:
+
+
+1.	Give the name lane flex: 1 1 auto; min-width: 0; (occupying 60–75% of row width).
+2.	Line 1: Full person name (Almaz Lema Girma, Mr. Alemayehu Bekele) — allow line-clamp-2 wrapping before ever using ellipsis (...).
+3.	Line 2: Compact middot specs (#1 · 12B · Roll 05 or Mathematics · Homeroom 10B).
+4.	Right Rail: ONE high-contrast metric (87% / Grade A / Risk) + a single chevron (>).
+5.	Banned: NEVER place two side-by-side icon buttons (Graph + Info) on the same horizontal row as a student’s name on mobile (360px–412px). Tapping the row opens the tabbed detail sheet containing Overview, Graph, and Info.
+5. Sub-Card ("Cardis Inside Cards") & Button Anatomy
+The "1 Raised Child" Rule
+Inside any parent card, at most one sub-element may be elevated (e.g., a radial progress ring or primary copper CTA). Every other inner module MUST be:
+
+
+•	Recessed Spec Well: background: var(--bg-well); border-radius: 10px; padding: 6px 10px; — NO outer border (prevents nested-box clutter). Ideal for R-105, 14 subj, P1–P7, 77 classes.
+•	Hairline Ledger Strip: One shared recessed bar subdivided strictly by 1px internal rules (var(--border-hairline)). Ideal for 9: 63 | 10: 63 | 11: 214 | 12: 78.
+•	Stamped Status Pill: Compact tinted chip (12% opacity of semantic color, rounded-md, 1–2 words max: Current, Pass, High Risk).
+Button Craft
+•	Primary Action (Add News, Add Gallery, Save, Regenerate): Solid burnt-orange-to-amber gradient (#EA580C → #F59E0B), min-h-[44px], white bold 14px text, top specular bevel (inset 0 1px 0 rgba(255,255,255,0.3)), active:translate-y-[1px]. Single-line (whitespace-nowrap).
+•	Secondary / Filter Pill (All, 9A, Passing · 412, Edit): Recessed hardware plate with 1px border (--border-strong when active, --border-hairline when idle).
+•	Icon Hardware Pod (<, X, Bell, Theme): Square-chamfered (rounded-xl, 40px × 40px or 44px × 44px), etched 18px Lucide stroke icon.
+Shape & Silhouette Variety Rules (Anti-Rectangle Law)
+Never stack identical rounded-2xl rectangles across a screen. Pair at least 3 silhouette families per view:
+•	Swept / Chamfered Hero: Gentle wave-cut base or 8°–10° beveled top-right accent corner (never clipping text).
+•	Notched / Asymmetric Split Tiles: Paired cards with distinct internal focal graphics (ring gauge vs. dot-matrix vs. bar strip) and aligned baselines.
+•	Stadium / Ribbon Pills: Full-width horizontal momentum strips (Rankings, Add News, Add Gallery) and filter rails.
+•	Cabochon Icon Medallions: Small (36px–48px) jewel-toned squircle icon badges with a curved top-left specular highlight and soft hue glow — reserved strictly for icon anchors, NEVER stretched into whole cards.
+
+# COMBONI SCHOOL OS — DIRECTOR’S MODE MASTER REBUILD (PART 2 OF 3)
+## Screen-by-Screen Silhouettes, Home + News/Gallery Integration, Lists, Timetable & 5 Distinct Charts
+
+Continue directly from **PART 1 OF 3**. Keep all bans active: **no dark-green backgrounds, no claymorphism, no milky glassmorphism, no floating buttons over rows, no aggressive name truncation, and full vertical scrolling with safe bottom clearance**.
+
+---
+
+## 1. Global Header, Breadcrumbs & 6-Slot Dock
+
+### Top Chrome (All Screens)
+- **Left:** Comboni Senior Secondary School crest (`34–38px`) + Screen Title (`Home`, `Students`, `Teachers`, `Analysis`, `Timetable`, `Chat`, `Profile`).
+- **Right:** 3 compact hardware pods (`40–42px`, `rounded-xl`):
+  1. Notification bell with numeric badge (`role="button"`, opens top-level portal drawer).
+  2. Theme toggle (switches `data-theme="dark"` ↔ `"light"`).
+  3. Director badge (`MG`, `role="button"`, opens Director profile/quick actions).
+- **Breadcrumb Rail:** Single-line horizontally scrollable chips (`Students > 2026/27 > Grade 10`), using recessed spec wells (`--bg-well`), never wrapping onto 3 lines.
+
+### 6-Slot Bottom Dock (Fixed Chrome, Zero Overlap)
+- **Slots (equal `1fr` flex):** `Home`, `Students`, `Teachers`, `Analysis`, `Chat`, `Profile`.
+- **Active State:** Copper/gold top hairline (`2px`) + recessed tint well (`--bg-well`). Never an oversized circular badge covering neighboring labels.
+- **Safe Area:** `padding-bottom: max(10px, env(safe-area-inset-bottom))`, solid/textured `--bg-depth` backing with `1px solid var(--border-hairline)` top edge.
+
+---
+
+## 2. Home — Welcoming Cockpit (Anti-Rectangle Arrangement + `Add News` & `Add Gallery`)
+
+Do **NOT** render a flat 2×2 grid of identical rounded rectangles. Build an **editorial hardware cockpit** that fits cleanly inside the viewport with smooth scroll fallback for lower feeds:
+
+1. **Swept Hero Banner (Top):**
+   - Subtle curved/angled bottom-right foil sweep (`clip-path` or SVG contour layer) over `--bg-surface-elevated` with copper-gold hairline border.
+   - Left: `DIRECTOR COCKPIT` eyebrow + `Good afternoon, Getachew` + two compact metric chips (`418 Students`, `28 Teachers`).
+   - Right: Overlapping **Campus Pulse radial ring** (`76.2% AVG`) tucked slightly along the right seam (inspired by the `88%` halo framing, tuned to copper/amber).
+2. **Publishing Action Strip (Directly Below Hero — Integrated, Not Stacked Boxes):**
+   - Two distinct hardware action triggers side-by-side:
+     - **`+ Add News`** (solid burnt-orange-to-amber primary CTA, news emblem, single-line label).
+     - **`+ Add Gallery`** (champagne/copper-rimmed secondary hardware trigger, frame emblem, single-line label).
+   - Optional 1-line **Latest Broadcast Ticker** tucked underneath (shows newest News title or Gallery album count; tapping opens the feed/composer).
+3. **Asymmetric Split Pair (Students & Teachers):**
+   - **Students Tile (wider `1.15fr` on mobile split or distinct notched silhouette):** Big tabular `418`, `Students`, `4 grades` chip, and a **4-column hairline ledger** inside a recessed well (`9: 63 | 10: 63 | 11: 214 | 12: 78`).
+   - **Teachers Tile (`0.85fr` with angled top-right copper bevel):** Big tabular `28`, `Teachers`, micro dot-matrix motif, and two recessed wells (`14 subj`, `12 rooms`).
+4. **Telemetry & Schedule Pair:**
+   - **Timetable Tile:** `Timetable` (never `Tim...`), `THURSDAY`, `Edit` button, 7 compact `P1–P7` occupancy ticks, `77 classes` & `12 rooms` wells.
+   - **Grade Pulse Tile:** **5 distinct-height beveled vertical bars** (`G9`, `G10`, `G11`, `G12`, `All`) with real variance and spaced `tabular-nums` caps (`gap-2`, zero number collisions).
+5. **Rankings Ribbon (Bottom Focal Strip):**
+   - Full-width stadium/chamfered bar: gold trophy cabochon, `Rankings`, **full #1 student name** (`Roman Wolde · 12B`), `87%`, and `>`.
+
+---
+
+## 3. Students Flow — Zigzag, Grades, Sections & Roster
+
+### A. Ethiopian Calendar Zigzag (`Choose Year`)
+- **Canvas:** Open textured `--bg-canvas` with faint contour lines (no dark rectangular box around the path).
+- **Header:** `CHOOSE YEAR · 3 YEARS` pill.
+- **Nodes:** Stepping-stone hardware plates connected by smooth curved/angled gold-copper tracks (`stroke-dasharray` or beveled SVG paths — **no harsh neon rods**).
+- **Current Year (`2026/27 · 2019 E.C.`):** Highlighted with a copper-gold halo ring, `Current` chip, and live student count (`418 students`).
+- **Footer Action:** `+ Add Year` plate in normal flow above the dock.
+
+### B. Grades (`9–12` + `Add Grade`)
+- **3-Zone Hardware Rows** (strict left-to-right alignment, zero `Grad...` clipping):
+  - **Zone 1 (Left):** Stamped square badge (`9`, `10`, `11`, `12`) + `Grade X` + full count (`156 students · 3 sections`).
+  - **Zone 2 (Center):** Compact section readiness strip (`A`, `B`, `C`, `D` recessed bars with readable letters).
+  - **Zone 3 (Right):** Mini radial `% AVG` ring + `>`.
+- **Footer Action:** `Add Grade` button (non-overlapping).
+
+### C. Sections (`A–D` + `Add Section`)
+- **Aligned Full-Width Spec-Plates** (no stair-stepping):
+  - Left: Section letter badge (`A`, `B`, `C`, `D`) + colored vertical accent rail.
+  - Center: `Grade 9A`, `R-101`, **full homeroom teacher name**, and clean 2-letter avatar chips (never `0`-height bars).
+  - Right: Capacity/attendance bar + `tabular-nums` count + `>`.
+- **Footer Action:** `Add Section` button.
+
+### D. Student Roster
+- Single-owner vertical scroll (`min-h-0 flex-1 overflow-y-auto`).
+- Search input well at top.
+- **Name-First Rows:** Roll pill (`#01`) + **Full Student Name** (`flex-1 min-w-0 line-clamp-2`) + sub-line (`Grade 10A · Code active`) + average + `>`.
+- **Footer Action:** `Add Student` button below list with `pb-28` dock clearance.
+
+---
+
+## 4. Teachers Flow — Subjects & Faculty Roster
+
+- **No floating `Add Teacher` button over rows.** Place `Add Teacher` in the header action bar or at the bottom of the scroll flow.
+- **Subject Plates:** `All Faculty` hero plate first, followed by full-title subject plates (`Amharic`, `Biology`, `Business`, `Chemistry`, `Civics & Ethical Education` — zero harsh mid-word clipping), subject code well, teacher count, class count, and `>`.
+- **Faculty Roster Rows:** Name-first layout (`Mr. Alemayehu Bekele`), subject tag, homeroom badge (when applicable), `>`.
+- **Live Relocation:** Saving a new **Main Subject** in the Teacher detail modal immediately moves that teacher into the new subject’s roster and updates counts.
+
+---
+
+## 5. Timetable — Fast Inline Editing (No Heavy Form)
+
+- Day/Grade/Section selector strip at top (`Grade 9–12`, `A–D`, `MON–FRI`).
+- Compact period matrix (`P1–P7`) showing subject code + room well (`MAT · R-105`).
+- **Inline Edit Mode:** Tapping any period cell opens a **compact inline popover/editor directly on that cell** with:
+  - Locked `Period` & `Time` readout (no accidental time re-typing).
+  - Single **Subject** text input + quick-pick subject chips (`MAT`, `ENG`, `PHY`, `BIO`, `CHE`, `AMH`, `GEO`, `HIS`, `ICT`, `CIV`).
+  - Instant `Save` (also supports Enter) that syncs immediately to Student and Teacher timetables.
+
+---
+
+## 6. Rankings, Chat & Profile (6th Dock Slot)
+
+- **Rankings:** Clean floating rows with `1` (gold), `2` (silver), `3` (bronze) medallions, **full student names**, section tags, and `tabular-nums` averages. Filter button opens the `Rankings Filter` sheet (`All`, `9A`, `11C`, `All 9s`, `All 11s`, `11 & 12`).
+- **Chat:** Consistent carbon/alabaster messaging surface matching the rest of Director’s Mode.
+- **Profile:** Director ID Card (name, role, school crest, active year) + **Settings** section (global Light/Dark toggle + per-section theme overrides).
+
+---
+
+## 7. Analysis Hub, Name-First Lists & 5 Distinct Chart Families
+
+### Hub (3 Non-Clone Silhouettes)
+- Top row: Two asymmetric tiles — **Result** (copper-amber accent) and **Behavior** (crimson-amber accent).
+- Second row: Wide chamfered **School** showcase card (`76.2% AVG` ring + 5-bar mini preview).
+
+### Result & Behavior Lists
+- `Passing` / `Failing` switcher on Result; ranked `#1` (worst) to lowest risk on Behavior (`>5` lates, `>3` absences, severity ticks).
+- **Name-First Rows:** Rank + **Full Name** (`flex-1 min-w-0`) + section/risk line + single score/metric + `>`. Clicking opens the **tabbed Detail Sheet** (`Overview`, `Graph`, `Info`) so two icon buttons never crowd the name.
+
+### School Analysis — 5 Distinct Chart Types (Each With Centered, Underlined Title)
+Frame each chart inside its own hardware plate with a **centered, underlined title** above the graphic:
+1. **Top 10 Scoring Students** — Vertical beveled cylinder/column bars (copper-to-gold).
+2. **Top 10 Failing Students** — Lollipop dot-and-stem chart (crimson/rose stems).
+3. **Top 10 Bad Behavioral Students** — Segmented horizontal pill gauges (amber-to-crimson).
+4. **Top 10 Late-Coming Students** — Stepped area sparkline with glowing nodes (tangerine).
+5. **Top 10 Absent Students** — Compact radial/donut ring matrix (gold/amber/rose).
+
+
+
+
+# COMBONI SCHOOL OS — DIRECTOR’S MODE MASTER REBUILD (PART 3 OF 3)
+## Every Pop-Up, Modal, Drawer & Composer + Real Cross-Mode Backend/State Implementation
+
+Continue directly from **PARTS 1 AND 2**. This final part locks in the **exact pop-up/modal architecture**, **inside-card/button textures**, **Home-page `Add News` & `Add Gallery` workflows**, and **production-grade cross-mode synchronization** so every single action in Director’s Mode actually works in Student Mode and Teacher Mode.
+
+---
+
+## 1. Universal Pop-Up, Modal & Drawer Physics (Zero Clipping, Zero Bleed)
+
+Every overlay MUST mount in a **top-level React Portal** above the 6-slot bottom dock (`z-[60]` scrim, `z-[70]` dialog container). Never nest a modal inside a `transform`, `overflow: hidden`, or `clip-path` card.
+
+### Mandatory Portal Shell
+```tsx
+// Portal Overlay Contract (apply to ALL modals, sheets, drawers, and popovers)
+// 1. Backdrop: fixed inset-0 z-[60] bg-black/75 backdrop-blur-md (Dark) | bg-[#181410]/55 backdrop-blur-md (Light)
+// 2. Container: fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-5 (or items-end for bottom sheets)
+// 3. Card Shell: flex flex-col w-full max-w-[94vw] sm:max-w-lg max-h-[85dvh] overflow-hidden rounded-[22px]
+//    - Surface: var(--bg-surface-elevated) + micro-grain + 1px border var(--border-strong) + inset top specular line
+// 4. Header (shrink-0): Crest/Avatar + FULL Title/Name (flex-1 min-w-0 line-clamp-2) + Edit pill (optional) + X close (40px+ tap target)
+// 5. Body (flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 py-3.5 space-y-3)
+// 6. Footer (shrink-0): Pinned action bar with pb-[max(12px,env(safe-area-inset-bottom))] so buttons are NEVER clipped or hidden
+Texture & Inside-Card Rules for Pop-Ups
+•	Parent modal: Matte anodized carbon (#13171F) or warm alabaster-ivory (#FFFDF9) with subtle SVG micro-grain (3%) and 45° faint drafting sheen.
+•	Child "cardis" inside pop-ups: Recessed wells (var(--bg-well), zero outer border) for contact rows, code plates, and marks; at most one elevated accent ring or copper CTA per card.
+•	Typography safety: Never stack a person's 3-word name vertically (Almaz / Lema / Girma) inside a cramped flex row. Use min-w-0 flex-1 with clean wrapping (leading-snug).
+2. Exact Design & Behavior for Every Pop-Up / Sheet in Director’s Mode
+A. Student Detail Dossier Pop-Up
+•	Header: Student photo/crest pod, Full Name (Almaz Lema Girma), Grade 12A · Roll 05 sub-chip, Edit button, X.
+•	Contact Well: Recessed sub-card listing student/parent phones and emails, each with a single-tap Copy button + toast confirmation.
+•	Sign-In Code Plate (Embossed Hardware Well):
+o	Single-line code (white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; letter-spacing: 0.22em;) inside a dark/ivory recessed well.
+o	Copy Code chip + Regenerate button with spinning icon (animate-spin during request).
+o	Regenerating immediately invalidates the previous code on the server/store and enables signing in as that exact student.
+•	Academic & Attendance Strip: Compact 3-cell hairline ledger (Current Avg, Last Year Avg, Attendance %).
+•	Behavior Signature Card: Severity selector pills (Low, Medium, High), late/absence counters, concise note input, and Save button that recalculates Behavior Analysis ranking.
+B. Teacher Detail Dossier Pop-Up
+•	Header: Initials/photo pod, Full Name (Mr. Alemayehu Bekele), Edit pill, X.
+•	Contact Well: Phones/emails + copy actions.
+•	Sign-In Code Plate: Single-line embossed code + Copy + spinning Regenerate.
+•	Main Subject & Assignment Controls:
+o	Dropdown/selector for Main Subject (Mathematics, Physics, Biology, Chemistry, Civics & Ethical Education, etc.).
+o	Saving immediately relocates the teacher into the new subject’s roster, updates subject teacher counts, and refreshes assigned period badges.
+•	Homeroom & Classes Well: Recessed sub-card listing assigned sections and periods.
+C. Timetable Inline Cell Editor (NOT a Heavy Modal)
+•	Tapping any period cell (P1–P7) in Edit mode opens a compact inline popover anchored directly to that cell (or bottom-docked on very narrow viewports without hiding the surrounding day context).
+•	Locked Context Strip: Shows MON · P1 · 07:30–08:20 (no accidental time/room re-entry).
+•	Editable Field: Single Subject input + quick-pick subject chips (MAT, ENG, PHY, BIO, CHE, AMH, GEO, HIS, ICT, CIV) + Clear / Save.
+•	Instant Sync: Saving updates the canonical timetable slot and propagates to Student Mode (that section’s timetable) and Teacher Mode (that teacher’s teaching schedule).
+D. Analysis Row Pop-Ups (Tabbed Sheet — No Double Row Icons)
+•	Tab 1 — Graph: Subject-by-subject breakdown using radial/bar gauges + compact sparkline footer (overflow-x-hidden, zero right-edge bleed).
+•	Tab 2 — Info: Rank, section, attendance totals, pass/fail status, recent notes, and Open Full Dossier CTA.
+•	Behavior Edit Sheet: Severity pills (Low, Medium, High), late count, absence count, reason input, and Save (updates rank order immediately).
+E. Rankings Filter Sheet
+•	Bottom sheet with hardware chips: All, 9A, 11C, All 9s, All 11s, 11 & 12.
+•	Selecting a chip filters the leaderboard immediately and updates the active filter badge in the header.
+F. Notifications Drawer (Portal z-[60]/z-[70])
+•	Full-height inset drawer with solid/blurred scrim so it never slices over Analysis rows.
+•	Grouped items (Marks Submitted, Resubmitted, News Published, Gallery Added), Mark all read action, and tap-to-navigate deep links.
+3. Home-Page Add News & Add Gallery Composers (Minimalist, Exact Scope)
+Add News Sheet (Strictly 3 Inputs)
+1.	Title (single-line input).
+2.	Description (multi-line topic writing textarea).
+3.	Images (multi-image picker with thumbnail strip, remove X, and reorder).
+•	Footer: Cancel | Publish News (primary burnt-orange CTA).
+Add Gallery Sheet (Strictly 3 Inputs)
+1.	Topic / Title (single-line input).
+2.	Topic Writing (short caption/notes textarea).
+3.	Images (multi-photo uploader with aspect-safe grid previews).
+•	Footer: Cancel | Publish Gallery (primary burnt-orange CTA).
+4. Real Cross-Mode Implementation Contracts (Make Everything Work Fast)
+Do NOT leave Director actions wired only to disconnected component arrays. Implement a single shared data/sync layer with optimistic updates, server persistence, and rollback on failure.
+1. Access Code Generation & Role-Scoped Sign-In
+•	Schema (access_codes / users):
+o	id, role ('student' | 'teacher'), profileId (FK to students.id or teachers.id), displayName, codeHash or normalized uppercase accessCode (6–8 chars, e.g., CMB-8K4P), status ('active' | 'revoked'), rotatedAt, rotatedBy.
+•	Regenerate Mutation (POST /api/director/codes/rotate):
+o	Inside a DB transaction: revoke previous active codes for profileId, generate a cryptographically random uppercase code, persist rotatedAt, return the new code + audit entry.
+•	Sign-In Verification (POST /api/auth/code-login):
+o	Inputs: { role, identifierName, accessCode }.
+o	Normalize accessCode (trim().toUpperCase()) and match role + status = 'active' + normalized displayName (or profileId).
+o	Issue a session/token scoped strictly to that studentId or teacherId so signing in as that student or teacher loads their real marks, timetable, news, and gallery.
+2. Canonical Timetable Sync (Director → Student & Teacher)
+•	Canonical Key: (academicYearId, gradeId, sectionId, dayOfWeek, periodNumber) → { subjectCode, subjectName, teacherId, roomCode, updatedAt, version }.
+•	Mutation (PATCH /api/timetable/cell):
+o	Upserts the canonical cell, increments scheduleVersion, emits/invalidates cache keys:
+	['timetable', yearId, gradeId, sectionId] (Student Mode)
+	['teacher-timetable', yearId, teacherId] (Teacher Mode)
+	['director-timetable', yearId, gradeId, sectionId] (Director Mode)
+o	Supports optimistic UI update + automatic conflict warning if a teacher is double-booked in the same period.
+3. Cross-Mode News & Gallery Fan-Out
+•	Media Upload: Upload selected files to object storage (e.g., Vercel Blob) first, receiving durable { url, width, height }[].
+•	Publish Endpoints:
+o	POST /api/news → { title, description, media[], audience: 'all', academicYearId }
+o	POST /api/gallery → { topic, topicWriting, media[], audience: 'all', academicYearId }
+•	Fan-Out: Both endpoints insert the record, append a lightweight notification event (type: 'news' | 'gallery'), and invalidate/re-fetch feeds in Director, Teacher, and Student modes.
+4. Teacher Subject Relocation & Behavior Recalculation
+•	Teacher Subject Change (PATCH /api/teachers/:id): Updates mainSubjectId, recomputes subject roster groupings and counts, and returns the updated teacher record.
+•	Behavior Update (PATCH /api/students/:id/behavior): Updates severity (low | medium | high), lates, absences, note, recomputes the student’s risk score, and invalidates ['analysis', 'behavior'] + ['analysis', 'school'].
+5. Reliability & Verification Checklist Before Shipping
+•	[ ] Dark Mode has zero green swamp washes; all surfaces use carbon-black + copper/amber/gold + micro-grain.
+•	[ ] Student, Teacher, Ranking, Result, and Behavior lists scroll smoothly to the last row with zero floating button overlap.
+•	[ ] Every student/teacher full name is readable without Rom... / Gen... / Civics... starvation.
+•	[ ] Edit Lesson is inline and syncs to Student & Teacher modes.
+•	[ ] Add News and Add Gallery live on Home, accept only their 3 fields, and publish to all modes.
+•	[ ] Regenerated codes immediately authenticate as that exact student or teacher.
+•	[ ] All modals/drawers render in a Portal above the 6-slot dock with pinned footers and zero right-edge bleed.
+# COMBONI SCHOOL OS — DIRECTOR’S MODE MASTER REBUILD (PART 4 OF 4)
+## The Execution Enforcer: Surgical Rollout, Edge Cases, State Integrity, Telemetry & Visual QA Gate
+
+Continue directly from **PARTS 1, 2, AND 3**. If Parts 1–3 define *what* to build, **Part 4 governs *how* the AI agent executes without breaking existing data, losing state, or reverting to dark-green clay/glass slop.**
+
+---
+
+## 1. Surgical Execution Order (Prevent "One-Shot Meltdown")
+
+Do **NOT** rewrite the entire app in one chaotic pass if a file-by-file or layer-by-layer sequence is available. Execute in this exact order, verifying no TypeScript/runtime errors and no regression bans between steps:
+
+1. **Layer 0 — Tokens, Textures & Purge:** Replace theme tokens with Carbon & Copper (Dark) and Alabaster & Foil (Light); delete legacy clay/glass/forest-green utility classes; mount the global SVG micro-grain layer and 6-slot dock safe-area rules.
+2. **Layer 1 — Shared Primitives:** Build `PortalOverlay`, `NameFirstRow`, `SpecWell`, `LedgerStrip`, `CabochonBadge`, and `ChartShowcaseFrame` with `min-w-0`, `tabular-nums`, and `overflow-y: auto` scroll ownership.
+3. **Layer 2 — Canonical Store & Mutations:** Wire access-code rotation + code login, canonical timetable cell patching, teacher `mainSubjectId` relocation, student behavior recalculation, and `news_posts` / `gallery_albums` fan-out with optimistic rollback.
+4. **Layer 3 — Core Screens:** Upgrade `Home` (with `+ Add News` & `+ Add Gallery`), `Students` (Zigzag → Grades → Sections → Roster), `Teachers` (Subjects → Faculty), `Timetable` (inline cell editing), `Rankings`, `Analysis` (Hub + 5 distinct charts), and `Profile`.
+5. **Layer 4 — Modals, Sheets & Notification Drawer:** Replace all legacy pop-ups with the 3-zone portal shell (pinned header, scrollable body, pinned footer).
+
+---
+
+## 2. Critical Edge Cases & Data-Integrity Rules (What Breaks Real Apps)
+
+1. **Empty / Zero / Unseeded Records:**
+   - Guard every division and average (`count === 0 ? null : sum / count`) so `NaN%` or `Infinity` never renders.
+   - Show crisp zero-state plates (`0 enrolled`, `No timetable entry`) with an action trigger — never broken `— grades` or `0 P` placeholders when backend data exists.
+2. **Duplicate & Collision-Safe Access Codes:**
+   - Enforce a unique constraint on active `(role, accessCode)` pairs (e.g., 6–8 uppercase alphanumeric chars excluding ambiguous `0/O/1/I` if desired).
+   - When a Director clicks **Regenerate**, lock the button (`disabled={isRotating}`), show a spinning icon, invalidate the prior code atomically, and display a `Copied` / `Rotated just now` confirmation so a student or teacher cannot accidentally log in with a stale code.
+   - On sign-in, trim and uppercase `accessCode`, normalize whitespace on the name/identifier, and verify `role` matches before minting the session.
+3. **Timetable Conflicts & Atomic Edits:**
+   - Saving a subject in the inline `P1–P7` editor must preserve `dayOfWeek`, `periodNumber`, `startTime`, `endTime`, and default `roomCode` unless explicitly changed.
+   - If the assigned teacher already has a class in that exact `(academicYearId, dayOfWeek, periodNumber)` slot in another section, surface a non-blocking **Conflict Warning** chip while still allowing explicit Director override.
+4. **Teacher Subject Relocation Integrity:**
+   - Changing `mainSubjectId` must update both the teacher’s profile and every subject count (`All Faculty`, old subject, new subject) in one atomic state/DB update — never leaving a "ghost" teacher in two subjects or dropping them from search.
+5. **News & Gallery Upload Guardrails:**
+   - Enforce strict 3-field scope on `Add News` (`title`, `description`, `images`) and `Add Gallery` (`topic`, `topicWriting`, `images`).
+   - Validate image MIME types and file-size caps client-side before upload; show per-file progress/retry states; strip blob URLs after upload completes and store durable CDN/Blob URLs.
+   - Prevent double-submit (`isPublishing` lock + idempotency key) so Student and Teacher feeds never receive duplicate posts.
+6. **Keyboard, Notch & Low-RAM Mobile Performance:**
+   - Test at `360×800` and `412×915` viewports with Android/iOS soft keyboards open so pinned modal footers remain reachable (`scrollIntoViewIfNeeded` / `visualViewport` awareness).
+   - Avoid heavy per-row `backdrop-filter: blur()` on long Student/Teacher/Ranking lists; keep blur strictly on overlays/modals and rely on solid/textured hardware surfaces for scrolling rows.
+
+---
+
+## 3. Anti-Regression CSS & Layout Invariants (Paste Into Code Review / Tests)
+
+- **No green swamp leak:** Zero occurrences of forest/emerald/teal hex or rgba fills on Dark Mode page backgrounds or card shells outside tiny pass indicators.
+- **No name starvation:** Every list row containing a student or teacher name must have `min-w-0` on the text wrapper and at least `55%` computed width at `390px` viewport width without `...` ellipsis on short/medium names.
+- **No trapped scroll containers:** Every list route must allow scrolling past the 15th item with the final item’s bottom edge sitting cleanly above the 6-slot dock.
+- **No overlapping chrome:** Zero `position: fixed` action buttons inside list viewports; all modals/drawers sit above the dock with opaque/blurred backdrops and zero right-edge clipping.
+- **No 5-bar clone crutch:** `School Pulse` and the 5 `School Analysis` charts must render their distinct visual families (cylinder bars, lollipop stems, horizontal segmented pills, stepped area sparkline, radial rings) with centered, underlined titles.
+
+---
+
+## 4. Final Self-Audit Output Required From the Coding Agent
+
+At the end of implementation, require the agent to report:
+1. **Files changed** across tokens, primitives, sync layer, screens, and portals.
+2. **Exact fixes verified** for: scroll traps, name truncation, `Edit Lesson` inline editing, notification drawer scrims, teacher subject relocation, code rotation + login, and `Add News` / `Add Gallery` cross-mode fan-out.
+3. **Remaining risks or stubbed endpoints** (if any backend route still needs auth middleware or real DB migration).

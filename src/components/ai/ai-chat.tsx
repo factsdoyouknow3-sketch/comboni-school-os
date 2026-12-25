@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
    The shared full-screen AI chat cockpit.
    Tiny header · full-screen message river · compact composer
    with upload · micro footer. Nothing else — the conversation
-   IS the screen. Used by LUMEN (Director) and MENTOR (Teacher).
+   IS the screen. Used by MENTOR (Teacher).
    ============================================================ */
 
 export type AgentStep = { tool: string; label: string; detail: string; ok: boolean; ms: number; data?: unknown };

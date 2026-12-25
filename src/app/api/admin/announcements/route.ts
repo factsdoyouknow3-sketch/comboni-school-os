@@ -5,7 +5,7 @@ import { currentYearId } from "@/lib/compute";
 import { notifyMany, audit } from "@/lib/compute";
 
 export const POST = route(async (req: Request) => {
-  const user = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN");
+  const user = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN", "DIRECTOR");
   const body = await readJson<{ title: string; body: string; category: string; audience: string; gradeId?: string; sectionId?: string; pinned?: boolean }>(req);
   if (!body.title?.trim() || !body.body?.trim()) throw new ApiError(400, "Title and body are required");
   const announcement = await db.announcement.create({

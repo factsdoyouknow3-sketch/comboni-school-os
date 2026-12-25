@@ -75,6 +75,7 @@ model AcademicYear {
   startDate  DateTime
   endDate    DateTime
   isCurrent  Boolean @default(false)
+  archived   Boolean @default(false) // closed years are kept for history but out of selectors
 
   terms         Term[]
   enrollments   StudentEnrollment[]
@@ -147,11 +148,16 @@ model Student {
   fullName    String
   firstName   String
   sex         String // "M" | "F"
+  dob         DateTime? // date of birth (optional, director-maintained)
+  phone       String? // student's own phone (optional)
+  emergencyContact String? // name + phone, free text
   photo       String? // synthetic, tracked
   photoSynthetic Boolean @default(true)
   guardianName  String?
   guardianPhone String? // synthetic
   address     String?
+  emailsJson  String? // director-maintained extra emails (JSON array)
+  phonesJson  String? // director-maintained extra phones (JSON array)
   status      AccountStatus @default(ACTIVE)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -194,6 +200,10 @@ model Teacher {
   phone     String?
   photo     String?
   title     String // "Mr." | "Sr." | "Ms."
+  address   String? // director-maintained location
+  education String? // director-maintained qualification ("MSc Physics, AAU")
+  emailsJson String? // extra emails (JSON array)
+  phonesJson String? // extra phones (JSON array)
   // director-granted publishing permissions (default off)
   canPostGallery Boolean @default(false)
   canPostNews    Boolean @default(false)
@@ -631,6 +641,7 @@ model ConductRecord {
   @@index([studentId, date])
   @@index([academicYearId, status])
 }
+
 
 // ============================================================
 // MENTOR — the Teacher AI assistant (separate, untouched by the

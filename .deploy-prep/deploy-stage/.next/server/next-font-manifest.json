@@ -1,6 +1,6 @@
 {
   "app": {
-    "[project]/.deploy-prep/repo-stage/src/app/_not-found/page": [
+    "[project]/src/app/_not-found/page": [
       "static/media/c0680f1bdb3a2e90-s.p.1gsd1jahc5dg_.woff2",
       "static/media/e63a1e1e84be0eb7-s.p.20jfceqj9zyw9.woff2",
       "static/media/ccec9650a2860370-s.p.1n39pr48h_zbv.woff2",
@@ -8,7 +8,7 @@
       "static/media/3679aa72a9b9035f-s.p.0h6ig86gwutp4.woff2",
       "static/media/d8aeca813a9ab546-s.p.18rizl4rsrl42.woff2"
     ],
-    "[project]/.deploy-prep/repo-stage/src/app/page": [
+    "[project]/src/app/page": [
       "static/media/c0680f1bdb3a2e90-s.p.1gsd1jahc5dg_.woff2",
       "static/media/e63a1e1e84be0eb7-s.p.20jfceqj9zyw9.woff2",
       "static/media/ccec9650a2860370-s.p.1n39pr48h_zbv.woff2",

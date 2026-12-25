@@ -1761,7 +1761,7 @@
 .top50-fab span { display: grid; place-items: center; height: 28px; width: 28px; border-radius: 9px; background: rgba(255, 255, 255, 0.16); }
 
 /* ============================================================
-   AI CHAT COCKPIT (shared: LUMEN director · MENTOR teacher)
+   AI CHAT COCKPIT — MENTOR (Teacher)
    Full-screen conversation: tiny header, silent message river,
    compact composer with upload, micro footer.
    ============================================================ */
@@ -7231,4 +7231,479 @@ html.tg-chat-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .mk-clay, .mk-cta, .mk-chip, .mk-score, .mk-assess-card, .mk-hero-chip { transition: none; }
   .mk-clay:active, .mk-cta:active, .mk-hero-chip:active { transform: none; }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   ║  COMMAND DECK v9 — the Director's home (2026).                 ║
+   ║  One ivory hero (greeting · FULL name in gold relief · the     ║
+   ║  ridged command seal · a live stat capsule) above THE BOARD —  ║
+   ║  a bento where every main button is its own shape: mega        ║
+   ║  super-ellipse, cathedral arch, circle, stadium, squircles,   ║
+   ║  editorial slab, photo deck, twin pills. Clay over glass,     ║
+   ║  color from the seven op-acc worlds. Additive only.            ║
+   ╚══════════════════════════════════════════════════════════════╝ */
+
+/* ---------- 9.1 the live stat capsule — one ivory stadium ---------- */
+.cd-strip {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-radius: 999px;
+  overflow: hidden;
+  background:
+    radial-gradient(135% 92% at 16% 0%, #fffdf7 0%, rgba(255, 253, 247, 0) 58%),
+    linear-gradient(177deg, #fdf8ec 0%, #f8f0da 56%, #f3e7cb 100%);
+  border: 1px solid rgba(214, 168, 74, .34);
+  border-top: 1px solid rgba(222, 178, 82, .68);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .85),
+    0 10px 24px rgba(180, 130, 40, .14),
+    0 3px 8px -2px rgba(180, 130, 40, .10);
+}
+.dark .cd-strip {
+  background:
+    radial-gradient(135% 92% at 16% 0%, #2d2415 0%, rgba(45, 36, 21, 0) 58%),
+    linear-gradient(177deg, #272013 0%, #201a10 56%, #191408 100%);
+  border-color: rgba(146, 64, 14, .55);
+  border-top-color: rgba(234, 179, 8, .40);
+  box-shadow:
+    inset 0 1px 0 rgba(252, 211, 77, .18),
+    0 12px 28px rgba(0, 0, 0, .52),
+    0 3px 8px -2px rgba(0, 0, 0, .4);
+}
+.cd-seg {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 58px;
+  padding: 8px 6px;
+  color: var(--foreground);
+}
+/* hairline between segments, fading at the caps */
+.cd-seg + .cd-seg::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 24%;
+  bottom: 24%;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, var(--op-edge, rgba(28, 25, 23, .14)) 30% 70%, transparent);
+}
+/* the three count worlds — teal classes, gold subjects, violet codes */
+.cd-strip .cd-seg:nth-child(1) { --acc: #14b8a6; --acc-2: #5eead4; --acc-deep: #0f766e; }
+.cd-strip .cd-seg:nth-child(2) { --acc: #f59e0b; --acc-2: #fcd34d; --acc-deep: #a16207; }
+.cd-strip .cd-seg:nth-child(3) { --acc: #8b5cf6; --acc-2: #c4b5fd; --acc-deep: #6d28d9; }
+.dark .cd-strip .cd-seg:nth-child(1) { --acc-deep: #6fded0; }
+.dark .cd-strip .cd-seg:nth-child(2) { --acc-deep: #ecc678; --acc: #d97706; }
+.dark .cd-strip .cd-seg:nth-child(3) { --acc-deep: #b8a5f3; }
+.cd-seg-gem {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  color: #fff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--acc-2) 62%, #fff) 0%, var(--acc) 100%);
+  border: 1px solid color-mix(in srgb, var(--acc) 55%, #fff);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, .75),
+    inset 0 -2px 4px color-mix(in srgb, var(--acc-deep) 32%, transparent),
+    0 3px 8px -2px color-mix(in srgb, var(--acc) 55%, transparent);
+  text-shadow: 0 1px 1px color-mix(in srgb, var(--acc-deep) 42%, transparent);
+}
+.dark .cd-seg-gem {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 55%, #232733) 0%, color-mix(in srgb, var(--acc-deep) 65%, #14161c) 100%);
+  border-color: color-mix(in srgb, var(--acc) 45%, #000);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--acc-2) 22%, transparent),
+    0 3px 8px -2px color-mix(in srgb, var(--acc) 40%, transparent);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .55);
+}
+.cd-seg-label {
+  margin-top: 2.5px;
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--acc-deep) 60%, var(--muted-foreground));
+}
+
+/* ---------- 9.2 the ridged command seal — a gold crest coin ---------- */
+.cd-seal {
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 32% 26%, #fffef8 0%, #f7e9c4 52%, #ecc76a 100%);
+  border: 1px solid rgba(146, 64, 14, .5);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, .95),
+    inset 0 -3px 6px rgba(120, 53, 15, .28),
+    inset 0 0 0 4px rgba(255, 255, 255, .4),
+    inset 0 0 0 5.5px rgba(201, 148, 51, .55),
+    0 10px 22px -6px rgba(180, 130, 40, .5),
+    0 2px 6px rgba(180, 130, 40, .25);
+}
+.dark .cd-seal {
+  background:
+    radial-gradient(circle at 32% 26%, #8a611c 0%, #5d4310 55%, #3a2a09 100%);
+  border-color: rgba(217, 119, 6, .55);
+  box-shadow:
+    inset 0 2px 3px rgba(252, 211, 77, .4),
+    inset 0 -3px 6px rgba(0, 0, 0, .55),
+    inset 0 0 0 4px rgba(252, 211, 77, .14),
+    inset 0 0 0 5.5px rgba(217, 119, 6, .4),
+    0 10px 22px -6px rgba(0, 0, 0, .6);
+}
+.cd-seal-alert {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(180deg, #f87171, #dc2626);
+  border: 1.5px solid #fff;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, .55);
+}
+.dark .cd-seal-alert { border-color: #2a1c12; }
+
+/* ---------- 9.3 the clay card — every shape on the board ---------- */
+.cd-clay {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--cd-ink);
+  --cd-ink: color-mix(in srgb, var(--acc-deep, #334155) 82%, #241f18);
+  --cd-ink-2: color-mix(in srgb, var(--acc-deep, #334155) 68%, #7d756a);
+  background:
+    radial-gradient(135% 100% at 16% 0%, #ffffff 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(170deg,
+      color-mix(in srgb, var(--acc-2, #cbd5e1) 47%, #fff) 0%,
+      color-mix(in srgb, var(--acc, #64748b) 17%, #fff) 64%,
+      color-mix(in srgb, var(--acc, #64748b) 11%, #fff) 100%);
+  border: 1px solid color-mix(in srgb, var(--acc, #64748b) 46%, #fff);
+  border-top: 1px solid color-mix(in srgb, var(--acc-2, #cbd5e1) 64%, #fff);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, .9),
+    inset 0 -3px 6px color-mix(in srgb, var(--acc, #64748b) 12%, transparent),
+    0 5px 0 -2px color-mix(in srgb, var(--acc, #64748b) 38%, #fff),
+    0 14px 30px -10px color-mix(in srgb, var(--acc, #64748b) 50%, transparent);
+  transition: box-shadow .3s cubic-bezier(.2, .85, .3, 1), transform .3s cubic-bezier(.2, .85, .3, 1);
+}
+.dark .cd-clay {
+  --cd-ink: #f3f0ea;
+  --cd-ink-2: color-mix(in srgb, var(--acc-2, #cbd5e1) 45%, #97918a);
+  background:
+    radial-gradient(135% 100% at 16% 0%, color-mix(in srgb, var(--acc, #64748b) 26%, transparent) 0%, rgba(0, 0, 0, 0) 58%),
+    linear-gradient(170deg,
+      color-mix(in srgb, var(--acc, #64748b) 13%, #0b0d12) 0%,
+      #0a0c11 70%);
+  border: 1px solid color-mix(in srgb, var(--acc, #64748b) 36%, #05060a);
+  border-top: 1px solid color-mix(in srgb, var(--acc, #64748b) 55%, #05060a);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--acc-2, #cbd5e1) 18%, transparent),
+    inset 0 -3px 7px rgba(0, 0, 0, .5),
+    0 5px 0 -2px color-mix(in srgb, var(--acc-deep, #334155) 45%, #000),
+    0 16px 34px -12px color-mix(in srgb, var(--acc, #64748b) 38%, rgba(0, 0, 0, .55));
+}
+
+/* the bloom — a colored ambient glow rising inside every card */
+.cd-bloom {
+  position: absolute;
+  inset: -24% -8% auto auto;
+  width: 92%;
+  height: 132%;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(58% 68% at 24% 0%, color-mix(in srgb, var(--acc-2, #cbd5e1) 46%, transparent) 0%, transparent 72%);
+}
+.dark .cd-bloom {
+  background: radial-gradient(58% 68% at 24% 0%, color-mix(in srgb, var(--acc, #64748b) 34%, transparent) 0%, transparent 72%);
+}
+
+/* the clay gem — a glossy icon coin */
+.cd-gem {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: .8rem;
+  color: #fff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--acc-2, #cbd5e1) 68%, #fff) 0%, var(--acc, #64748b) 100%);
+  border: 1px solid color-mix(in srgb, var(--acc, #64748b) 48%, #fff);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, .8),
+    inset 0 -2.5px 5px color-mix(in srgb, var(--acc-deep, #334155) 32%, transparent),
+    0 3px 8px -2px color-mix(in srgb, var(--acc, #64748b) 58%, transparent);
+  text-shadow: 0 1px 1px color-mix(in srgb, var(--acc-deep, #334155) 40%, transparent);
+}
+.cd-gem--sm { width: 2rem; height: 2rem; border-radius: .7rem; }
+.cd-gem--lg { width: 2.75rem; height: 2.75rem; border-radius: 999px; }
+.dark .cd-gem {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--acc, #64748b) 55%, #232733) 0%, color-mix(in srgb, var(--acc-deep, #334155) 65%, #14161c) 100%);
+  border-color: color-mix(in srgb, var(--acc, #64748b) 45%, #000);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--acc-2, #cbd5e1) 22%, transparent),
+    inset 0 -2.5px 5px rgba(0, 0, 0, .45),
+    0 3px 8px -2px color-mix(in srgb, var(--acc, #64748b) 40%, transparent);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .55);
+}
+
+/* the holo numeral — the board's big gradient number */
+.cd-holo {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--acc-deep, #334155) 62%, #fff) 0%, var(--acc-deep, #334155) 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .55));
+}
+.dark .cd-holo {
+  background: linear-gradient(180deg, var(--acc-2, #cbd5e1) 0%, var(--acc-deep, #334155) 96%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .55));
+}
+
+/* the whisper label — tiny uppercase ink */
+.cd-label {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--cd-ink-2);
+}
+
+/* the grade coins — the stacked 9·10·11·+12 chips */
+.cd-coin {
+  display: grid;
+  place-items: center;
+  width: 1.78rem;
+  height: 1.78rem;
+  border-radius: .6rem;
+  font-size: 9px;
+  font-weight: 800;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--acc-2, #cbd5e1) 15%, #fff) 0%, var(--acc, #64748b) 100%);
+  border: 1.5px solid #fff;
+  box-shadow:
+    0 2px 5px -1px color-mix(in srgb, var(--acc, #64748b) 45%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, .7);
+  text-shadow: 0 1px 1px color-mix(in srgb, var(--acc-deep, #334155) 35%, transparent);
+}
+.dark .cd-coin {
+  border-color: #0a0c11;
+  color: var(--acc-2, #cbd5e1);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--acc, #64748b) 50%, #1a1d26) 0%, color-mix(in srgb, var(--acc-deep, #334155) 55%, #14161c) 100%);
+  box-shadow:
+    0 2px 5px -1px rgba(0, 0, 0, .6),
+    inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+
+/* the chevron pill — a quiet clay disc */
+.cd-chev--sm { width: 1.45rem; height: 1.45rem; }
+.cd-chev {
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 999px;
+  color: var(--cd-ink);
+  background: color-mix(in srgb, var(--acc, #64748b) 14%, #fff);
+  border: 1px solid color-mix(in srgb, var(--acc, #64748b) 26%, #fff);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75);
+}
+.dark .cd-chev {
+  color: var(--acc-2, #cbd5e1);
+  background: color-mix(in srgb, var(--acc, #64748b) 20%, #0b0d12);
+  border-color: color-mix(in srgb, var(--acc, #64748b) 32%, #05060a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+
+/* the weekday dots — Mon..Fri, today lit */
+.cd-day {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--acc-deep, #334155) 20%, #fff);
+  box-shadow: inset 0 1px 1.5px color-mix(in srgb, var(--acc-deep, #334155) 28%, transparent);
+}
+.cd-day--on {
+  background: linear-gradient(180deg, var(--acc-2, #cbd5e1), var(--acc, #64748b));
+  box-shadow:
+    0 0 7px color-mix(in srgb, var(--acc, #64748b) 70%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, .6);
+}
+.dark .cd-day {
+  background: color-mix(in srgb, var(--acc, #64748b) 24%, #0a0c11);
+  box-shadow: inset 0 1px 1.5px rgba(0, 0, 0, .5);
+}
+.dark .cd-day--on {
+  background: linear-gradient(180deg, var(--acc-2, #cbd5e1), var(--acc, #64748b));
+  box-shadow:
+    0 0 8px color-mix(in srgb, var(--acc, #64748b) 75%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+
+/* the results mini-bars */
+.cd-bar {
+  width: 5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--acc-2, #cbd5e1), var(--acc, #64748b));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .6),
+    0 1px 3px color-mix(in srgb, var(--acc, #64748b) 45%, transparent);
+}
+
+/* the pulse sparkline */
+.cd-spark { width: 84px; height: 26px; overflow: visible; }
+.cd-spark path {
+  stroke: var(--acc, #64748b);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--acc, #64748b) 60%, transparent));
+}
+
+/* the LIVE chip + its beating dot */
+.cd-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2.5px 8px 2.5px 6px;
+  border-radius: 999px;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  color: #be123c;
+  background: color-mix(in srgb, #f43f5e 12%, #fff);
+  border: 1px solid color-mix(in srgb, #f43f5e 32%, #fff);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7);
+}
+.dark .cd-live {
+  color: #fda4af;
+  background: color-mix(in srgb, #f43f5e 16%, #0a0c11);
+  border-color: color-mix(in srgb, #f43f5e 38%, #05060a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+.cd-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, .85);
+  animation: cd-live-pulse 1.7s ease-in-out infinite;
+}
+@keyframes cd-live-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .4; transform: scale(.72); }
+}
+
+/* the category chip on the news slab */
+.cd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--cd-ink);
+  background: color-mix(in srgb, var(--acc, #64748b) 15%, #fff);
+  border: 1px solid color-mix(in srgb, var(--acc, #64748b) 28%, #fff);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7);
+}
+.dark .cd-chip {
+  background: color-mix(in srgb, var(--acc, #64748b) 20%, #0a0c11);
+  border-color: color-mix(in srgb, var(--acc, #64748b) 32%, #05060a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+
+/* the twin oversight pills — stadium, neutral clay by default */
+.cd-pill {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 999px;
+  min-height: 52px;
+  padding: 0 12px 0 10px;
+  color: var(--cd-ink);
+  --cd-ink: #3f3a33;
+  --cd-ink-2: #8a8177;
+  background:
+    radial-gradient(135% 100% at 16% 0%, #ffffff 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(170deg,
+      color-mix(in srgb, var(--acc-2, #cbd5e1) 44%, #fff) 0%,
+      color-mix(in srgb, var(--acc, #64748b) 15%, #fff) 100%);
+  border: 1px solid color-mix(in srgb, var(--acc, #64748b) 42%, #fff);
+  border-top: 1px solid color-mix(in srgb, var(--acc-2, #cbd5e1) 62%, #fff);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, .9),
+    0 5px 0 -2px color-mix(in srgb, var(--acc, #64748b) 36%, #fff),
+    0 12px 26px -10px color-mix(in srgb, var(--acc, #64748b) 46%, transparent);
+}
+.dark .cd-pill {
+  --cd-ink: #f3f0ea;
+  --cd-ink-2: #97918a;
+  background:
+    radial-gradient(135% 100% at 16% 0%, color-mix(in srgb, var(--acc, #64748b) 22%, transparent) 0%, rgba(0, 0, 0, 0) 58%),
+    linear-gradient(170deg, color-mix(in srgb, var(--acc, #64748b) 12%, #0b0d12) 0%, #0a0c11 72%);
+  border: 1px solid color-mix(in srgb, var(--acc, #64748b) 34%, #05060a);
+  border-top: 1px solid color-mix(in srgb, var(--acc, #64748b) 52%, #05060a);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--acc-2, #cbd5e1) 16%, transparent),
+    0 5px 0 -2px color-mix(in srgb, var(--acc-deep, #334155) 42%, #000),
+    0 14px 30px -12px color-mix(in srgb, var(--acc, #64748b) 36%, rgba(0, 0, 0, .55));
+}
+
+/* the section overline dot */
+.cd-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--acc-2, #fcd34d), var(--acc, #f59e0b));
+  box-shadow: 0 0 6px color-mix(in srgb, var(--acc, #f59e0b) 60%, transparent);
+}
+
+/* reduced motion — flatten the springs and pulses */
+@media (prefers-reduced-motion: reduce) {
+  .cd-live-dot { animation: none; }
+  .cd-clay, .cd-pill { transition: none; }
+}
+
+/* ---------- 9.4 dark-mode contrast polish (VLM review pass) ---------- */
+/* brighter whisper labels on the dark clay cards */
+.dark .cd-clay { --cd-ink-2: color-mix(in srgb, var(--acc-2, #cbd5e1) 74%, #c4beb3); }
+.dark .cd-label { color: var(--cd-ink-2); }
+/* lift the dark stat capsule: brighter segment gems + labels */
+.dark .cd-seg-gem {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 62%, #262b38) 0%, color-mix(in srgb, var(--acc-deep) 55%, #191c24) 100%);
+  border-color: color-mix(in srgb, var(--acc) 52%, #000);
+}
+.dark .cd-seg-label { color: color-mix(in srgb, var(--acc-2) 68%, #b9b3a8); }
+/* the section overline — brighter than the generic rail */
+.cd-rail {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--acc-deep) 78%, var(--foreground));
+  opacity: .9;
+}
+.dark .cd-rail { color: color-mix(in srgb, var(--acc-2) 72%, #e8e2d5); opacity: 1; }
+/* the name bloom in dark — keep the relief shadows, add the glow */
+.dark .cd-name {
+  filter: drop-shadow(0 1px 0 rgba(255, 236, 189, .25)) drop-shadow(0 2px 2px rgba(0, 0, 0, .6)) drop-shadow(0 0 11px rgba(234, 179, 8, .24));
 }
