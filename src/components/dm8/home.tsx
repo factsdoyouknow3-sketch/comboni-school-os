@@ -474,9 +474,10 @@ export function D8Home({ user, yearLabel, unreadNotifications }: {
     () => "Good morning",
   );
 
-  const firstName = useMemo(() => {
+  /* full director name — big, bold, never truncated (user-visible in hero) */
+  const fullName = useMemo(() => {
     const clean = personName(user.displayName || "");
-    return clean.split(/\s+/)[0] || "Director";
+    return clean || "Director";
   }, [user.displayName]);
 
   /* live values with legacy baselines */
@@ -571,13 +572,13 @@ export function D8Home({ user, yearLabel, unreadNotifications }: {
           }
         />
 
-        <div className="d8-stag mx-auto flex w-full flex-col gap-3.5 px-4 pb-6 pt-3.5">
+        <div className="d8-stag mx-auto flex w-full flex-col gap-4 px-4 pb-8 pt-3.5">
 
           {/* ============ hero welcome banner ============ */}
           <section
             className="d8-hero-banner relative flex w-full items-center justify-between gap-3 overflow-hidden px-5 py-4"
             style={{
-              minHeight: 152,
+              minHeight: 170,
               /* light mode keeps the violet canvas but softens the outer glow */
               ...(theme === "light"
                 ? { boxShadow: "inset 0 1.5px 0 rgba(255,255,255,0.3), inset 0 -10px 22px rgba(30,7,64,0.45), 0 16px 34px -12px rgba(109,40,217,0.38)" }
@@ -593,14 +594,33 @@ export function D8Home({ user, yearLabel, unreadNotifications }: {
             <Star4 size={9} color="#FDE68A" className="absolute" style={{ bottom: 72, right: 160 }} />
 
             <div className="relative z-[2] flex min-w-0 flex-col gap-1">
-              <span className="text-[15px] font-medium" style={{ color: "#FFFFFF", textShadow: "0 1px 2px rgba(41,12,71,0.5)" }}>
+              <span className="text-[14.5px] font-semibold tracking-wide" style={{ color: "rgba(255,255,255,0.94)", textShadow: "0 1px 2px rgba(41,12,71,0.55)" }}>
                 {greet},
               </span>
-              <span className="flex min-w-0 items-center gap-2.5">
-                <span className="d8-hero-name truncate">{firstName}</span>
+              <span className="flex min-w-0 items-end gap-2.5">
+                <span className="relative min-w-0">
+                  <span
+                    className="d8-hero-name block"
+                    title={fullName}
+                    style={{ fontSize: "clamp(1.5rem, 7.4vw, 2.05rem)", lineHeight: 1.08, textWrap: "balance" } as CSSProperties}
+                  >
+                    {fullName}
+                  </span>
+                  {/* golden underline flourish — emphasizes the full name */}
+                  <svg className="mt-[4px] block" width="128" height="7" viewBox="0 0 128 7" fill="none" aria-hidden>
+                    <defs>
+                      <linearGradient id="d8h-name-ink" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stopColor="#FFE9AF" stopOpacity="0.95" />
+                        <stop offset="55%" stopColor="#FBBF24" stopOpacity="0.85" />
+                        <stop offset="100%" stopColor="#D97706" stopOpacity="0.1" />
+                      </linearGradient>
+                    </defs>
+                    <path d="M2 5 C34 1.2 70 1 96 2.6 C110 3.6 120 3.4 126 2" stroke="url(#d8h-name-ink)" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+                  </svg>
+                </span>
                 <HandWave />
               </span>
-              <p className="text-[13px] font-semibold" style={{ color: "#FFFFFF", opacity: 0.95, textShadow: "0 1px 2px rgba(41,12,71,0.45)" }}>
+              <p className="text-[13px] font-semibold" style={{ color: "#FFFFFF", opacity: 0.96, textShadow: "0 1px 2px rgba(41,12,71,0.45)" }}>
                 Keep going, you&apos;re doing great!
               </p>
             </div>
@@ -703,7 +723,7 @@ export function D8Home({ user, yearLabel, unreadNotifications }: {
           </div>
 
           {/* ============ content shortcut row ============ */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="mt-1 grid grid-cols-2 gap-3">
             {/* News — crimson-magenta → rose */}
             <button
               type="button"
@@ -735,7 +755,7 @@ export function D8Home({ user, yearLabel, unreadNotifications }: {
               </Gel>
               <span className="relative z-[2] flex min-w-0 flex-1 flex-col">
                 <span className="d8-display" style={{ fontSize: 18, fontWeight: 700 }}>News</span>
-                <span className="text-[11.5px] font-semibold leading-tight" style={{ color: theme === "dark" ? "rgba(255,255,255,0.85)" : "#334155" }}>Latest Updates</span>
+                <span className="text-[11.5px] font-semibold leading-tight" style={{ color: theme === "dark" ? "rgba(255,255,255,0.95)" : "#334155" }}>Latest Updates</span>
               </span>
               <span className="relative z-[2]">{chev}</span>
             </button>
@@ -767,8 +787,10 @@ export function D8Home({ user, yearLabel, unreadNotifications }: {
               {theme === "light" && (
                 <span aria-hidden className="absolute inset-y-0 left-0 w-[7px]" style={{ background: "linear-gradient(180deg,#2563EB,#6D28D9)", borderRadius: "22px 0 0 22px" }} />
               )}
-              <span className="pointer-events-none absolute right-3.5 top-0 z-[1] flex items-start" style={{ transform: "translateY(-17px)" }} aria-hidden>
-                <MiniFrame rotate={8} style={{ position: "absolute", right: 34, top: 2 }} />
+              {theme === "dark" && <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(90% 120% at 88% -10%, rgba(96,165,250,0.3), transparent 55%)", borderRadius: 22 }} />}
+              {/* photo frames peek above the edge — small, tidy, no collisions */}
+              <span className="pointer-events-none absolute right-3.5 top-0 z-[1] flex items-start" style={{ transform: "translateY(-12px)" }} aria-hidden>
+                <MiniFrame rotate={8} style={{ position: "absolute", right: 30, top: 2 }} />
                 <MiniFrame rotate={-6} />
               </span>
               <Gel size={36} color="#2563EB" color2="#1E3A8A" glow="rgba(37,99,235,0.6)" className="relative z-[2] shrink-0">
@@ -776,7 +798,7 @@ export function D8Home({ user, yearLabel, unreadNotifications }: {
               </Gel>
               <span className="relative z-[2] flex min-w-0 flex-1 flex-col">
                 <span className="d8-display" style={{ fontSize: 18, fontWeight: 700 }}>Gallery</span>
-                <span className="text-[11.5px] font-semibold leading-tight" style={{ color: theme === "dark" ? "rgba(255,255,255,0.85)" : "#334155" }}>Our Moments</span>
+                <span className="text-[11.5px] font-semibold leading-tight" style={{ color: theme === "dark" ? "rgba(255,255,255,0.95)" : "#334155" }}>Our Moments</span>
               </span>
               <span className="relative z-[2]">{chev}</span>
             </button>
@@ -823,7 +845,7 @@ export function D8Home({ user, yearLabel, unreadNotifications }: {
                 >
                   {topAvg}
                 </span>
-                <span className="d8-data shrink-0 rounded-full px-2 py-[2px] text-[11px] font-extrabold" style={theme === "dark" ? { border: "1px solid rgba(255,255,255,0.15)", background: "rgba(0,0,0,0.3)", color: "rgba(255,255,255,0.87)" } : { background: "rgba(180,83,9,0.12)", color: "#92400E" }}>{topSection}</span>
+                <span className="d8-data shrink-0 rounded-full px-2 py-[2px] text-[11px] font-extrabold" style={theme === "dark" ? { border: "1px solid rgba(255,255,255,0.26)", background: "rgba(255,255,255,0.08)", color: "#FFFFFF" } : { background: "rgba(180,83,9,0.12)", color: "#92400E" }}>{topSection}</span>
               </span>
             </span>
             <span className="relative z-[2]">{chev}</span>
