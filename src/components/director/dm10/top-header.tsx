@@ -1,14 +1,15 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { Bell, BookOpen, Crown, Moon, Sun } from "lucide-react";
+import { Bell, Crown, Moon, Sun } from "lucide-react";
 
 /* ============================================================
    DIRECTOR MODE v10 — NEBULA GLASS — the top header.
-   Brand cluster (violet emblem tile · wordmark · hairline)
-   + the warm-gold Director Mode role pill + dark-glass
-   theme toggle and notification bell with its coral badge.
-   Single row, zero wrapping, sticky above the canvas.
+   Brand cluster (real Comboni crest on its violet glass
+   pedestal · wordmark · hairline) + the warm-gold Director
+   Mode role pill + dark-glass theme toggle and notification
+   bell with its coral badge. Single row, zero wrapping,
+   sticky above the canvas.
    ============================================================ */
 export function DirectorTopHeader({ unreadNotifications, onNotifications }: {
   unreadNotifications: number;
@@ -20,9 +21,11 @@ export function DirectorTopHeader({ unreadNotifications, onNotifications }: {
   return (
     <header className="dm-header">
       <div className="dm-header-row">
-        {/* the brand cluster */}
+        {/* the brand cluster — the real Comboni crest on its glass pedestal */}
         <span className="dm-emblem" aria-hidden>
-          <BookOpen className="h-[21px] w-[21px]" strokeWidth={2.1} />
+          <span className="dm-emblem-halo" />
+          {/* the school's real shield: 449×614 transparent PNG (magenta is hidden chroma-key, never rendered) */}
+          <img src="/school/logo.png" alt="" width={21} height={29} draggable={false} className="dm-emblem-crest" />
         </span>
         <p className="dm-wordmark">Comboni OS</p>
         <span className="dm-hairline" aria-hidden />
