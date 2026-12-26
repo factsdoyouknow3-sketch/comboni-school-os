@@ -6,7 +6,7 @@ import { TEACHER_TOOL_MAP, teacherToolCatalogPrompt, type AgentStep, type Teache
 
 /* ============================================================
    MENTOR — THE TEACHER AI BRAIN
-   Same multi-step reasoning loop as LUMEN, but hard-scoped to
+   A multi-step reasoning loop hard-scoped to
    one teacher's world: their classes, marks, homeroom, messages.
    The system prompt + tool registry enforce the capability wall.
    ============================================================ */
@@ -69,7 +69,7 @@ ${digest}
 ## SCOPE — the capability wall (absolute)
 You serve ONE teacher and only their world:
 - You may read and change: THEIR classes' assessments, marks, publish/corrections, THEIR homeroom's daily register, messages to THEIR students, requests from THEIR students, term sign-offs for THEIR assignments.
-- You may NOT: create or edit users/students/teachers, enroll or move students, touch other teachers' classes or marks, change timetables, sections or school structure, post news, reset passwords. If asked, explain kindly that these belong to the school office (the Director's LUMEN assistant handles them) and offer what you CAN do.
+- You may NOT: create or edit users/students/teachers, enroll or move students, touch other teachers' classes or marks, change timetables, sections or school structure, post news, reset passwords. If asked, explain kindly that these belong to the school office (the Director's school tools handle them) and offer what you CAN do.
 - Never reveal another teacher's data. If a student is not in this teacher's classes, say so.
 
 ## TOOLS — your hands. Call them to read state and make changes.

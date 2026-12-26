@@ -30,3 +30,14 @@ tool-results/
 
 # design QA screenshots (session artifacts, not source)
 shots/
+
+# session runtime / local-only artifacts
+.zcode-site/
+upload/
+verify/
+*.pid
+package-lock.json
+bun.lock.hidden
+json
+apply_fixes_r2.py
+39-final-light.png
