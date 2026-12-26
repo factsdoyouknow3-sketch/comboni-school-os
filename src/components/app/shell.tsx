@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -8,7 +8,8 @@ import {
   Bell, Images, Newspaper, Megaphone, FileQuestion, Settings, Users,
   ClipboardCheck, PenSquare, ScrollText, LogOut, Moon, Sun, GraduationCap, Landmark,
   Flag, UserPlus, ChartSpline, Activity, BookUser, HeartHandshake, Menu, Grid3x3,
-  Stamp, Network, KeyRound, ChevronRight, Sparkles as SparklesIcon, Trophy, Command,
+  Stamp, Network, KeyRound, ChevronRight, Sparkles as SparklesIcon, Trophy,
+  ChartColumn, Crown,
 } from "lucide-react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useNav, api, clearClientSessionToken, type Module, type NavParams } from "@/lib/store";
@@ -38,13 +39,6 @@ import { NewsScreen } from "@/components/screens/feed";
 import { TeacherHome } from "@/components/screens/teacher-home";
 import { TeacherCockpit } from "@/components/screens/teacher-cockpit";
 import { DirectorHome } from "@/components/screens/director-home";
-import { DirectorPeople } from "@/components/screens/director-people";
-import { DirectorCurriculum } from "@/components/screens/director-curriculum";
-import { DirectorCodes } from "@/components/screens/director-codes";
-import { DirectorTimetable } from "@/components/screens/director-timetable";
-import { DirectorGrading } from "@/components/screens/director-grading";
-import { DirectorCommendations } from "@/components/screens/director-commendations";
-import { DirectorPublish } from "@/components/screens/director-publish";
 import { TeacherAi } from "@/components/screens/teacher-ai";
 import { StudentTop50 } from "@/components/screens/student-top50";
 import { GlobalSearch } from "@/components/app/global-search";
@@ -100,17 +94,9 @@ const TEACHER_NAV: NavItem[] = [
   { key: "me-hub", label: "Me", icon: IdCard, world: "violet" },
 ];
 const ADMIN_NAV: NavItem[] = [
-  { key: "home", label: "Command", icon: Command, world: "gold" },
+  { key: "home", label: "Home", icon: Home, world: "gold" },
   { key: "manage-hub", label: "Manage", icon: Landmark, world: "tangerine" },
   { key: "inbox", label: "Chat", icon: MessageSquare, world: "emerald" },
-  { key: "me-hub", label: "Me", icon: IdCard, world: "mint" },
-];
-/* the Director's own five-tab dock — no AI tab, no chat tab: command first */
-const DIRECTOR_NAV: NavItem[] = [
-  { key: "home", label: "Command", icon: Command, world: "indigo" },
-  { key: "director-people", label: "People", icon: Users, world: "emerald" },
-  { key: "director-curriculum", label: "Subjects", icon: BookOpen, world: "gold" },
-  { key: "director-codes", label: "Vault", icon: KeyRound, world: "cobalt" },
   { key: "me-hub", label: "Me", icon: IdCard, world: "mint" },
 ];
 const GUARDIAN_NAV: NavItem[] = [
@@ -118,6 +104,15 @@ const GUARDIAN_NAV: NavItem[] = [
   { key: "school-hub", label: "School", icon: Landmark, world: "teal" },
   { key: "inbox", label: "Chat", icon: MessageSquare, world: "emerald" },
   { key: "me-hub", label: "Me", icon: IdCard, world: "violet" },
+];
+
+/* the Director's own dock language — Home · Manage · Chat · Settings —
+   matching the nebula-glass command deck */
+const DIRECTOR_NAV: NavItem[] = [
+  { key: "home", label: "Home", icon: Home, world: "violet" },
+  { key: "manage-hub", label: "Manage", icon: ChartColumn, world: "tangerine" },
+  { key: "inbox", label: "Chat", icon: MessageSquare, world: "emerald" },
+  { key: "settings", label: "Settings", icon: Settings, world: "graphite" },
 ];
 
 /* desktop sidebar — same four chapters */
@@ -162,8 +157,8 @@ const ADMIN_GROUPS: Group[] = [
   {
     title: "Overview",
     items: [
-      { key: "home", label: "Command", icon: Command, world: "gold" },
-      { key: "admin-analytics", label: "School Pulse", icon: Activity, world: "fuchsia" },
+      { key: "home", label: "Home", icon: Home, world: "gold" },
+      { key: "admin-analytics", label: "Pulse", icon: Activity, world: "fuchsia" },
     ],
   },
   {
@@ -176,40 +171,6 @@ const ADMIN_GROUPS: Group[] = [
       { key: "admin-timetable", label: "Timetable Builder", icon: CalendarClock, world: "mint" },
       { key: "admin-teachers", label: "Teachers", icon: GraduationCap, world: "tangerine" },
       { key: "admin-intake", label: "Admissions", icon: UserPlus, world: "rose" },
-      { key: "admin-promotion", label: "Year End", icon: Flag, world: "gold" },
-      { key: "admin-audit", label: "Audit Log", icon: ScrollText, world: "graphite" },
-    ],
-  },
-  { title: "Inbox", items: [{ key: "chat", label: "Messages", icon: MessageSquare, world: "emerald" }, { key: "notifications", label: "Alerts", icon: Bell, world: "coral" }] },
-  { title: "Me", items: [{ key: "settings", label: "Settings", icon: Settings, world: "graphite" }] },
-];
-/* the Director's eight-chapter sidebar — home hub + seven workspaces */
-const DIRECTOR_GROUPS: Group[] = [
-  {
-    title: "Overview",
-    items: [
-      { key: "home", label: "Command", icon: Command, world: "indigo" },
-      { key: "admin-analytics", label: "School Pulse", icon: Activity, world: "fuchsia" },
-    ],
-  },
-  {
-    title: "Workspaces",
-    items: [
-      { key: "director-people", label: "People & Roster", icon: Users, world: "emerald" },
-      { key: "director-curriculum", label: "Curriculum Matrix", icon: BookOpen, world: "gold" },
-      { key: "director-codes", label: "Codes Vault", icon: KeyRound, world: "cobalt" },
-      { key: "director-timetable", label: "Timetable & Rooms", icon: CalendarClock, world: "coral" },
-      { key: "director-grading", label: "Grading Rules", icon: ChartSpline, world: "plum" },
-      { key: "director-commendations", label: "Commendations", icon: Trophy, world: "teal" },
-      { key: "director-publish", label: "Publish & Sync", icon: Stamp, world: "navy" },
-    ],
-  },
-  {
-    title: "Oversight",
-    items: [
-      { key: "admin-results", label: "Assessments", icon: PenSquare, world: "violet" },
-      { key: "admin-attendance", label: "Attendance Today", icon: ClipboardCheck, world: "lime" },
-      { key: "admin-term-progress", label: "Semester", icon: ChartSpline, world: "gold" },
       { key: "admin-promotion", label: "Year End", icon: Flag, world: "gold" },
       { key: "admin-audit", label: "Audit Log", icon: ScrollText, world: "graphite" },
     ],
@@ -236,12 +197,15 @@ export function ComboniApp({ initialUser }: { initialUser: SessionUser }) {
   return <UserApp key={initialUser.id} initialUser={initialUser} />;
 }
 
-/** Fresh nav + query cache per signed-in user. */
+/** Fresh nav + query cache per signed-in user. A refresh by the same
+ * user keeps their place (the history bridge); a switch starts clean. */
 function UserApp({ initialUser }: { initialUser: SessionUser }) {
-  const [client] = useState(() => {
-    useNav.getState().reset();
-    return new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1 } } });
-  });
+  const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1 } } }));
+  /* session scoping runs as an effect — the store already restores the
+   * boot module at module load, so there is no visible flash */
+  useEffect(() => {
+    useNav.getState().beginSession(initialUser.id);
+  }, [initialUser.id]);
   return (
     <QueryClientProvider client={client}>
       <AppInner initialUser={initialUser} />
@@ -274,6 +238,12 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
   const isAdmin = user.role === "ACADEMIC_ADMIN" || user.role === "SUPER_ADMIN";
   const isDirector = user.role === "DIRECTOR";
   const isGuardian = user.role === "GUARDIAN";
+  /* the Director's home is the standalone NEBULA GLASS deck — it brings its
+     own header, dock and abyssal canvas, so the shell chrome (sidebar, topbar,
+     dock, footer) steps aside entirely until the Director leaves it */
+  const immersive = isDirector && nav.module === "home";
+  /* the four-tab dock for every role — the Director keeps the command deck's
+     own language (Home · Manage · Chat · Settings) */
   const primary = isDirector
     ? DIRECTOR_NAV
     : isAdmin
@@ -286,17 +256,15 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
   /* the daily register is the homeroom teacher's duty — teachers without
      a homeroom never see Attendance anywhere (hidden, not disabled) */
   const teacherHasHomeroom = !!user.teacher?.homeroomSectionId;
-  const groups = isDirector
-    ? DIRECTOR_GROUPS
-    : isAdmin
-      ? ADMIN_GROUPS
-      : isStudent
-        ? STUDENT_GROUPS
-        : isTeacher
-          ? teacherHasHomeroom
-            ? TEACHER_GROUPS
-            : TEACHER_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => i.key !== "teacher-attendance") }))
-          : GUARDIAN_GROUPS;
+  const groups = isDirector || isAdmin
+    ? ADMIN_GROUPS
+    : isStudent
+      ? STUDENT_GROUPS
+      : isTeacher
+        ? teacherHasHomeroom
+          ? TEACHER_GROUPS
+          : TEACHER_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => i.key !== "teacher-attendance") }))
+        : GUARDIAN_GROUPS;
   /* the ☰ console drawer — teachers & leadership only (students/guardians keep the four-tab world) */
   const showConsole = isTeacher || isDirector || isAdmin;
 
@@ -313,9 +281,9 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
 
   const screen = screenFor(user, nav.module, nav.params, logout);
 
-  /* full-bleed screens (the teacher AI cockpit) skip the spatial padding —
-     the conversation IS the screen, edge to edge. The Director's command
-     deck is a normal workspace: it owns its own bento canvas. */
+  /* full-bleed screens (AI chat cockpits) skip the spatial padding —
+     the conversation IS the screen, edge to edge. The Director's home
+     is a rich scrollable deck, so it keeps the spatial frame. */
   const fullBleed = nav.module === "teacher-ai";
 
   const badge = (key: Module) => {
@@ -335,7 +303,8 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
       {/* full-bleed AI chat screens lock the app to the viewport —
           the conversation scrolls inside its own river, nothing else moves */}
       <div className={cn("flex flex-1", fullBleed ? "h-dvh max-h-dvh overflow-hidden" : "min-h-dvh")}>
-        {/* ---------- sidebar (desktop) ---------- */}
+        {/* ---------- sidebar (desktop) — hidden on the immersive deck ---------- */}
+        {!immersive && (
         <aside className="hidden lg:flex w-[264px] shrink-0 flex-col sticky top-0 h-screen spatial-sidebar" style={{ borderRight: "1px solid var(--border)" }}>
           <div className="relative p-5 pb-5" style={{ borderBottom: "1px solid var(--border)" }}>
             <div className="relative flex items-center gap-3.5">
@@ -352,7 +321,7 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
             {groups.map((g) => (
               <div key={g.title}>
                 <div className="px-3 pb-1.5">
-                  <p className="font-data text-[9px] font-semibold tracking-[0.24em] uppercase text-muted-foreground">{g.title}</p>
+                  <p className="font-data text-[9px] font-semibold tracking-[0.24em] uppercase text-foreground/65">{g.title}</p>
                 </div>
                 <div className="space-y-0.5">
                   {g.items.map((item) => (
@@ -364,12 +333,14 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
           </nav>
           <UserCard user={user} onLogout={logout} />
         </aside>
+        )}
 
         {/* ---------- main ---------- */}
         <div className="flex-1 min-w-0 flex flex-col">
             {/* topbar — ONE brand pill: crest, wordmark and account share a
                 left-aligned container, height-matched (40px rail) with the
                 adjacent search bar for optical alignment at every width */}
+            {!immersive && (
             <header className="sticky top-0 z-30 spatial-topbar" style={{ borderBottom: "1px solid var(--border)" }}>
               <div className="topbar-row flex h-14 items-center gap-1.5 px-3 sm:px-4">
                 {/* the brand pill — logo + profile, one container, every role */}
@@ -384,6 +355,17 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
                     COMBONI&nbsp;OS
                   </p>
                   <span className="topbar-divider h-5 w-px shrink-0" style={{ background: "var(--op-edge)" }} aria-hidden />
+                  {isDirector ? (
+                    /* the Director's role chip — warm gold, crown and all */
+                    <span
+                      className="flex h-[30px] shrink-0 items-center gap-1.5 rounded-full pl-2 pr-2.5"
+                      style={{ border: "1px solid rgba(245, 158, 11, 0.5)", background: "rgba(245, 158, 11, 0.12)", boxShadow: "inset 0 1px 1px rgba(253, 230, 138, 0.25)" }}
+                      title="Director Mode"
+                    >
+                      <Crown className="h-[13px] w-[13px] text-amber-600 dark:text-amber-300" strokeWidth={2.3} aria-hidden />
+                      <span className="text-[10.5px] font-extrabold tracking-wide text-amber-800 dark:text-amber-200">Director Mode</span>
+                    </span>
+                  ) : (
                   <button
                     onClick={() => nav.navigate("me-hub")}
                     className="grid shrink-0 place-items-center rounded-full animate-micro active:scale-90"
@@ -391,6 +373,7 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
                   >
                     <InitialsAvatar name={user.displayName} color={user.avatarColor} size={26} rounded="full" className="ring-2 ring-gold-300" />
                   </button>
+                  )}
                 </div>
 
                 {/* adjacent search bar — same height, same material as the pill (desktop) */}
@@ -431,24 +414,27 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
                 </div>
               </div>
             </header>
+            )}
 
           <main
             key={screenKey}
             className={cn(
               "flex-1 min-h-0 flex flex-col screen-enter",
-              fullBleed ? "pb-[92px] lg:pb-0" : "pb-[110px] lg:pb-8",
+              immersive ? "pb-0" : fullBleed ? "pb-[92px] lg:pb-0" : "pb-[142px] lg:pb-8",
             )}
           >
-            {fullBleed ? screen : <SpatialScreen tone={spatialTone}>{screen}</SpatialScreen>}
+            {immersive || fullBleed ? screen : <SpatialScreen tone={spatialTone}>{screen}</SpatialScreen>}
           </main>
 
-          {/* footer (desktop) */}
+          {/* footer (desktop) — hidden on the immersive deck */}
+          {!immersive && (
           <footer className="hidden lg:block mt-auto border-t border-border bg-card/60 px-8 py-4 backdrop-blur">
             <div className="flex items-center justify-between type-caption">
               <span>© 2026 {SCHOOL.name} · {SCHOOL.city}</span>
               <span style={{ color: "var(--muted-foreground)" }}>{SCHOOL.motto}</span>
             </div>
           </footer>
+          )}
         </div>
       </div>
 
@@ -460,7 +446,9 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
         </button>
       )}
 
-      {/* ---------- floating bottom bar (mobile) — bright white pill ---------- */}
+      {/* ---------- floating bottom bar (mobile) — bright white pill; the
+          immersive deck renders its own dark-glass dock instead ---------- */}
+      {!immersive && (
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 px-4 pt-1 spatial-bottom-dock" aria-label="Primary">
         <div className="op-bar relative h-[64px]">
           <div className="grid h-full" style={{ gridTemplateColumns: `repeat(${primary.length}, minmax(0, 1fr))` }}>
@@ -470,6 +458,7 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
           </div>
         </div>
       </nav>
+      )}
       <ConsoleDrawer
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
@@ -485,14 +474,7 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
 }
 
 function toneForModule(module: Module, admin = false): "emerald" | "gold" | "violet" | "teal" | "coral" | "rose" | "graphite" | "indigo" {
-  if (module === "home" && admin) return "indigo";
-  if (module === "director-people") return "emerald";
-  if (module === "director-curriculum") return "gold";
-  if (module === "director-codes") return "indigo";
-  if (module === "director-timetable") return "coral";
-  if (module === "director-grading") return "violet";
-  if (module === "director-commendations") return "teal";
-  if (module === "director-publish") return "graphite";
+  if (module === "home" && admin) return "gold";
   if (module === "teacher-ai") return "violet";
   if (module.startsWith("admin")) return module === "admin-analytics" ? "indigo" : "gold";
   if (module.includes("attendance")) return "emerald";
@@ -512,7 +494,7 @@ function screenFor(user: SessionUser, module: Module, params: Record<string, str
   const isGuardian = user.role === "GUARDIAN";
   switch (module) {
     case "home":
-      return isAdmin ? <DirectorHome /> : isTeacher ? <TeacherCockpit /> : isGuardian ? <GuardianHome /> : <StudentHome />;
+      return isAdmin ? <DirectorHome user={user} /> : isTeacher ? <TeacherCockpit /> : isGuardian ? <GuardianHome /> : <StudentHome />;
     case "teacher-ai":
       return isTeacher ? <TeacherAi /> : <PlaceholderScreen title="MENTOR is for teachers" subtitle="Sign in with a teacher account to use the AI assistant." />;
     case "school-hub": return <SchoolHub />;
@@ -543,13 +525,6 @@ function screenFor(user: SessionUser, module: Module, params: Record<string, str
     case "news-compose": return <NewsCompose />;
     case "admin-term-progress": return <AdminTermProgress />;
     case "guardian-child": return <GuardianChild studentId={String(params.studentId ?? "")} />;
-    case "director-people": return <DirectorPeople focus={params.focus ? String(params.focus) : undefined} initialTab={params.tab ? String(params.tab) : undefined} />;
-    case "director-curriculum": return <DirectorCurriculum focus={params.focus ? String(params.focus) : undefined} />;
-    case "director-codes": return <DirectorCodes focus={params.focus ? String(params.focus) : undefined} />;
-    case "director-timetable": return <DirectorTimetable focus={params.focus ? String(params.focus) : undefined} />;
-    case "director-grading": return <DirectorGrading />;
-    case "director-commendations": return <DirectorCommendations />;
-    case "director-publish": return <DirectorPublish focus={params.focus ? String(params.focus) : undefined} />;
     case "admin-dashboard": return <AdminDashboard />;
     case "admin-students": return <AdminStudents />;
     case "admin-student": return <AdminStudentWorkspace studentId={String(params.studentId ?? "")} />;
@@ -610,57 +585,7 @@ function drawerGroups(user: SessionUser): DrawerGroup[] {
     groups.push({ title: "Me", acc: "fuchsia", rows: [{ key: "settings", label: "Settings", hint: "Preferences", icon: Settings }] });
     return groups;
   }
-  /* the Director's console — the seven workspaces + oversight rooms */
-  if (user.role === "DIRECTOR") {
-    return [
-      {
-        title: "People",
-        acc: "green",
-        rows: [
-          { key: "director-people", label: "People & Roster", hint: "Students · teachers", icon: Users },
-          { key: "director-people", params: { focus: "add" }, label: "Add Person", hint: "Quick enroll", icon: UserPlus },
-        ],
-      },
-      {
-        title: "Academics",
-        acc: "gold",
-        rows: [
-          { key: "director-curriculum", label: "Curriculum", hint: "Subject matrix", icon: Network },
-          { key: "director-timetable", label: "Timetable & Rooms", hint: "Weekly grid", icon: CalendarClock },
-          { key: "director-grading", label: "Grading Rules", hint: "Bands · ranks", icon: ChartSpline },
-        ],
-      },
-      {
-        title: "Access",
-        acc: "violet",
-        rows: [
-          { key: "director-codes", label: "Codes Vault", hint: "Issue · revoke", icon: KeyRound },
-          { key: "admin-audit", label: "Audit Log", hint: "Every write", icon: ScrollText },
-        ],
-      },
-      {
-        title: "Oversight",
-        acc: "coral",
-        rows: [
-          { key: "admin-analytics", label: "School Pulse", hint: "Averages · leaderboards", icon: Activity },
-          { key: "admin-attendance", label: "Attendance Today", hint: "Every class", icon: ClipboardCheck },
-          { key: "admin-term-progress", label: "Semester", hint: "Finish checklist", icon: ChartSpline },
-          { key: "admin-results", label: "Assessments", hint: "Publish queue", icon: PenSquare },
-        ],
-      },
-      {
-        title: "Publish",
-        acc: "teal",
-        rows: [
-          { key: "director-commendations", label: "Commendations", hint: "Gold ribbons", icon: Trophy },
-          { key: "director-publish", label: "Publish & Sync", hint: "Pre-flight · seal", icon: Stamp },
-          { key: "news-compose", label: "News", hint: "Write a story", icon: Newspaper },
-          { key: "gallery", label: "Gallery", hint: "Post photos", icon: Images },
-        ],
-      },
-    ];
-  }
-  /* academic admin / super admin console */
+  /* director / academic admin / super admin console */
   return [
     {
       title: "People",
@@ -719,8 +644,8 @@ function ConsoleDrawer({ open, onOpenChange, user, yearLabel, activeModule, acti
     ? `${user.teacher.subjectTaught}${user.teacher.homeroomSectionId ? ` · Homeroom ${user.teacher.homeroomSectionId}` : ""}`
     : roleWord;
 
-  /* two rows can share one destination module (Add Person lands on
-     director-people; Subjects/Homerooms both on admin-sections) — the
+  /* two rows can share one destination module (Add Marks / Finish Semester both
+     land on teacher-results; Subjects / Homerooms both on admin-sections) — the
      param presence disambiguates which console room is "lit". */
   function rowActive(row: DrawerRow): boolean {
     if (activeModule !== row.key) return false;

@@ -4,7 +4,7 @@ import { ok, route } from "@/lib/api";
 import { audit, notifyMany } from "@/lib/compute";
 
 export const POST = route(async (req: Request) => {
-  const user = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN");
+  const user = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN", "DIRECTOR");
   const body = await readJson<{ title: string; description: string; category: string; location: string; startDate: string; endDate?: string; coverPhoto?: string }>(req);
   if (!body.title?.trim() || !body.startDate) throw new ApiError(400, "Title and start date are required");
   const event = await db.schoolEvent.create({

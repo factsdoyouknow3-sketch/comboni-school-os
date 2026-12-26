@@ -27,6 +27,7 @@ export const GET = route(async (req: Request) => {
 
   const admin = isAdmin(user);
   const staff = isStaff(user);
+  const director = user.role === "DIRECTOR";
 
   const groups: { key: string; label: string; results: SearchHit[] }[] = [];
 
@@ -94,7 +95,7 @@ export const GET = route(async (req: Request) => {
           id: s.id,
           title: s.fullName,
           subtitle: e ? `Grade ${e.section.grade.level}${e.section.name} · Roll ${String(e.rollNumber).padStart(2, "0")} · ${s.id}` : s.id,
-          module: "admin-student",
+          module: director ? "dm-student" : "admin-student",
           params: { studentId: s.id },
         };
       });
@@ -112,8 +113,8 @@ export const GET = route(async (req: Request) => {
         id: t.id,
         title: t.fullName,
         subtitle: `${t.subjectTaught} · ${t.id}`,
-        module: admin ? "admin-teacher" : "chat",
-        params: admin ? { teacherId: t.id } : undefined,
+        module: director ? "dm-teacher" : admin ? "admin-teacher" : "chat",
+        params: director || admin ? { teacherId: t.id } : undefined,
       }));
     if (teacherHits.length) groups.push({ key: "teachers", label: "Teachers", results: teacherHits });
   }
@@ -129,7 +130,7 @@ export const GET = route(async (req: Request) => {
         id: s.id,
         title: `Grade ${s.grade.level}${s.name}`,
         subtitle: admin ? `Section · ${s.room ? `Room ${s.room}` : "no room"} · ${s.id}` : "Your class",
-        module: admin ? "admin-sections" : "timetable",
+        module: director ? "dm-students" : admin ? "admin-sections" : "timetable",
       }));
     if (sectionHits.length) groups.push({ key: "sections", label: "Classes", results: sectionHits });
   }

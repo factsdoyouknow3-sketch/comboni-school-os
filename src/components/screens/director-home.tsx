@@ -1,197 +1,303 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
+import { motion, useReducedMotion } from "framer-motion";
 import {
-  Command, Users, GraduationCap, BookOpen, KeyRound, RefreshCcw, UserPlus,
-  Network, DoorOpen, Stamp, Radio, ScrollText, Activity, ChevronRight,
+  FileSearch, Flag, GraduationCap, Images, Plus, Users,
 } from "lucide-react";
 import { api, useNav } from "@/lib/store";
-import { useSchoolYear } from "@/lib/use-school-year";
-import { useToast } from "@/hooks/use-toast";
-import { cn } from "@/lib/utils";
-import {
-  ZoneScreen, PulsePill, ActionTile, Pill, Pod, fmtWhen, fmtNum, zoneClass,
-} from "./director-kit";
+import { SafeImg, titleCaseName } from "@/components/school/atoms";
+import type { SessionUser } from "@/lib/auth";
+import { DirectorTopHeader } from "@/components/director/dm10/top-header";
+import { HeroDirectorBanner } from "@/components/director/dm10/hero-director-banner";
+import { GlassBlobCard } from "@/components/director/dm10/glass-blob-card";
+import { DirectorBottomNavDock, type DockKey } from "@/components/director/dm10/bottom-nav-dock";
+import { ArrowDisc, EcgLine, MiniBars, OrbitalSphere, PageDots, TrophyWell } from "@/components/director/dm10/atoms";
 
 /* ============================================================
-   COMMAND HOME — the Director's bento deck.
-   One glance: five live pulses, five tactile quick-actions,
-   the propagation radar and the recent change tape.
-   Zero prose, zero scroll fatigue, zero AI.
+   DIRECTOR MODE v10 — NEBULA GLASS — the Director's home.
+   A deep abyssal canvas, one wide organic hero banner and
+   four rows of multi-hue liquid-glass blobs: the directory,
+   the quick actions, the editorial & media showcase, the
+   governance capsules. One-two-word labels, zero numbers,
+   zero noise — every tile simply goes where it says.
+   Immersive: it brings its own header and dock, the shell
+   chrome steps aside entirely.
    ============================================================ */
 
-type HomeData = {
-  yearId: string;
-  termId: string;
-  pulse: {
-    students: number;
-    teachers: number;
-    subjects: number;
-    sections: number;
-    activeCodes: number;
-    activeCodesByRole: Record<string, number>;
-    pendingSyncs: number;
-  };
-  pending: { unpublishedAssessments: number; unfinishedSignoffs: number };
-  propagation: {
-    lastAuditAt: string | null;
-    surfaces: { id: string; label: string; lastChange: string | null; by: string | null; changes24h: number; live: boolean }[];
-  };
-  recent: { id: string; action: string; detail: string; by: string; when: string }[];
-  serverTime: string;
+type Boot = {
+  user: SessionUser;
+  year?: { id: string; termLabel: string };
+  unreadNotifications: number;
+  unreadChat: number;
 };
 
-export function DirectorHome() {
+type NewsData = {
+  articles: { id: string; title: string; category: string; publishedAt: string }[];
+};
+
+/* strip honorifics so the hero ink is the FULL real name */
+function stripHonorific(name: string): string {
+  return name.replace(/^(mr|mrs|ms|dr|prof|sr)\.?\s+/i, "");
+}
+
+/* "Semester 1" → "S1" — the compact hero row */
+function shortTerm(termLabel: string | undefined): string {
+  const t = (termLabel ?? "").trim();
+  if (!t) return "S1";
+  const m = t.match(/(?:^|\s)s(?:emester)?\s*([12])(?!\d)/i);
+  if (m) return `S${m[1]}`;
+  return t.length <= 6 ? t : t.slice(0, 6);
+}
+
+const FALLBACK_HEADLINE = "Academic Excellence Award Ceremony honors our top students";
+
+export function DirectorHome({ user }: { user: SessionUser }) {
   const nav = useNav();
-  const { toast } = useToast();
-  const qc = useQueryClient();
-  const { yearLabel } = useSchoolYear();
-  const { data, isLoading, isError, refetch } = useQuery<HomeData>({
-    queryKey: ["director-home"],
-    queryFn: () => api<HomeData>("/api/admin/home"),
-    staleTime: 10_000,
+  const reduce = useReducedMotion();
+
+  const { data: boot } = useQuery<Boot>({
+    queryKey: ["bootstrap"],
+    queryFn: () => api<Boot>("/api/bootstrap"),
+    staleTime: 15_000,
+  });
+  const { data: news } = useQuery<NewsData>({
+    queryKey: ["cd-news"],
+    queryFn: () => api<NewsData>("/api/news"),
+    staleTime: 60_000,
   });
 
-  async function syncAll() {
-    try {
-      await qc.invalidateQueries();
-      await refetch();
-      toast({ title: "All surfaces re-synced", description: "Every workspace now reads the live school state." });
-    } catch {
-      toast({ title: "Sync failed", description: "The server did not answer. Try again." });
+  const fullName = stripHonorific(titleCaseName(user.displayName || "Director"));
+  const dateLabel = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  const headline = news?.articles?.[0]?.title ?? FALLBACK_HEADLINE;
+
+  const rowEntrance = (delay: number) => ({
+    initial: reduce ? false : ({ opacity: 0, y: 18 } as const),
+    animate: { opacity: 1, y: 0 } as const,
+    transition: { delay, type: "spring" as const, stiffness: 330, damping: 26 },
+  });
+
+  function onDockSelect(key: DockKey) {
+    if (key === "home") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
     }
+    nav.navigate(key === "manage" ? "manage-hub" : key === "chat" ? "inbox" : "settings");
   }
 
-  const pulse = data?.pulse;
-
   return (
-    <ZoneScreen
-      zone="indigo"
-      overline="Director · Command"
-      title="Command Deck"
-      icon={Command}
-      pills={
-        <>
-          <Pill dot>{yearLabel || "—"}</Pill>
-          {data && <Pill tone={data.pulse.pendingSyncs > 0 ? "warn" : "ok"} dot>{data.pulse.pendingSyncs > 0 ? `${data.pulse.pendingSyncs} pending` : "all synced"}</Pill>}
-        </>
-      }
-    >
-      {/* ---------- hero bento — the command rail ---------- */}
-      <section className="dx-clay dx-clay--hero dx-sheen flex items-center gap-4 p-4 sm:p-5" aria-label="School pulse">
-        <span className="dx-gem dx-gem--lg">
-          <Activity className="h-[25px] w-[25px]" strokeWidth={2} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="dx-overline">Live school state</p>
-          <p className="dx-num dx-headline text-[24px] leading-none text-[color:var(--zx-ink)] sm:text-[30px]">
-            {pulse ? fmtNum(pulse.students) : "—"}
-            <span className="text-[13px] font-bold tracking-[0.16em] text-[color:var(--dx-ink-2)]"> STUDENTS</span>
-          </p>
-          <p className="mt-1.5 text-[11px] font-semibold text-[color:var(--dx-ink-2)]">
-            {pulse ? `${fmtNum(pulse.sections)} classes · last change ${fmtWhen(data?.propagation.lastAuditAt)}` : "reading the school\u2019s live tables…"}
-          </p>
-        </div>
-        <div className="hidden shrink-0 sm:flex flex-col items-end gap-2">
-          <span className="dx-radar-row">
-            <span className="dx-live-dot" aria-hidden />
-            <span className="text-[10.5px] font-bold uppercase tracking-[0.14em]">live</span>
-          </span>
-          <Pill>last change {fmtWhen(data?.propagation.lastAuditAt)}</Pill>
-        </div>
-      </section>
+    <div className="dm10">
+      {/* the ambient atmosphere — fixed light pools + drifting glows */}
+      <div className="dm10-ambient" aria-hidden>
+        <span className="dm10-blob dm10-blob--a" />
+        <span className="dm10-blob dm10-blob--b" />
+      </div>
 
-      {/* ---------- live pulse strip ---------- */}
-      <section className="dx-grid dx-grid--stats" aria-label="Pulse metrics">
-        {isLoading
-          ? Array.from({ length: 5 }).map((_, i) => <div key={i} className="dx-pulse"><div className="dx-skeleton h-8 w-full" /></div>)
-          : pulse ? (
-            <>
-              <PulsePill icon={Users} value={fmtNum(pulse.students)} label="Students" onClick={() => nav.navigate("director-people")} />
-              <PulsePill icon={GraduationCap} value={fmtNum(pulse.teachers)} label="Teachers" onClick={() => nav.navigate("director-people", { tab: "teachers" })} />
-              <PulsePill icon={BookOpen} value={fmtNum(pulse.subjects)} label="Subjects" onClick={() => nav.navigate("director-curriculum")} />
-              <PulsePill icon={KeyRound} value={fmtNum(pulse.activeCodes)} label="Active codes" onClick={() => nav.navigate("director-codes")} />
-              <PulsePill icon={RefreshCcw} value={fmtNum(pulse.pendingSyncs)} label="Pending syncs" onClick={() => nav.navigate("director-publish")} />
-            </>
-          ) : null}
-      </section>
+      <DirectorTopHeader
+        unreadNotifications={boot?.unreadNotifications ?? 0}
+        onNotifications={() => nav.navigate("inbox", { focus: "notifications" })}
+      />
 
-      {/* ---------- quick-fill action dock ---------- */}
-      <section aria-label="Quick actions">
-        <div className="mb-2 flex items-center justify-between px-1">
-          <p className="dx-overline">Quick dock</p>
-        </div>
-        <div className="dx-grid dx-grid--tiles">
-          <ActionTile icon={UserPlus} label="Add Student" hint="Quick enroll" zone="emerald" onClick={() => nav.navigate("director-people", { focus: "add" })} />
-          <ActionTile icon={Network} label="Assign Subjects" hint="Curriculum matrix" zone="gold" onClick={() => nav.navigate("director-curriculum", { focus: "assign" })} />
-          <ActionTile icon={KeyRound} label="Generate Code" hint="Access vault" zone="cobalt" onClick={() => nav.navigate("director-codes", { focus: "generate" })} />
-          <ActionTile icon={DoorOpen} label="Set Room" hint="Rooms grid" zone="coral" onClick={() => nav.navigate("director-timetable", { focus: "room" })} />
-          <ActionTile icon={Stamp} label="Publish Term" hint="Pre-flight & seal" zone="navy" onClick={() => nav.navigate("director-publish", { focus: "preflight" })} />
-        </div>
-      </section>
+      <div className="dm10-wrap">
+        {/* ============ THE HERO — the Director's banner ============ */}
+        <HeroDirectorBanner fullName={fullName} dateLabel={dateLabel} termLabel={shortTerm(boot?.year?.termLabel)} />
 
-      {/* ---------- propagation radar ---------- */}
-      <section className="dx-clay p-4 sm:p-5" aria-label="Propagation radar">
-        <div className="flex items-center gap-3">
-          <span className="dx-gem dx-gem--sm">
-            <Radio className="h-4 w-4" strokeWidth={2.2} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-extrabold text-[color:var(--zx-ink)]">Propagation radar</p>
-            <p className="text-[11px] font-semibold text-[color:var(--dx-ink-2)]">every surface reads the live tables</p>
-          </div>
-          <Pod label="Sync all" icon={RefreshCcw} onClick={syncAll} />
-        </div>
-        <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          {(data?.propagation.surfaces ?? []).map((s) => (
-            <div key={s.id} className="dx-radar-row" title={s.by ? `last change by ${s.by}` : undefined}>
-              <span className="dx-live-dot" aria-hidden />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[12.5px] font-bold text-[color:var(--dx-ink)]">{s.label}</span>
-                <span className="block truncate text-[10.5px] font-medium text-[color:var(--dx-ink-2)]">
-                  {s.lastChange ? `changed ${fmtWhen(s.lastChange)}` : "no changes yet"}
-                </span>
-              </span>
-              {s.changes24h > 0 && <Pill tone="ok">{s.changes24h}/24h</Pill>}
-            </div>
-          ))}
-          {isLoading && Array.from({ length: 4 }).map((_, i) => <div key={i} className="dx-radar-row"><div className="dx-skeleton h-6 w-full" /></div>)}
-        </div>
-      </section>
-
-      {/* ---------- recent change tape ---------- */}
-      <section className={cn("dx-clay p-4 sm:p-5", zoneClass("plum"))} aria-label="Recent changes">
-        <div className="flex items-center gap-3">
-          <span className="dx-gem dx-gem--sm">
-            <ScrollText className="h-4 w-4" strokeWidth={2.2} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-extrabold text-[color:var(--zx-ink)]">Change tape</p>
-            <p className="text-[11px] font-semibold text-[color:var(--dx-ink-2)]">every write, audited</p>
-          </div>
-          <button
-            onClick={() => nav.navigate("admin-audit")}
-            className="dx-pill dx-press"
-            aria-label="Open the full audit log"
+        {/* ============ ROW 1 — the primary directory ============ */}
+        <motion.div {...rowEntrance(0.14)} className="mt-3.5 grid grid-cols-2 gap-3">
+          <GlassBlobCard
+            variant="students"
+            label="Students — open the student body"
+            onClick={() => nav.navigate("admin-students")}
+            radius="30px 40px 28px 32px"
+            minH={150}
+            delay={0.16}
+            className="p-4"
           >
-            Inspect all <ChevronRight className="h-3 w-3" strokeWidth={2.6} />
-          </button>
-        </div>
-        <div className="dx-scroll mt-3 space-y-1.5">
-          {isLoading && Array.from({ length: 5 }).map((_, i) => <div key={i} className="dx-skeleton h-9 w-full" />)}
-          {isError && <p className="px-1 py-3 text-[12px] font-semibold text-[color:var(--dx-ink-2)]">Change tape unavailable — retrying.</p>}
-          {(data?.recent ?? []).map((r) => (
-            <div key={r.id} className="dx-radar-row !py-2">
-              <Pill className="!text-[8.5px] !px-1.5 !py-0 max-w-[86px] shrink-0 truncate">{r.action.replace(/_/g, " ").toLowerCase()}</Pill>
-              <span className="min-w-0 flex-1 truncate text-[11.5px] font-medium text-[color:var(--dx-ink)]" title={`${r.detail} · ${r.by}`}>{r.detail}</span>
-              <span className="shrink-0 dx-num text-[10px] font-bold text-[color:var(--dx-ink-2)]">{fmtWhen(r.when)}</span>
+            <OrbitalSphere tone="violet" size={15} className="-top-3 -right-2" />
+            <Users className="h-[21px] w-[21px]" strokeWidth={2.1} style={{ color: "rgba(255,255,255,0.96)" }} aria-hidden />
+            <div className="mt-auto flex items-end justify-between gap-2">
+              <span className="dm-card-title">Students</span>
+              <ArrowDisc />
             </div>
-          ))}
-          {data && data.recent.length === 0 && (
-            <p className="px-1 py-3 text-[12px] font-semibold text-[color:var(--dx-ink-2)]">No changes recorded yet.</p>
-          )}
-        </div>
-      </section>
-    </ZoneScreen>
+          </GlassBlobCard>
+
+          <GlassBlobCard
+            variant="teachers"
+            label="Teachers — open the faculty"
+            onClick={() => nav.navigate("admin-teachers")}
+            radius="40px 28px 32px 26px"
+            minH={150}
+            delay={0.2}
+            className="p-4"
+          >
+            <OrbitalSphere tone="periwinkle" size={14} className="-top-3 -right-1.5" />
+            <GraduationCap className="h-[21px] w-[21px]" strokeWidth={2.1} style={{ color: "rgba(255,255,255,0.96)" }} aria-hidden />
+            <div className="mt-auto flex items-end justify-between gap-2">
+              <span className="dm-card-title">Teachers</span>
+              <ArrowDisc />
+            </div>
+          </GlassBlobCard>
+        </motion.div>
+
+        {/* ============ ROW 2 — quick actions & telemetry ============ */}
+        <motion.div {...rowEntrance(0.2)} className="mt-3 grid grid-cols-3 gap-2.5">
+          <GlassBlobCard
+            variant="add"
+            label="Add a person — open admissions"
+            onClick={() => nav.navigate("admin-intake")}
+            radius="26px 34px 24px 30px"
+            minH={128}
+            delay={0.24}
+            className="p-3.5"
+          >
+            <OrbitalSphere tone="amber" size={11} className="-left-1.5 -top-1.5" />
+            <Plus className="h-6 w-6" strokeWidth={2.4} style={{ color: "#fff" }} aria-hidden />
+            <span className="dm-card-title relative mt-auto" style={{ fontSize: 13 }}>Add</span>
+            <span className="absolute right-3 top-1/2 -translate-y-1/2">
+              <ArrowDisc size={26} iconSize={12} />
+            </span>
+          </GlassBlobCard>
+
+          <GlassBlobCard
+            variant="results"
+            label="Results — open the marks board"
+            onClick={() => nav.navigate("admin-results")}
+            radius="30px 26px 34px 26px"
+            minH={128}
+            delay={0.28}
+            className="p-3.5"
+          >
+            <MiniBars heights={[8, 13, 19]} />
+            <span className="dm-card-title relative mt-auto" style={{ fontSize: 13 }}>Results</span>
+            <span className="absolute right-3 top-1/2 -translate-y-1/2">
+              <ArrowDisc size={26} iconSize={12} />
+            </span>
+          </GlassBlobCard>
+
+          <GlassBlobCard
+            variant="activity"
+            label="School Activity — open the live analytics"
+            onClick={() => nav.navigate("admin-analytics")}
+            radius="26px 30px 26px 34px"
+            minH={128}
+            delay={0.32}
+            className="p-3.5"
+          >
+            <EcgLine width={40} height={17} />
+            <span className="dm-card-title relative mt-auto max-w-[68px]" style={{ fontSize: 13, lineHeight: 1.14 }}>School Activity</span>
+            <span className="absolute right-3 top-1/2 -translate-y-1/2">
+              <ArrowDisc size={26} iconSize={12} />
+            </span>
+          </GlassBlobCard>
+        </motion.div>
+
+        {/* ============ ROW 3 — editorial & media showcase (58 / 42) ============ */}
+        <motion.div {...rowEntrance(0.26)} className="mt-3 grid grid-cols-[1.38fr_1fr] gap-2.5">
+          {/* Latest News — the tall feature blob */}
+          <GlassBlobCard
+            variant="news"
+            label={`Latest News — ${headline} — open the news feed`}
+            onClick={() => nav.navigate("feed")}
+            radius="30px 36px 28px 32px"
+            minH={196}
+            delay={0.36}
+            className="p-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="dm-news-dot" aria-hidden />
+                <span className="dm-card-title truncate" style={{ fontSize: 14 }}>Latest News</span>
+              </span>
+              <span className="dm-see-all" aria-hidden>
+                See All <ArrowRightTiny />
+              </span>
+            </div>
+            <p className="dm-news-headline">{headline}</p>
+            <span className="dm-divider" aria-hidden />
+            <div className="mt-auto flex items-end justify-between">
+              <TrophyWell />
+              <PageDots active={0} className="mb-1.5" />
+            </div>
+          </GlassBlobCard>
+
+          {/* Gallery — the media cluster blob */}
+          <GlassBlobCard
+            variant="gallery"
+            label="Gallery — open the photo gallery"
+            onClick={() => nav.navigate("gallery")}
+            radius="28px 34px 30px 26px"
+            delay={0.4}
+            className="p-3.5"
+          >
+            <OrbitalSphere tone="violet" size={13} className="-top-2 -right-1.5" />
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="flex items-center gap-2">
+                <Images className="h-4 w-4" strokeWidth={2.1} style={{ color: "rgba(255,255,255,0.96)" }} aria-hidden />
+                <span className="dm-card-title" style={{ fontSize: 13.5 }}>Gallery</span>
+              </span>
+              <ArrowDisc size={28} iconSize={13} />
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <SafeImg src="/school/gallery-9.jpg" alt="Campus life at Comboni" className="dm-thumb" draggable={false} />
+              <SafeImg src="/school/gallery-20.jpg" alt="The school compound" className="dm-thumb" draggable={false} />
+            </div>
+            <div className="mt-3 flex justify-center">
+              <PageDots active={1} />
+            </div>
+          </GlassBlobCard>
+        </motion.div>
+
+        {/* ============ ROW 4 — governance & lifecycle capsules ============ */}
+        <motion.div {...rowEntrance(0.32)} className="mt-3 grid grid-cols-2 gap-3">
+          <GlassBlobCard
+            variant="audit"
+            label="Audit — every write, recorded"
+            onClick={() => nav.navigate("admin-audit")}
+            radius="28px 999px 999px 28px"
+            minH={84}
+            delay={0.44}
+            row
+            className="gap-3 px-4"
+          >
+            <FileSearch className="h-[19px] w-[19px] shrink-0" strokeWidth={2.1} style={{ color: "#fff" }} aria-hidden />
+            <span className="dm-card-title" style={{ fontSize: 14 }}>Audit</span>
+            <span className="ml-auto">
+              <ArrowDisc />
+            </span>
+          </GlassBlobCard>
+
+          <GlassBlobCard
+            variant="yearend"
+            label="Year End — promote the school"
+            onClick={() => nav.navigate("admin-promotion")}
+            radius="999px 28px 28px 999px"
+            minH={84}
+            delay={0.48}
+            row
+            className="gap-3 px-4"
+          >
+            <Flag className="h-[19px] w-[19px] shrink-0" strokeWidth={2.1} style={{ color: "#fff" }} aria-hidden />
+            <span className="dm-card-title" style={{ fontSize: 14 }}>Year End</span>
+            <span className="ml-auto">
+              <ArrowDisc />
+            </span>
+          </GlassBlobCard>
+        </motion.div>
+
+        {/* breathing room above the fixed dock */}
+        <div className="dm-dock-spacer" />
+      </div>
+
+      <DirectorBottomNavDock active="home" chatBadge={boot?.unreadChat ?? 0} onSelect={onDockSelect} />
+    </div>
+  );
+}
+
+/* the tiny arrow inside the See All pill */
+function ArrowRightTiny() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
   );
 }

@@ -27,7 +27,7 @@ function labelOf(gradeLevel: number, sectionName: string, subjectCode: string, t
 
 export const POST = route(async (req: Request) => {
   const user = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN", "DIRECTOR");
-  const body = await readJson<{ teacherId: string; subjectId: string; gradeId: string; sectionId: string; termId?: string }>(req);
+  const body = await readJson<{ teacherId: string; subjectId: string; gradeId: string; sectionId: string; termId?: string; yearId?: string }>(req);
   if (!body.teacherId || !body.subjectId || !body.gradeId || !body.sectionId) {
     throw new ApiError(400, "teacherId, subjectId, gradeId and sectionId are required");
   }
@@ -43,7 +43,10 @@ export const POST = route(async (req: Request) => {
   if (!grade || !section) throw new ApiError(404, "Grade/section not found");
   if (section.gradeId !== grade.id) throw new ApiError(400, "Section does not belong to that grade");
 
-  const yearId = await currentYearId();
+  /* DM passes an explicit year; the legacy console keeps the current one */
+  const yearId = body.yearId && (await db.academicYear.findUnique({ where: { id: body.yearId }, select: { id: true } }))
+    ? body.yearId
+    : await currentYearId();
 
   // exact duplicate guard (same subject+section+year+teacher)
   const dup = await db.subjectAssignment.findFirst({
@@ -88,9 +91,8 @@ export const PATCH = route(async (req: Request) => {
   if (!teacher) throw new ApiError(404, "Teacher not found");
   if (sa.teacherId === teacher.id) return ok({ assignment: { id: sa.id, teacher: { id: teacher.id, fullName: teacher.fullName, title: teacher.title } } });
 
-  const yearId = await currentYearId();
   const dup = await db.subjectAssignment.findFirst({
-    where: { subjectId: sa.subjectId, sectionId: sa.sectionId, academicYearId: yearId, teacherId: teacher.id },
+    where: { subjectId: sa.subjectId, sectionId: sa.sectionId, academicYearId: sa.academicYearId, teacherId: teacher.id },
   });
   if (dup) throw new ApiError(409, "That teacher already teaches that subject in this section");
 

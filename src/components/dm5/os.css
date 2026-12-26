@@ -1,0 +1,916 @@
+@layer components {
+/* ============================================================
+   AURORA CLAY — Director Mode v5 design language.
+
+   A tactile world of sculpted keys, glass shelves and porcelain
+   light. Two independently authored worlds:
+
+   · LIGHT  "Ivory Atelier" — warm ivory parchment, soft pastel
+     aurora washes, puffy cream clay cards, extruded caramel
+     keys, candy-tint chips.
+   · DARK   "Velvet Aurora" — deep plum velvet, luminous accent
+     auras, raised porcelain-dark cards with inner light edges,
+     glowing extrusions.
+
+   Zone accent tokens (per destination):
+   --a   accent        --a2   partner
+   --a-deep  3D edge   --a-soft  tint wash
+   --a-glow  dark-mode aura
+   ============================================================ */
+
+/* ---------- the app root ---------- */
+.d5 {
+  --bg: #f8f1e4;
+  --bg-2: #f3e9d8;
+  --ink: #3c2a1e;
+  --ink-2: #6d5a49;
+  --ink-3: #7d6a59;
+  --card: #fffdf6;
+  --card-2: #faf4e7;
+  --card-deep: #f3ecdd;
+  --edge: rgba(120, 85, 50, 0.16);
+  --edge-soft: rgba(120, 85, 50, 0.10);
+  --edge-strong: rgba(120, 85, 50, 0.26);
+  --shadow: 0 18px 34px -16px rgba(105, 75, 45, 0.30), 0 4px 10px -6px rgba(105, 75, 45, 0.18);
+  --shadow-lg: 0 30px 60px -22px rgba(105, 75, 45, 0.38), 0 8px 18px -10px rgba(105, 75, 45, 0.22);
+  --shadow-sm: 0 8px 16px -8px rgba(105, 75, 45, 0.26), 0 2px 4px -2px rgba(105, 75, 45, 0.16);
+  --gloss: rgba(255, 255, 255, 0.92);
+  --gloss-soft: rgba(255, 255, 255, 0.55);
+  --well: #f1e8d6;
+  --well-edge: rgba(110, 80, 45, 0.16);
+  --glass: rgba(255, 251, 242, 0.62);
+  --glass-edge: rgba(255, 255, 255, 0.65);
+  --key: linear-gradient(180deg, #fffefb 0%, #fbf5e9 55%, #f4ebd9 100%);
+  --key-lip: rgba(146, 106, 66, 0.30);
+  --key-ink: #43301f;
+  --danger: #c22c47;
+  --danger-ink: #f4748c;
+  --badge-ink: #ffffff;
+  --r-lg: 28px;
+  --r-md: 20px;
+  --r-sm: 14px;
+  position: relative;
+  min-height: 100%;
+  color: var(--ink);
+  background:
+    radial-gradient(1200px 620px at -6% -10%, rgba(255, 196, 155, 0.42), transparent 62%),
+    radial-gradient(1000px 560px at 106% -4%, rgba(156, 226, 205, 0.34), transparent 58%),
+    radial-gradient(1100px 700px at 108% 108%, rgba(255, 138, 96, 0.14), transparent 55%),
+    radial-gradient(900px 640px at -8% 106%, rgba(196, 175, 242, 0.22), transparent 60%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+  font-family: var(--font-outfit), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: 0.005em;
+}
+
+.dark .d5 {
+  --bg: #1d1622;
+  --bg-2: #161019;
+  --ink: #f6ecdf;
+  --ink-2: #d3c2cd;
+  --ink-3: #b0a0af;
+  --card: #2d2334;
+  --card-2: #271f2e;
+  --card-deep: #221a29;
+  --edge: rgba(255, 235, 218, 0.13);
+  --edge-soft: rgba(255, 235, 218, 0.08);
+  --edge-strong: rgba(255, 235, 218, 0.22);
+  --shadow: 0 22px 40px -18px rgba(0, 0, 0, 0.60), 0 4px 12px -8px rgba(0, 0, 0, 0.40);
+  --shadow-lg: 0 34px 64px -24px rgba(0, 0, 0, 0.70), 0 10px 20px -12px rgba(0, 0, 0, 0.45);
+  --shadow-sm: 0 10px 20px -10px rgba(0, 0, 0, 0.55), 0 2px 6px -4px rgba(0, 0, 0, 0.35);
+  --gloss: rgba(255, 240, 226, 0.14);
+  --gloss-soft: rgba(255, 240, 226, 0.07);
+  --well: #241b2d;
+  --well-edge: rgba(0, 0, 0, 0.42);
+  --glass: rgba(46, 36, 58, 0.55);
+  --glass-edge: rgba(255, 240, 226, 0.14);
+  --key: linear-gradient(180deg, #372b42 0%, #302538 55%, #291f30 100%);
+  --key-lip: rgba(9, 5, 14, 0.55);
+  --key-ink: #f3e8dc;
+  --danger: #f4748c;
+  --danger-ink: #f4748c;
+  --badge-ink: #2a0d12;
+  background:
+    radial-gradient(1100px 600px at -4% -8%, rgba(255, 158, 120, 0.2), transparent 60%),
+    radial-gradient(950px 540px at 104% -2%, rgba(126, 222, 199, 0.16), transparent 56%),
+    radial-gradient(1100px 720px at 106% 106%, rgba(255, 122, 92, 0.14), transparent 55%),
+    radial-gradient(950px 660px at -6% 104%, rgba(178, 148, 240, 0.24), transparent 60%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+}
+
+/* ---------- zone accents (light) ---------- */
+.d5-z-coral   { --a: #f4693b; --a2: #ff9d6c; --a-deep: #b23a17; --a-soft: rgba(244, 105, 59, 0.12);  --a-glow: rgba(255, 138, 92, 0.35); --a-ink: #9c3a17; }
+.d5-z-peach   { --a: #f08a4b; --a2: #ffc49b; --a-deep: #b85f1d; --a-soft: rgba(240, 138, 75, 0.13);  --a-glow: rgba(255, 196, 155, 0.4);  --a-ink: #8f4a15; }
+.d5-z-mint    { --a: #2fb393; --a2: #8ce6c4; --a-deep: #0e6b52; --a-soft: rgba(47, 179, 147, 0.13);  --a-glow: rgba(140, 230, 196, 0.38); --a-ink: #0d5c46; }
+.d5-z-teal    { --a: #279f9b; --a2: #8fdcd6; --a-deep: #0d5f5c; --a-soft: rgba(39, 159, 155, 0.13);  --a-glow: rgba(143, 220, 214, 0.38); --a-ink: #0c5552; }
+.d5-z-lav     { --a: #9a72e8; --a2: #cdb2fa; --a-deep: #5b3fae; --a-soft: rgba(154, 114, 232, 0.12); --a-glow: rgba(205, 178, 250, 0.38); --a-ink: #4d3399; }
+.d5-z-turq    { --a: #2fa7c4; --a2: #9adfee; --a-deep: #0e6076; --a-soft: rgba(47, 167, 196, 0.13);  --a-glow: rgba(154, 223, 238, 0.36); --a-ink: #0c5568; }
+.d5-z-gold    { --a: #dfa032; --a2: #f7cf82; --a-deep: #96660d; --a-soft: rgba(223, 160, 50, 0.14);  --a-glow: rgba(247, 207, 130, 0.4);  --a-ink: #7d530a; }
+.d5-z-rose    { --a: #e85d75; --a2: #f9a9b8; --a-deep: #a52c43; --a-soft: rgba(232, 93, 117, 0.12);  --a-glow: rgba(249, 169, 184, 0.36); --a-ink: #93293c; }
+
+.dark .d5-z-coral { --a: #ff8a5c; --a2: #ffb490; --a-deep: #7a2408; --a-soft: rgba(255, 138, 92, 0.16); --a-ink: #ffbca4; }
+.dark .d5-z-peach { --a: #ff9d6c; --a2: #ffd0ac; --a-deep: #7a3a10; --a-soft: rgba(255, 157, 108, 0.16); --a-ink: #ffd2b3; }
+.dark .d5-z-mint  { --a: #52d6ad; --a2: #a4f0d4; --a-deep: #06443c; --a-soft: rgba(82, 214, 173, 0.15); --a-ink: #a9f2d8; }
+.dark .d5-z-teal  { --a: #4fc9c2; --a2: #a0e8e3; --a-deep: #064e4b; --a-soft: rgba(79, 201, 194, 0.15); --a-ink: #a8ece7; }
+.dark .d5-z-lav   { --a: #b396f5; --a2: #d8c5ff; --a-deep: #4a2f92; --a-soft: rgba(179, 150, 245, 0.15); --a-ink: #d9c8ff; }
+.dark .d5-z-turq  { --a: #53c3dd; --a2: #a5ebf6; --a-deep: #0b4b5c; --a-soft: rgba(83, 195, 221, 0.15); --a-ink: #aeeaf4; }
+.dark .d5-z-gold  { --a: #f0b545; --a2: #ffdf9e; --a-deep: #6e4804; --a-soft: rgba(240, 181, 69, 0.16); --a-ink: #ffe3a1; }
+.dark .d5-z-rose  { --a: #f4748c; --a2: #fbb6c3; --a-deep: #771e30; --a-soft: rgba(244, 116, 140, 0.15); --a-ink: #fbc0cb; }
+
+/* ============================================================
+   MATERIALS
+   ============================================================ */
+
+/* ---- clay card: puffy sculpted surface ---- */
+.d5-clay {
+  position: relative;
+  border-radius: var(--r-lg);
+  background: linear-gradient(180deg, var(--card) 0%, var(--card-2) 100%);
+  border: 1px solid var(--edge);
+  box-shadow: var(--shadow), inset 0 1.5px 0 var(--gloss), inset 0 -10px 18px -14px rgba(105, 75, 45, 0.22);
+}
+.dark .d5-clay {
+  background: linear-gradient(180deg, var(--card) 0%, var(--card-2) 100%);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--gloss), inset 0 -12px 20px -16px rgba(0, 0, 0, 0.5);
+}
+
+/* ---- glass shelf: translucent panel ---- */
+.d5-glass {
+  position: relative;
+  border-radius: var(--r-lg);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(20px) saturate(1.25);
+  backdrop-filter: blur(20px) saturate(1.25);
+  border: 1px solid var(--glass-edge);
+  box-shadow: 0 14px 30px -14px rgba(105, 75, 45, 0.24), inset 0 1px 0 var(--gloss-soft);
+}
+.dark .d5-glass {
+  box-shadow: 0 16px 36px -16px rgba(0, 0, 0, 0.55), inset 0 1px 0 var(--gloss-soft);
+}
+
+/* ---- well: recessed track ---- */
+.d5-well {
+  border-radius: var(--r-md);
+  background: var(--well);
+  box-shadow: inset 0 3px 8px -2px var(--well-edge), inset 0 -1.5px 0 var(--gloss-soft), inset 0 0 0 1px var(--edge-soft);
+}
+
+/* ---- the 3D key: extruded tactile button ---- */
+.d5-key {
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--r-md);
+  background: var(--key);
+  color: var(--key-ink);
+  border: 1px solid var(--edge);
+  box-shadow:
+    0 6px 12px -6px rgba(105, 75, 45, 0.30),
+    0 2px 3px -1px rgba(105, 75, 45, 0.18),
+    inset 0 2px 0 var(--gloss),
+    inset 0 -4px 0 -1px rgba(120, 85, 50, 0.14);
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.14s ease;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.d5-key:hover { filter: brightness(1.025); transform: translateY(-1px); box-shadow: 0 9px 16px -8px rgba(105, 75, 45, 0.34), 0 2px 4px -2px rgba(105, 75, 45, 0.2), inset 0 2px 0 var(--gloss); }
+.d5-key:active, .d5-key[data-pressed="true"] {
+  transform: translateY(2px);
+  box-shadow:
+    0 2px 4px -2px rgba(105, 75, 45, 0.22),
+    inset 0 2px 6px rgba(105, 75, 45, 0.18),
+    inset 0 -1px 0 var(--gloss-soft);
+}
+.dark .d5-key {
+  box-shadow:
+    0 8px 16px -8px rgba(0, 0, 0, 0.6),
+    inset 0 1.5px 0 var(--gloss),
+    inset 0 -5px 0 -1px var(--key-lip);
+}
+.dark .d5-key:active, .dark .d5-key[data-pressed="true"] {
+  box-shadow: 0 2px 5px -2px rgba(0, 0, 0, 0.5), inset 0 2px 8px rgba(0, 0, 0, 0.45), inset 0 -1px 0 var(--gloss-soft);
+}
+
+/* accent key — colored clay */
+.d5-key-acc {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--a) 88%, white 12%) 0%, var(--a) 55%, color-mix(in srgb, var(--a) 84%, var(--a-deep) 16%) 100%);
+  color: var(--a-ink, #43301f);
+  border: 1px solid color-mix(in srgb, var(--a-deep) 55%, transparent);
+  box-shadow:
+    0 8px 16px -6px color-mix(in srgb, var(--a) 42%, transparent),
+    0 3px 5px -2px color-mix(in srgb, var(--a-deep) 30%, transparent),
+    inset 0 2px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -5px 0 -1px color-mix(in srgb, var(--a-deep) 45%, transparent);
+}
+.dark .d5-key-acc {
+  color: #241408;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 8px 20px -6px var(--a-glow),
+    inset 0 2px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -5px 0 -1px color-mix(in srgb, var(--a-deep) 60%, transparent);
+}
+.d5-key-acc:hover { filter: saturate(1.06) brightness(1.03); }
+
+/* small round icon key */
+.d5-key-round { border-radius: 999px; }
+
+/* ---- big tile: the destination / grade / section sculpted block ---- */
+.d5-tile {
+  position: relative;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  border-radius: 30px;
+  padding: 1rem 1.25rem;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--a-2) 26%, var(--card)) 0%, var(--card) 46%, color-mix(in srgb, var(--a-deep) 7%, var(--card-2)) 100%);
+  box-shadow:
+    var(--shadow),
+    inset 0 2px 0 var(--gloss),
+    inset 0 -14px 22px -18px color-mix(in srgb, var(--a-deep) 50%, transparent);
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, filter 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.d5-tile:hover { transform: translateY(-2px); filter: brightness(1.02); }
+.d5-tile:active { transform: translateY(2px) scale(0.995); box-shadow: 0 4px 10px -6px rgba(105, 75, 45, 0.3), inset 0 2px 8px rgba(105, 75, 45, 0.14), inset 0 -6px 14px -12px color-mix(in srgb, var(--a-deep) 50%, transparent); }
+.dark .d5-tile {
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--a) 13%, var(--card)) 0%, var(--card) 50%, color-mix(in srgb, var(--a-deep) 10%, var(--card-2)) 100%);
+  box-shadow:
+    var(--shadow),
+    0 18px 34px -20px var(--a-glow),
+    inset 0 1px 0 var(--gloss);
+}
+
+/* the medallion: 3D disc that anchors a tile */
+.d5-gem {
+  position: relative;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 999px;
+  color: #fff;
+  background:
+    radial-gradient(120% 120% at 30% 22%, color-mix(in srgb, var(--a2) 55%, white 20%) 0%, var(--a) 42%, color-mix(in srgb, var(--a-deep) 88%, black) 100%);
+  box-shadow:
+    0 8px 14px -6px color-mix(in srgb, var(--a) 55%, transparent),
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -5px 8px -2px color-mix(in srgb, var(--a-deep) 70%, transparent);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.dark .d5-gem {
+  color: #251208;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
+  background:
+    radial-gradient(120% 120% at 30% 22%, color-mix(in srgb, var(--a2) 80%, white) 0%, var(--a) 45%, color-mix(in srgb, var(--a-deep) 75%, black) 100%);
+  box-shadow:
+    0 10px 18px -6px var(--a-glow),
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -5px 8px -2px color-mix(in srgb, var(--a-deep) 65%, transparent);
+}
+/* gloss reflection arc */
+.d5-gem::after {
+  content: "";
+  position: absolute;
+  inset: 8% 12% 52% 12%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+/* ---- chip: candy pill ---- */
+.d5-chip {
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  background: color-mix(in srgb, var(--a) 14%, var(--card));
+  color: var(--a-ink, var(--ink));
+  border: 1px solid color-mix(in srgb, var(--a) 30%, transparent);
+  box-shadow: inset 0 1px 0 var(--gloss-soft);
+  white-space: nowrap;
+}
+.dark .d5-chip {
+  background: color-mix(in srgb, var(--a) 18%, transparent);
+  color: var(--a-ink, var(--ink));
+  border-color: color-mix(in srgb, var(--a) 32%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 226, 0.08);
+}
+
+/* neutral chip */
+.d5-chip-plain {
+  background: var(--card-deep);
+  color: var(--ink-2);
+  border: 1px solid var(--edge);
+}
+
+/* ---- nav tile (sidebar / dock item) ---- */
+.d5-nav {
+  position: relative;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.62rem 0.8rem;
+  border-radius: 18px;
+  border: 1px solid transparent;
+  color: var(--ink-2);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+  -webkit-tap-highlight-color: transparent;
+  background: transparent;
+}
+.d5-nav:hover { background: color-mix(in srgb, var(--a) 9%, var(--card)); color: var(--ink); }
+.d5-nav[data-active="true"] {
+  color: var(--a-ink, var(--ink));
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--a-2) 30%, var(--card)) 0%, color-mix(in srgb, var(--a) 12%, var(--card)) 100%);
+  border-color: color-mix(in srgb, var(--a) 35%, transparent);
+  box-shadow:
+    var(--shadow-sm),
+    inset 0 1.5px 0 var(--gloss),
+    0 6px 14px -8px color-mix(in srgb, var(--a) 50%, transparent);
+}
+.dark .d5-nav[data-active="true"] {
+  color: var(--a-ink);
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--a) 22%, var(--card)) 0%, color-mix(in srgb, var(--a) 8%, var(--card-2)) 100%);
+  box-shadow:
+    0 8px 18px -10px var(--a-glow),
+    inset 0 1px 0 var(--gloss);
+}
+/* the nav gem: small disc */
+.d5-nav-gem {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--card-deep);
+  border: 1px solid var(--edge);
+  color: var(--ink-2);
+  box-shadow: inset 0 1px 0 var(--gloss-soft);
+  transition: all 0.16s ease;
+  flex-shrink: 0;
+}
+.d5-nav[data-active="true"] .d5-nav-gem {
+  color: #fff;
+  background: radial-gradient(120% 120% at 30% 25%, color-mix(in srgb, var(--a2) 60%, white) 0%, var(--a) 50%, var(--a-deep) 100%);
+  border-color: color-mix(in srgb, var(--a-deep) 40%, transparent);
+  box-shadow: 0 4px 8px -3px color-mix(in srgb, var(--a) 55%, transparent), inset 0 1.5px 0 rgba(255, 255, 255, 0.5);
+}
+.dark .d5-nav[data-active="true"] .d5-nav-gem {
+  color: #251208;
+  background: radial-gradient(120% 120% at 30% 25%, color-mix(in srgb, var(--a2) 85%, white) 0%, var(--a) 50%, var(--a-deep) 100%);
+  box-shadow: 0 5px 10px -3px var(--a-glow), inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
+}
+
+/* mobile dock variant — compact */
+.d5-nav-dock {
+  flex-direction: column;
+  gap: 0.14rem;
+  padding: 0.3rem 0.06rem 0.24rem;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  border-radius: 16px;
+  min-width: 0;
+}
+.d5-nav-dock > * { min-width: 0; padding-inline: 0.12rem; }
+.d5-nav-dock .d5-nav-gem { width: 30px; height: 30px; }
+@media (max-width: 400px) {
+  .d5-nav-dock { font-size: 0.58rem; gap: 0.12rem; padding: 0.28rem 0.04rem 0.2rem; }
+  .d5-nav-dock > * { padding-inline: 0.04rem; }
+}
+
+/* ============================================================
+   TYPOGRAPHY
+   ============================================================ */
+.d5-display { font-family: var(--font-bricolage), var(--font-outfit), sans-serif; font-weight: 800; letter-spacing: -0.015em; }
+.d5-data { font-family: var(--font-sora), ui-monospace, monospace; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.d5-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+
+/* ============================================================
+   FORMS
+   ============================================================ */
+.d5-input {
+  width: 100%;
+  border-radius: var(--r-sm);
+  padding: 0.62rem 0.9rem;
+  font-size: 0.92rem;
+  color: var(--ink);
+  background: var(--well);
+  border: 1px solid var(--edge);
+  box-shadow: inset 0 2px 5px -2px var(--well-edge), inset 0 -1px 0 var(--gloss-soft);
+  outline: none;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  font-family: inherit;
+}
+.d5-input::placeholder { color: var(--ink-3); }
+.d5-input:focus {
+  border-color: color-mix(in srgb, var(--a) 55%, transparent);
+  box-shadow: inset 0 2px 5px -2px var(--well-edge), 0 0 0 3px color-mix(in srgb, var(--a) 22%, transparent);
+}
+select.d5-input { appearance: none; cursor: pointer; }
+textarea.d5-input { resize: vertical; min-height: 64px; }
+
+/* segmented control */
+.d5-seg {
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--well);
+  box-shadow: inset 0 2px 5px -2px var(--well-edge), inset 0 0 0 1px var(--edge-soft);
+}
+.d5-seg-item {
+  border-radius: 999px;
+  padding: 0.34rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-2);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+.d5-seg-item:hover { color: var(--ink); }
+.d5-seg-item[data-on="true"] {
+  color: #fff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--a) 90%, white 10%), var(--a));
+  box-shadow: 0 3px 7px -3px color-mix(in srgb, var(--a) 55%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.dark .d5-seg-item[data-on="true"] {
+  color: #241408;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--a) 92%, white 8%), var(--a));
+  box-shadow: 0 3px 8px -3px var(--a-glow), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* switch */
+.d5-switch {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--well);
+  box-shadow: inset 0 2px 5px -1px var(--well-edge), inset 0 0 0 1px var(--edge-soft);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  border: none;
+  flex-shrink: 0;
+}
+.d5-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fffefb, #efe6d3);
+  box-shadow: 0 2px 4px -1px rgba(105, 75, 45, 0.4), inset 0 1.5px 0 rgba(255, 255, 255, 0.9);
+  transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.dark .d5-switch::after { background: linear-gradient(180deg, #4a3c56, #33283e); box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.5), inset 0 1.5px 0 rgba(255, 240, 226, 0.2); }
+.d5-switch[data-on="true"] {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--a) 88%, white 12%), var(--a));
+  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--a-deep) 40%, transparent), 0 2px 6px -2px color-mix(in srgb, var(--a) 45%, transparent);
+}
+.d5-switch[data-on="true"]::after { left: 23px; }
+
+/* ============================================================
+   POPUP (centered modal, internal scroll)
+   ============================================================ */
+.d5-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(46, 32, 20, 0.35);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  backdrop-filter: blur(10px) saturate(1.1);
+}
+.dark .d5-overlay { background: rgba(8, 5, 12, 0.55); }
+
+.d5-popup {
+  position: relative;
+  flex-direction: column;
+  width: min(720px, 100%);
+  max-height: min(88dvh, 900px);
+  border-radius: 32px;
+  background: linear-gradient(180deg, var(--card) 0%, var(--card-2) 100%);
+  border: 1px solid var(--edge);
+  box-shadow: var(--shadow-lg), inset 0 2px 0 var(--gloss);
+  overflow: hidden;
+  animation: d5-pop 0.28s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+/* on phones the dialog keeps a visible inset so its sculpted
+   corners never kiss the screen edge */
+@media (max-width: 480px) {
+  .d5-popup { width: calc(100% - 12px); border-radius: 26px; }
+}
+.dark .d5-popup {
+  box-shadow: 0 40px 80px -28px rgba(0, 0, 0, 0.75), 0 0 60px -30px var(--a-glow, transparent), inset 0 2px 0 var(--gloss);
+}
+@keyframes d5-pop {
+  from { opacity: 0; transform: translateY(18px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.d5-popup-head {
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.1rem 1.4rem 0.9rem;
+  border-bottom: 1px solid var(--edge-soft);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--a) 7%, transparent), transparent);
+  flex-shrink: 0;
+}
+.d5-popup-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1.25rem 1.4rem 1.5rem;
+  overscroll-behavior: contain;
+}
+.d5-popup-body::-webkit-scrollbar { width: 8px; }
+.d5-popup-body::-webkit-scrollbar-thumb { background: var(--edge-strong); border-radius: 99px; }
+
+/* ============================================================
+   THE SHELL
+   ============================================================ */
+/* the shell is locked to the viewport — screens scroll inside <main> */
+.d5-shell { display: flex; height: 100vh; height: 100dvh; overflow: hidden; }
+
+.d5-rail {
+  /* display itself comes from utilities (hidden lg:flex) — never set
+     `display` here or it would override Tailwind's responsive hiding */
+  flex-direction: column;
+  width: 232px;
+  flex-shrink: 0;
+  padding: 1.1rem 0.9rem;
+  gap: 0.3rem;
+  height: 100%;
+  border-right: 1px solid var(--edge-soft);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--card) 55%, transparent) 0%, transparent 30%);
+}
+
+.d5-rail-scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 0.25rem; padding-bottom: 0.5rem; }
+.d5-rail-scroll::-webkit-scrollbar { width: 0; }
+
+/* topbar */
+.d5-topbar {
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1.4rem 0.4rem;
+  min-height: 66px;
+}
+
+/* mobile dock — full-bleed to reclaim width for 7 destinations */
+.d5-dock-wrap {
+  position: fixed;
+  bottom: 0;
+  inset-x: 0;
+  z-index: 60;
+  padding: 0 0.35rem calc(0.5rem + env(safe-area-inset-bottom));
+}
+.d5-dock {
+  border-radius: 24px;
+  padding: 0.3rem;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  backdrop-filter: blur(22px) saturate(1.3);
+  border: 1px solid var(--glass-edge);
+  box-shadow: 0 18px 38px -14px rgba(105, 75, 45, 0.4), inset 0 1.5px 0 var(--gloss-soft);
+}
+.dark .d5-dock {
+  box-shadow: 0 20px 42px -14px rgba(0, 0, 0, 0.7), inset 0 1.5px 0 var(--gloss-soft);
+}
+
+/* ============================================================
+   ZIGZAG YEAR TIMELINE
+   ============================================================ */
+.d5-zig {
+  position: relative;
+  align-items: center;
+  gap: 0;
+  /* the ±26px zigzag translations must live inside the scroll box —
+     otherwise overflow-y: visible computes to auto and adds a vertical
+     scrollbar once a card grows taller than the strip */
+  padding: calc(1rem + 26px) 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+.d5-zig::-webkit-scrollbar { height: 6px; }
+.d5-zig::-webkit-scrollbar-thumb { background: var(--edge-strong); border-radius: 99px; }
+.d5-zig-item { position: relative; flex-shrink: 0; padding: 0 1.75rem; }
+.d5-zig-item:nth-child(odd) { transform: translateY(-26px); }
+.d5-zig-item:nth-child(even) { transform: translateY(26px); }
+/* phones: tighter zigzag so the whole timeline stays swipeable
+   but visibly inside the viewport */
+@media (max-width: 640px) {
+  .d5-zig-item { padding: 0 0.9rem; }
+  .d5-zig-item:nth-child(odd) { transform: translateY(-16px); }
+  .d5-zig-item:nth-child(even) { transform: translateY(16px); }
+  .d5-zig-item:nth-child(odd) .d5-zig-link,
+  .d5-zig-item:nth-child(even) .d5-zig-link { width: 34px; left: calc(100% - 18px); }
+}
+/* diagonal connectors between cards */
+.d5-zig-link {
+  position: absolute;
+  top: 50%;
+  width: 50px;
+  height: 5px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--a) 60%, transparent), color-mix(in srgb, var(--a2) 85%, transparent));
+  box-shadow: 0 2px 4px rgba(105, 75, 45, 0.22);
+  pointer-events: none;
+}
+.d5-zig-link::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  transform: translateY(-50%);
+  background: var(--a2);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--a-deep) 50%, transparent);
+}
+.d5-zig-item:nth-child(odd) .d5-zig-link { left: calc(100% - 28px); transform: rotate(26deg); transform-origin: left center; }
+.d5-zig-item:nth-child(even) .d5-zig-link { left: calc(100% - 28px); transform: rotate(-26deg); transform-origin: left center; }
+
+.d5-year-card {
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 148px;
+  padding: 1.15rem 1.4rem 1.05rem;
+  border-radius: 26px;
+  cursor: pointer;
+  color: var(--ink);
+  border: 1.5px solid var(--edge);
+  background: linear-gradient(180deg, var(--card) 0%, var(--card-2) 100%);
+  box-shadow: var(--shadow-sm), inset 0 2px 0 var(--gloss);
+  transition: all 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+@media (max-width: 640px) {
+  .d5-year-card { min-width: 120px; padding: 0.95rem 1rem 0.85rem; }
+}
+.d5-year-card:hover { transform: translateY(-3px); box-shadow: var(--shadow), inset 0 2px 0 var(--gloss); }
+.d5-year-card:active { transform: translateY(1px); }
+.d5-year-card[data-active="true"] {
+  border-color: color-mix(in srgb, var(--a) 75%, transparent);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--a2) 24%, var(--card)) 0%, color-mix(in srgb, var(--a) 9%, var(--card-2)) 100%);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--a) 25%, transparent),
+    0 14px 26px -12px color-mix(in srgb, var(--a) 60%, transparent),
+    inset 0 2px 0 var(--gloss);
+}
+.dark .d5-year-card[data-active="true"] {
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--a) 30%, transparent),
+    0 0 30px -6px var(--a-glow),
+    0 14px 26px -12px rgba(0, 0, 0, 0.5),
+    inset 0 2px 0 var(--gloss);
+}
+
+/* add-year ghost card */
+.d5-year-add {
+  border-style: dashed;
+  border-color: var(--edge-strong);
+  background: color-mix(in srgb, var(--card) 40%, transparent);
+  box-shadow: none;
+}
+.d5-year-add:hover { border-color: color-mix(in srgb, var(--a) 60%, transparent); background: color-mix(in srgb, var(--a) 8%, var(--card)); box-shadow: 0 0 20px -6px color-mix(in srgb, var(--a) 35%, transparent); }
+
+/* ============================================================
+   CHARTS
+   ============================================================ */
+.d5-bar-track { position: relative; border-radius: 99px; background: var(--well); box-shadow: inset 0 2px 5px -2px var(--well-edge), inset 0 0 0 1px var(--edge-soft); overflow: hidden; }
+.d5-bar-fill {
+  position: relative;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--a) 80%, var(--a-deep)) 0%, var(--a) 55%, var(--a2) 100%);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.45), inset 0 -3px 5px -2px color-mix(in srgb, var(--a-deep) 55%, transparent), 0 2px 5px -2px color-mix(in srgb, var(--a) 45%, transparent);
+  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dark .d5-bar-fill {
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.4), 0 2px 8px -2px var(--a-glow);
+}
+
+/* grade bars (home graph) */
+.d5-grade-bar {
+  position: relative;
+  width: 100%;
+  border-radius: 14px 14px 8px 8px;
+  background: linear-gradient(180deg, var(--a2) 0%, var(--a) 55%, color-mix(in srgb, var(--a-deep) 85%, black) 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), inset 0 -5px 8px -3px color-mix(in srgb, var(--a-deep) 70%, transparent), 0 8px 14px -6px color-mix(in srgb, var(--a) 50%, transparent);
+  transition: height 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease;
+  cursor: default;
+}
+.d5-grade-bar:hover { filter: brightness(1.05); }
+.dark .d5-grade-bar {
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 8px 18px -6px var(--a-glow);
+}
+
+/* donut */
+.d5-donut { transform: rotate(-90deg); }
+.d5-donut circle { transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* ============================================================
+   LISTS
+   ============================================================ */
+.d5-row {
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.55rem 0.8rem;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  color: var(--ink);
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.13s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.d5-row:hover {
+  background: color-mix(in srgb, var(--card) 80%, color-mix(in srgb, var(--a) 8%, transparent));
+  border-color: var(--edge-soft);
+  box-shadow: var(--shadow-sm);
+}
+.d5-row[data-dragging="true"] { opacity: 0.45; }
+.d5-row[data-ghost="true"] { box-shadow: var(--shadow), inset 0 0 0 2px color-mix(in srgb, var(--a) 55%, transparent); }
+
+.d5-scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.d5-scroll::-webkit-scrollbar { width: 8px; }
+.d5-scroll::-webkit-scrollbar-track { background: transparent; }
+.d5-scroll::-webkit-scrollbar-thumb { background: var(--edge-strong); border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
+
+/* roll badge */
+.d5-roll {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-2);
+  background: var(--well);
+  box-shadow: inset 0 2px 4px -2px var(--well-edge), inset 0 0 0 1px var(--edge-soft), inset 0 -1px 0 var(--gloss-soft);
+}
+.dark .d5-roll { color: var(--ink-2); }
+
+/* ============================================================
+   MISC
+   ============================================================ */
+.d5-divider { height: 1px; background: linear-gradient(90deg, transparent, var(--edge) 18%, var(--edge) 82%, transparent); border: none; }
+
+.d5-avatar {
+  place-items: center;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 800;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), inset 0 -3px 6px -2px rgba(0, 0, 0, 0.3), 0 3px 6px -3px rgba(105, 75, 45, 0.4);
+  flex-shrink: 0;
+}
+
+/* glow ring for the current year / active items */
+.d5-ring { box-shadow: 0 0 0 3px color-mix(in srgb, var(--a) 30%, transparent), var(--shadow-sm) !important; }
+
+/* filter popover */
+.d5-pop {
+  position: absolute;
+  z-index: 70;
+  border-radius: 22px;
+  padding: 0.9rem;
+  min-width: 210px;
+  background: linear-gradient(180deg, var(--card) 0%, var(--card-2) 100%);
+  border: 1px solid var(--edge);
+  box-shadow: var(--shadow-lg), inset 0 2px 0 var(--gloss);
+  animation: d5-pop 0.22s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* toast-sized animation */
+@keyframes d5-fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.d5-enter { animation: d5-fade-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* stagger helper */
+.d5-stag > * { animation: d5-fade-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.d5-stag > *:nth-child(1) { animation-delay: 0.02s; }
+.d5-stag > *:nth-child(2) { animation-delay: 0.06s; }
+.d5-stag > *:nth-child(3) { animation-delay: 0.1s; }
+.d5-stag > *:nth-child(4) { animation-delay: 0.14s; }
+.d5-stag > *:nth-child(5) { animation-delay: 0.18s; }
+.d5-stag > *:nth-child(6) { animation-delay: 0.22s; }
+.d5-stag > *:nth-child(7) { animation-delay: 0.26s; }
+.d5-stag > *:nth-child(8) { animation-delay: 0.3s; }
+.d5-stag > *:nth-child(n+9) { animation-delay: 0.32s; }
+
+/* skeleton shimmer */
+.d5-shimmer {
+  background: linear-gradient(90deg, var(--card-deep) 25%, color-mix(in srgb, var(--card) 60%, var(--card-2)) 50%, var(--card-deep) 75%);
+  background-size: 200% 100%;
+  animation: d5-shimmer 1.4s infinite;
+  border-radius: 12px;
+}
+@keyframes d5-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* section-band colors for subject result pills */
+.d5-band-A { color: #0d6b4f; background: rgba(47, 179, 147, 0.16); border-color: rgba(47, 179, 147, 0.4); }
+.d5-band-B { color: #8a5a0b; background: rgba(223, 160, 50, 0.18); border-color: rgba(223, 160, 50, 0.42); }
+.d5-band-C { color: #9c4413; background: rgba(240, 138, 75, 0.18); border-color: rgba(240, 138, 75, 0.42); }
+.d5-band-D { color: #9c2517; background: rgba(232, 93, 117, 0.16); border-color: rgba(232, 93, 117, 0.42); }
+.dark .d5-band-A { color: #8ff0cd; }
+.dark .d5-band-B { color: #f7d289; }
+.dark .d5-band-C { color: #ffb489; }
+.dark .d5-band-D { color: #fba5b3; }
+
+/* severity tints */
+.d5-sev-MINOR    { --a: #279f9b; --a2: #8fdcd6; --a-deep: #0d5f5c; --a-ink: #0c5552; }
+.d5-sev-MODERATE { --a: #dfa032; --a2: #f7cf82; --a-deep: #96660d; --a-ink: #8a5e0c; }
+.d5-sev-MAJOR    { --a: #f08a4b; --a2: #ffc49b; --a-deep: #b85f1d; --a-ink: #a04c11; }
+.d5-sev-SEVERE   { --a: #e85d75; --a2: #f9a9b8; --a-deep: #a52c43; --a-ink: #a52c43; }
+.dark .d5-sev-MINOR    { --a: #4fc9c2; --a-ink: #a8ece7; }
+.dark .d5-sev-MODERATE { --a: #f0b545; --a-ink: #ffe0a0; }
+.dark .d5-sev-MAJOR    { --a: #ff9d6c; --a-ink: #ffccb0; }
+.dark .d5-sev-SEVERE   { --a: #f4748c; --a-ink: #fbb6c3; }
+
+/* focus is declared unlayered at the end of the file — it must
+   out-specify the global house focus rule, which is also unlayered */
+
+/* reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .d5 *, .d5 *::before, .d5 *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------- zero-specificity display defaults ----------
+   The materials above deliberately do NOT set `display` so Tailwind's
+   responsive utilities (hidden / lg:flex / sm:inline-flex …) always win.
+   These :where() rules provide the defaults with 0 specificity. */
+:where(.d5-gem) { display: grid; }
+:where(.d5-chip) { display: inline-flex; }
+:where(.d5-nav) { display: flex; }
+:where(.d5-key) { display: inline-flex; }
+:where(.d5-tile) { display: flex; }
+:where(.d5-row) { display: flex; }
+:where(.d5-zig) { display: flex; }
+:where(.d5-year-card) { display: flex; }
+:where(.d5-avatar) { display: grid; }
+:where(.d5-seg) { display: inline-flex; }
+:where(.d5-popup) { display: flex; }
+:where(.d5-popup-head) { display: flex; }
+:where(.d5-topbar) { display: flex; }
+:where(.d5-dock) { display: grid; }
+:where(.d5-shell) { display: flex; }
+
+}
+
+/* ============================================================
+   UNLAYERED — must out-specify the unlayered global house rules
+   (the house `:focus-visible` paints an off-palette amber halo and
+   squashes border-radius; Aurora Clay keeps its own zone-colored
+   focus ring and its material geometry).
+   ============================================================ */
+.d5 :focus-visible {
+  outline: 2.5px solid color-mix(in srgb, var(--a, #f4693b) 75%, transparent);
+  outline-offset: 2px;
+  box-shadow: revert-layer;
+}
+
+/* portal host: the popup wrapper re-mounts the token world — a pure
+   token carrier that never paints or reserves space (its only child
+   is the fixed overlay) */
+.d5.d5-host, .dark .d5.d5-host { min-height: 0; background: none; }
+
+/* dark-mode hover/active shadows — the light tints above would read
+   muddy on Velvet Aurora */
+.dark .d5-key:hover { box-shadow: 0 9px 16px -8px rgba(0, 0, 0, 0.55), inset 0 1.5px 0 var(--gloss); }
+.dark .d5-tile:active { box-shadow: 0 4px 10px -6px rgba(0, 0, 0, 0.5), inset 0 2px 8px rgba(0, 0, 0, 0.4), inset 0 -6px 14px -12px color-mix(in srgb, var(--a-deep) 60%, transparent); }
+.dark .d5-zig-link { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45); }
+
+/* Firefox scrollbars for the webkit-only rules above */
+.d5-popup-body, .d5-zig { scrollbar-width: thin; scrollbar-color: var(--edge-strong) transparent; }

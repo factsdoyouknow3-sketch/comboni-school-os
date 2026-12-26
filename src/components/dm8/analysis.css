@@ -1,0 +1,291 @@
+@layer components;
+
+/* ============================================================
+   D8 ANALYSIS — state & motion helpers for the bento screen,
+   the drill-down lists and the four analysis popups.
+   os.css owns the base clay system; this file only adds what
+   inline styles cannot express: :hover states, keyframes, and
+   the per-accent popup frame activation.
+   ============================================================ */
+
+/* ---- D8Popup(variant="analysis") frame activation ----
+   The kit stamps --ap-accent inline on the portaled backdrop;
+   these rules project the .d8-apop token set onto the frame
+   chrome that the wrapper class cannot reach. */
+.d8-pop-backdrop[style*="--ap-accent"] .d8-pop-frame {
+  background: linear-gradient(
+    150deg,
+    var(--ap-accent, #7dd3fc),
+    color-mix(in srgb, var(--ap-accent, #0ea5e9) 55%, #000) 55%,
+    var(--ap-accent-deep, #1d4ed8)
+  );
+  box-shadow:
+    0 28px 70px -15px rgba(0, 0, 0, 0.78),
+    0 0 34px -6px color-mix(in srgb, var(--ap-accent, #0ea5e9) 42%, transparent);
+}
+.d8-pop-backdrop[style*="--ap-accent"] .d8-pop {
+  border-color: color-mix(in srgb, var(--ap-accent, #7dd3fc) 45%, transparent);
+}
+.d8-pop-backdrop[style*="--ap-accent"] .d8-pop-head,
+.d8-pop-backdrop[style*="--ap-accent"] .d8-pop-foot {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* light theme for the portaled analysis popups
+   (next-themes mirrors the screen theme on <html>) */
+html.light .d8-pop-backdrop[style*="--ap-accent"] {
+  background: rgba(36, 25, 54, 0.38);
+}
+html.light .d8-pop-backdrop[style*="--ap-accent"] .d8-pop {
+  background: linear-gradient(170deg, rgba(255, 253, 249, 0.99), rgba(250, 245, 238, 0.99));
+  color: #17121e;
+}
+html.light .d8-pop-backdrop[style*="--ap-accent"] .d8-pop-head,
+html.light .d8-pop-backdrop[style*="--ap-accent"] .d8-pop-foot {
+  border-color: rgba(24, 20, 31, 0.08);
+  background: rgba(24, 20, 31, 0.02);
+}
+html.light .d8-pop-backdrop[style*="--ap-accent"] .d8-hbtn {
+  background: linear-gradient(145deg, #ffffff, #f6f3ec);
+  border-color: rgba(24, 20, 31, 0.12);
+  color: #241f31;
+  box-shadow: inset 0 1px 0 #ffffff, 0 6px 16px rgba(24, 20, 31, 0.09);
+}
+html.light .d8-pop-backdrop[style*="--ap-accent"] .d8-key {
+  background: linear-gradient(180deg, #ffffff, #f2f0ea);
+  border-color: rgba(24, 20, 31, 0.12);
+  color: #241f31;
+  box-shadow: inset 0 1px 0 #ffffff, 0 6px 16px rgba(24, 20, 31, 0.09);
+}
+
+/* ---- bento cards: rim luminance boost + chevron slide ---- */
+.d8-an-card:hover {
+  box-shadow: var(--bt-glow), var(--bt-glow), inset 0 1.5px 0 rgba(255, 255, 255, 0.2);
+}
+.d8-an-cta {
+  display: grid;
+  place-items: center;
+}
+.d8-an-cta > svg {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.d8-an-card:hover .d8-an-cta > svg {
+  transform: translateX(4px);
+}
+
+/* ---- floating 3D orb micro-art ---- */
+@keyframes d8-an-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(7deg); }
+}
+.d8-an-orb {
+  animation: d8-an-float 6.5s ease-in-out infinite;
+}
+
+/* ---- bento count / metric chips ---- */
+.d8-an-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.d8-analysis[data-t="light"] .d8-an-count {
+  border-color: rgba(255, 255, 255, 0.85);
+}
+
+/* ---- drill-down list rows (screen + popup scopes) ---- */
+.d8-an-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 60px;
+  padding: 9px 12px;
+  text-align: left;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.02));
+  color: inherit;
+  cursor: pointer;
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+.d8-an-row:hover {
+  transform: translateY(-2px);
+  border-color: var(--row-hover, rgba(125, 211, 252, 0.4));
+}
+.d8-an-row:active {
+  transform: scale(0.985);
+}
+.d8-analysis[data-t="light"] .d8-an-row,
+.d8-apop[data-t="light"] .d8-an-row {
+  border-color: rgba(24, 20, 31, 0.09);
+  background: linear-gradient(180deg, #ffffff, #fdfbf7);
+  box-shadow: 0 5px 16px rgba(84, 63, 38, 0.07);
+}
+.d8-analysis[data-t="light"] .d8-an-row:hover {
+  border-color: var(--row-hover, rgba(2, 132, 199, 0.42));
+}
+.d8-an-avg {
+  min-width: 48px;
+  text-align: right;
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+/* ---- filter chips ---- */
+.d8-an-fchip {
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  cursor: pointer;
+  transition: all 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.d8-an-fchip:hover {
+  border-color: rgba(125, 211, 252, 0.45);
+  transform: translateY(-1px);
+}
+.d8-an-fchip[data-on="true"] {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.28);
+  background: linear-gradient(168deg, #0ea5e9, #1d4ed8);
+  box-shadow:
+    0 8px 18px -8px rgba(14, 165, 233, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.d8-analysis[data-t="light"] .d8-an-fchip {
+  background: #ffffff;
+  border-color: rgba(24, 20, 31, 0.1);
+  box-shadow: 0 4px 12px rgba(24, 20, 31, 0.05);
+}
+.d8-analysis[data-t="light"] .d8-an-fchip[data-on="true"] {
+  background: linear-gradient(168deg, #0284c7, #1d4ed8);
+}
+
+/* ---- popup KPI cards ---- */
+.d8-an-kpi {
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.035);
+  padding: 12px;
+}
+.d8-apop[data-t="light"] .d8-an-kpi {
+  border-color: rgba(24, 20, 31, 0.08);
+  background: #ffffff;
+  box-shadow: 0 6px 16px rgba(84, 63, 38, 0.06);
+}
+
+/* ---- incident cards ---- */
+.d8-an-incident {
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  padding: 12px;
+}
+.d8-apop[data-t="light"] .d8-an-incident {
+  border-color: rgba(24, 20, 31, 0.08);
+  background: #ffffff;
+  box-shadow: 0 5px 14px rgba(84, 63, 38, 0.05);
+}
+
+/* ---- subject rows + score bars ---- */
+.d8-an-subj {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.d8-an-subj + .d8-an-subj {
+  margin-top: 4px;
+}
+.d8-an-bar-track {
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(127, 127, 150, 0.18);
+  overflow: hidden;
+}
+.d8-an-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.d8-an-letter {
+  border-radius: 10px;
+  min-width: 32px;
+  padding: 4px 7px;
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+.d8-an-letter-lg {
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* ---- grade badges + threshold / flag cards ---- */
+.d8-an-grade {
+  border-radius: 12px;
+  min-width: 34px;
+  padding: 6px 8px;
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.d8-an-thr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 16px;
+  padding: 12px;
+  border: 1px solid;
+}
+.d8-an-flag {
+  border-radius: 16px;
+  padding: 12px;
+  border: 1px solid;
+}
+
+/* ---- mini stat pill ---- */
+.d8-an-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: 999px;
+  padding: 3px 7px;
+  font-size: 0.64rem;
+  font-weight: 800;
+}
+
+/* ---- chip flips inside the portaled light popups ---- */
+.d8-apop[data-t="light"] .d8-chip {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(24, 20, 31, 0.1);
+  color: #3a3448;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .d8-an-orb {
+    animation: none;
+  }
+  .d8-an-card,
+  .d8-an-row,
+  .d8-an-fchip,
+  .d8-an-cta > svg {
+    transition: none !important;
+  }
+}

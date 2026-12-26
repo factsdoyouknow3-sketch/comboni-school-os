@@ -43,6 +43,17 @@ const KIND_TINT: Record<SearchHit["kind"], string> = {
 
 /* quick links per role (shown when the query is empty) */
 const QUICK_LINKS: Record<string, { label: string; module: Module; hint: string; params?: Record<string, string> }[]> = {
+  DIRECTOR: [
+    { label: "Home", module: "home", hint: "The morning deck" },
+    { label: "Students", module: "dm-students", hint: "Grades · sections · roster" },
+    { label: "Teachers", module: "dm-teachers", hint: "Faculty · subjects" },
+    { label: "Results", module: "dm-academics", hint: "Marks & publishing" },
+    { label: "Conduct & Attendance", module: "dm-conduct", hint: "Register · incidents" },
+    { label: "School Analytics", module: "dm-analytics", hint: "Charts & trends" },
+    { label: "News & Gallery", module: "dm-news", hint: "Stories · albums" },
+    { label: "Messages", module: "dm-messages", hint: "Conversations" },
+    { label: "Academic Years", module: "dm-years", hint: "Calendar spine" },
+  ],
   STUDENT: [
     { label: "My timetable", module: "timetable", hint: "Today & full week" },
     { label: "My subjects", module: "subjects", hint: "Results & resources" },
@@ -124,7 +135,7 @@ export function GlobalSearch({ user, variant = "all" }: { user: SessionUser; var
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
   }, [query]);
 
-  const roleKey = user.role === "STUDENT" ? "STUDENT" : user.role === "TEACHER" || user.role === "CLASS_TEACHER" ? "TEACHER" : user.role === "GUARDIAN" ? "GUARDIAN" : "ADMIN";
+  const roleKey = user.role === "STUDENT" ? "STUDENT" : user.role === "TEACHER" || user.role === "CLASS_TEACHER" ? "TEACHER" : user.role === "GUARDIAN" ? "GUARDIAN" : user.role === "DIRECTOR" ? "DIRECTOR" : "ADMIN";
 
   const { data, isFetching } = useQuery<SearchData>({
     queryKey: ["global-search", debouncedQ],
@@ -201,6 +212,19 @@ export function GlobalSearch({ user, variant = "all" }: { user: SessionUser; var
           <CommandInput
             value={query}
             onValueChange={setQuery}
+            /* cmdk sometimes loses the highlighted item when results stream in
+               — Enter then does nothing. If nothing is selected, Enter picks
+               the first result (the promise the ↵ hint makes). */
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                const root = (e.currentTarget as HTMLElement).closest("[cmdk-root]");
+                const active = root?.querySelector<HTMLElement>("[cmdk-item][aria-selected='true']");
+                if (!active) {
+                  e.preventDefault();
+                  root?.querySelector<HTMLElement>("[cmdk-item]")?.click();
+                }
+              }
+            }}
             placeholder={roleKey === "STUDENT" ? "Search subjects, news, events…" : "Search students, teachers, classes, subjects…"}
           />
           <CommandList className="max-h-[70vh] scroll-slim py-1">
