@@ -7928,7 +7928,6 @@ html.tg-chat-open { overflow: hidden; }
   gap: 10px;
 }
 .dm-emblem {
-  position: relative;
   width: 44px;
   height: 44px;
   border-radius: 15px;
@@ -7939,23 +7938,6 @@ html.tg-chat-open { overflow: hidden; }
   border: 1px solid rgba(255, 255, 255, 0.2);
   box-shadow: 0 8px 22px -6px rgba(109, 40, 217, 0.62), inset 0 1px 1px rgba(255, 255, 255, 0.32);
   flex-shrink: 0;
-  overflow: hidden;
-}
-/* the soft light pool that lifts the real crest off the glass */
-.dm-emblem-halo {
-  position: absolute;
-  inset: -40%;
-  background: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.1) 42%, transparent 68%);
-  pointer-events: none;
-}
-/* the school's real shield — white field, green cross & laurels, gold flame */
-.dm-emblem-crest {
-  position: relative;
-  height: 29px;
-  width: auto;
-  filter: drop-shadow(0 2px 4px rgba(2, 1, 10, 0.6)) drop-shadow(0 0 10px rgba(255, 255, 255, 0.18));
-  pointer-events: none;
-  user-select: none;
 }
 .dm-wordmark {
   font-size: 16.5px;
