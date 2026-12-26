@@ -59,7 +59,6 @@ model User {
   uploads        FileAsset[]
   conductRecorded ConductRecord[] @relation("ConductRecorder")
   teacherMessages   TeacherChatMessage[] @relation("TeacherChatUser")
-  directorMessages DirectorChatMessage[] @relation("DirectorChatUser")
 }
 
 model Session {
@@ -504,7 +503,6 @@ model FileAsset {
 
   messages     Message[]
   teacherUpload  TeacherUpload?
-  directorUpload DirectorUpload?
 }
 
 model Notification {
@@ -645,37 +643,6 @@ model ConductRecord {
 }
 
 
-// ============================================================
-// LUMEN — the Director AI brain. Chat transcript + parsed files.
-// ============================================================
-
-model DirectorChatMessage {
-  id          String   @id @default(cuid())
-  userId      String
-  user        User     @relation("DirectorChatUser", fields: [userId], references: [id], onDelete: Cascade)
-  role        String   // "user" | "assistant"
-  content     String   // markdown text
-  stepsJson   String?  // JSON array of executed agent steps (assistant only)
-  uploadIds   String?  // JSON array of DirectorUpload ids attached to this message
-  toolCount   Int      @default(0)
-  createdAt   DateTime @default(now())
-
-  @@index([userId, createdAt])
-}
-
-model DirectorUpload {
-  id          String   @id @default(cuid())
-  assetId     String   @unique
-  asset       FileAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
-  userId      String
-  fileName    String
-  kind        String   // "pdf" | "docx" | "text" | "image" | "other"
-  parsedText  String   @default("")
-  charCount   Int      @default(0)
-  createdAt   DateTime @default(now())
-
-  @@index([userId, createdAt])
-}
 
 // ============================================================
 // MENTOR — the Teacher AI assistant (separate, untouched by the
