@@ -9,7 +9,6 @@ import {
   ClipboardCheck, PenSquare, ScrollText, LogOut, Moon, Sun, GraduationCap, Landmark,
   Flag, UserPlus, ChartSpline, Activity, BookUser, HeartHandshake, Menu, Grid3x3,
   Stamp, Network, KeyRound, ChevronRight, Sparkles as SparklesIcon, Trophy,
-  ChartColumn, Crown,
 } from "lucide-react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useNav, api, clearClientSessionToken, type Module, type NavParams } from "@/lib/store";
@@ -104,15 +103,6 @@ const GUARDIAN_NAV: NavItem[] = [
   { key: "school-hub", label: "School", icon: Landmark, world: "teal" },
   { key: "inbox", label: "Chat", icon: MessageSquare, world: "emerald" },
   { key: "me-hub", label: "Me", icon: IdCard, world: "violet" },
-];
-
-/* the Director's own dock language — Home · Manage · Chat · Settings —
-   matching the nebula-glass command deck */
-const DIRECTOR_NAV: NavItem[] = [
-  { key: "home", label: "Home", icon: Home, world: "violet" },
-  { key: "manage-hub", label: "Manage", icon: ChartColumn, world: "tangerine" },
-  { key: "inbox", label: "Chat", icon: MessageSquare, world: "emerald" },
-  { key: "settings", label: "Settings", icon: Settings, world: "graphite" },
 ];
 
 /* desktop sidebar — same four chapters */
@@ -238,21 +228,15 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
   const isAdmin = user.role === "ACADEMIC_ADMIN" || user.role === "SUPER_ADMIN";
   const isDirector = user.role === "DIRECTOR";
   const isGuardian = user.role === "GUARDIAN";
-  /* the Director's home is the standalone NEBULA GLASS deck — it brings its
-     own header, dock and abyssal canvas, so the shell chrome (sidebar, topbar,
-     dock, footer) steps aside entirely until the Director leaves it */
-  const immersive = isDirector && nav.module === "home";
-  /* the four-tab dock for every role — the Director keeps the command deck's
-     own language (Home · Manage · Chat · Settings) */
-  const primary = isDirector
-    ? DIRECTOR_NAV
-    : isAdmin
-      ? ADMIN_NAV
-      : isStudent
-        ? STUDENT_NAV
-        : isTeacher
-          ? TEACHER_NAV
-          : GUARDIAN_NAV;
+  /* the four-tab dock for every role — the Director commands the same
+     console as the academic-admin tier (Command · Manage · Chat · Me) */
+  const primary = isDirector || isAdmin
+    ? ADMIN_NAV
+    : isStudent
+      ? STUDENT_NAV
+      : isTeacher
+        ? TEACHER_NAV
+        : GUARDIAN_NAV;
   /* the daily register is the homeroom teacher's duty — teachers without
      a homeroom never see Attendance anywhere (hidden, not disabled) */
   const teacherHasHomeroom = !!user.teacher?.homeroomSectionId;
@@ -303,8 +287,7 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
       {/* full-bleed AI chat screens lock the app to the viewport —
           the conversation scrolls inside its own river, nothing else moves */}
       <div className={cn("flex flex-1", fullBleed ? "h-dvh max-h-dvh overflow-hidden" : "min-h-dvh")}>
-        {/* ---------- sidebar (desktop) — hidden on the immersive deck ---------- */}
-        {!immersive && (
+        {/* ---------- sidebar (desktop) ---------- */}
         <aside className="hidden lg:flex w-[264px] shrink-0 flex-col sticky top-0 h-screen spatial-sidebar" style={{ borderRight: "1px solid var(--border)" }}>
           <div className="relative p-5 pb-5" style={{ borderBottom: "1px solid var(--border)" }}>
             <div className="relative flex items-center gap-3.5">
@@ -333,14 +316,12 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
           </nav>
           <UserCard user={user} onLogout={logout} />
         </aside>
-        )}
 
         {/* ---------- main ---------- */}
         <div className="flex-1 min-w-0 flex flex-col">
             {/* topbar — ONE brand pill: crest, wordmark and account share a
                 left-aligned container, height-matched (40px rail) with the
                 adjacent search bar for optical alignment at every width */}
-            {!immersive && (
             <header className="sticky top-0 z-30 spatial-topbar" style={{ borderBottom: "1px solid var(--border)" }}>
               <div className="topbar-row flex h-14 items-center gap-1.5 px-3 sm:px-4">
                 {/* the brand pill — logo + profile, one container, every role */}
@@ -355,17 +336,6 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
                     COMBONI&nbsp;OS
                   </p>
                   <span className="topbar-divider h-5 w-px shrink-0" style={{ background: "var(--op-edge)" }} aria-hidden />
-                  {isDirector ? (
-                    /* the Director's role chip — warm gold, crown and all */
-                    <span
-                      className="flex h-[30px] shrink-0 items-center gap-1.5 rounded-full pl-2 pr-2.5"
-                      style={{ border: "1px solid rgba(245, 158, 11, 0.5)", background: "rgba(245, 158, 11, 0.12)", boxShadow: "inset 0 1px 1px rgba(253, 230, 138, 0.25)" }}
-                      title="Director Mode"
-                    >
-                      <Crown className="h-[13px] w-[13px] text-amber-600 dark:text-amber-300" strokeWidth={2.3} aria-hidden />
-                      <span className="text-[10.5px] font-extrabold tracking-wide text-amber-800 dark:text-amber-200">Director Mode</span>
-                    </span>
-                  ) : (
                   <button
                     onClick={() => nav.navigate("me-hub")}
                     className="grid shrink-0 place-items-center rounded-full animate-micro active:scale-90"
@@ -373,7 +343,6 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
                   >
                     <InitialsAvatar name={user.displayName} color={user.avatarColor} size={26} rounded="full" className="ring-2 ring-gold-300" />
                   </button>
-                  )}
                 </div>
 
                 {/* adjacent search bar — same height, same material as the pill (desktop) */}
@@ -414,27 +383,24 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
                 </div>
               </div>
             </header>
-            )}
 
           <main
             key={screenKey}
             className={cn(
               "flex-1 min-h-0 flex flex-col screen-enter",
-              immersive ? "pb-0" : fullBleed ? "pb-[92px] lg:pb-0" : "pb-[142px] lg:pb-8",
+              fullBleed ? "pb-[92px] lg:pb-0" : "pb-[142px] lg:pb-8",
             )}
           >
-            {immersive || fullBleed ? screen : <SpatialScreen tone={spatialTone}>{screen}</SpatialScreen>}
+            {fullBleed ? screen : <SpatialScreen tone={spatialTone}>{screen}</SpatialScreen>}
           </main>
 
-          {/* footer (desktop) — hidden on the immersive deck */}
-          {!immersive && (
+          {/* footer (desktop) */}
           <footer className="hidden lg:block mt-auto border-t border-border bg-card/60 px-8 py-4 backdrop-blur">
             <div className="flex items-center justify-between type-caption">
               <span>© 2026 {SCHOOL.name} · {SCHOOL.city}</span>
               <span style={{ color: "var(--muted-foreground)" }}>{SCHOOL.motto}</span>
             </div>
           </footer>
-          )}
         </div>
       </div>
 
@@ -446,9 +412,7 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
         </button>
       )}
 
-      {/* ---------- floating bottom bar (mobile) — bright white pill; the
-          immersive deck renders its own dark-glass dock instead ---------- */}
-      {!immersive && (
+      {/* ---------- floating bottom bar (mobile) — bright white pill ---------- */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 px-4 pt-1 spatial-bottom-dock" aria-label="Primary">
         <div className="op-bar relative h-[64px]">
           <div className="grid h-full" style={{ gridTemplateColumns: `repeat(${primary.length}, minmax(0, 1fr))` }}>
@@ -458,7 +422,6 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
           </div>
         </div>
       </nav>
-      )}
       <ConsoleDrawer
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
