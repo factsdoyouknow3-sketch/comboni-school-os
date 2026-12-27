@@ -6,6 +6,7 @@ import { requireRole, readJson, ApiError } from "@/lib/api";
 import { ok, route } from "@/lib/api";
 import { audit, currentYearId } from "@/lib/compute";
 import { hashPassword } from "@/lib/auth";
+import { issueUserCode } from "@/lib/access-codes";
 
 type ImportPlan = {
   summary: string;
@@ -131,16 +132,6 @@ function text(v: unknown, max = 240): string | null {
   return typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
 }
 function normalizeName(v: string) { return v.toLowerCase().replace(/[^a-z0-9\u1200-\u137f]+/g, " ").trim().replace(/\s+/g, " "); }
-function code() { return randomBytes(5).toString("base64url").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8).padEnd(8, "X"); }
-
-async function uniqueCode(tx: typeof db) {
-  for (let i = 0; i < 8; i++) {
-    const c = code();
-    const hit = await tx.user.findUnique({ where: { accessCode: c }, select: { id: true } });
-    if (!hit) return c;
-  }
-  throw new ApiError(500, "Could not generate a unique access code");
-}
 
 async function applyPlan(actorId: string, yearId: string, plan: ImportPlan) {
   const safe = sanitizePlan(plan);
@@ -181,9 +172,10 @@ async function applyPlan(actorId: string, yearId: string, plan: ImportPlan) {
           if (!grade || !section) { conflicts.push(`Student “${name}” references unknown Grade ${gradeLevel} ${sectionLabel}.`); continue; }
           const studentId = `ST-AI-${Date.now().toString(36).toUpperCase()}-${randomBytes(2).toString("hex").toUpperCase()}`;
           const userId = `U-${studentId}`;
-          const accessCode = await uniqueCode(tx as unknown as typeof db);
           const studentEmail = `import-${studentId.toLowerCase()}@student.csss.edu.et`;
-          await tx.user.create({ data: { id: userId, email: studentEmail, passwordHash: hashPassword(randomBytes(12).toString("hex")), role: "STUDENT", displayName: name, accessCode, accessCodeYearId: yearId, mustResetPassword: true } });
+          await tx.user.create({ data: { id: userId, email: studentEmail, passwordHash: hashPassword(randomBytes(12).toString("hex")), role: "STUDENT", displayName: name, accessCodeYearId: yearId, mustResetPassword: true } });
+          /* sealed code + hash + ISSUED audit row, atomically with the account */
+          await issueUserCode(tx, { userId, actorId, yearId });
           await tx.student.create({ data: { id: studentId, userId, fullName: name, firstName: text(data.firstName, 100) ?? name.split(/\s+/)[0], sex: text(data.sex, 10) ?? "U", guardianName: text(data.guardianName, 160), guardianPhone: phone, address: text(data.address, 240), photoSynthetic: true } });
           await tx.studentEnrollment.create({ data: { id: `EN-${studentId}-${yearId}`, studentId, academicYearId: yearId, gradeId: grade.id, sectionId: section.id, rollNumber: Number(data.rollNumber), isCurrent: true } });
           applied++;

@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { createSession, rateLimit } from "@/lib/auth";
 import { ok, readJson, route, ApiError } from "@/lib/api";
+import { hashCode } from "@/lib/code-crypto";
 
 /**
  * CODE LOGIN — the cross-mode sign-in contract.
@@ -10,6 +11,11 @@ import { ok, readJson, route, ApiError } from "@/lib/api";
  *     strictly to that studentId / teacherId; with dryRun: true it only
  *     VERIFIES (the Director's own session is never replaced — used by
  *     the Profile code tester).
+ *
+ * Codes live sealed at rest: the lookup runs against User.codeHash
+ * (deterministic scrypt of the normalized code). Because codeHash is
+ * unique, the code binds to EXACTLY one user — two students sharing a
+ * name can never cross-authenticate.
  */
 export const POST = route(async (req: Request) => {
   const body = await readJson<{ role?: "STUDENT" | "TEACHER"; identifierName: string; accessCode: string; profileId?: string; dryRun?: boolean }>(req);
@@ -21,8 +27,9 @@ export const POST = route(async (req: Request) => {
   const ip = req.headers.get("x-forwarded-for") ?? "local";
   if (!rateLimit(`code-login:${ip}`, 12, 60_000)) throw new ApiError(429, "Too many attempts — try again in a minute");
 
-  const candidate = await db.user.findUnique({ where: { accessCode: code }, include: { student: true, teacher: true } });
+  const candidate = await db.user.findUnique({ where: { codeHash: hashCode(code) }, include: { student: true, teacher: true } });
   if (!candidate || !candidate.accessCode) throw new ApiError(401, "That code is not active");
+  if (candidate.codeRevokedAt) throw new ApiError(401, "That code is not active — it was revoked");
 
   const matchesRole = candidate.role === role || (role === "TEACHER" && candidate.role === "CLASS_TEACHER");
   if (!matchesRole) throw new ApiError(401, `That code does not belong to a ${role.toLowerCase()}`);
@@ -47,3 +54,7 @@ export const POST = route(async (req: Request) => {
     token,
   });
 });
+
+/* bust cache: prisma client regen */
+
+/* rebuild trigger 2 */

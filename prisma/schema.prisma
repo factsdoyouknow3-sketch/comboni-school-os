@@ -32,11 +32,32 @@ enum AccountStatus {
   INACTIVE
 }
 
+// ============================================================
+// ACCESS-CODE SECURITY MODEL (sealed-at-rest, v1):
+//   accessCode   — SEALED ciphertext (AES-256-GCM, "v1:<iv>:<tag>:<ct>",
+//                  see src/lib/code-crypto.ts). NEVER plaintext.
+//                  Kept only so the Director can reveal/re-issue codes.
+//   codeHash     — deterministic scrypt hash of the normalized code
+//                  (trim + uppercase). THE only login-verification
+//                  field: /api/auth/* looks users up by codeHash.
+//   codeVersion  — incremented on every rotation (starts at 1).
+//   codeRotatedAt / codeRotatedById — who rotated and when.
+//   codeRevokedAt — non-null means the code is INACTIVE (login
+//                  refuses it even though the seal + hash remain).
+//   Every lifecycle event (ISSUED | ROTATED | REVOKED | RESTORED |
+//   REVEALED | BACKFILL) is recorded in LoginCodeAuditLog.
+// ============================================================
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
-  accessCode   String?  @unique // school-issued sign-in code for students/teachers
+  accessCode   String?  @unique // SEALED (AES-256-GCM) sign-in code for students/teachers — see block above
   accessCodeYearId String? // optional rotation marker; student codes can remain permanent
+  codeHash     String?  @unique // deterministic scrypt hash of the normalized code — the login lookup key
+  codeVersion  Int      @default(1) // increments on every code rotation
+  codeRotatedAt DateTime? // last rotation timestamp
+  codeRotatedById String? // plain user id of the rotating actor (no FK — avoids a second back-relation)
+  codeRevokedAt DateTime? // non-null = code inactive (login refused), seal+hash kept for audit/restore
+  prefsJson    String? // per-user UI/preferences blob (future use)
   passwordHash String
   role         Role     @default(STUDENT)
   displayName  String
@@ -59,6 +80,24 @@ model User {
   uploads        FileAsset[]
   conductRecorded ConductRecord[] @relation("ConductRecorder")
   teacherMessages   TeacherChatMessage[] @relation("TeacherChatUser")
+  codeAuditSubject LoginCodeAuditLog[] @relation("LoginCodeSubject")
+  codeAuditActor   LoginCodeAuditLog[] @relation("LoginCodeActor")
+}
+
+// Immutable ledger of every login-code lifecycle event. Written inside
+// the same transaction as the code change itself (src/lib/access-codes.ts).
+model LoginCodeAuditLog {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation("LoginCodeSubject", fields: [userId], references: [id], onDelete: Cascade)
+  actorId     String?
+  actor       User?    @relation("LoginCodeActor", fields: [actorId], references: [id])
+  action      String   // ISSUED | ROTATED | REVOKED | RESTORED | REVEALED | BACKFILL
+  codeVersion Int
+  detail      String
+  createdAt   DateTime @default(now())
+
+  @@index([userId, createdAt])
 }
 
 model Session {

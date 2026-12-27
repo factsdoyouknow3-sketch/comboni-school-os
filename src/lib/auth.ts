@@ -28,6 +28,9 @@ export function verifyPassword(password: string, stored: string): boolean {
 }
 
 export async function createSession(userId: string): Promise<string> {
+  // opportunistic sweeper: expired sessions are cheap to purge on the
+  // login path (SQLite deleteMany), keeping the Session table lean.
+  await db.session.deleteMany({ where: { expiresAt: { lt: new Date() } } });
   const token = randomBytes(32).toString("hex");
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
   await db.session.create({ data: { id: token, userId, expiresAt } });

@@ -5,6 +5,8 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { hashPassword } from "@/lib/auth";
 import { audit, currentYearId, currentTermId, notifyMany } from "@/lib/compute";
+import { openCode } from "@/lib/code-crypto";
+import { issueUserCode, rotateUserCode } from "@/lib/access-codes";
 
 /* ============================================================
    LUMEN — DIRECTOR AI TOOL REGISTRY
@@ -52,19 +54,6 @@ function tempPassword(): string {
   let pw = "css-";
   for (let i = 0; i < 6; i++) pw += alphabet[randomInt(alphabet.length)];
   return pw;
-}
-
-function accessCode(): string {
-  return randomBytes(6).toString("base64url").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8).padEnd(8, "X");
-}
-
-async function uniqueAccessCode(): Promise<string> {
-  for (let i = 0; i < 10; i++) {
-    const c = accessCode();
-    const hit = await db.user.findUnique({ where: { accessCode: c }, select: { id: true } });
-    if (!hit) return c;
-  }
-  throw new Error("Could not generate a unique access code");
 }
 
 function normalizeName(v: string): string {
@@ -365,7 +354,7 @@ const studentDossier: ToolDef = {
       label: `Dossier · ${student.fullName}`,
       detail: `${student.fullName} (${student.id}) — ${current ? `Grade ${current.section.grade.level}${current.section.name}, roll ${current.rollNumber}` : "no enrollment"} — ${averages.length} subjects, average ${overall ?? "n/a"}%.`,
       data: {
-        identity: { id: student.id, name: student.fullName, sex: student.sex, guardian: student.guardianName, guardianPhone: student.guardianPhone, address: student.address, status: student.status, login: user ? { email: user.email, accessCode: user.accessCode } : null },
+        identity: { id: student.id, name: student.fullName, sex: student.sex, guardian: student.guardianName, guardianPhone: student.guardianPhone, address: student.address, status: student.status, login: user ? { email: user.email, accessCode: openCode(user.accessCode) } : null },
         enrollment: enrollments.map((e) => ({ year: e.academicYear.name, class: `Grade ${e.section.grade.level}${e.section.name}`, roll: e.rollNumber, current: e.isCurrent })),
         guardians: guardianLinks.map((g) => ({ name: g.guardianUser.displayName, relation: g.relation, email: g.guardianUser.email })),
         subjectAverages: averages,
@@ -397,7 +386,7 @@ const teacherDossier: ToolDef = {
       label: `Dossier · ${teacher.fullName}`,
       detail: `${teacher.title} ${teacher.fullName} — ${assignments.length} assignments, ${homerooms.length} homeroom(s).`,
       data: {
-        identity: { id: teacher.id, name: `${teacher.title} ${teacher.fullName}`, subject: teacher.subjectTaught, email: teacher.email, phone: teacher.phone, login: user ? { email: user.email, accessCode: user.accessCode } : null },
+        identity: { id: teacher.id, name: `${teacher.title} ${teacher.fullName}`, subject: teacher.subjectTaught, email: teacher.email, phone: teacher.phone, login: user ? { email: user.email, accessCode: openCode(user.accessCode) } : null },
         assignments: assignments.map((a) => ({ class: `Grade ${a.section.grade.level}${a.section.name}`, subject: a.subject.name })),
         homerooms: homerooms.map((s) => `Grade ${s.grade.level}${s.name}`),
         termCompletions: completions,
@@ -560,7 +549,6 @@ const createStudents: ToolDef = {
     const existingStudents = await db.student.findMany({ select: { id: true, fullName: true, guardianPhone: true } });
     const existingIds = new Set(existingStudents.map((s) => s.id));
     const existingEmails = new Set((await db.user.findMany({ select: { email: true } })).map((u) => u.email.toLowerCase()));
-    const usedCodes = new Set((await db.user.findMany({ where: { accessCode: { not: null } }, select: { accessCode: true } })).map((u) => u.accessCode!));
 
     const rollMax = new Map<string, number>();
     for (const st of args.students) {
@@ -599,9 +587,6 @@ const createStudents: ToolDef = {
           let n = 2;
           while (existingEmails.has(email)) email = `${slugEmail(name)}${n++}@student.csss.edu.et`;
           existingEmails.add(email);
-          let code = accessCode();
-          while (usedCodes.has(code)) code = accessCode();
-          usedCodes.add(code);
           const password = tempPassword();
           const userId = `U-${studentId}`;
           await tx.user.create({
@@ -611,12 +596,12 @@ const createStudents: ToolDef = {
               passwordHash: hashPassword(password),
               role: "STUDENT",
               displayName: name,
-              accessCode: code,
-              accessCodeYearId: yearId,
               avatarColor: AVATAR_COLORS[created.length % AVATAR_COLORS.length],
               mustResetPassword: true,
             },
           });
+          /* sealed code + hash + ISSUED audit row, atomically with the account */
+          const code = await issueUserCode(tx, { userId, actorId: ctx.userId, yearId });
           await tx.student.create({
             data: {
               id: studentId,
@@ -770,9 +755,9 @@ const createTeacher: ToolDef = {
     const teacherId = `TC-${String(maxSeq + 1).padStart(4, "0")}`;
     const email = args.email ?? `${slugEmail(args.fullName)}@staff.csss.edu.et`;
     if (await db.user.findUnique({ where: { email } })) throw new Error(`Email ${email} is already used.`);
-    const code = await uniqueAccessCode();
     const password = tempPassword();
     const userId = `U-${teacherId}`;
+    let code = "";
     await db.$transaction(async (tx) => {
       await tx.user.create({
         data: {
@@ -781,11 +766,12 @@ const createTeacher: ToolDef = {
           passwordHash: hashPassword(password),
           role: "TEACHER",
           displayName: args.fullName.trim(),
-          accessCode: code,
           avatarColor: AVATAR_COLORS[maxSeq % AVATAR_COLORS.length],
           mustResetPassword: true,
         },
       });
+      /* sealed code + hash + ISSUED audit row, atomically with the account */
+      code = await issueUserCode(tx, { userId, actorId: ctx.userId });
       await tx.teacher.create({
         data: {
           id: teacherId,
@@ -1159,8 +1145,9 @@ const rotateAccessCode: ToolDef = {
   run: async (args, ctx) => {
     const user = await findUserByQuery(args.query);
     if (!user) throw new Error(`No user found for "${args.query}".`);
-    const code = await uniqueAccessCode();
-    await db.user.update({ where: { id: user.id }, data: { accessCode: code } });
+    /* rotate mints a new sealed code, bumps the version, kills every
+       live session of the user and writes the ROTATED audit row */
+    const code = await rotateUserCode(db, { userId: user.id, actorId: ctx.userId });
     await audit(ctx.userId, "AI_CODE_ROTATE", "User", user.id, `Rotated access code of ${user.displayName}.`);
     return { label: `New code for ${user.displayName}`, detail: `Access code rotated for ${user.email}.`, data: { user: user.displayName, email: user.email, accessCode: code } };
   },
@@ -1190,18 +1177,18 @@ const linkGuardian: ToolDef = {
       const email = args.email ?? `${slugEmail(name)}@guardian.csss.edu.et`;
       if (await db.user.findUnique({ where: { email } })) throw new Error(`Email ${email} is already in use.`);
       password = tempPassword();
-      code = await uniqueAccessCode();
       guardianUser = await db.user.create({
         data: {
           email,
           passwordHash: hashPassword(password),
           role: "GUARDIAN",
           displayName: name,
-          accessCode: code,
           avatarColor: AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)],
           mustResetPassword: true,
         },
       });
+      /* sealed code + hash + ISSUED audit row for the new guardian account */
+      code = await issueUserCode(db, { userId: guardianUser.id, actorId: ctx.userId });
     }
     const existing = await db.guardianLink.findUnique({ where: { guardianUserId_studentId: { guardianUserId: guardianUser.id, studentId: student.id } } });
     if (existing) throw new Error(`${name} is already linked to ${student.fullName} (${existing.relation}).`);

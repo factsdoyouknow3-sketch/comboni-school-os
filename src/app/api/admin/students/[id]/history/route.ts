@@ -3,6 +3,7 @@ import { requireRole, isStaff, ApiError } from "@/lib/api";
 import { ok, route } from "@/lib/api";
 import { pct, studentAttendanceSummary } from "@/lib/compute";
 import { getConductRules, conductScore, tierFor } from "@/lib/conduct";
+import { openCode } from "@/lib/code-crypto";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -21,7 +22,7 @@ export const GET = route(async (req: Request, ctx: Params) => {
   const student = await db.student.findUnique({
     where: { id },
     include: {
-      user: { select: { id: true, email: true, avatarColor: true, accessCode: true, accessCodeYearId: true, mustResetPassword: true, displayName: true } },
+      user: { select: { id: true, email: true, avatarColor: true, accessCode: true, accessCodeYearId: true, codeRevokedAt: true, mustResetPassword: true, displayName: true } },
       enrollments: { orderBy: { academicYearId: "desc" }, include: { section: { include: { grade: true, classTeacher: { select: { fullName: true, title: true } } } } } },
       achievements: { orderBy: { date: "desc" }, take: 12 },
       guardianLinks: { include: { guardianUser: { select: { displayName: true, email: true } } } },
@@ -40,15 +41,18 @@ export const GET = route(async (req: Request, ctx: Params) => {
       db.academicYear.findFirst({ where: { isCurrent: true }, select: { id: true } }),
     ]);
     const yearNow = currentYear?.id ?? "";
+    /* codes are sealed at rest — reveal for this director-gated card */
     access = {
-      code: student.user.accessCode,
-      status: !student.user.accessCode
+      code: openCode(student.user.accessCode),
+      status: student.user.codeRevokedAt
         ? "REVOKED"
-        : student.user.accessCodeYearId && student.user.accessCodeYearId !== yearNow
-          ? "EXPIRED"
-          : lastSession
-            ? "USED"
-            : "ACTIVE",
+        : !student.user.accessCode
+          ? "NO CODE"
+          : student.user.accessCodeYearId && student.user.accessCodeYearId !== yearNow
+            ? "EXPIRED"
+            : lastSession
+              ? "USED"
+              : "ACTIVE",
       lastUsedAt: lastSession?.createdAt?.toISOString() ?? null,
       mustResetPassword: student.user.mustResetPassword,
       yearBound: student.user.accessCodeYearId,

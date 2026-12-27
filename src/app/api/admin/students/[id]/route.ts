@@ -118,9 +118,16 @@ export const PUT = route<Ctx>(async (req, ctx) => {
   const user = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN", "DIRECTOR");
   const { id } = await ctx.params;
   const body = await readJson<{ fullName?: string; guardianName?: string; guardianPhone?: string; address?: string; status?: "ACTIVE" | "SUSPENDED" | "ARCHIVED" }>(req);
-  const before = await db.student.findUnique({ where: { id } });
+  const before = await db.student.findUnique({ where: { id }, select: { id: true, fullName: true, userId: true } });
   if (!before) throw new ApiError(404, "Student not found");
-  await db.student.update({ where: { id }, data: { fullName: body.fullName, guardianName: body.guardianName, guardianPhone: body.guardianPhone, address: body.address, status: body.status } });
+  /* ONE transaction: the Student row and its linked User account
+     (displayName drives name+code login) must never drift apart. */
+  await db.$transaction(async (tx) => {
+    await tx.student.update({ where: { id }, data: { fullName: body.fullName, guardianName: body.guardianName, guardianPhone: body.guardianPhone, address: body.address, status: body.status } });
+    if (body.fullName?.trim() && before.userId) {
+      await tx.user.update({ where: { id: before.userId }, data: { displayName: body.fullName.trim().replace(/\s+/g, " ") } });
+    }
+  });
   const changes = Object.entries(body).filter(([k]) => (before as Record<string, unknown>)[k] !== (body as Record<string, unknown>)[k]).map(([k]) => k);
   await audit(user.id, "STUDENT_EDIT", "Student", id, `Updated ${changes.join(", ")} for ${before.fullName}`);
   return ok({ updated: true });

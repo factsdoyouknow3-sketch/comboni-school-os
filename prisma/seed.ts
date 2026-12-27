@@ -8,6 +8,7 @@ import { PrismaClient } from "@prisma/client";
 import { scryptSync, randomBytes } from "crypto";
 import { readFileSync } from "fs";
 import * as path from "path";
+import { sealCode, hashCode } from "../src/lib/code-crypto";
 
 const db = new PrismaClient();
 
@@ -319,7 +320,7 @@ async function main() {
   for (const t of TEACHERS) {
     const uid = `U-${t.id}`;
     const role = Object.values(CLASS_TEACHERS).includes(t.id) ? "CLASS_TEACHER" : "TEACHER";
-    await db.user.create({ data: { id: uid, email: teacherEmailBase[t.id], passwordHash: pwHash, role, displayName: `${t.title} ${t.fullName}`, avatarColor: AVATAR_COLORS[hashStr(t.id) % AVATAR_COLORS.length], accessCode: t.id === "TC-0002" ? DEMO_TEACHER_CODE : null, accessCodeYearId: t.id === "TC-0002" ? "2026/27" : null } });
+    await db.user.create({ data: { id: uid, email: teacherEmailBase[t.id], passwordHash: pwHash, role, displayName: `${t.title} ${t.fullName}`, avatarColor: AVATAR_COLORS[hashStr(t.id) % AVATAR_COLORS.length], accessCode: t.id === "TC-0002" ? sealCode(DEMO_TEACHER_CODE) : null, codeHash: t.id === "TC-0002" ? hashCode(DEMO_TEACHER_CODE) : null, accessCodeYearId: t.id === "TC-0002" ? "2026/27" : null } });
     teacherUsers.push({ id: uid, email: teacherEmailBase[t.id], role, displayName: t.fullName });
     await db.teacher.create({ data: { id: t.id, userId: uid, fullName: `${t.title} ${t.fullName}`, subjectTaught: t.subjectTaught, email: teacherEmailBase[t.id], phone: t.phone, title: t.title } });
   }
@@ -380,10 +381,14 @@ async function main() {
   console.log(`   Total students: ${studentsSeed.length}`);
 
   // create users + students (bulk)
+  /* codes are sealed at rest: accessCode keeps an AES-256-GCM seal for
+     director reveal, codeHash carries the deterministic scrypt hash that
+     login looks up by (src/lib/code-crypto.ts) */
   const userRows = studentsSeed.map((s) => ({
     id: s.userId, email: s.email, passwordHash: pwHash, role: "STUDENT" as const,
     displayName: s.fullName, avatarColor: AVATAR_COLORS[hashStr(s.id) % AVATAR_COLORS.length],
-    accessCode: s.email === "dagim.darimo@student.csss.edu.et" ? DEMO_STUDENT_CODE : null,
+    accessCode: s.email === "dagim.darimo@student.csss.edu.et" ? sealCode(DEMO_STUDENT_CODE) : null,
+    codeHash: s.email === "dagim.darimo@student.csss.edu.et" ? hashCode(DEMO_STUDENT_CODE) : null,
     accessCodeYearId: s.email === "dagim.darimo@student.csss.edu.et" ? "2026/27" : null,
   }));
   await db.user.createMany({ data: userRows });

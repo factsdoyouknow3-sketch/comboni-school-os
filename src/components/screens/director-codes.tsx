@@ -19,7 +19,7 @@ import {
    rotate / revoke on every row. Zero prose, search is the way.
    ============================================================ */
 
-type CodeStatus = "ACTIVE" | "USED" | "EXPIRED" | "NO CODE";
+type CodeStatus = "ACTIVE" | "USED" | "EXPIRED" | "NO CODE" | "REVOKED";
 type TabKey = "students" | "teachers" | "guardians" | "leadership";
 type GenRole = "STUDENT" | "TEACHER";
 
@@ -51,9 +51,9 @@ const ROLE_LABEL: Record<string, string> = {
   STUDENT: "Student", TEACHER: "Teacher", GUARDIAN: "Guardian", CLASS_TEACHER: "Class teacher",
   DIRECTOR: "Director", ACADEMIC_ADMIN: "Academic admin", SUPER_ADMIN: "Super admin",
 };
-const STATUS_RANK: Record<CodeStatus, number> = { ACTIVE: 0, USED: 1, EXPIRED: 2, "NO CODE": 3 };
+const STATUS_RANK: Record<CodeStatus, number> = { ACTIVE: 0, USED: 1, EXPIRED: 2, REVOKED: 3, "NO CODE": 4 };
 const STATUS_TONE: Record<CodeStatus, "ok" | "zone" | "warn" | "fix"> = {
-  ACTIVE: "ok", USED: "zone", EXPIRED: "warn", "NO CODE": "zone",
+  ACTIVE: "ok", USED: "zone", EXPIRED: "warn", REVOKED: "fix", "NO CODE": "zone",
 };
 const TABS: { key: TabKey; label: string }[] = [
   { key: "students", label: "Students" },
@@ -142,7 +142,7 @@ type RowActions = {
 
 /* ---------- browse row: info + copy/share/rotate/revoke pods ---------- */
 function VaultRow({ row, actions }: { row: CodeRow; actions: RowActions }) {
-  const revoked = row.status === "NO CODE";
+  const revoked = row.status === "NO CODE" || row.status === "REVOKED";
   const spinning = (a: "rotate" | "revoke" | "restore") => actions.busy === row.userId && actions.busyAction === a;
   return (
     <div className="py-2.5">
@@ -428,7 +428,8 @@ export function DirectorCodes({ focus }: { focus?: string }) {
           <Pill tone="ok" dot>Active {fmtNum(data.counts.active)}</Pill>
           <Pill dot>Used {fmtNum(data.counts.used)}</Pill>
           <Pill tone="warn" dot>Expired {fmtNum(data.counts.expired)}</Pill>
-          <Pill dot>No code {fmtNum(data.counts.noCode ?? data.counts.revoked)}</Pill>
+          <Pill tone="fix" dot>Revoked {fmtNum(data.counts.revoked)}</Pill>
+          <Pill dot>No code {fmtNum(data.counts.noCode ?? 0)}</Pill>
         </>
       ) : undefined}
     >

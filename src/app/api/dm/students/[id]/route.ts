@@ -5,6 +5,7 @@ import { audit } from "@/lib/compute";
 import { titled, resolveYearId, studentYearPerformance, studentYearAttendance } from "@/lib/dm";
 import { getConductRules, conductScore, conductBand, tierFor } from "@/lib/conduct";
 import { getGradingRules, bandFor } from "@/lib/grading";
+import { openCode } from "@/lib/code-crypto";
 
 /** Safely parse a JSON array of strings from a director-maintained column. */
 function parseList(json: string | null | undefined): string[] {
@@ -107,7 +108,8 @@ export const GET = route<Ctx>(async (req: Request, ctx: Ctx) => {
       userId: student.user?.id ?? null,
       email: student.user?.email ?? null,
       avatarColor: student.user?.avatarColor ?? null,
-      accessCode: student.user?.accessCode ?? null,
+      /* sealed at rest — revealed for this director-gated dossier */
+      accessCode: openCode(student.user?.accessCode ?? null),
       guardianName: student.guardianName,
       guardianPhone: student.guardianPhone,
       address: student.address,
@@ -207,15 +209,19 @@ export const PATCH = route<Ctx>(async (req: Request, ctx: Ctx) => {
   if (emailsJson !== undefined) data.emailsJson = emailsJson;
   if (phonesJson !== undefined) data.phonesJson = phonesJson;
 
-  await db.student.update({ where: { id }, data });
+  /* ONE transaction: student row + linked user account stay in sync
+     (displayName drives name+code login) */
+  await db.$transaction(async (tx) => {
+    await tx.student.update({ where: { id }, data });
 
-  /* keep the linked user account in sync (display name + email) */
-  if (before.userId) {
-    const uData: Record<string, unknown> = {};
-    if (data.fullName) uData.displayName = data.fullName;
-    if (body.email !== undefined && body.email && before.user && body.email !== before.user.email) uData.email = body.email.trim().toLowerCase();
-    if (Object.keys(uData).length) await db.user.update({ where: { id: before.userId }, data: uData });
-  }
+    /* keep the linked user account in sync (display name + email) */
+    if (before.userId) {
+      const uData: Record<string, unknown> = {};
+      if (data.fullName) uData.displayName = data.fullName;
+      if (body.email !== undefined && body.email && before.user && body.email !== before.user.email) uData.email = body.email.trim().toLowerCase();
+      if (Object.keys(uData).length) await tx.user.update({ where: { id: before.userId }, data: uData });
+    }
+  });
 
   const changes = Object.keys(body).filter((k) => k !== "email");
   await audit(user.id, "STUDENT_EDIT", "Student", id, `Updated ${changes.join(", ") || "email"} for ${before.fullName}`);

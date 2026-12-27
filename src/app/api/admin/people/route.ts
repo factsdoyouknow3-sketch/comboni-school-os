@@ -1,15 +1,16 @@
-import { randomBytes, randomInt } from "node:crypto";
+import { randomInt } from "node:crypto";
 import { db } from "@/lib/db";
 import { requireRole, readJson, ApiError } from "@/lib/api";
 import { ok, route } from "@/lib/api";
 import { currentYearId, audit } from "@/lib/compute";
 import { hashPassword } from "@/lib/auth";
+import { issueUserCode } from "@/lib/access-codes";
 
 /**
  * PEOPLE & ROSTER STUDIO — the Director's single roster surface.
  * GET    → students, teachers and section registry (with rooms + rolls)
  * POST   → { kind: "students", students: [...] } batch enroll (auto IDs,
- *          emails, access codes, temp passwords — duplicates skipped)
+ *          emails, sealed access codes, temp passwords — duplicates skipped)
  *          { kind: "teacher", ... } register a teacher
  *          { kind: "bulk-move", studentIds, toSectionId } reassign rolls
  * PATCH  → inline field edits + archive/restore
@@ -24,10 +25,6 @@ function tempPassword(): string {
   let pw = "css-";
   for (let i = 0; i < 6; i++) pw += alphabet[randomInt(alphabet.length)];
   return pw;
-}
-
-function makeCode(): string {
-  return randomBytes(6).toString("base64url").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8).padEnd(8, "X");
 }
 
 function normalizeName(v: string): string {
@@ -49,15 +46,6 @@ function nextStudentId(existingIds: string[], yearId: string): string {
     if (m) maxSeq = Math.max(maxSeq, Number(m[2]));
   }
   return `ST-${prefix}-${String(maxSeq + 1).padStart(4, "0")}`;
-}
-
-async function uniqueAccessCode(): Promise<string> {
-  for (let i = 0; i < 8; i++) {
-    const code = makeCode();
-    const clash = await db.user.findFirst({ where: { accessCode: code }, select: { id: true } });
-    if (!clash) return code;
-  }
-  return `C${Date.now().toString(36).toUpperCase().slice(-7)}`;
 }
 
 async function resolveSection(gradeLevel: number, sectionName: string) {
@@ -202,7 +190,6 @@ export const POST = route(async (req: Request) => {
           let n = 2;
           while (existingEmails.has(email)) email = `${slugEmail(name)}${n++}@student.csss.edu.et`;
           existingEmails.add(email);
-          const code = await uniqueAccessCode();
           const password = tempPassword();
           const userId = `U-${studentId}`;
           await tx.user.create({
@@ -212,12 +199,12 @@ export const POST = route(async (req: Request) => {
               passwordHash: hashPassword(password),
               role: "STUDENT",
               displayName: name,
-              accessCode: code,
-              accessCodeYearId: yearId,
               avatarColor: AVATAR_COLORS[created.length % AVATAR_COLORS.length],
               mustResetPassword: true,
             },
           });
+          /* code + seal + hash land atomically with the account itself */
+          const code = await issueUserCode(tx, { userId, actorId: user.id, yearId });
           await tx.student.create({
             data: {
               id: studentId,
@@ -269,9 +256,9 @@ export const POST = route(async (req: Request) => {
     const teacherId = `TC-${String(maxSeq + 1).padStart(4, "0")}`;
     const email = body.email?.trim() || `${slugEmail(fullName)}@staff.csss.edu.et`;
     if (await db.user.findUnique({ where: { email } })) throw new ApiError(409, `Email ${email} is already used`);
-    const code = await uniqueAccessCode();
     const password = tempPassword();
     const userId = `U-${teacherId}`;
+    let code = "";
     await db.$transaction(async (tx) => {
       await tx.user.create({
         data: {
@@ -280,11 +267,11 @@ export const POST = route(async (req: Request) => {
           passwordHash: hashPassword(password),
           role: "TEACHER",
           displayName: fullName,
-          accessCode: code,
           avatarColor: AVATAR_COLORS[maxSeq % AVATAR_COLORS.length],
           mustResetPassword: true,
         },
       });
+      code = await issueUserCode(tx, { userId, actorId: user.id });
       await tx.teacher.create({
         data: {
           id: teacherId,
@@ -365,8 +352,11 @@ export const PATCH = route(async (req: Request) => {
     if (body.address !== undefined) data.address = body.address || null;
     if (body.status) data.status = body.status;
     if (!Object.keys(data).length) throw new ApiError(400, "No fields to update");
-    await db.student.update({ where: { id: student.id }, data });
-    if (data.fullName && student.userId) await db.user.update({ where: { id: student.userId }, data: { displayName: String(data.fullName) } });
+    /* ONE transaction: person row + linked user displayName stay in sync */
+    await db.$transaction(async (tx) => {
+      await tx.student.update({ where: { id: student.id }, data });
+      if (data.fullName && student.userId) await tx.user.update({ where: { id: student.userId }, data: { displayName: String(data.fullName) } });
+    });
     await audit(user.id, "PEOPLE_STUDENT_EDIT", "Student", student.id, `Updated ${Object.keys(data).join(", ")} for ${student.fullName}.`);
     return ok({ done: true });
   }
@@ -382,8 +372,11 @@ export const PATCH = route(async (req: Request) => {
     if (body.canPostNews !== undefined) data.canPostNews = body.canPostNews;
     if (body.canPostGallery !== undefined) data.canPostGallery = body.canPostGallery;
     if (!Object.keys(data).length) throw new ApiError(400, "No fields to update");
-    await db.teacher.update({ where: { id: teacher.id }, data });
-    if (data.fullName && teacher.userId) await db.user.update({ where: { id: teacher.userId }, data: { displayName: String(data.fullName) } });
+    /* ONE transaction: person row + linked user displayName stay in sync */
+    await db.$transaction(async (tx) => {
+      await tx.teacher.update({ where: { id: teacher.id }, data });
+      if (data.fullName && teacher.userId) await tx.user.update({ where: { id: teacher.userId }, data: { displayName: String(data.fullName) } });
+    });
     await audit(user.id, "PEOPLE_TEACHER_EDIT", "Teacher", teacher.id, `Updated ${Object.keys(data).join(", ")} for ${teacher.fullName}.`);
     return ok({ done: true });
   }

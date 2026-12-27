@@ -1,40 +1,31 @@
-import { randomBytes } from "node:crypto";
 import type { Role } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireRole, readJson, ApiError } from "@/lib/api";
 import { ok, route } from "@/lib/api";
 import { currentYearId, audit } from "@/lib/compute";
+import { openCode } from "@/lib/code-crypto";
+import { issueUserCode, restoreUserCode, revokeUserCode, rotateUserCode } from "@/lib/access-codes";
 
 /**
  * CODES & ACCESS VAULT — every sign-in code in the school, with live status.
- * GET   ?role=STUDENT|TEACHER|DIRECTOR|GUARDIAN → the vault list
+ * GET   ?role=STUDENT|TEACHER|DIRECTOR|GUARDIAN → the vault list (codes are
+ *       revealed from their seals; ONE LoginCodeAuditLog REVEALED row is
+ *       written per view, not per user)
  * POST  { role, ids?, prefix?, rotate?, permanent? } → issue/rotate codes
  * PATCH { userId, action: "rotate" | "revoke" | "restore" }
  * Status model (honest, DB-derived):
  *   ACTIVE   — code set, bound to the current year (or permanent)
  *   EXPIRED  — code bound to a previous academic year
  *   USED     — the account has signed in at least once
- *   REVOKED  — code cleared by the Director
+ *   REVOKED  — code inactive (codeRevokedAt set); the seal is kept so the
+ *              Director can restore it, but login refuses it
+ *   NO CODE  — the account never had a code
  */
-
-function makeCode(prefix = ""): string {
-  const raw = randomBytes(8).toString("base64url").replace(/[-_]/g, "").toUpperCase();
-  return (prefix.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 3) + raw.slice(0, 8 - Math.min(prefix.length, 3))).slice(0, 8);
-}
-
-async function uniqueCode(prefix?: string): Promise<string> {
-  for (let i = 0; i < 8; i++) {
-    const code = makeCode(prefix);
-    const clash = await db.user.findFirst({ where: { accessCode: code }, select: { id: true } });
-    if (!clash) return code;
-  }
-  return `C${Date.now().toString(36).toUpperCase().slice(-7)}`;
-}
 
 const VAULT_ROLES = ["STUDENT", "TEACHER", "GUARDIAN", "ACADEMIC_ADMIN", "SUPER_ADMIN", "DIRECTOR", "CLASS_TEACHER"] as const;
 
 export const GET = route(async (req: Request) => {
-  await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN", "DIRECTOR");
+  const user = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN", "DIRECTOR");
   const url = new URL(req.url);
   const roleParam = url.searchParams.get("role");
   const q = (url.searchParams.get("q") ?? "").trim();
@@ -46,7 +37,6 @@ export const GET = route(async (req: Request) => {
     where: {
       role: { in: roles },
       ...(userIdParam ? { id: userIdParam } : {}),
-      ...(q ? { OR: [{ displayName: { contains: q } }, { accessCode: { contains: q.toUpperCase() } }] } : {}),
     },
     select: {
       id: true,
@@ -54,6 +44,7 @@ export const GET = route(async (req: Request) => {
       role: true,
       accessCode: true,
       accessCodeYearId: true,
+      codeRevokedAt: true,
       mustResetPassword: true,
       createdAt: true,
       _count: { select: { sessions: true } },
@@ -63,26 +54,49 @@ export const GET = route(async (req: Request) => {
     orderBy: { displayName: "asc" },
   });
 
-  const rows = users.map((u) => {
-    const status = !u.accessCode ? "NO CODE" : u.accessCodeYearId && u.accessCodeYearId !== yearId ? "EXPIRED" : u._count.sessions > 0 ? "USED" : "ACTIVE";
-    const scope = u.student
-      ? u.student.enrollments[0]?.sectionId ?? "—"
-      : u.teacher
-        ? u.teacher.subjectTaught
-        : u.role.replace("_", " ");
-    return {
-      userId: u.id,
-      name: u.student?.fullName ?? u.teacher?.fullName ?? u.displayName,
-      role: u.role,
-      code: u.accessCode,
-      status,
-      scope,
-      personId: u.student?.id ?? u.teacher?.id ?? null,
-      yearBound: u.accessCodeYearId,
-      signedIn: u._count.sessions > 0,
-      mustResetPassword: u.mustResetPassword,
-      createdAt: u.createdAt.toISOString(),
-    };
+  const rows = users
+    .map((u) => {
+      const code = openCode(u.accessCode);
+      const status = u.codeRevokedAt
+        ? "REVOKED"
+        : !u.accessCode
+          ? "NO CODE"
+          : u.accessCodeYearId && u.accessCodeYearId !== yearId
+            ? "EXPIRED"
+            : u._count.sessions > 0
+              ? "USED"
+              : "ACTIVE";
+      const scope = u.student
+        ? u.student.enrollments[0]?.sectionId ?? "—"
+        : u.teacher
+          ? u.teacher.subjectTaught
+          : u.role.replace("_", " ");
+      return {
+        userId: u.id,
+        name: u.student?.fullName ?? u.teacher?.fullName ?? u.displayName,
+        role: u.role,
+        code,
+        status,
+        scope,
+        personId: u.student?.id ?? u.teacher?.id ?? null,
+        yearBound: u.accessCodeYearId,
+        signedIn: u._count.sessions > 0,
+        mustResetPassword: u.mustResetPassword,
+        createdAt: u.createdAt.toISOString(),
+      };
+    })
+    /* codes are sealed at rest, so code search happens post-reveal */
+    .filter((r) => !q || r.name.toLowerCase().includes(q.toLowerCase()) || (r.code ?? "").includes(q.toUpperCase()));
+
+  /* ONE audit entry per vault view (never one per user) */
+  await db.loginCodeAuditLog.create({
+    data: {
+      userId: user.id,
+      actorId: user.id,
+      action: "REVEALED",
+      codeVersion: 1,
+      detail: `vault-list ${rows.length} codes${q ? ` (q="${q}")` : ""}`,
+    },
   });
 
   return ok({
@@ -94,7 +108,7 @@ export const GET = route(async (req: Request) => {
       used: rows.filter((r) => r.status === "USED").length,
       expired: rows.filter((r) => r.status === "EXPIRED").length,
       noCode: rows.filter((r) => r.status === "NO CODE").length,
-      revoked: rows.filter((r) => r.status === "NO CODE").length,
+      revoked: rows.filter((r) => r.status === "REVOKED").length,
     },
   });
 });
@@ -104,6 +118,7 @@ export const POST = route(async (req: Request) => {
   const body = await readJson<{ role: "STUDENT" | "TEACHER"; ids?: string[]; prefix?: string; rotate?: boolean; permanent?: boolean }>(req);
   if (!["STUDENT", "TEACHER"].includes(body.role)) throw new ApiError(400, "role must be STUDENT or TEACHER");
   const yearId = await currentYearId();
+  const bindYear = body.permanent ? null : yearId;
 
   if (body.role === "STUDENT") {
     const students = await db.student.findMany({
@@ -114,14 +129,14 @@ export const POST = route(async (req: Request) => {
     const issued: { id: string; name: string; code: string; section: string }[] = [];
     for (const s of students) {
       if (!s.user) continue;
-      const code = s.user.accessCode && !body.rotate ? s.user.accessCode : await uniqueCode(body.prefix);
-      await db.user.update({
-        where: { id: s.user.id },
-        data: { accessCode: code, accessCodeYearId: body.permanent ? null : yearId },
-      });
-      issued.push({ id: s.id, name: s.fullName, code, section: s.enrollments[0] ? `Grade ${s.enrollments[0].section.grade.level}${s.enrollments[0].section.name}` : "—" });
+      const code = s.user.accessCode && !body.rotate
+        ? openCode(s.user.accessCode)
+        : s.user.accessCode
+          ? await rotateUserCode(db, { userId: s.user.id, actorId: user.id, yearId: bindYear })
+          : await issueUserCode(db, { userId: s.user.id, actorId: user.id, yearId: bindYear });
+      issued.push({ id: s.id, name: s.fullName, code: code ?? "", section: s.enrollments[0] ? `Grade ${s.enrollments[0].section.grade.level}${s.enrollments[0].section.name}` : "—" });
     }
-    await audit(user.id, "CODE_ISSUE", "User", "batch", `Issued ${issued.length} student code(s)${body.prefix ? ` prefix ${body.prefix.toUpperCase()}` : ""}.`);
+    await audit(user.id, "CODE_ISSUE", "User", "batch", `Issued ${issued.length} student code(s).`);
     return ok({ issued }, 201);
   }
 
@@ -133,12 +148,12 @@ export const POST = route(async (req: Request) => {
   const issued: { id: string; name: string; code: string; homerooms: string[] }[] = [];
   for (const t of teachers) {
     if (!t.user) continue;
-    const code = t.user.accessCode && !body.rotate ? t.user.accessCode : await uniqueCode(body.prefix);
-    await db.user.update({
-      where: { id: t.user.id },
-      data: { accessCode: code, accessCodeYearId: body.permanent ? null : yearId },
-    });
-    issued.push({ id: t.id, name: t.fullName, code, homerooms: t.classTeacherOf.map((s) => `Grade ${s.grade.level}${s.name}`) });
+    const code = t.user.accessCode && !body.rotate
+      ? openCode(t.user.accessCode)
+      : t.user.accessCode
+        ? await rotateUserCode(db, { userId: t.user.id, actorId: user.id, yearId: bindYear })
+        : await issueUserCode(db, { userId: t.user.id, actorId: user.id, yearId: bindYear });
+    issued.push({ id: t.id, name: t.fullName, code: code ?? "", homerooms: t.classTeacherOf.map((s) => `Grade ${s.grade.level}${s.name}`) });
   }
   await audit(user.id, "CODE_ISSUE", "User", "batch", `Issued ${issued.length} teacher code(s).`);
   return ok({ issued }, 201);
@@ -154,13 +169,19 @@ export const PATCH = route(async (req: Request) => {
   const yearId = await currentYearId();
 
   if (body.action === "revoke") {
-    await db.user.update({ where: { id: target.id }, data: { accessCode: null, accessCodeYearId: null } });
+    /* the sealed code + hash stay on the row — only the active flag flips */
+    await revokeUserCode(db, { userId: target.id, actorId: user.id });
     await audit(user.id, "CODE_REVOKE", "User", target.id, `Revoked the access code of ${name}.`);
-    return ok({ done: true, status: "NO CODE" });
+    return ok({ done: true, status: "REVOKED" });
   }
 
-  const code = await uniqueCode(body.prefix);
-  await db.user.update({ where: { id: target.id }, data: { accessCode: code, accessCodeYearId: yearId } });
-  await audit(user.id, body.action === "rotate" ? "CODE_ROTATE" : "CODE_RESTORE", "User", target.id, `${body.action === "rotate" ? "Rotated" : "Restored"} the access code of ${name}.`);
+  if (body.action === "restore") {
+    await restoreUserCode(db, { userId: target.id, actorId: user.id });
+    await audit(user.id, "CODE_RESTORE", "User", target.id, `Restored the access code of ${name}.`);
+    return ok({ done: true, code: openCode(target.accessCode), status: "ACTIVE" });
+  }
+
+  const code = await rotateUserCode(db, { userId: target.id, actorId: user.id, yearId });
+  await audit(user.id, "CODE_ROTATE", "User", target.id, `Rotated the access code of ${name}.`);
   return ok({ done: true, code, status: "ACTIVE" });
 });

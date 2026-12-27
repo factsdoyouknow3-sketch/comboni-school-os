@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { requireRole, readJson, ApiError, ok, route } from "@/lib/api";
 import { currentYearId, audit } from "@/lib/compute";
 import { hashPassword } from "@/lib/auth";
+import { issueUserCode } from "@/lib/access-codes";
 import { randomInt } from "crypto";
 
 /**
@@ -230,7 +231,7 @@ export const POST = route(async (req) => {
 
   type Issued = {
     id: string; userId: string; fullName: string; firstName: string; sex: string;
-    email: string; tempPassword: string; sectionId: string; sectionLabel: string; rollNumber: number;
+    email: string; tempPassword: string; accessCode: string; sectionId: string; sectionLabel: string; rollNumber: number;
     guardianName: string | null; guardianPhone: string | null; address: string | null; avatarColor: string;
   };
   const issued: Issued[] = [];
@@ -283,7 +284,7 @@ export const POST = route(async (req) => {
     rolls.set(sectionId, rollNumber);
 
     const pw = tempPassword();
-
+    /* placeholder — the real sealed code is issued inside the transaction below */
     issued.push({
       id,
       userId: `U-${id}`,
@@ -292,6 +293,7 @@ export const POST = route(async (req) => {
       sex: a.sex,
       email,
       tempPassword: pw,
+      accessCode: "",
       sectionId,
       sectionLabel: `${grade9.name} ${section.name}`,
       rollNumber,
@@ -302,9 +304,10 @@ export const POST = route(async (req) => {
     });
   }
 
-  // ---- one transaction: users + students + enrollments + welcome notifications ----
-  await db.$transaction([
-    db.user.createMany({
+  // ---- one transaction: users + students + enrollments + welcome
+  //      notifications + sealed login codes (atomically) ----
+  await db.$transaction(async (tx) => {
+    await tx.user.createMany({
       data: issued.map((s) => ({
         id: s.userId,
         email: s.email,
@@ -314,8 +317,8 @@ export const POST = route(async (req) => {
         avatarColor: s.avatarColor,
         mustResetPassword: true, // one-time password — student sets their own at first sign-in
       })),
-    }),
-    db.student.createMany({
+    });
+    await tx.student.createMany({
       data: issued.map((s) => ({
         id: s.id,
         userId: s.userId,
@@ -327,8 +330,8 @@ export const POST = route(async (req) => {
         guardianPhone: s.guardianPhone,
         address: s.address,
       })),
-    }),
-    db.studentEnrollment.createMany({
+    });
+    await tx.studentEnrollment.createMany({
       data: issued.map((s) => ({
         id: `EN-${s.id}-${yearId.replace("/", "-")}`,
         studentId: s.id,
@@ -338,8 +341,8 @@ export const POST = route(async (req) => {
         rollNumber: s.rollNumber,
         isCurrent: true,
       })),
-    }),
-    db.notification.createMany({
+    });
+    await tx.notification.createMany({
       data: issued.map((s) => ({
         userId: s.userId,
         type: "ANNOUNCEMENT",
@@ -347,8 +350,13 @@ export const POST = route(async (req) => {
         body: `Your student record is live: ${s.id} · ${s.sectionLabel} · Roll No. ${String(s.rollNumber).padStart(2, "0")}. Always more, always better!`,
         link: "home",
       })),
-    }),
-  ]);
+    });
+    /* issue each login code inside the same transaction — the seal,
+       hash and ISSUED audit row land atomically with the account */
+    for (const s of issued) {
+      s.accessCode = await issueUserCode(tx, { userId: s.userId, actorId: admin.id, yearId });
+    }
+  });
 
   // ---- class-teacher notifications (one per receiving section) ----
   const bySection = new Map<string, Issued[]>();
@@ -394,6 +402,7 @@ export const POST = route(async (req) => {
         sex: s.sex,
         email: s.email,
         tempPassword: s.tempPassword,
+        accessCode: s.accessCode,
         sectionId: s.sectionId,
         sectionLabel: s.sectionLabel,
         rollNumber: s.rollNumber,

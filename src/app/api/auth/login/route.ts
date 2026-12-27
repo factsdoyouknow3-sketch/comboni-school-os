@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { verifyPassword, createSession, rateLimit } from "@/lib/auth";
 import { ok, fail, readJson, route, ApiError } from "@/lib/api";
+import { hashCode } from "@/lib/code-crypto";
 
 export const POST = route(async (req: Request) => {
   const body = await readJson<{ email?: string; password?: string; name?: string; code?: string; role?: "STUDENT" | "TEACHER" }>(req);
@@ -15,10 +16,14 @@ export const POST = route(async (req: Request) => {
 
   let user = email ? await db.user.findUnique({ where: { email } }) : null;
   if (name && code) {
-    const candidate = await db.user.findUnique({ where: { accessCode: code }, include: { student: true, teacher: true } });
+    /* sealed-at-rest: the name+code path looks the user up by the
+       deterministic scrypt hash of the code (User.codeHash, unique —
+       the code binds to exactly one account). */
+    const candidate = await db.user.findUnique({ where: { codeHash: hashCode(code) }, include: { student: true, teacher: true } });
     const matchesRole = !body.role || candidate?.role === body.role || (body.role === "TEACHER" && candidate?.role === "CLASS_TEACHER");
+    const notRevoked = !candidate?.codeRevokedAt;
     const candidateName = candidate?.student?.fullName ?? candidate?.teacher?.fullName ?? candidate?.displayName ?? "";
-    if (candidate && matchesRole && candidateName.trim().toLowerCase() === name) user = candidate;
+    if (candidate && matchesRole && notRevoked && candidateName.trim().toLowerCase() === name) user = candidate;
     else user = null;
   }
   if (!user || (name && code ? false : !verifyPassword(password, user.passwordHash))) {

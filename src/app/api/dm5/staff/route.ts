@@ -1,8 +1,9 @@
-import { randomBytes, randomInt } from "node:crypto";
+import { randomInt } from "node:crypto";
 import { db } from "@/lib/db";
 import { requireRole, readJson, ApiError, ok, route } from "@/lib/api";
 import { audit } from "@/lib/compute";
 import { hashPassword } from "@/lib/auth";
+import { issueUserCode } from "@/lib/access-codes";
 
 /**
  * DM5 STAFF — the Director's "Add Teacher".
@@ -23,20 +24,6 @@ function tempPassword(): string {
   let pw = "css-";
   for (let i = 0; i < 6; i++) pw += alphabet[randomInt(alphabet.length)];
   return pw;
-}
-
-function makeCode(): string {
-  const raw = randomBytes(8).toString("base64url").replace(/[-_]/g, "").toUpperCase();
-  return raw.slice(0, 8);
-}
-
-async function uniqueCode(): Promise<string> {
-  for (let i = 0; i < 8; i++) {
-    const code = makeCode();
-    const clash = await db.user.findFirst({ where: { accessCode: code }, select: { id: true } });
-    if (!clash) return code;
-  }
-  return `C${Date.now().toString(36).toUpperCase().slice(-7)}`;
 }
 
 function hashStr(s: string): number {
@@ -76,11 +63,12 @@ export const POST = route(async (req: Request) => {
   }
 
   const pw = tempPassword();
-  const code = await uniqueCode();
   const userId = `U-${id}`;
 
-  await db.$transaction([
-    db.user.create({
+  /* Teacher + User (with sealed code + hash) atomically; the plaintext
+     code is returned once for the credentials card. */
+  const code = await db.$transaction(async (tx) => {
+    await tx.user.create({
       data: {
         id: userId,
         email,
@@ -88,12 +76,11 @@ export const POST = route(async (req: Request) => {
         role: "TEACHER",
         displayName: `${title} ${fullName}`,
         avatarColor: AVATAR_COLORS[hashStr(id) % AVATAR_COLORS.length],
-        accessCode: code,
-        accessCodeYearId: null,
         mustResetPassword: true,
       },
-    }),
-    db.teacher.create({
+    });
+    const issued = await issueUserCode(tx, { userId, actorId: user.id, yearId: null });
+    await tx.teacher.create({
       data: {
         id,
         userId,
@@ -102,8 +89,8 @@ export const POST = route(async (req: Request) => {
         email,
         title,
       },
-    }),
-    db.notification.create({
+    });
+    await tx.notification.create({
       data: {
         userId,
         type: "ANNOUNCEMENT",
@@ -111,8 +98,9 @@ export const POST = route(async (req: Request) => {
         body: `Your faculty record is live: ${id} · ${subjectTaught}.`,
         link: "home",
       },
-    }),
-  ]);
+    });
+    return issued;
+  });
 
   await audit(user.id, "TEACHER_CREATE", "Teacher", id, `Added ${title} ${fullName} (${subjectTaught}) via Director Mode`);
 

@@ -1,9 +1,10 @@
-import { randomBytes, randomInt } from "node:crypto";
+import { randomInt } from "node:crypto";
 import { db } from "@/lib/db";
 import { requireRole, readJson, ApiError, ok, route } from "@/lib/api";
 import { resolveYearId } from "@/lib/dm";
 import { audit } from "@/lib/compute";
 import { hashPassword } from "@/lib/auth";
+import { issueUserCode } from "@/lib/access-codes";
 
 /**
  * DM5 ENROLL — the Director's "Add Student" on a section roster.
@@ -26,20 +27,6 @@ function tempPassword(): string {
   let pw = "css-";
   for (let i = 0; i < 6; i++) pw += alphabet[randomInt(alphabet.length)];
   return pw;
-}
-
-function makeCode(): string {
-  const raw = randomBytes(8).toString("base64url").replace(/[-_]/g, "").toUpperCase();
-  return raw.slice(0, 8);
-}
-
-async function uniqueCode(): Promise<string> {
-  for (let i = 0; i < 8; i++) {
-    const code = makeCode();
-    const clash = await db.user.findFirst({ where: { accessCode: code }, select: { id: true } });
-    if (!clash) return code;
-  }
-  return `C${Date.now().toString(36).toUpperCase().slice(-7)}`;
 }
 
 function hashStr(s: string): number {
@@ -96,12 +83,13 @@ export const POST = route(async (req: Request) => {
   const rollNumber = (last?.rollNumber ?? 0) + 1;
 
   const pw = tempPassword();
-  const code = await uniqueCode();
   const userId = `U-${id}`;
   const currentYear = await db.academicYear.findFirst({ where: { isCurrent: true }, select: { id: true } });
 
-  await db.$transaction([
-    db.user.create({
+  /* User (with sealed code + hash) + Student + Enrollment + welcome —
+     one atomic transaction; the plaintext code is returned once. */
+  const code = await db.$transaction(async (tx) => {
+    await tx.user.create({
       data: {
         id: userId,
         email,
@@ -109,12 +97,15 @@ export const POST = route(async (req: Request) => {
         role: "STUDENT",
         displayName: fullName,
         avatarColor: AVATAR_COLORS[hashStr(id) % AVATAR_COLORS.length],
-        accessCode: code,
-        accessCodeYearId: null, // permanent — student codes survive the year
         mustResetPassword: true,
       },
-    }),
-    db.student.create({
+    });
+    const issued = await issueUserCode(tx, {
+      userId,
+      actorId: user.id,
+      yearId: null, // permanent — student codes survive the year
+    });
+    await tx.student.create({
       data: {
         id,
         userId,
@@ -124,8 +115,8 @@ export const POST = route(async (req: Request) => {
         photoSynthetic: true,
         guardianPhone: body.guardianPhone?.trim() || null,
       },
-    }),
-    db.studentEnrollment.create({
+    });
+    await tx.studentEnrollment.create({
       data: {
         id: `EN-${id}-${yearId.replace("/", "-")}`,
         studentId: id,
@@ -135,8 +126,8 @@ export const POST = route(async (req: Request) => {
         rollNumber,
         isCurrent: yearId === currentYear?.id,
       },
-    }),
-    db.notification.create({
+    });
+    await tx.notification.create({
       data: {
         userId,
         type: "ANNOUNCEMENT",
@@ -144,8 +135,9 @@ export const POST = route(async (req: Request) => {
         body: `Your student record is live: ${id} · Grade ${section.grade.level}${section.name} · Roll ${rollNumber}.`,
         link: "home",
       },
-    }),
-  ]);
+    });
+    return issued;
+  });
 
   await audit(user.id, "STUDENT_CREATE", "Student", id, `Enrolled ${fullName} into Grade ${section.grade.level}${section.name} (roll ${rollNumber}) via Director Mode`);
 

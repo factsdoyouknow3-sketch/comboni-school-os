@@ -3,6 +3,7 @@ import { requireRole, readJson, ApiError } from "@/lib/api";
 import { ok, route } from "@/lib/api";
 import { audit } from "@/lib/compute";
 import { resolveYearId, avgOf } from "@/lib/dm";
+import { openCode } from "@/lib/code-crypto";
 
 /** Safely parse a JSON array of strings from a director-maintained column. */
 function parseList(json: string | null | undefined): string[] {
@@ -157,7 +158,8 @@ export const GET = route<Ctx>(async (req: Request, ctx: Ctx) => {
       accountEmail: teacher.user?.email ?? null,
       phone: teacher.phone,
       avatarColor: teacher.user?.avatarColor ?? null,
-      accessCode: teacher.user?.accessCode ?? null,
+      /* sealed at rest — revealed for this director-gated dossier */
+      accessCode: openCode(teacher.user?.accessCode ?? null),
       userId: teacher.user?.id ?? null,
       canPostNews: teacher.canPostNews,
       canPostGallery: teacher.canPostGallery,
@@ -216,9 +218,24 @@ export const PATCH = route<Ctx>(async (req: Request, ctx: Ctx) => {
   if (phonesJson !== undefined) data.phonesJson = phonesJson;
 
   if (Object.keys(data).length) {
-    await db.teacher.update({ where: { id }, data });
-    if (data.fullName && teacher.userId) await db.user.update({ where: { id: teacher.userId }, data: { displayName: String(data.fullName) } });
-    if (body.email && teacher.userId) await db.user.update({ where: { id: teacher.userId }, data: { email: body.email.trim().toLowerCase() } }).catch(() => {});
+    /* ONE transaction: teacher row + linked user displayName stay in
+       sync (displayName drives name+code login). The email change
+       stays outside — a duplicate email must not roll the rename back. */
+    await db.$transaction(async (tx) => {
+      await tx.teacher.update({ where: { id }, data });
+      if (data.fullName && teacher.userId) await tx.user.update({ where: { id: teacher.userId }, data: { displayName: String(data.fullName) } });
+    });
+    let emailWarning: string | undefined;
+    if (body.email && teacher.userId) {
+      /* duplicate email must not roll back the rename (already committed
+         above) — but the failure is reported, never swallowed */
+      try {
+        await db.user.update({ where: { id: teacher.userId }, data: { email: body.email.trim().toLowerCase() } });
+      } catch {
+        emailWarning = `Sign-in email could not be changed to ${body.email} (already in use) — other edits were saved.`;
+      }
+    }
+    if (emailWarning) return ok({ done: true, emailWarning });
   }
 
   /* homeroom change — sync the Section row atomically */
