@@ -18,9 +18,8 @@ import "./director-glass-home.css";
    sheen sweep. Real data everywhere: live active-student
    count, latest news headline, real gallery photographs,
    current date + school year. Every card navigates exactly
-   where it always did. The jewel topbar + dock chrome lives
-   in director-chrome.tsx (mounted by the shell for the
-   Director home).
+   where it always did. Chrome (topbar + bottom dock) is the
+   standard shell chrome shared with every other module.
    ============================================================ */
 
 type NewsData = {

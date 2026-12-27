@@ -38,7 +38,6 @@ import { NewsScreen } from "@/components/screens/feed";
 import { TeacherHome } from "@/components/screens/teacher-home";
 import { TeacherCockpit } from "@/components/screens/teacher-cockpit";
 import { DirectorHome } from "@/components/screens/director-home";
-import { DirectorTopbar, DirectorDock } from "@/components/screens/director-chrome";
 import { TeacherAi } from "@/components/screens/teacher-ai";
 import { StudentTop50 } from "@/components/screens/student-top50";
 import { GlobalSearch } from "@/components/app/global-search";
@@ -326,12 +325,9 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
 
         {/* ---------- main ---------- */}
         <div className="flex-1 min-w-0 flex flex-col">
-            {/* topbar — while the Director sits on the home deck, the jewel
-                chrome (brand capsule + four glass orbs) replaces the standard
-                topbar; every other module keeps the standard rail */}
-            {deckHome ? (
-              <DirectorTopbar user={user} unread={boot?.unreadNotifications ?? 0} onOpenDrawer={() => setDrawerOpen(true)} />
-            ) : (
+            {/* topbar — ONE brand pill: crest, wordmark and account share a
+                left-aligned container, height-matched (40px rail) with the
+                adjacent search bar for optical alignment at every width */}
             <header className="sticky top-0 z-30 spatial-topbar" style={{ borderBottom: "1px solid var(--border)" }}>
               <div className="topbar-row flex h-14 items-center gap-1.5 px-3 sm:px-4">
                 {/* the brand pill — logo + profile, one container, every role */}
@@ -393,13 +389,12 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
                 </div>
               </div>
             </header>
-            )}
 
           <main
             key={screenKey}
             className={cn(
               "flex-1 min-h-0 flex flex-col screen-enter",
-              fullBleed ? "pb-[92px] lg:pb-0" : deckHome ? "pb-[92px] lg:pb-8" : "pb-[142px] lg:pb-8",
+              fullBleed ? "pb-[92px] lg:pb-0" : deckHome ? "pb-[84px] lg:pb-8" : "pb-[142px] lg:pb-8",
             )}
           >
             {fullBleed || deckHome ? screen : <SpatialScreen tone={spatialTone}>{screen}</SpatialScreen>}
@@ -423,12 +418,7 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
         </button>
       )}
 
-      {/* ---------- floating bottom bar (mobile) — the Director home deck
-          mounts its own jewel-glass capsule; every other screen keeps the
-          bright white pill ---------- */}
-      {deckHome ? (
-        <DirectorDock items={primary} active={nav.module} badge={badge} onNavigate={(k) => nav.navigate(k)} />
-      ) : (
+      {/* ---------- floating bottom bar (mobile) — bright white pill ---------- */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 px-4 pt-1 spatial-bottom-dock" aria-label="Primary">
         <div className="op-bar relative h-[64px]">
           <div className="grid h-full" style={{ gridTemplateColumns: `repeat(${primary.length}, minmax(0, 1fr))` }}>
@@ -438,7 +428,6 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
           </div>
         </div>
       </nav>
-      )}
       <ConsoleDrawer
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
