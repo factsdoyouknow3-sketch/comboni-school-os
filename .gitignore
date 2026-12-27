@@ -42,3 +42,4 @@ json
 apply_fixes_r2.py
 39-final-light.png
 .deploy-prep/
+.repo-credentials
