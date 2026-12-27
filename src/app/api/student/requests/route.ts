@@ -17,7 +17,8 @@ export const POST = route(async (req: Request) => {
   const user = await requireUser();
   if (!user.student) throw new ApiError(403, "Student access only");
   const body = await readJson<{ type: string; subjectId?: string; absenceDate?: string; body: string }>(req);
-  if (!body.body?.trim()) throw new ApiError(400, "A message is required");
+  /* readJson can yield null for "null"/empty bodies — guard before property access (was a 500) */
+  if (!body || !body.body?.trim()) throw new ApiError(400, "A message is required");
   const request = await db.request.create({
     data: {
       studentId: user.student.id,

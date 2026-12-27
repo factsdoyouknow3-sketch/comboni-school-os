@@ -1,0 +1,3556 @@
+{
+  "meta": {
+    "suite": "verify-suite",
+    "startedAt": "2026-12-27T22:31:57.279Z",
+    "finishedAt": "2026-12-27T22:32:10.634Z",
+    "mainApp": "http://localhost:3000",
+    "realtime": "http://localhost:3003",
+    "personas": {
+      "student": "Dagim Dawit Darimo (STUDENT2026)",
+      "teacher": "Mr. Yonas Girma (TEACHER2026)",
+      "director": "sr.lucia@csss.edu.et (SUPER_ADMIN)",
+      "realDirectorPlanted": "director@csss.edu.et (DIRECTOR, DB-planted session)"
+    },
+    "budget": {
+      "codeLoginEndpointHits": 10,
+      "codeLoginLimiterConsuming": 6,
+      "codeLoginLimiterCap": 6,
+      "loginLimiterHits": "director mint + rotation old 401 + rotation new 200 (3 consuming; non-JSON 400 is pre-limiter)",
+      "note": "all other code-login hits 400 BEFORE the rate limiter (empty/whitespace code or name) — see route source lines 22-28"
+    },
+    "totals": {
+      "executed": 486,
+      "passed": 481,
+      "failed": 5,
+      "skipped": 0
+    }
+  },
+  "buckets": {
+    "AUTH": {
+      "executed": 100,
+      "passed": 100,
+      "failed": 0,
+      "skipped": 0
+    },
+    "MARKS": {
+      "executed": 89,
+      "passed": 89,
+      "failed": 0,
+      "skipped": 0
+    },
+    "ATT": {
+      "executed": 51,
+      "passed": 51,
+      "failed": 0,
+      "skipped": 0
+    },
+    "TT": {
+      "executed": 45,
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0
+    },
+    "CHAT": {
+      "executed": 49,
+      "passed": 49,
+      "failed": 0,
+      "skipped": 0
+    },
+    "RBAC": {
+      "executed": 102,
+      "passed": 101,
+      "failed": 1,
+      "skipped": 0
+    },
+    "CTRL": {
+      "executed": 46,
+      "passed": 42,
+      "failed": 4,
+      "skipped": 0
+    },
+    "CLEAN": {
+      "executed": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "checks": [
+    {
+      "id": "AUTH-001",
+      "bucket": "AUTH",
+      "desc": "student token: GET /api/auth/me → 200 + role matches DB",
+      "status": "PASS",
+      "detail": "status 200, role STUDENT (expected STUDENT)"
+    },
+    {
+      "id": "AUTH-002",
+      "bucket": "AUTH",
+      "desc": "teacher token: GET /api/auth/me → 200 + role matches DB",
+      "status": "PASS",
+      "detail": "status 200, role CLASS_TEACHER (expected CLASS_TEACHER)"
+    },
+    {
+      "id": "AUTH-003",
+      "bucket": "AUTH",
+      "desc": "director token (sr.lucia): GET /api/auth/me → 200 + role matches DB",
+      "status": "PASS",
+      "detail": "status 200, role SUPER_ADMIN (expected SUPER_ADMIN)"
+    },
+    {
+      "id": "AUTH-004",
+      "bucket": "AUTH",
+      "desc": "code-login dryRun → 200 + verified user identity",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "AUTH-005",
+      "bucket": "AUTH",
+      "desc": "dryRun mints NO session row (session count unchanged)",
+      "status": "PASS",
+      "detail": "10 → 10"
+    },
+    {
+      "id": "AUTH-006",
+      "bucket": "AUTH",
+      "desc": "code-login with a WRONG code → 401",
+      "status": "PASS",
+      "detail": "status 401"
+    },
+    {
+      "id": "AUTH-007",
+      "bucket": "AUTH",
+      "desc": "code-login with wrong name + right code → 401",
+      "status": "PASS",
+      "detail": "status 401"
+    },
+    {
+      "id": "AUTH-008",
+      "bucket": "AUTH",
+      "desc": "code-login cross-role (student code declared as TEACHER) → 401",
+      "status": "PASS",
+      "detail": "status 401"
+    },
+    {
+      "id": "AUTH-009",
+      "bucket": "AUTH",
+      "desc": "code-login with an empty body → 400",
+      "status": "PASS",
+      "detail": "status 400"
+    },
+    {
+      "id": "AUTH-010",
+      "bucket": "AUTH",
+      "desc": "POST /api/auth/logout with the planted session → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "AUTH-011",
+      "bucket": "AUTH",
+      "desc": "the logged-out token is dead (GET /api/bootstrap → 401)",
+      "status": "PASS",
+      "detail": "status 401"
+    },
+    {
+      "id": "AUTH-012",
+      "bucket": "AUTH",
+      "desc": "GET /api/auth/me with the dead token reports NO user (me returns 200 {user:null} by design)",
+      "status": "PASS",
+      "detail": "status 200, user null"
+    },
+    {
+      "id": "AUTH-013",
+      "bucket": "AUTH",
+      "desc": "logout invalidated ONLY its own token (main student token still 200 + real user)",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "AUTH-014",
+      "bucket": "AUTH",
+      "desc": "logged-out Session row deleted from DB",
+      "status": "PASS",
+      "detail": "rows 0"
+    },
+    {
+      "id": "AUTH-015",
+      "bucket": "AUTH",
+      "desc": "rotation victim selected + 2 live sessions planted (ABENEZER YARED MERID, ST-2026-0001)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "AUTH-016",
+      "bucket": "AUTH",
+      "desc": "rotation revoked BOTH planted sessions (DB count → 0)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "AUTH-017",
+      "bucket": "AUTH",
+      "desc": "old code 401 over HTTP after rotation",
+      "status": "PASS",
+      "detail": "name=ABENEZER YARED MERID"
+    },
+    {
+      "id": "AUTH-018",
+      "bucket": "AUTH",
+      "desc": "new code 200 over HTTP after rotation",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "AUTH-019",
+      "bucket": "AUTH",
+      "desc": "LoginCodeAuditLog has a ROTATED entry for the victim",
+      "status": "PASS",
+      "detail": "verify-suite rotation proof"
+    },
+    {
+      "id": "AUTH-020",
+      "bucket": "AUTH",
+      "desc": "codeVersion incremented by 1",
+      "status": "PASS",
+      "detail": "v11 → v12"
+    },
+    {
+      "id": "AUTH-021",
+      "bucket": "AUTH",
+      "desc": "old codeHash no longer claimed by ANY user + new code re-hashes to the new codeHash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "AUTH-SWP-01",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/student/subjects → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-02",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/student/timetable → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-03",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/student/progress → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-04",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/student/activity → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-05",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/student/profile → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-06",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/student/report-card → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-07",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/student/attendance → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-08",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/student/requests → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-09",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/student/ask-result → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-10",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/student/home → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-11",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/teacher/assessments → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-12",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/teacher/attendance → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-13",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/teacher/home → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-14",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/teacher/outreach → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-15",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/teacher/requests → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-16",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/teacher/section-results → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-17",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/teacher/semester-finish → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-18",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/teacher/term-completion → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-19",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/teacher/timetable → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-20",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/teacher-ai/chat → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-21",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/chat → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-22",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/chat/contacts → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-23",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/chat/conversations/vrfy-dummy/messages → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-24",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/chat/messages/vrfy-dummy → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-25",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/admin/analytics → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-26",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/admin/results → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-27",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/admin/students → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-28",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/admin/teachers → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-29",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/admin/people → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-30",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/admin/audit → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-31",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/admin/pulse → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-32",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/admin/attendance → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-33",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/admin/dashboard → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-34",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/admin/students/vrfy-dummy → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-35",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/admin/teachers/vrfy-dummy → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-36",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/admin/students/vrfy-dummy/history → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-37",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/admin/students/vrfy-dummy/roll → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-38",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/dm/overview → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-39",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/dm/students → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-40",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/dm/teachers → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-41",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/dm/years → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-42",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/dm5/home → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-43",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/guardian/child → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-44",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/guardian/overview → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-45",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/guardian/message → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-46",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/bootstrap → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-47",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/notifications → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-48",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/news → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-49",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/gallery → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-50",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/events → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-51",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/rankings/top50 → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-52",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/auth/me → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-53",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/boot-debug → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-54",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/files/vrfy-dummy → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-55",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/timetable/cell → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-SWP-56",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/classes/11A/assessments → 401 {\"error\":\"Authentication required\"}",
+      "status": "PASS",
+      "detail": "status 401, body {\"error\":\"Authentication required\"}"
+    },
+    {
+      "id": "AUTH-PUB-1",
+      "bucket": "AUTH",
+      "desc": "GET /api is public (non-401)",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "AUTH-PUB-2",
+      "bucket": "AUTH",
+      "desc": "GET /api/auth/login is public (non-401)",
+      "status": "PASS",
+      "detail": "status 405"
+    },
+    {
+      "id": "AUTH-PUB-3",
+      "bucket": "AUTH",
+      "desc": "GET /api/auth/code-login is public (non-401)",
+      "status": "PASS",
+      "detail": "status 405"
+    },
+    {
+      "id": "AUTH-PUB-4",
+      "bucket": "AUTH",
+      "desc": "GET /api/auth/demo-accounts is public (non-401)",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "AUTH-PUB-5",
+      "bucket": "AUTH",
+      "desc": "POST /api/auth/logout is public (non-401)",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "AUTH-PUB-6",
+      "bucket": "AUTH",
+      "desc": "GET /api/timetable is public (non-401)",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "AUTH-PUB-7",
+      "bucket": "AUTH",
+      "desc": "GET /api/source-info is public (non-401)",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "AUTH-PREF-1",
+      "bucket": "AUTH",
+      "desc": "PUT /api/auth/prefs with an unknown key → 400",
+      "status": "PASS",
+      "detail": "status 400, Unknown preference: bogusKey"
+    },
+    {
+      "id": "AUTH-PREF-2",
+      "bucket": "AUTH",
+      "desc": "PUT /api/auth/prefs with a non-boolean value → 400",
+      "status": "PASS",
+      "detail": "status 400, Preference \"results\" must be a boolean"
+    },
+    {
+      "id": "AUTH-PREF-3",
+      "bucket": "AUTH",
+      "desc": "PUT /api/auth/prefs {results:true} → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "AUTH-PREF-4",
+      "bucket": "AUTH",
+      "desc": "GET /api/auth/prefs returns the persisted value",
+      "status": "PASS",
+      "detail": "{\"results\":true}"
+    },
+    {
+      "id": "AUTH-DEMO-1",
+      "bucket": "AUTH",
+      "desc": "GET /api/auth/demo-accounts (public) → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "AUTH-DEMO-2",
+      "bucket": "AUTH",
+      "desc": "account list is non-empty",
+      "status": "PASS",
+      "detail": "5 entries"
+    },
+    {
+      "id": "AUTH-DEMO-3.1",
+      "bucket": "AUTH",
+      "desc": "demo entry \"Student\" (Dagim Dawit Darimo) carries no email field",
+      "status": "PASS",
+      "detail": "no email"
+    },
+    {
+      "id": "AUTH-DEMO-3.2",
+      "bucket": "AUTH",
+      "desc": "demo entry \"Teacher\" (Mr. Yonas Girma) carries no email field",
+      "status": "PASS",
+      "detail": "no email"
+    },
+    {
+      "id": "AUTH-DEMO-3.3",
+      "bucket": "AUTH",
+      "desc": "demo entry \"Super Admin\" (Sr. Lucia Disconsi) carries no email field",
+      "status": "PASS",
+      "detail": "no email"
+    },
+    {
+      "id": "AUTH-DEMO-3.4",
+      "bucket": "AUTH",
+      "desc": "demo entry \"Guardian\" (Mrs. Ejigu Lema) carries no email field",
+      "status": "PASS",
+      "detail": "no email"
+    },
+    {
+      "id": "AUTH-DEMO-3.5",
+      "bucket": "AUTH",
+      "desc": "demo entry \"Director\" (Aba Teshale) carries no email field",
+      "status": "PASS",
+      "detail": "director@csss.edu.et"
+    },
+    {
+      "id": "AUTH-DEMO-4",
+      "bucket": "AUTH",
+      "desc": "exactly ONE email survives on the endpoint (the director's own)",
+      "status": "PASS",
+      "detail": "director@csss.edu.et"
+    },
+    {
+      "id": "AUTH-DEMO-5",
+      "bucket": "AUTH",
+      "desc": "raw payload contains no student/teacher/guardian address",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "AUTH-BOOT-1",
+      "bucket": "AUTH",
+      "desc": "anon GET /api/boot-debug → 401",
+      "status": "PASS",
+      "detail": "status 401"
+    },
+    {
+      "id": "AUTH-BOOT-2",
+      "bucket": "AUTH",
+      "desc": "real DIRECTOR role on /api/boot-debug → 403 (SUPER_ADMIN only)",
+      "status": "PASS",
+      "detail": "status 403"
+    },
+    {
+      "id": "AUTH-BOOT-3",
+      "bucket": "AUTH",
+      "desc": "sr.lucia (SUPER_ADMIN) on /api/boot-debug → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "MARKS-001",
+      "bucket": "MARKS",
+      "desc": "GET /api/teacher/assessments (teacher) → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "MARKS-002",
+      "bucket": "MARKS",
+      "desc": "assessment list shape has real rows with ids + names",
+      "status": "PASS",
+      "detail": "12 assessments"
+    },
+    {
+      "id": "MARKS-003",
+      "bucket": "MARKS",
+      "desc": "GET /api/teacher/assessments/{own AS-0057} (marks feed) → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "MARKS-FEED-01",
+      "bucket": "MARKS",
+      "desc": "marks feed: ABENEZER YARED MERID score matches DB (11)",
+      "status": "PASS",
+      "detail": "api 11 vs db 11"
+    },
+    {
+      "id": "MARKS-FEED-02",
+      "bucket": "MARKS",
+      "desc": "marks feed: ANTENEH HAMSALE HARISO score matches DB (15)",
+      "status": "PASS",
+      "detail": "api 15 vs db 15"
+    },
+    {
+      "id": "MARKS-FEED-03",
+      "bucket": "MARKS",
+      "desc": "marks feed: ARSEMAWIT FITSUM TSEGAZEAB score matches DB (12)",
+      "status": "PASS",
+      "detail": "api 12 vs db 12"
+    },
+    {
+      "id": "MARKS-FEED-04",
+      "bucket": "MARKS",
+      "desc": "marks feed: BAMLAKU TAMENME BIRHANU score matches DB (19)",
+      "status": "PASS",
+      "detail": "api 19 vs db 19"
+    },
+    {
+      "id": "MARKS-FEED-05",
+      "bucket": "MARKS",
+      "desc": "marks feed: BETHEL SHIMELIS KASSA score matches DB (16)",
+      "status": "PASS",
+      "detail": "api 16 vs db 16"
+    },
+    {
+      "id": "MARKS-FEED-06",
+      "bucket": "MARKS",
+      "desc": "marks feed: DAGIM DAWIT DARIMO score matches DB (14)",
+      "status": "PASS",
+      "detail": "api 14 vs db 14"
+    },
+    {
+      "id": "MARKS-FEED-07",
+      "bucket": "MARKS",
+      "desc": "marks feed: DAGMAWIT TESHOME MOGES score matches DB (20)",
+      "status": "PASS",
+      "detail": "api 20 vs db 20"
+    },
+    {
+      "id": "MARKS-FEED-08",
+      "bucket": "MARKS",
+      "desc": "marks feed: DELINA FEKADU MAMO score matches DB (17)",
+      "status": "PASS",
+      "detail": "api 17 vs db 17"
+    },
+    {
+      "id": "MARKS-FEED-09",
+      "bucket": "MARKS",
+      "desc": "marks feed: DILAYEHU ALEMU GABISO score matches DB (14)",
+      "status": "PASS",
+      "detail": "api 14 vs db 14"
+    },
+    {
+      "id": "MARKS-FEED-10",
+      "bucket": "MARKS",
+      "desc": "marks feed: EDLAWIT FIKADU FISIHA score matches DB (11)",
+      "status": "PASS",
+      "detail": "api 11 vs db 11"
+    },
+    {
+      "id": "MARKS-FEED-11",
+      "bucket": "MARKS",
+      "desc": "marks feed: EFRATA ZENEBE ZARA score matches DB (18)",
+      "status": "PASS",
+      "detail": "api 18 vs db 18"
+    },
+    {
+      "id": "MARKS-FEED-12",
+      "bucket": "MARKS",
+      "desc": "marks feed: ELDANA BINIYAM DEMISSE score matches DB (15)",
+      "status": "PASS",
+      "detail": "api 15 vs db 15"
+    },
+    {
+      "id": "MARKS-FEED-13",
+      "bucket": "MARKS",
+      "desc": "marks feed: ELTO ABREHAM RIKIBA score matches DB (12)",
+      "status": "PASS",
+      "detail": "api 12 vs db 12"
+    },
+    {
+      "id": "MARKS-FEED-14",
+      "bucket": "MARKS",
+      "desc": "marks feed: ESETE BERHANU NEGA score matches DB (19)",
+      "status": "PASS",
+      "detail": "api 19 vs db 19"
+    },
+    {
+      "id": "MARKS-FEED-15",
+      "bucket": "MARKS",
+      "desc": "marks feed: ESETEMARIAM ANTENEH GETINET score matches DB (16)",
+      "status": "PASS",
+      "detail": "api 16 vs db 16"
+    },
+    {
+      "id": "MARKS-FEED-16",
+      "bucket": "MARKS",
+      "desc": "marks feed: EZANA MULAT TSEGA score matches DB (13)",
+      "status": "PASS",
+      "detail": "api 13 vs db 13"
+    },
+    {
+      "id": "MARKS-FEED-17",
+      "bucket": "MARKS",
+      "desc": "marks feed: FERIHA MUHABA AMAN score matches DB (20)",
+      "status": "PASS",
+      "detail": "api 20 vs db 20"
+    },
+    {
+      "id": "MARKS-FEED-18",
+      "bucket": "MARKS",
+      "desc": "marks feed: FIKIR BELAYNEH AYELE score matches DB (17)",
+      "status": "PASS",
+      "detail": "api 17 vs db 17"
+    },
+    {
+      "id": "MARKS-FEED-19",
+      "bucket": "MARKS",
+      "desc": "marks feed: FIKRMARYAM ASSEFA BORENA score matches DB (14)",
+      "status": "PASS",
+      "detail": "api 14 vs db 14"
+    },
+    {
+      "id": "MARKS-FEED-20",
+      "bucket": "MARKS",
+      "desc": "marks feed: HALELUYA TEMESGEN TADELE score matches DB (11)",
+      "status": "PASS",
+      "detail": "api 11 vs db 11"
+    },
+    {
+      "id": "MARKS-FEED-21",
+      "bucket": "MARKS",
+      "desc": "marks feed: HANDEKINA TAREKEGN MAMO score matches DB (18)",
+      "status": "PASS",
+      "detail": "api 18 vs db 18"
+    },
+    {
+      "id": "MARKS-FEED-22",
+      "bucket": "MARKS",
+      "desc": "marks feed: HILINA FANOS FANGICHA score matches DB (15)",
+      "status": "PASS",
+      "detail": "api 15 vs db 15"
+    },
+    {
+      "id": "MARKS-FEED-23",
+      "bucket": "MARKS",
+      "desc": "marks feed: KALKIDAN ABERA ADDISU score matches DB (12)",
+      "status": "PASS",
+      "detail": "api 12 vs db 12"
+    },
+    {
+      "id": "MARKS-FEED-24",
+      "bucket": "MARKS",
+      "desc": "marks feed: KALKIDAN EDIGET ENDALELELT score matches DB (19)",
+      "status": "PASS",
+      "detail": "api 19 vs db 19"
+    },
+    {
+      "id": "MARKS-FEED-25",
+      "bucket": "MARKS",
+      "desc": "marks feed: KALKIDAN ZELALEM WOLDEAMANUEL score matches DB (16)",
+      "status": "PASS",
+      "detail": "api 16 vs db 16"
+    },
+    {
+      "id": "MARKS-FEED-26",
+      "bucket": "MARKS",
+      "desc": "marks feed: KEDAMAWIT WONDWOSSEN WORKU score matches DB (13)",
+      "status": "PASS",
+      "detail": "api 13 vs db 13"
+    },
+    {
+      "id": "MARKS-FEED-27",
+      "bucket": "MARKS",
+      "desc": "marks feed: LIDET TARIKU UGAMO score matches DB (20)",
+      "status": "PASS",
+      "detail": "api 20 vs db 20"
+    },
+    {
+      "id": "MARKS-FEED-28",
+      "bucket": "MARKS",
+      "desc": "marks feed: LOZA GELFETO GABISO score matches DB (17)",
+      "status": "PASS",
+      "detail": "api 17 vs db 17"
+    },
+    {
+      "id": "MARKS-FEED-29",
+      "bucket": "MARKS",
+      "desc": "marks feed: MAHLET YONAS TABOR score matches DB (14)",
+      "status": "PASS",
+      "detail": "api 14 vs db 14"
+    },
+    {
+      "id": "MARKS-FEED-30",
+      "bucket": "MARKS",
+      "desc": "marks feed: MAHLET ZEWDU TEKLETSADIK score matches DB (11)",
+      "status": "PASS",
+      "detail": "api 11 vs db 11"
+    },
+    {
+      "id": "MARKS-FEED-31",
+      "bucket": "MARKS",
+      "desc": "marks feed: MARIAMAWIT PETROS GELMESA score matches DB (18)",
+      "status": "PASS",
+      "detail": "api 18 vs db 18"
+    },
+    {
+      "id": "MARKS-FEED-32",
+      "bucket": "MARKS",
+      "desc": "marks feed: MARIYAMAWIT GIRMA AYALEW score matches DB (15)",
+      "status": "PASS",
+      "detail": "api 15 vs db 15"
+    },
+    {
+      "id": "MARKS-FEED-33",
+      "bucket": "MARKS",
+      "desc": "marks feed: MEKDIM MEKONNEN GEBRE score matches DB (12)",
+      "status": "PASS",
+      "detail": "api 12 vs db 12"
+    },
+    {
+      "id": "MARKS-FEED-34",
+      "bucket": "MARKS",
+      "desc": "marks feed: MEKLIT ABEBE WORKU score matches DB (19)",
+      "status": "PASS",
+      "detail": "api 19 vs db 19"
+    },
+    {
+      "id": "MARKS-FEED-35",
+      "bucket": "MARKS",
+      "desc": "marks feed: MEKLIT ABREHAM BOGALE score matches DB (16)",
+      "status": "PASS",
+      "detail": "api 16 vs db 16"
+    },
+    {
+      "id": "MARKS-FEED-36",
+      "bucket": "MARKS",
+      "desc": "marks feed: MELONA NEBIYU ENDASHAW score matches DB (13)",
+      "status": "PASS",
+      "detail": "api 13 vs db 13"
+    },
+    {
+      "id": "MARKS-FEED-37",
+      "bucket": "MARKS",
+      "desc": "marks feed: NAOMI FEKADESILASSE BEZA score matches DB (20)",
+      "status": "PASS",
+      "detail": "api 20 vs db 20"
+    },
+    {
+      "id": "MARKS-FEED-38",
+      "bucket": "MARKS",
+      "desc": "marks feed: NARDOS ENDALE TEMESGEN score matches DB (17)",
+      "status": "PASS",
+      "detail": "api 17 vs db 17"
+    },
+    {
+      "id": "MARKS-FEED-39",
+      "bucket": "MARKS",
+      "desc": "marks feed: NOBEL TOLA BEKELE score matches DB (14)",
+      "status": "PASS",
+      "detail": "api 14 vs db 14"
+    },
+    {
+      "id": "MARKS-FEED-40",
+      "bucket": "MARKS",
+      "desc": "marks feed: NUHAMIN GENENE ABEBE score matches DB (11)",
+      "status": "PASS",
+      "detail": "api 11 vs db 11"
+    },
+    {
+      "id": "MARKS-004",
+      "bucket": "MARKS",
+      "desc": "marks feed roster = every currently-enrolled student of the section (DB recompute)",
+      "status": "PASS",
+      "detail": "feed 54 rows"
+    },
+    {
+      "id": "MARKS-005",
+      "bucket": "MARKS",
+      "desc": "fixture DRAFT assessment created via POST /api/teacher/assessments",
+      "status": "PASS",
+      "detail": "status 200, id AS-MY6FB40C"
+    },
+    {
+      "id": "MARKS-006",
+      "bucket": "MARKS",
+      "desc": "publish with score 11/10 → 400",
+      "status": "PASS",
+      "detail": "status 400"
+    },
+    {
+      "id": "MARKS-007",
+      "bucket": "MARKS",
+      "desc": "400 error names the offending student",
+      "status": "PASS",
+      "detail": "1 score is invalid — every score must be a finite number between 0 and 10: ABENEZER YARED "
+    },
+    {
+      "id": "MARKS-008",
+      "bucket": "MARKS",
+      "desc": "DB unchanged after 400: status still DRAFT",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "MARKS-009",
+      "bucket": "MARKS",
+      "desc": "DB unchanged after 400: version + result + notification counts identical",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "MARKS-010",
+      "bucket": "MARKS",
+      "desc": "publish with score -1 → 400",
+      "status": "PASS",
+      "detail": "status 400"
+    },
+    {
+      "id": "MARKS-011",
+      "bucket": "MARKS",
+      "desc": "publish with score 1e9 → 400",
+      "status": "PASS",
+      "detail": "status 400"
+    },
+    {
+      "id": "MARKS-012",
+      "bucket": "MARKS",
+      "desc": "publish with non-numeric score → 400",
+      "status": "PASS",
+      "detail": "status 400"
+    },
+    {
+      "id": "MARKS-013",
+      "bucket": "MARKS",
+      "desc": "DB still DRAFT + untouched after every rejected publish",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "MARKS-014",
+      "bucket": "MARKS",
+      "desc": "GET /api/student/report-card (Dagim) → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "MARKS-015",
+      "bucket": "MARKS",
+      "desc": "Dagim current-term average parity (api=77.3 raw=77.3, tol 1e-9)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "MARKS-SUBJ-01",
+      "bucket": "MARKS",
+      "desc": "report-card subject \"Biology\" average parity (72.5)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "MARKS-SUBJ-02",
+      "bucket": "MARKS",
+      "desc": "report-card subject \"Chemistry\" average parity (84.2)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "MARKS-SUBJ-03",
+      "bucket": "MARKS",
+      "desc": "report-card subject \"Civics & Ethical Education\" average parity (73.8)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "MARKS-SUBJ-04",
+      "bucket": "MARKS",
+      "desc": "report-card subject \"English\" average parity (82.5)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "MARKS-SUBJ-05",
+      "bucket": "MARKS",
+      "desc": "report-card subject \"Mathematics\" average parity (68.8)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "MARKS-SUBJ-06",
+      "bucket": "MARKS",
+      "desc": "report-card subject \"Physical Education\" average parity (80.8)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "MARKS-SUBJ-07",
+      "bucket": "MARKS",
+      "desc": "report-card subject \"Physics\" average parity (81.7)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "MARKS-SUBJ-08",
+      "bucket": "MARKS",
+      "desc": "report-card subject \"Religious Education\" average parity (73.8)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "MARKS-016",
+      "bucket": "MARKS",
+      "desc": "report-card subject count matches recompute",
+      "status": "PASS",
+      "detail": "8 subjects"
+    },
+    {
+      "id": "MARKS-017",
+      "bucket": "MARKS",
+      "desc": "report-card attendance counts match raw DB recompute",
+      "status": "PASS",
+      "detail": "api {\"present\":12,\"absent\":0,\"late\":4,\"excused\":0,\"total\":16,\"rate\":87.5} vs db {\"present\":12,\"absent\":0,\"late\":4,\"excused\":0,\"total\":16}"
+    },
+    {
+      "id": "MARKS-018",
+      "bucket": "MARKS",
+      "desc": "Dagim's class rank position matches independent recompute",
+      "status": "PASS",
+      "detail": "api 22/52 vs raw 22/52"
+    },
+    {
+      "id": "MARKS-019",
+      "bucket": "MARKS",
+      "desc": "GET /api/rankings/top50 as STUDENT → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "MARKS-020",
+      "bucket": "MARKS",
+      "desc": "GET /api/rankings/top50 as TEACHER → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "MARKS-021",
+      "bucket": "MARKS",
+      "desc": "GET /api/rankings/top50 as DIRECTOR (sr.lucia) → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "MARKS-T50-01",
+      "bucket": "MARKS",
+      "desc": "top-50 row 1: Roman Worku Wolde (86.9) matches recompute",
+      "status": "PASS",
+      "detail": "api ST-2026-0405/1/86.9 vs raw ST-2026-0405/1/86.9"
+    },
+    {
+      "id": "MARKS-T50-02",
+      "bucket": "MARKS",
+      "desc": "top-50 row 2: Roman Ejigu Tadesse (86.7) matches recompute",
+      "status": "PASS",
+      "detail": "api ST-2026-0393/2/86.7 vs raw ST-2026-0393/2/86.7"
+    },
+    {
+      "id": "MARKS-T50-03",
+      "bucket": "MARKS",
+      "desc": "top-50 row 3: Tariku Mekonnen Terefe (85.3) matches recompute",
+      "status": "PASS",
+      "detail": "api ST-2026-0362/3/85.3 vs raw ST-2026-0362/3/85.3"
+    },
+    {
+      "id": "MARKS-T50-04",
+      "bucket": "MARKS",
+      "desc": "top-50 row 4: Almaz Lema Girma (85) matches recompute",
+      "status": "PASS",
+      "detail": "api ST-2026-0339/4/85 vs raw ST-2026-0339/4/85"
+    },
+    {
+      "id": "MARKS-T50-05",
+      "bucket": "MARKS",
+      "desc": "top-50 row 5: Genet Worku Sisay (83.8) matches recompute",
+      "status": "PASS",
+      "detail": "api ST-2026-0346/5/83.8 vs raw ST-2026-0346/5/83.8"
+    },
+    {
+      "id": "MARKS-T50-06",
+      "bucket": "MARKS",
+      "desc": "top-50 row 6: HILAN GETACHEW BERSISA (83.2) matches recompute",
+      "status": "PASS",
+      "detail": "api ST-2026-0187/6/83.2 vs raw ST-2026-0187/6/83.2"
+    },
+    {
+      "id": "MARKS-T50-07",
+      "bucket": "MARKS",
+      "desc": "top-50 row 7: Umer Yirga Getu (83.1) matches recompute",
+      "status": "PASS",
+      "detail": "api ST-2026-0370/7/83.1 vs raw ST-2026-0370/7/83.1"
+    },
+    {
+      "id": "MARKS-T50-08",
+      "bucket": "MARKS",
+      "desc": "top-50 row 8: Almaz Bekele Assefa (82.9) matches recompute",
+      "status": "PASS",
+      "detail": "api ST-2026-0278/8/82.9 vs raw ST-2026-0278/8/82.9"
+    },
+    {
+      "id": "MARKS-T50-09",
+      "bucket": "MARKS",
+      "desc": "top-50 row 9: Hirut Fikre Getu (82.5) matches recompute",
+      "status": "PASS",
+      "detail": "api ST-2026-0245/9/82.5 vs raw ST-2026-0245/9/82.5"
+    },
+    {
+      "id": "MARKS-T50-10",
+      "bucket": "MARKS",
+      "desc": "top-50 row 10: Hirut Haile Nigussie (82.5) matches recompute",
+      "status": "PASS",
+      "detail": "api ST-2026-0351/10/82.5 vs raw ST-2026-0351/10/82.5"
+    },
+    {
+      "id": "MARKS-022",
+      "bucket": "MARKS",
+      "desc": "top-50 leaderboard top-10 order + averages = independent recompute",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "MARKS-023",
+      "bucket": "MARKS",
+      "desc": "student/teacher/director see the IDENTICAL leaderboard (top 10)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "MARKS-024",
+      "bucket": "MARKS",
+      "desc": "IDOR: STUDENT token on /api/teacher/assessments → 403",
+      "status": "PASS",
+      "detail": "status 403"
+    },
+    {
+      "id": "MARKS-025",
+      "bucket": "MARKS",
+      "desc": "IDOR: TEACHER token on /api/admin/results → 403",
+      "status": "PASS",
+      "detail": "status 403"
+    },
+    {
+      "id": "MARKS-026",
+      "bucket": "MARKS",
+      "desc": "IDOR: STUDENT token on /api/admin/results → 403",
+      "status": "PASS",
+      "detail": "status 403"
+    },
+    {
+      "id": "MARKS-027",
+      "bucket": "MARKS",
+      "desc": "IDOR: teacher A (Yonas) opening teacher B's assessment AS-0001 → 403",
+      "status": "PASS",
+      "detail": "status 403, owner TC-0014"
+    },
+    {
+      "id": "MARKS-028",
+      "bucket": "MARKS",
+      "desc": "real DIRECTOR may VIEW any teacher's assessment (read-only mandate)",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "MARKS-029",
+      "bucket": "MARKS",
+      "desc": "real DIRECTOR cannot EDIT marks (PUT → 403)",
+      "status": "PASS",
+      "detail": "status 403"
+    },
+    {
+      "id": "MARKS-030",
+      "bucket": "MARKS",
+      "desc": "real DIRECTOR cannot DELETE an assessment (DELETE → 403)",
+      "status": "PASS",
+      "detail": "status 403"
+    },
+    {
+      "id": "MARKS-CLN-1",
+      "bucket": "MARKS",
+      "desc": "fixture assessment + results + audit rows removed",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-001",
+      "bucket": "ATT",
+      "desc": "GET /api/teacher/attendance?sectionId=11A&date=2026-12-27 (homeroom teacher) → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "ATT-002",
+      "bucket": "ATT",
+      "desc": "register returns the section roster (array, non-empty)",
+      "status": "PASS",
+      "detail": "52 rows"
+    },
+    {
+      "id": "ATT-REG-01",
+      "bucket": "ATT",
+      "desc": "register row ABENEZER YARED MERID: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-02",
+      "bucket": "ATT",
+      "desc": "register row ANTENEH HAMSALE HARISO: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-03",
+      "bucket": "ATT",
+      "desc": "register row ARSEMAWIT FITSUM TSEGAZEAB: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-04",
+      "bucket": "ATT",
+      "desc": "register row BAMLAKU TAMENME BIRHANU: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-05",
+      "bucket": "ATT",
+      "desc": "register row BETHEL SHIMELIS KASSA: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-06",
+      "bucket": "ATT",
+      "desc": "register row DAGIM DAWIT DARIMO: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-07",
+      "bucket": "ATT",
+      "desc": "register row DAGMAWIT TESHOME MOGES: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-08",
+      "bucket": "ATT",
+      "desc": "register row DELINA FEKADU MAMO: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-09",
+      "bucket": "ATT",
+      "desc": "register row DILAYEHU ALEMU GABISO: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-10",
+      "bucket": "ATT",
+      "desc": "register row EDLAWIT FIKADU FISIHA: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-11",
+      "bucket": "ATT",
+      "desc": "register row EFRATA ZENEBE ZARA: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-12",
+      "bucket": "ATT",
+      "desc": "register row ELDANA BINIYAM DEMISSE: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-13",
+      "bucket": "ATT",
+      "desc": "register row ELTO ABREHAM RIKIBA: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-14",
+      "bucket": "ATT",
+      "desc": "register row ESETE BERHANU NEGA: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-15",
+      "bucket": "ATT",
+      "desc": "register row ESETEMARIAM ANTENEH GETINET: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-16",
+      "bucket": "ATT",
+      "desc": "register row EZANA MULAT TSEGA: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-17",
+      "bucket": "ATT",
+      "desc": "register row FERIHA MUHABA AMAN: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-18",
+      "bucket": "ATT",
+      "desc": "register row FIKIR BELAYNEH AYELE: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-19",
+      "bucket": "ATT",
+      "desc": "register row FIKRMARYAM ASSEFA BORENA: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-20",
+      "bucket": "ATT",
+      "desc": "register row HALELUYA TEMESGEN TADELE: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-21",
+      "bucket": "ATT",
+      "desc": "register row HANDEKINA TAREKEGN MAMO: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-22",
+      "bucket": "ATT",
+      "desc": "register row HILINA FANOS FANGICHA: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-23",
+      "bucket": "ATT",
+      "desc": "register row KALKIDAN ABERA ADDISU: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-24",
+      "bucket": "ATT",
+      "desc": "register row KALKIDAN EDIGET ENDALELELT: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-25",
+      "bucket": "ATT",
+      "desc": "register row KALKIDAN ZELALEM WOLDEAMANUEL: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-26",
+      "bucket": "ATT",
+      "desc": "register row KEDAMAWIT WONDWOSSEN WORKU: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-27",
+      "bucket": "ATT",
+      "desc": "register row LIDET TARIKU UGAMO: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-28",
+      "bucket": "ATT",
+      "desc": "register row LOZA GELFETO GABISO: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-29",
+      "bucket": "ATT",
+      "desc": "register row MAHLET YONAS TABOR: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-REG-30",
+      "bucket": "ATT",
+      "desc": "register row MAHLET ZEWDU TEKLETSADIK: saved status matches DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-003",
+      "bucket": "ATT",
+      "desc": "POST Dagim as LATE → 200",
+      "status": "PASS",
+      "detail": "status 200, {\"saved\":true,\"count\":1}"
+    },
+    {
+      "id": "ATT-004",
+      "bucket": "ATT",
+      "desc": "DB row created/updated with status LATE",
+      "status": "PASS",
+      "detail": "LATE"
+    },
+    {
+      "id": "ATT-005",
+      "bucket": "ATT",
+      "desc": "student GET /api/student/attendance → 200 with calendar",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "ATT-006",
+      "bucket": "ATT",
+      "desc": "student's own calendar shows LATE today",
+      "status": "PASS",
+      "detail": "{\"id\":\"AT-2026-12-27-ST-2026-0007\",\"date\":\"2026-12-27T00:00:00.000Z\",\"status\":\"LATE\",\"note\":\"vrfy-suite\",\"teacher\":\"Mr. Mr. Yonas Girma\"}"
+    },
+    {
+      "id": "ATT-007",
+      "bucket": "ATT",
+      "desc": "GET /api/admin/attendance?date (sr.lucia) → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "ATT-008",
+      "bucket": "ATT",
+      "desc": "admin board LATE count for 11A = raw LATE row count",
+      "status": "PASS",
+      "detail": "board 1 vs db 1"
+    },
+    {
+      "id": "ATT-009",
+      "bucket": "ATT",
+      "desc": "admin board PRESENT count for 11A = raw PRESENT row count",
+      "status": "PASS",
+      "detail": "board 0 vs db 0"
+    },
+    {
+      "id": "ATT-010",
+      "bucket": "ATT",
+      "desc": "POST same student same date as PRESENT → 200 (upsert)",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "ATT-011",
+      "bucket": "ATT",
+      "desc": "still EXACTLY 1 row for (student, date)",
+      "status": "PASS",
+      "detail": "1 rows"
+    },
+    {
+      "id": "ATT-012",
+      "bucket": "ATT",
+      "desc": "row status flipped to PRESENT (no duplicate LATE)",
+      "status": "PASS",
+      "detail": "PRESENT"
+    },
+    {
+      "id": "ATT-013",
+      "bucket": "ATT",
+      "desc": "admin board LATE count recomputed after the flip (parity holds)",
+      "status": "PASS",
+      "detail": "board 0 vs db 0"
+    },
+    {
+      "id": "ATT-014",
+      "bucket": "ATT",
+      "desc": "admin analytics trend row for today: present/absent/total parity",
+      "status": "PASS",
+      "detail": "api 1/0/1 vs db 1/0/1"
+    },
+    {
+      "id": "ATT-015",
+      "bucket": "ATT",
+      "desc": "teacher POSTs attendance for a NOT-homeroom section (9A) → 403",
+      "status": "PASS",
+      "detail": "status 403"
+    },
+    {
+      "id": "ATT-016",
+      "bucket": "ATT",
+      "desc": "the 403 wrote NOTHING to the DB",
+      "status": "PASS",
+      "detail": "0 rows"
+    },
+    {
+      "id": "ATT-017",
+      "bucket": "ATT",
+      "desc": "STUDENT cannot POST /api/teacher/attendance → 403",
+      "status": "PASS",
+      "detail": "status 403"
+    },
+    {
+      "id": "ATT-018",
+      "bucket": "ATT",
+      "desc": "stranger teacher (Mr. Alemayehu Bekele) GET 11A register → 403",
+      "status": "PASS",
+      "detail": "status 403"
+    },
+    {
+      "id": "ATT-019",
+      "bucket": "ATT",
+      "desc": "stranger teacher POST 11A register → 403",
+      "status": "PASS",
+      "detail": "status 403"
+    },
+    {
+      "id": "ATT-020",
+      "bucket": "ATT",
+      "desc": "stranger's 403 left Dagim's row untouched (still PRESENT)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-CLN-1",
+      "bucket": "ATT",
+      "desc": "register restored for Dagim/2026-12-27 (was no row)",
+      "status": "PASS",
+      "detail": "no row"
+    },
+    {
+      "id": "TT-001",
+      "bucket": "TT",
+      "desc": "GET :3003/health → { ok: true, clients: n }",
+      "status": "PASS",
+      "detail": "{\"ok\":true,\"clients\":2}"
+    },
+    {
+      "id": "TT-000",
+      "bucket": "TT",
+      "desc": "student socket.io connection established (token-authed)",
+      "status": "PASS",
+      "detail": "connected=true"
+    },
+    {
+      "id": "TT-002",
+      "bucket": "TT",
+      "desc": "public GET /api/timetable → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "TT-003",
+      "bucket": "TT",
+      "desc": "directory shape: grades[] with sections[] (students/slots counts)",
+      "status": "PASS",
+      "detail": "4 grades"
+    },
+    {
+      "id": "TT-DIR-01",
+      "bucket": "TT",
+      "desc": "directory: 9A slot count matches DB (36)",
+      "status": "PASS",
+      "detail": "api 36"
+    },
+    {
+      "id": "TT-DIR-02",
+      "bucket": "TT",
+      "desc": "directory: 9B slot count matches DB (34)",
+      "status": "PASS",
+      "detail": "api 34"
+    },
+    {
+      "id": "TT-DIR-03",
+      "bucket": "TT",
+      "desc": "directory: 9E slot count matches DB (0)",
+      "status": "PASS",
+      "detail": "api 0"
+    },
+    {
+      "id": "TT-DIR-04",
+      "bucket": "TT",
+      "desc": "directory: 10A slot count matches DB (34)",
+      "status": "PASS",
+      "detail": "api 34"
+    },
+    {
+      "id": "TT-DIR-05",
+      "bucket": "TT",
+      "desc": "directory: 10B slot count matches DB (34)",
+      "status": "PASS",
+      "detail": "api 34"
+    },
+    {
+      "id": "TT-DIR-06",
+      "bucket": "TT",
+      "desc": "directory: 11A slot count matches DB (30)",
+      "status": "PASS",
+      "detail": "api 30"
+    },
+    {
+      "id": "TT-DIR-07",
+      "bucket": "TT",
+      "desc": "directory: 11B slot count matches DB (30)",
+      "status": "PASS",
+      "detail": "api 30"
+    },
+    {
+      "id": "TT-DIR-08",
+      "bucket": "TT",
+      "desc": "directory: 11C slot count matches DB (30)",
+      "status": "PASS",
+      "detail": "api 30"
+    },
+    {
+      "id": "TT-DIR-09",
+      "bucket": "TT",
+      "desc": "directory: 11D slot count matches DB (32)",
+      "status": "PASS",
+      "detail": "api 32"
+    },
+    {
+      "id": "TT-DIR-10",
+      "bucket": "TT",
+      "desc": "directory: 11E slot count matches DB (32)",
+      "status": "PASS",
+      "detail": "api 32"
+    },
+    {
+      "id": "TT-DIR-11",
+      "bucket": "TT",
+      "desc": "directory: 12A slot count matches DB (30)",
+      "status": "PASS",
+      "detail": "api 30"
+    },
+    {
+      "id": "TT-DIR-12",
+      "bucket": "TT",
+      "desc": "directory: 12B slot count matches DB (33)",
+      "status": "PASS",
+      "detail": "api 33"
+    },
+    {
+      "id": "TT-LOOK-01",
+      "bucket": "TT",
+      "desc": "lookup ?section=9A → 200 + lessons count + rooms match DB",
+      "status": "PASS",
+      "detail": "status 200, 36 lessons"
+    },
+    {
+      "id": "TT-LOOK-02",
+      "bucket": "TT",
+      "desc": "lookup ?section=9B → 200 + lessons count + rooms match DB",
+      "status": "PASS",
+      "detail": "status 200, 34 lessons"
+    },
+    {
+      "id": "TT-LOOK-03",
+      "bucket": "TT",
+      "desc": "lookup ?section=9E → 200 + lessons count + rooms match DB",
+      "status": "PASS",
+      "detail": "status 200, 0 lessons"
+    },
+    {
+      "id": "TT-LOOK-04",
+      "bucket": "TT",
+      "desc": "lookup ?section=10A → 200 + lessons count + rooms match DB",
+      "status": "PASS",
+      "detail": "status 200, 34 lessons"
+    },
+    {
+      "id": "TT-LOOK-05",
+      "bucket": "TT",
+      "desc": "lookup ?section=10B → 200 + lessons count + rooms match DB",
+      "status": "PASS",
+      "detail": "status 200, 34 lessons"
+    },
+    {
+      "id": "TT-LOOK-06",
+      "bucket": "TT",
+      "desc": "lookup ?section=11A → 200 + lessons count + rooms match DB",
+      "status": "PASS",
+      "detail": "status 200, 30 lessons"
+    },
+    {
+      "id": "TT-LOOK-07",
+      "bucket": "TT",
+      "desc": "lookup ?section=11B → 200 + lessons count + rooms match DB",
+      "status": "PASS",
+      "detail": "status 200, 30 lessons"
+    },
+    {
+      "id": "TT-LOOK-08",
+      "bucket": "TT",
+      "desc": "lookup ?section=11C → 200 + lessons count + rooms match DB",
+      "status": "PASS",
+      "detail": "status 200, 30 lessons"
+    },
+    {
+      "id": "TT-LOOK-09",
+      "bucket": "TT",
+      "desc": "lookup ?section=11D → 200 + lessons count + rooms match DB",
+      "status": "PASS",
+      "detail": "status 200, 32 lessons"
+    },
+    {
+      "id": "TT-LOOK-10",
+      "bucket": "TT",
+      "desc": "lookup ?section=11E → 200 + lessons count + rooms match DB",
+      "status": "PASS",
+      "detail": "status 200, 32 lessons"
+    },
+    {
+      "id": "TT-LOOK-STU",
+      "bucket": "TT",
+      "desc": "student GET /api/student/timetable = public 11A lessons (deep equal)",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "TT-TEA-1",
+      "bucket": "TT",
+      "desc": "teacher GET /api/teacher/timetable → 200 + lesson count matches DB",
+      "status": "PASS",
+      "detail": "status 200, 20 vs 20"
+    },
+    {
+      "id": "TT-TEA-2",
+      "bucket": "TT",
+      "desc": "teacher timetable slot ids are real TimetableSlot rows",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TT-ADM-1",
+      "bucket": "TT",
+      "desc": "GET /api/admin/timetable?section=11A (sr.lucia) → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "TT-ADM-2",
+      "bucket": "TT",
+      "desc": "admin timetable lessons = public 11A lessons (deep equal)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TT-ADM-3",
+      "bucket": "TT",
+      "desc": "STUDENT on /api/admin/timetable → 403",
+      "status": "PASS",
+      "detail": "status 403"
+    },
+    {
+      "id": "TT-EVT-0",
+      "bucket": "TT",
+      "desc": "PUT /api/admin/timetable (room → VRFY-ROOM) → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "TT-EVT-1",
+      "bucket": "TT",
+      "desc": "student socket received the `timetable` broadcast within 3s",
+      "status": "PASS",
+      "detail": "{\"sectionId\":\"11A\"}"
+    },
+    {
+      "id": "TT-EVT-2",
+      "bucket": "TT",
+      "desc": "DB slot room updated to VRFY-ROOM",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TT-EVT-3",
+      "bucket": "TT",
+      "desc": "second broadcast received on the revert PUT",
+      "status": "PASS",
+      "detail": "status 200, event"
+    },
+    {
+      "id": "TT-EVT-4",
+      "bucket": "TT",
+      "desc": "slot room restored to the original value",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TT-SOCK-1",
+      "bucket": "TT",
+      "desc": "socket with an INVALID token is disconnected by the server",
+      "status": "PASS",
+      "detail": "disconnected"
+    },
+    {
+      "id": "TT-CHAT-0",
+      "bucket": "TT",
+      "desc": "teacher GET /api/chat/contacts → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "TT-CHAT-1",
+      "bucket": "TT",
+      "desc": "teacher's contact directory lists Dagim",
+      "status": "PASS",
+      "detail": "DAGIM DAWIT DARIMO"
+    },
+    {
+      "id": "TT-CHAT-2",
+      "bucket": "TT",
+      "desc": "POST /api/chat/conversations returns the existing DIRECT conversation",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "TT-CHAT-3",
+      "bucket": "TT",
+      "desc": "student GET /api/chat inbox lists the conversation",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "TT-CHAT-4",
+      "bucket": "TT",
+      "desc": "teacher POST chat message → 200 + message id",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "TT-CHAT-5",
+      "bucket": "TT",
+      "desc": "student socket received `chat:message` within 3s (realtime fanout)",
+      "status": "PASS",
+      "detail": "{\"conversationId\":\"cmufvlzwv06ohocum33fkhhhn\"}"
+    },
+    {
+      "id": "TT-CHAT-6",
+      "bucket": "TT",
+      "desc": "student conversation unreadCount incremented by exactly 1",
+      "status": "PASS",
+      "detail": "0 → 1"
+    },
+    {
+      "id": "CHAT-ISO-1",
+      "bucket": "CHAT",
+      "desc": "student GET messages of a conversation they are NOT in → 403",
+      "status": "PASS",
+      "detail": "status 403, conv cmufvlzwy06omocumxlqb8nrl"
+    },
+    {
+      "id": "CHAT-ISO-2",
+      "bucket": "CHAT",
+      "desc": "student POST message to a foreign conversation → 403",
+      "status": "PASS",
+      "detail": "status 403"
+    },
+    {
+      "id": "CHAT-ISO-3",
+      "bucket": "CHAT",
+      "desc": "the 403 stored NOTHING",
+      "status": "PASS",
+      "detail": "0 rows"
+    },
+    {
+      "id": "CHAT-ISO-4",
+      "bucket": "CHAT",
+      "desc": "GET messages of a NONEXISTENT conversation → 403/404 (no leak)",
+      "status": "PASS",
+      "detail": "status 403"
+    },
+    {
+      "id": "CHAT-001",
+      "bucket": "CHAT",
+      "desc": "student GET own conversation messages → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "CHAT-002",
+      "bucket": "CHAT",
+      "desc": "fixture message from the teacher is present in the feed",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "CHAT-002b",
+      "bucket": "CHAT",
+      "desc": "feed arrives oldest → newest (chat feed ordering)",
+      "status": "PASS",
+      "detail": "14 messages"
+    },
+    {
+      "id": "CHAT-002c",
+      "bucket": "CHAT",
+      "desc": "conversation payload lists BOTH participants with roles",
+      "status": "PASS",
+      "detail": "[\"STUDENT\",\"CLASS_TEACHER\"]"
+    },
+    {
+      "id": "CHAT-003",
+      "bucket": "CHAT",
+      "desc": "fixture message persisted in the Message table",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "CHAT-004",
+      "bucket": "CHAT",
+      "desc": "teacher POST XSS-payload message → 200 (stored as text)",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "CHAT-005",
+      "bucket": "CHAT",
+      "desc": "GET returns the RAW payload text in JSON (no server-side HTML execution)",
+      "status": "PASS",
+      "detail": "\"<img src=x onerror=alert(1)>\""
+    },
+    {
+      "id": "CHAT-006",
+      "bucket": "CHAT",
+      "desc": "recipient got a MESSAGE notification row from the chat POST (notify fanout)",
+      "status": "PASS",
+      "detail": "Mr. Yonas Girma sent you a message · <img src=x onerror=alert(1)>"
+    },
+    {
+      "id": "CHAT-007",
+      "bucket": "CHAT",
+      "desc": "teacher's own unread count for the conversation is 0 (own messages never unread)",
+      "status": "PASS",
+      "detail": "0"
+    },
+    {
+      "id": "NEWS-001",
+      "bucket": "CHAT",
+      "desc": "director POST /api/admin/news (fixture) → 200 + article id",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "NEWS-002",
+      "bucket": "CHAT",
+      "desc": "article persisted in NewsArticle table with the fixture title",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "NEWS-002b",
+      "bucket": "CHAT",
+      "desc": "article fields round-trip (category/excerpt/featured)",
+      "status": "PASS",
+      "detail": "category COMMUNITY, excerpt \"verification fixture\""
+    },
+    {
+      "id": "NEWS-003",
+      "bucket": "CHAT",
+      "desc": "notification fanout: one ANNOUNCEMENT row per active audience member",
+      "status": "PASS",
+      "detail": "453 rows vs 453 audience users"
+    },
+    {
+      "id": "NEWS-FAN-1",
+      "bucket": "CHAT",
+      "desc": "fanout notification exists for user U-ST-2026-00…",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "NEWS-FAN-2",
+      "bucket": "CHAT",
+      "desc": "fanout notification exists for user U-TC-0002…",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "NEWS-FAN-3",
+      "bucket": "CHAT",
+      "desc": "fanout notification exists for user U-ADMIN-1…",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "NEWS-FAN-4",
+      "bucket": "CHAT",
+      "desc": "fanout notification exists for user cmuh48cin000…",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "NEWS-FAN-5",
+      "bucket": "CHAT",
+      "desc": "fanout notification exists for user U-ADMIN-2…",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "NEWS-FAN-6",
+      "bucket": "CHAT",
+      "desc": "fanout notification exists for user U-TC-0001…",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "NEWS-FAN-7",
+      "bucket": "CHAT",
+      "desc": "fanout notification exists for user U-TC-0003…",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "NEWS-FAN-8",
+      "bucket": "CHAT",
+      "desc": "fanout notification exists for user U-TC-0004…",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "NEWS-FAN-9",
+      "bucket": "CHAT",
+      "desc": "fanout notification exists for user U-TC-0005…",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "NEWS-FAN-10",
+      "bucket": "CHAT",
+      "desc": "fanout notification exists for user U-TC-0006…",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "NEWS-FAN-11",
+      "bucket": "CHAT",
+      "desc": "fanout notification exists for user U-TC-0007…",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "NEWS-FAN-12",
+      "bucket": "CHAT",
+      "desc": "fanout notification exists for user U-TC-0008…",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "NEWS-004",
+      "bucket": "CHAT",
+      "desc": "student GET /api/notifications contains an UNREAD notification referencing the fixture",
+      "status": "PASS",
+      "detail": "cmy6fb65k01ehnkew2bzx74qy"
+    },
+    {
+      "id": "NEWS-004b",
+      "bucket": "CHAT",
+      "desc": "notification inbox only ever lists the caller's own rows",
+      "status": "PASS",
+      "detail": "7 rows, 0 foreign"
+    },
+    {
+      "id": "NEWS-005",
+      "bucket": "CHAT",
+      "desc": "student GET /api/news contains the fixture article",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "NEWS-006",
+      "bucket": "CHAT",
+      "desc": "teacher GET /api/news also lists the fixture",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "NEWS-007",
+      "bucket": "CHAT",
+      "desc": "news list count parity with DB (director view)",
+      "status": "PASS",
+      "detail": "api 10 vs db 10"
+    },
+    {
+      "id": "NEWS-007b",
+      "bucket": "CHAT",
+      "desc": "news list count parity with DB (teacher view)",
+      "status": "PASS",
+      "detail": "api 10 vs db 10"
+    },
+    {
+      "id": "NOTIF-001",
+      "bucket": "CHAT",
+      "desc": "POST /api/notifications {ids} → 200 + row read:true in DB",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "NOTIF-002",
+      "bucket": "CHAT",
+      "desc": "marking a nonexistent notification id is a harmless no-op (200)",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "NOTIF-003",
+      "bucket": "CHAT",
+      "desc": "POST /api/notifications {all:true} marks every unread row read",
+      "status": "PASS",
+      "detail": "status 200, unread left 0"
+    },
+    {
+      "id": "NOTIF-004",
+      "bucket": "CHAT",
+      "desc": "pre-existing unread notifications restored after mark-all test (6 rows)",
+      "status": "PASS",
+      "detail": "6/6 restored"
+    },
+    {
+      "id": "NEWS-CLN-1",
+      "bucket": "CHAT",
+      "desc": "news fixture + fanout notifications + audit rows removed",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "GAL-000",
+      "bucket": "CHAT",
+      "desc": "GET /api/gallery returns an albums array + a categories list",
+      "status": "PASS",
+      "detail": "status 200, 12 albums"
+    },
+    {
+      "id": "GAL-001",
+      "bucket": "CHAT",
+      "desc": "director POST /api/admin/gallery (fixture album) → 200 + id",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "GAL-002-student",
+      "bucket": "CHAT",
+      "desc": "GET /api/gallery as student lists the fixture album",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "GAL-003",
+      "bucket": "CHAT",
+      "desc": "student gallery count incremented by exactly 1",
+      "status": "PASS",
+      "detail": "12 → 13"
+    },
+    {
+      "id": "GAL-004",
+      "bucket": "CHAT",
+      "desc": "album photos JSON round-trips as an array",
+      "status": "PASS",
+      "detail": "[\"/vrfy/1.jpg\",\"/vrfy/2.jpg\"]"
+    },
+    {
+      "id": "GAL-005",
+      "bucket": "CHAT",
+      "desc": "album fields round-trip (title/category/featured)",
+      "status": "PASS",
+      "detail": "{\"title\":\"VRFY-Suite Album MY6FB6A4\",\"category\":\"CAMPUS\",\"featured\":false}"
+    },
+    {
+      "id": "GAL-002-teacher",
+      "bucket": "CHAT",
+      "desc": "GET /api/gallery as teacher lists the fixture album",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "GAL-002-director",
+      "bucket": "CHAT",
+      "desc": "GET /api/gallery as director lists the fixture album",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "GAL-CLN-1",
+      "bucket": "CHAT",
+      "desc": "gallery fixture album + audit rows removed",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "RBAC-001",
+      "bucket": "RBAC",
+      "desc": "STUDENT GET /api/admin/analytics → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-002",
+      "bucket": "RBAC",
+      "desc": "TEACHER GET /api/admin/analytics → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-003",
+      "bucket": "RBAC",
+      "desc": "SUPER_ADMIN (sr.lucia) GET /api/admin/analytics → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-004",
+      "bucket": "RBAC",
+      "desc": "DIRECTOR GET /api/admin/analytics → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-005",
+      "bucket": "RBAC",
+      "desc": "STUDENT GET /api/admin/analytics/cell?gradeId=11&subjectId=PHY → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-006",
+      "bucket": "RBAC",
+      "desc": "TEACHER GET /api/admin/analytics/cell?gradeId=11&subjectId=PHY → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-007",
+      "bucket": "RBAC",
+      "desc": "SUPER_ADMIN (sr.lucia) GET /api/admin/analytics/cell?gradeId=11&subjectId=PHY → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-008",
+      "bucket": "RBAC",
+      "desc": "DIRECTOR GET /api/admin/analytics/cell?gradeId=11&subjectId=PHY → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-009",
+      "bucket": "RBAC",
+      "desc": "STUDENT GET /api/admin/attendance → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-010",
+      "bucket": "RBAC",
+      "desc": "TEACHER GET /api/admin/attendance → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-011",
+      "bucket": "RBAC",
+      "desc": "SUPER_ADMIN (sr.lucia) GET /api/admin/attendance → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-012",
+      "bucket": "RBAC",
+      "desc": "DIRECTOR GET /api/admin/attendance → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-013",
+      "bucket": "RBAC",
+      "desc": "STUDENT GET /api/admin/audit → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-014",
+      "bucket": "RBAC",
+      "desc": "TEACHER GET /api/admin/audit → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-015",
+      "bucket": "RBAC",
+      "desc": "SUPER_ADMIN (sr.lucia) GET /api/admin/audit → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-016",
+      "bucket": "RBAC",
+      "desc": "DIRECTOR GET /api/admin/audit → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-017",
+      "bucket": "RBAC",
+      "desc": "STUDENT GET /api/admin/control-center → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-018",
+      "bucket": "RBAC",
+      "desc": "TEACHER GET /api/admin/control-center → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-019",
+      "bucket": "RBAC",
+      "desc": "SUPER_ADMIN (sr.lucia) GET /api/admin/control-center → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-020",
+      "bucket": "RBAC",
+      "desc": "DIRECTOR GET /api/admin/control-center → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-021",
+      "bucket": "RBAC",
+      "desc": "STUDENT GET /api/admin/dashboard → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-022",
+      "bucket": "RBAC",
+      "desc": "TEACHER GET /api/admin/dashboard → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-023",
+      "bucket": "RBAC",
+      "desc": "SUPER_ADMIN (sr.lucia) GET /api/admin/dashboard → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-024",
+      "bucket": "RBAC",
+      "desc": "DIRECTOR GET /api/admin/dashboard → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-025",
+      "bucket": "RBAC",
+      "desc": "STUDENT GET /api/admin/home → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-026",
+      "bucket": "RBAC",
+      "desc": "TEACHER GET /api/admin/home → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-027",
+      "bucket": "RBAC",
+      "desc": "SUPER_ADMIN (sr.lucia) GET /api/admin/home → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-028",
+      "bucket": "RBAC",
+      "desc": "DIRECTOR GET /api/admin/home → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-029",
+      "bucket": "RBAC",
+      "desc": "STUDENT GET /api/admin/people → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-030",
+      "bucket": "RBAC",
+      "desc": "TEACHER GET /api/admin/people → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-031",
+      "bucket": "RBAC",
+      "desc": "SUPER_ADMIN (sr.lucia) GET /api/admin/people → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-032",
+      "bucket": "RBAC",
+      "desc": "DIRECTOR GET /api/admin/people → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-033",
+      "bucket": "RBAC",
+      "desc": "STUDENT GET /api/admin/pulse → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-034",
+      "bucket": "RBAC",
+      "desc": "TEACHER GET /api/admin/pulse → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-035",
+      "bucket": "RBAC",
+      "desc": "SUPER_ADMIN (sr.lucia) GET /api/admin/pulse → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-036",
+      "bucket": "RBAC",
+      "desc": "DIRECTOR GET /api/admin/pulse → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-037",
+      "bucket": "RBAC",
+      "desc": "STUDENT GET /api/admin/preflight → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-038",
+      "bucket": "RBAC",
+      "desc": "TEACHER GET /api/admin/preflight → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-039",
+      "bucket": "RBAC",
+      "desc": "SUPER_ADMIN (sr.lucia) GET /api/admin/preflight → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-040",
+      "bucket": "RBAC",
+      "desc": "DIRECTOR GET /api/admin/preflight → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-041",
+      "bucket": "RBAC",
+      "desc": "STUDENT GET /api/admin/results → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-042",
+      "bucket": "RBAC",
+      "desc": "TEACHER GET /api/admin/results → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-043",
+      "bucket": "RBAC",
+      "desc": "SUPER_ADMIN (sr.lucia) GET /api/admin/results → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-044",
+      "bucket": "RBAC",
+      "desc": "DIRECTOR GET /api/admin/results → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-045",
+      "bucket": "RBAC",
+      "desc": "STUDENT GET /api/admin/sections → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-046",
+      "bucket": "RBAC",
+      "desc": "TEACHER GET /api/admin/sections → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-047",
+      "bucket": "RBAC",
+      "desc": "SUPER_ADMIN (sr.lucia) GET /api/admin/sections → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-048",
+      "bucket": "RBAC",
+      "desc": "DIRECTOR GET /api/admin/sections → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-049",
+      "bucket": "RBAC",
+      "desc": "STUDENT GET /api/admin/students → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-050",
+      "bucket": "RBAC",
+      "desc": "TEACHER GET /api/admin/students → non-401/403 (student directory route grants TEACHER by design)",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-051",
+      "bucket": "RBAC",
+      "desc": "SUPER_ADMIN (sr.lucia) GET /api/admin/students → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-052",
+      "bucket": "RBAC",
+      "desc": "DIRECTOR GET /api/admin/students → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-053",
+      "bucket": "RBAC",
+      "desc": "STUDENT GET /api/admin/subjects → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-054",
+      "bucket": "RBAC",
+      "desc": "TEACHER GET /api/admin/subjects → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-055",
+      "bucket": "RBAC",
+      "desc": "SUPER_ADMIN (sr.lucia) GET /api/admin/subjects → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-056",
+      "bucket": "RBAC",
+      "desc": "DIRECTOR GET /api/admin/subjects → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-057",
+      "bucket": "RBAC",
+      "desc": "STUDENT GET /api/admin/teachers → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-058",
+      "bucket": "RBAC",
+      "desc": "TEACHER GET /api/admin/teachers → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-059",
+      "bucket": "RBAC",
+      "desc": "SUPER_ADMIN (sr.lucia) GET /api/admin/teachers → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-060",
+      "bucket": "RBAC",
+      "desc": "DIRECTOR GET /api/admin/teachers → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-061",
+      "bucket": "RBAC",
+      "desc": "STUDENT GET /api/admin/grades → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-062",
+      "bucket": "RBAC",
+      "desc": "TEACHER GET /api/admin/grades → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-063",
+      "bucket": "RBAC",
+      "desc": "SUPER_ADMIN (sr.lucia) GET /api/admin/grades → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-064",
+      "bucket": "RBAC",
+      "desc": "DIRECTOR GET /api/admin/grades → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-065",
+      "bucket": "RBAC",
+      "desc": "STUDENT GET /api/admin/years → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-066",
+      "bucket": "RBAC",
+      "desc": "TEACHER GET /api/admin/years → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-067",
+      "bucket": "RBAC",
+      "desc": "SUPER_ADMIN (sr.lucia) GET /api/admin/years → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-068",
+      "bucket": "RBAC",
+      "desc": "DIRECTOR GET /api/admin/years → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-069",
+      "bucket": "RBAC",
+      "desc": "STUDENT GET /api/dm/overview → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-070",
+      "bucket": "RBAC",
+      "desc": "TEACHER GET /api/dm/overview → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-071",
+      "bucket": "RBAC",
+      "desc": "SUPER_ADMIN (sr.lucia) GET /api/dm/overview → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-072",
+      "bucket": "RBAC",
+      "desc": "DIRECTOR GET /api/dm/overview → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-073",
+      "bucket": "RBAC",
+      "desc": "STUDENT GET /api/dm/students → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-074",
+      "bucket": "RBAC",
+      "desc": "TEACHER GET /api/dm/students → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-075",
+      "bucket": "RBAC",
+      "desc": "SUPER_ADMIN (sr.lucia) GET /api/dm/students → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-076",
+      "bucket": "RBAC",
+      "desc": "DIRECTOR GET /api/dm/students → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-077",
+      "bucket": "RBAC",
+      "desc": "STUDENT GET /api/dm/teachers → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-078",
+      "bucket": "RBAC",
+      "desc": "TEACHER GET /api/dm/teachers → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-079",
+      "bucket": "RBAC",
+      "desc": "SUPER_ADMIN (sr.lucia) GET /api/dm/teachers → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-080",
+      "bucket": "RBAC",
+      "desc": "DIRECTOR GET /api/dm/teachers → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-081",
+      "bucket": "RBAC",
+      "desc": "STUDENT GET /api/boot-debug → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-082",
+      "bucket": "RBAC",
+      "desc": "TEACHER GET /api/boot-debug → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "RBAC-083",
+      "bucket": "RBAC",
+      "desc": "SUPER_ADMIN (sr.lucia) GET /api/boot-debug → non-401/403",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "RBAC-084",
+      "bucket": "RBAC",
+      "desc": "DIRECTOR GET /api/boot-debug → 403",
+      "status": "PASS",
+      "detail": "status 403, You do not have access to this resource"
+    },
+    {
+      "id": "MAL-1",
+      "bucket": "RBAC",
+      "desc": "POST /api/auth/login with a non-JSON body → 400 (not 500)",
+      "status": "PASS",
+      "detail": "status 400"
+    },
+    {
+      "id": "MAL-2",
+      "bucket": "RBAC",
+      "desc": "POST 100KB chat message → no 5xx",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "MAL-3",
+      "bucket": "RBAC",
+      "desc": "100KB message stored verbatim in DB",
+      "status": "PASS",
+      "detail": "status 200, rows 1"
+    },
+    {
+      "id": "MAL-4",
+      "bucket": "RBAC",
+      "desc": "POST /api/student/requests with JSON null body → 4xx (not 500)",
+      "status": "FAIL",
+      "detail": "status 500 — body {\"error\":\"Something went wrong on our side. Please retry.\"}"
+    },
+    {
+      "id": "MAL-5",
+      "bucket": "RBAC",
+      "desc": "POST /api/student/requests with missing fields → 400",
+      "status": "PASS",
+      "detail": "status 400"
+    },
+    {
+      "id": "MAL-6",
+      "bucket": "RBAC",
+      "desc": "POST /api/student/requests with type but no message → 400",
+      "status": "PASS",
+      "detail": "status 400"
+    },
+    {
+      "id": "MAL-7",
+      "bucket": "RBAC",
+      "desc": "none of the rejected request payloads created rows",
+      "status": "PASS",
+      "detail": "0 rows"
+    },
+    {
+      "id": "SQLI-1",
+      "bucket": "RBAC",
+      "desc": "search q=\"'; DROP TABLE users;--\" → 200, no error",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "SQLI-2",
+      "bucket": "RBAC",
+      "desc": "search q=\"%\" → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "SQLI-3",
+      "bucket": "RBAC",
+      "desc": "search q=\"<script>…\" → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "SQLI-4",
+      "bucket": "RBAC",
+      "desc": "search with a 2000-char needle → 200 (no 5xx)",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "SQLI-5",
+      "bucket": "RBAC",
+      "desc": "users table intact after SQLi probes (count unchanged)",
+      "status": "PASS",
+      "detail": "456 → 456"
+    },
+    {
+      "id": "BND-1",
+      "bucket": "RBAC",
+      "desc": "code-login with EMPTY code → 400",
+      "status": "PASS",
+      "detail": "status 400"
+    },
+    {
+      "id": "BND-2",
+      "bucket": "RBAC",
+      "desc": "code-login with WHITESPACE code → 400",
+      "status": "PASS",
+      "detail": "status 400"
+    },
+    {
+      "id": "BND-3",
+      "bucket": "RBAC",
+      "desc": "code-login with WHITESPACE name (no profileId) → 400",
+      "status": "PASS",
+      "detail": "status 400"
+    },
+    {
+      "id": "BND-4",
+      "bucket": "RBAC",
+      "desc": "top50 with huge page/limit params → 200, still ≤ 50 rows",
+      "status": "PASS",
+      "detail": "status 200, 50 rows"
+    },
+    {
+      "id": "BND-5",
+      "bucket": "RBAC",
+      "desc": "events with a huge page param → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "BND-6",
+      "bucket": "RBAC",
+      "desc": "news with unknown category + huge page → 200 (empty list)",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "CTRL-001",
+      "bucket": "CTRL",
+      "desc": "GET /api/student/subjects → 200 + subjects array",
+      "status": "PASS",
+      "detail": "status 200, 8 subjects"
+    },
+    {
+      "id": "CTRL-002",
+      "bucket": "CTRL",
+      "desc": "each subject row carries a subject.name",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "CTRL-003",
+      "bucket": "CTRL",
+      "desc": "GET /api/student/progress → 200 + has subjects key",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "CTRL-003b",
+      "bucket": "CTRL",
+      "desc": "progress subject count parity with /api/student/subjects",
+      "status": "PASS",
+      "detail": "progress 8 vs subjects 8"
+    },
+    {
+      "id": "CTRL-004",
+      "bucket": "CTRL",
+      "desc": "GET /api/student/activity → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "CTRL-004b",
+      "bucket": "CTRL",
+      "desc": "activity feed shape: unified feed[] with typed items (≤18, newest first)",
+      "status": "PASS",
+      "detail": "18 items, types ANNOUNCEMENT/REQUEST/RESULT/LATE/ACHIEVEMENT"
+    },
+    {
+      "id": "CTRL-005",
+      "bucket": "CTRL",
+      "desc": "GET /api/student/profile → 200 + Dagim's own record",
+      "status": "PASS",
+      "detail": "status 200, name DAGIM DAWIT DARIMO"
+    },
+    {
+      "id": "CTRL-006",
+      "bucket": "CTRL",
+      "desc": "profile shows the right section label (Grade 11A)",
+      "status": "PASS",
+      "detail": "Grade 11A"
+    },
+    {
+      "id": "CTRL-007",
+      "bucket": "CTRL",
+      "desc": "GET /api/student/home → 200 with today.lessons + student identity + academic average",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "CTRL-008",
+      "bucket": "CTRL",
+      "desc": "POST /api/student/ask-result with missing fields → 400",
+      "status": "PASS",
+      "detail": "status 400"
+    },
+    {
+      "id": "CTRL-009",
+      "bucket": "CTRL",
+      "desc": "TEACHER on /api/student/ask-result → 403 (student-only)",
+      "status": "PASS",
+      "detail": "status 403"
+    },
+    {
+      "id": "CTRL-BOOT-1a",
+      "bucket": "CTRL",
+      "desc": "bootstrap as student → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "CTRL-BOOT-1b",
+      "bucket": "CTRL",
+      "desc": "bootstrap student: unreadNotifications matches DB recompute (7)",
+      "status": "PASS",
+      "detail": "api 7 vs db 7"
+    },
+    {
+      "id": "CTRL-BOOT-1c",
+      "bucket": "CTRL",
+      "desc": "bootstrap student: unreadChat matches DB recompute (1)",
+      "status": "PASS",
+      "detail": "api 1 vs db 1"
+    },
+    {
+      "id": "CTRL-BOOT-1d",
+      "bucket": "CTRL",
+      "desc": "bootstrap student: echoes the signed-in user's own identity",
+      "status": "PASS",
+      "detail": "U-ST-2026-0007 vs U-ST-2026-0007"
+    },
+    {
+      "id": "CTRL-BOOT-2a",
+      "bucket": "CTRL",
+      "desc": "bootstrap as teacher → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "CTRL-BOOT-2b",
+      "bucket": "CTRL",
+      "desc": "bootstrap teacher: unreadNotifications matches DB recompute (1)",
+      "status": "PASS",
+      "detail": "api 1 vs db 1"
+    },
+    {
+      "id": "CTRL-BOOT-2c",
+      "bucket": "CTRL",
+      "desc": "bootstrap teacher: unreadChat matches DB recompute (1)",
+      "status": "PASS",
+      "detail": "api 1 vs db 1"
+    },
+    {
+      "id": "CTRL-BOOT-2d",
+      "bucket": "CTRL",
+      "desc": "bootstrap teacher: echoes the signed-in user's own identity",
+      "status": "PASS",
+      "detail": "U-TC-0002 vs U-TC-0002"
+    },
+    {
+      "id": "CTRL-BOOT-T1",
+      "bucket": "CTRL",
+      "desc": "bootstrap teacher: pendingRequests matches DB (2)",
+      "status": "PASS",
+      "detail": "api 2 vs db 2"
+    },
+    {
+      "id": "CTRL-BOOT-T2",
+      "bucket": "CTRL",
+      "desc": "bootstrap teacher: pendingQuestions matches DB (1)",
+      "status": "PASS",
+      "detail": "api 1 vs db 1"
+    },
+    {
+      "id": "CTRL-BOOT-3a",
+      "bucket": "CTRL",
+      "desc": "bootstrap as director → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "CTRL-BOOT-3b",
+      "bucket": "CTRL",
+      "desc": "bootstrap director: unreadNotifications matches DB recompute (2)",
+      "status": "PASS",
+      "detail": "api 2 vs db 2"
+    },
+    {
+      "id": "CTRL-BOOT-3c",
+      "bucket": "CTRL",
+      "desc": "bootstrap director: unreadChat matches DB recompute (0)",
+      "status": "PASS",
+      "detail": "api 0 vs db 0"
+    },
+    {
+      "id": "CTRL-BOOT-3d",
+      "bucket": "CTRL",
+      "desc": "bootstrap director: echoes the signed-in user's own identity",
+      "status": "PASS",
+      "detail": "U-ADMIN-1 vs U-ADMIN-1"
+    },
+    {
+      "id": "CTRL-EV-1",
+      "bucket": "CTRL",
+      "desc": "GET /api/events → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "CTRL-EV-2",
+      "bucket": "CTRL",
+      "desc": "events list count parity with DB",
+      "status": "PASS",
+      "detail": "api 6 vs db 6"
+    },
+    {
+      "id": "CTRL-EV-3",
+      "bucket": "CTRL",
+      "desc": "payload carries the server `now` timestamp",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "CTRL-EV-4",
+      "bucket": "CTRL",
+      "desc": "scope=upcoming: all 0 rows start after now",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "CTRL-EV-5",
+      "bucket": "CTRL",
+      "desc": "scope=past: all 6 rows start before now",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "CTRL-ANN-1",
+      "bucket": "CTRL",
+      "desc": "GET /api/announcements (student) → 200",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "CTRL-ANN-2",
+      "bucket": "CTRL",
+      "desc": "student does NOT receive STAFF-only announcements",
+      "status": "FAIL",
+      "detail": "2 STAFF rows leaked: cmuriapln01f9hvj5cvc751wf, cmufx0wzm006mocwgirk3l9qt"
+    },
+    {
+      "id": "CTRL-ANN-3",
+      "bucket": "CTRL",
+      "desc": "announcement count for the student matches the properly-filtered recompute (10)",
+      "status": "FAIL",
+      "detail": "api 12 vs filtered-recompute 10 — leak confirmed"
+    },
+    {
+      "id": "CTRL-ANN-4",
+      "bucket": "CTRL",
+      "desc": "director POST /api/admin/announcements (STAFF fixture) → 200",
+      "status": "PASS",
+      "detail": "status 200"
+    },
+    {
+      "id": "CTRL-ANN-5",
+      "bucket": "CTRL",
+      "desc": "STAFF fixture announcement is INVISIBLE to the student",
+      "status": "FAIL",
+      "detail": "fixture cmy6fbcmo01qcnkew7r9i4y34 appeared in the student feed"
+    },
+    {
+      "id": "CTRL-ANN-6",
+      "bucket": "CTRL",
+      "desc": "teachers DO see the STAFF announcement (intended audience)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "CTRL-ANN-6b",
+      "bucket": "CTRL",
+      "desc": "teacher announcement feed count parity with DB (staff sees everything)",
+      "status": "PASS",
+      "detail": "api 13 vs db 13"
+    },
+    {
+      "id": "CTRL-ANN-7",
+      "bucket": "CTRL",
+      "desc": "student search does NOT surface STAFF announcements",
+      "status": "FAIL",
+      "detail": "fixture found via /api/search announcements group"
+    },
+    {
+      "id": "CTRL-ANN-CLN",
+      "bucket": "CTRL",
+      "desc": "STAFF announcement fixture + notifications + audit rows removed",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "CTRL-SRCH-1",
+      "bucket": "CTRL",
+      "desc": "student search NEVER returns a students group (students cannot search students)",
+      "status": "PASS",
+      "detail": "groups: none"
+    },
+    {
+      "id": "CTRL-SRCH-2",
+      "bucket": "CTRL",
+      "desc": "teacher search does NOT return students outside the sections they teach",
+      "status": "PASS",
+      "detail": "looked for ABENEZER TADELE TEKLU (section 11D)"
+    },
+    {
+      "id": "CTRL-SRCH-3",
+      "bucket": "CTRL",
+      "desc": "teacher search DOES return students from their own sections",
+      "status": "PASS",
+      "detail": "looked for ABENEZER YARED MERID (section 11A)"
+    },
+    {
+      "id": "CTRL-SRCH-4",
+      "bucket": "CTRL",
+      "desc": "director search finds any student (full directory scope)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "CTRL-PREF-1",
+      "bucket": "CTRL",
+      "desc": "prefs round-trip as student: PUT {weekly:true} → GET returns it",
+      "status": "PASS",
+      "detail": "status 200/200, {\"results\":true,\"weekly\":true}"
+    },
+    {
+      "id": "CTRL-PREF-2",
+      "bucket": "CTRL",
+      "desc": "prefs round-trip as teacher: PUT {weekly:true} → GET returns it",
+      "status": "PASS",
+      "detail": "status 200/200, {\"weekly\":true}"
+    },
+    {
+      "id": "CTRL-PREF-3",
+      "bucket": "CTRL",
+      "desc": "prefs round-trip as director: PUT {weekly:true} → GET returns it",
+      "status": "PASS",
+      "detail": "status 200/200, {\"weekly\":true}"
+    },
+    {
+      "id": "CLEAN-1",
+      "bucket": "CLEAN",
+      "desc": "chat fixture messages removed + conversation read-state restored",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "CLEAN-2",
+      "bucket": "CLEAN",
+      "desc": "prefsJson of student/teacher/director restored to pre-suite values",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "CLEAN-3",
+      "bucket": "CLEAN",
+      "desc": "all suite-minted sessions removed (4 tokens)",
+      "status": "PASS",
+      "detail": "0 left"
+    },
+    {
+      "id": "CLEAN-4",
+      "bucket": "CLEAN",
+      "desc": "zero leftover fixtures anywhere (messages/news/albums/assessments/announcements)",
+      "status": "PASS",
+      "detail": "msg 0, news 0, albums 0, asmt 0, ann 0"
+    }
+  ],
+  "bugs": [
+    {
+      "id": "BUG-3",
+      "where": "src/app/api/student/requests/route.ts POST: readJson() can yield null; `body.body?.trim()` then throws → route() returns 500",
+      "evidence": "POST /api/student/requests with body \"null\" returned 500 (expected 400). Response: {\"error\":\"Something went wrong on our side. Please retry.\"}"
+    },
+    {
+      "id": "BUG-1",
+      "where": "src/app/api/announcements/route.ts (GET): the student OR-clause includes { audience: \"STAFF\" } — staff-only notices leak to students",
+      "evidence": "GET /api/announcements as Dagim returned 2 STAFF-audience rows (cmuriapln01f9hvj5cvc751wf, cmufx0wzm006mocwgirk3l9qt). The proper student scope is audience=ALL | gradeId=<mine> | sectionId=<mine> — /api/student/home filters correctly, this route does not."
+    },
+    {
+      "id": "BUG-1",
+      "where": "src/app/api/announcements/route.ts (GET): staff-audience rows are served to STUDENT sessions",
+      "evidence": "Fresh STAFF-audience fixture cmy6fbcmo01qcnkew7r9i4y34 (\"VRFY Staff Notice MY6FBCMD\") appeared in GET /api/announcements for student Dagim seconds after creation."
+    },
+    {
+      "id": "BUG-2",
+      "where": "src/app/api/search/route.ts (announcements scope): non-admin queries include { audience: \"STAFF\" } — staff-only notices leak into student search",
+      "evidence": "GET /api/search?q=<staff title fragment> as student Dagim returned the STAFF fixture cmy6fbcmo01qcnkew7r9i4y34 in the announcements group."
+    }
+  ],
+  "fixtures": [
+    {
+      "name": "code rotation on non-demo student abenezer.merid@student.csss.edu.et (ST-2026-0001)",
+      "cleaned": true,
+      "note": "new code verified working over HTTP; rotation is a real lifecycle event (verify-codes precedent)"
+    },
+    {
+      "name": "assessment fixture VRFY Suite Fixture MY6FB3ZP",
+      "cleaned": true,
+      "note": ""
+    },
+    {
+      "name": "daily-attendance fixture Dagim 2026-12-27",
+      "cleaned": true,
+      "note": ""
+    },
+    {
+      "name": "timetable slot TT-0005 room flip/revert + audit delta",
+      "cleaned": true,
+      "note": ""
+    },
+    {
+      "name": "news fixture VRFY-Suite News MY6FB651",
+      "cleaned": true,
+      "note": ""
+    },
+    {
+      "name": "gallery fixture VRFY-Suite Album MY6FB6A4",
+      "cleaned": true,
+      "note": ""
+    },
+    {
+      "name": "STAFF announcement fixture VRFY Staff Notice MY6FBCMD",
+      "cleaned": true,
+      "note": ""
+    },
+    {
+      "name": "chat fixture messages + conversation state",
+      "cleaned": true,
+      "note": ""
+    },
+    {
+      "name": "prefs round-trip mutations",
+      "cleaned": true,
+      "note": ""
+    },
+    {
+      "name": "sessions (4 tokens)",
+      "cleaned": true,
+      "note": ""
+    }
+  ]
+}

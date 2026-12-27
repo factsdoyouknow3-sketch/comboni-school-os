@@ -40,6 +40,7 @@ trap cleanup EXIT INT TERM
 
 log "watchdog started (pid $$, ping every ${INTERVAL}s, restart after ${MAX_FAILS} consecutive failures)"
 
+RT_FAILS=0
 while true; do
   code=$(curl -s -o /dev/null -m 10 -w "%{http_code}" http://localhost:3000/ 2>/dev/null)
   if [ "$code" = "200" ] || [ "$code" = "307" ] || [ "$code" = "308" ]; then
@@ -63,6 +64,19 @@ while true; do
       FAILS=0
       # let it boot before the next ping cycle
       sleep 15
+    fi
+  fi
+
+  # ---- realtime mini-service (port 3003): restart after 2 missed health checks ----
+  rt=$(curl -s -o /dev/null -m 5 -w "%{http_code}" http://localhost:3003/health 2>/dev/null)
+  if [ "$rt" = "200" ]; then
+    RT_FAILS=0
+  else
+    RT_FAILS=$((RT_FAILS+1))
+    if [ "$RT_FAILS" -ge 2 ]; then
+      log "realtime service down (health=${rt:-none}) — restarting"
+      (cd /home/z/my-project/mini-services/realtime && nohup bun run dev >> /home/z/my-project/mini-services/realtime/service.log 2>&1 &)
+      RT_FAILS=0
     fi
   fi
   sleep $INTERVAL

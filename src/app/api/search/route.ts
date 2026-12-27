@@ -26,7 +26,11 @@ export const GET = route(async (req: Request) => {
   if (q.length < 2) return ok({ groups: [] });
 
   const admin = isAdmin(user);
+  /* staff-only notices: visible to staff roles (teachers + admins + director),
+     NEVER to students or guardians — previously inverted, leaking STAFF
+     announcements into student search */
   const staff = isStaff(user);
+  const isStaffRole = staff;
 
   const groups: { key: string; label: string; results: SearchHit[] }[] = [];
 
@@ -168,7 +172,7 @@ export const GET = route(async (req: Request) => {
     where: {
       OR: [
         { audience: "ALL" },
-        ...(admin ? [] : [{ audience: "STAFF" } as const]),
+        ...(isStaffRole && !admin ? [{ audience: "STAFF" } as const] : []),
         ...(user.student ? [{ audience: "GRADE" as const, gradeId: user.student.gradeId }] : []),
         ...(user.student ? [{ audience: "SECTION" as const, sectionId: user.student.sectionId }] : []),
       ],
