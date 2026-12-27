@@ -1,20 +1,23 @@
 /* ============================================================
-   COMBONI OS — DIRECTOR GLASS DECK (liquid-glass home)
-   Dual-theme (dark obsidian / light porcelain-lavender),
-   5-row locked grid, zero scroll, organic glass cards.
+   COMBONI OS — DIRECTOR GLASS DECK v2 (2D liquid-glass home)
+   Pure 2D primitives: SVG silhouette paths + defs gradients +
+   soft-inner-edge filters, CSS gradients, box-shadow, CSS Grid.
+   Creamy porcelain light / obsidian dark, 5-row locked mobile
+   grid + 12-column bento from 768px up.
    Scoped prefix: .dg-* — touches nothing else in the app.
    ============================================================ */
 
 /* ---------------- the canvas: locked to the gap between
    the app header (57px) and the floating bottom dock
    (78.4px). Negative bottom margin reclaims the main
-   region's 142px dock clearance so the page never scrolls. */
+   region's dock clearance so the page never scrolls. */
 .dg-canvas {
   position: relative;
   width: 100%;
   box-sizing: border-box;
   isolation: isolate;
   overflow: hidden;
+  overflow-x: clip;
   display: grid;
   grid-template-rows:
     minmax(0, 1.38fr)   /* Row 1 — Director profile hero */
@@ -26,27 +29,52 @@
   padding: clamp(8px, 1.2vh, 12px) clamp(12px, 3.8vw, 17px);
   height: calc(100dvh - 57px - 78.4px);
   margin-bottom: -66px;
-  /* light canvas — porcelain-lavender */
-  background: linear-gradient(165deg, #F5F6FC 0%, #EEF0F8 52%, #F0EDFA 100%);
+  /* creamy porcelain light canvas */
+  background: linear-gradient(165deg, #FAF4E8 0%, #F5EBDC 52%, #EFE2CE 100%);
 }
 .dark .dg-canvas {
   /* dark canvas — cinematic obsidian */
   background: radial-gradient(circle at 15% 10%, #15182A 0%, #101323 45%, #080A12 100%);
 }
 
-@media (min-width: 1024px) {
-  /* desktop: no dock — fit between header, footer and main padding */
-  .dg-canvas {
-    height: calc(100dvh - 57px - 50px - 32px - 2px);
-    margin-bottom: 0;
-    max-width: min(640px, 92vw);
-    margin-inline: auto;
-    border-radius: 26px;
-    box-shadow: 0 18px 44px -18px rgba(24, 34, 56, 0.22);
-  }
-  .dark .dg-canvas {
-    box-shadow: 0 18px 44px -18px rgba(0, 0, 0, 0.55);
-  }
+/* ============================================================
+   DUAL-THEME COLOR TOKENS
+   Gradient stops are CSS custom properties read directly by
+   the SVG <stop> elements — the theme toggle swaps them live.
+   ============================================================ */
+.dg-canvas {
+  /* — Hero: warm amber golds — */
+  --dg-hero-1: #FFF0CF; --dg-hero-2: #FFD18A; --dg-hero-3: #F4A64A; --dg-hero-4: #DF8328;
+  /* — Students: sky blues — */
+  --dg-students-1: #8AD8FF; --dg-students-2: #3B9BF0; --dg-students-3: #2276CE;
+  /* — Teachers: violets — */
+  --dg-teachers-1: #D6B2FF; --dg-teachers-2: #9E63EC; --dg-teachers-3: #7B42C9;
+  /* — Add: sunshine amber — */
+  --dg-add-1: #FFE07D; --dg-add-2: #F7A83B; --dg-add-3: #DF7E1C;
+  /* — Results: coral roses — */
+  --dg-results-1: #FF8FA3; --dg-results-2: #EC4667; --dg-results-3: #C92649;
+  /* — School Activity: emeralds — */
+  --dg-activity-1: #8BEAC7; --dg-activity-2: #25BD92; --dg-activity-3: #108C6A;
+  /* — Latest News: royal blues — */
+  --dg-news-1: #8FD8F4; --dg-news-2: #3A82C4; --dg-news-3: #235B99;
+  /* — Gallery: peach corals — */
+  --dg-gallery-1: #FFC4A3; --dg-gallery-2: #F08365; --dg-gallery-3: #D45D41;
+  /* — Audit: turquoises — */
+  --dg-audit-1: #92E8DC; --dg-audit-2: #38C4BC; --dg-audit-3: #169396;
+  /* — Year End: soft purples — */
+  --dg-yearend-1: #C6A6F7; --dg-yearend-2: #8D58DF; --dg-yearend-3: #6735B8;
+}
+.dark .dg-canvas {
+  --dg-hero-1: #713A12; --dg-hero-2: #A94D16; --dg-hero-3: #E88A2E; --dg-hero-4: #FFBE62;
+  --dg-students-1: #0756A8; --dg-students-2: #168CEB; --dg-students-3: #51D5FF;
+  --dg-teachers-1: #5421A8; --dg-teachers-2: #8D36D9; --dg-teachers-3: #E05ABF;
+  --dg-add-1: #C66A0C; --dg-add-2: #F28B17; --dg-add-3: #FFB52E;
+  --dg-results-1: #A91635; --dg-results-2: #F02E55; --dg-results-3: #FF647C;
+  --dg-activity-1: #087C60; --dg-activity-2: #15B98A; --dg-activity-3: #76EBC0;
+  --dg-news-1: #102D59; --dg-news-2: #1554A3; --dg-news-3: #237BBE;
+  --dg-gallery-1: #A94325; --dg-gallery-2: #E76A45; --dg-gallery-3: #FFAB73;
+  --dg-audit-1: #087F83; --dg-audit-2: #35C7CB; --dg-audit-3: #8AF0E5;
+  --dg-yearend-1: #5925A7; --dg-yearend-2: #974BE8; --dg-yearend-3: #D5A8FF;
 }
 
 /* ---------------- rows ---------------- */
@@ -54,51 +82,46 @@
 .dg-row--1 { grid-template-columns: 1fr; }
 .dg-row--2 { grid-template-columns: 1fr 1fr; gap: clamp(8px, 1.35vh, 13px); }
 .dg-row--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(6px, 1.6vw, 10px); }
-.dg-row--4 { grid-template-columns: 1.22fr 1fr; gap: clamp(8px, 1.35vh, 13px); }
+.dg-row--4 { grid-template-columns: 55fr 45fr; gap: clamp(8px, 1.35vh, 13px); }
 .dg-row--5 { grid-template-columns: 1fr 1fr; gap: clamp(8px, 1.35vh, 13px); }
 
-/* ---------------- ambient auras — color pools behind each card zone ---------------- */
+/* ---------------- subtle ambient pools behind card zones ---------------- */
 .dg-aura {
   position: absolute;
   z-index: 0;
   pointer-events: none;
   border-radius: 50%;
   filter: blur(36px);
-  opacity: 0.2;
+  opacity: 0.16;
 }
-.dark .dg-aura { opacity: 0.32; }
-.dg-aura--hero     { top: 0%;     left: 0;     width: 100%;  height: 24%; background: radial-gradient(circle, #E88A2E 0%, transparent 70%); }
-.dg-aura--students { top: 22%;    left: -4%;   width: 46%;   height: 21%; background: radial-gradient(circle, #168CEB 0%, transparent 70%); }
-.dg-aura--teachers { top: 22%;    right: -4%;  width: 46%;   height: 21%; background: radial-gradient(circle, #8D36D9 0%, transparent 70%); }
-.dg-aura--add     { top: 41%;    left: -6%;   width: 40%;   height: 18%; background: radial-gradient(circle, #F28B17 0%, transparent 70%); }
-.dg-aura--results { top: 41%;    left: 33%;   width: 36%;   height: 18%; background: radial-gradient(circle, #F02E55 0%, transparent 70%); }
-.dg-aura--activity{ top: 41%;    right: -6%;  width: 40%;   height: 18%; background: radial-gradient(circle, #15B98A 0%, transparent 70%); }
-.dg-aura--news     { top: 58%;    left: -4%;   width: 52%;   height: 30%; background: radial-gradient(circle, #237BBE 0%, transparent 70%); }
-.dg-aura--gallery  { top: 58%;    right: -4%;  width: 44%;   height: 30%; background: radial-gradient(circle, #E76A45 0%, transparent 70%); }
-.dg-aura--audit    { top: 85%;    left: -5%;   width: 46%;   height: 16%; background: radial-gradient(circle, #35C7CB 0%, transparent 70%); }
-.dg-aura--yearend  { top: 85%;    right: -5%;  width: 46%;   height: 16%; background: radial-gradient(circle, #974BE8 0%, transparent 70%); }
+.dark .dg-aura { opacity: 0.30; }
+.dg-aura--hero     { top: 0%;     left: 0;     width: 100%;  height: 24%; background: radial-gradient(circle, #DF8328 0%, transparent 70%); }
+.dg-aura--students { top: 22%;    left: -4%;   width: 46%;   height: 21%; background: radial-gradient(circle, #3B9BF0 0%, transparent 70%); }
+.dg-aura--teachers { top: 22%;    right: -4%;  width: 46%;   height: 21%; background: radial-gradient(circle, #8D58DF 0%, transparent 70%); }
+.dg-aura--add     { top: 41%;    left: -6%;   width: 40%;   height: 18%; background: radial-gradient(circle, #F7A83B 0%, transparent 70%); }
+.dg-aura--results { top: 41%;    left: 33%;   width: 36%;   height: 18%; background: radial-gradient(circle, #EC4667 0%, transparent 70%); }
+.dg-aura--activity{ top: 41%;    right: -6%;  width: 40%;   height: 18%; background: radial-gradient(circle, #25BD92 0%, transparent 70%); }
+.dg-aura--news     { top: 58%;    left: -4%;   width: 52%;   height: 30%; background: radial-gradient(circle, #3A82C4 0%, transparent 70%); }
+.dg-aura--gallery  { top: 58%;    right: -4%;  width: 44%;   height: 30%; background: radial-gradient(circle, #F08365 0%, transparent 70%); }
+.dg-aura--audit    { top: 85%;    left: -5%;   width: 46%;   height: 16%; background: radial-gradient(circle, #38C4BC 0%, transparent 70%); }
+.dg-aura--yearend  { top: 85%;    right: -5%;  width: 46%;   height: 16%; background: radial-gradient(circle, #8D58DF 0%, transparent 70%); }
 
 /* ============================================================
-   THE LIQUID CARD — five disciplined layers
-   0 base gradient · 1 specular sheen · 2 waves/blobs ·
-   3 floating orbs · 4 foreground content
+   THE LIQUID CARD — the organic SVG silhouette carries the
+   shape; the DOM layer stays a plain rect so content, focus
+   and hit-testing keep working exactly as before.
    ============================================================ */
 .dg-card {
   position: relative;
   min-width: 0;
   min-height: 0;
-  overflow: hidden;
   isolation: isolate;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow:
-    inset 0 1px 1.5px rgba(255, 255, 255, 0.30),
-    inset 0 -1px 2px rgba(0, 0, 0, 0.14),
-    0 8px 22px -6px var(--dg-glow);
+  background: transparent;
+  color: #FFFFFF;
+  text-shadow: 0 1px 1px rgba(15, 23, 42, 0.22);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
@@ -107,152 +130,82 @@
 .dg-card[role="button"] { cursor: pointer; }
 .dg-card--static { cursor: default; }
 
-/* layer 0 — chromatic gradient base (unique per card + theme) */
-.dg-base {
+/* the silhouette canvas — inset-0, non-interactive */
+.dg-svg {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 0;
   pointer-events: none;
+  user-select: none;
+  display: block;
+  filter: drop-shadow(0 10px 22px var(--dg-shadow));
 }
 
-/* layer 1 — specular glass sheen (top-left diagonal) */
-.dg-sheen {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.06) 42%, transparent 65%);
-}
-
-/* layer 2 — organic waves / blobs (per-card SVG paths) */
-.dg-wave { position: absolute; z-index: 2; pointer-events: none; }
-
-/* layer 3 — micro floating orbs / droplets */
+/* 2D refractive orbs — micro light droplets (1–2 per card) */
 .dg-orb {
   position: absolute;
   z-index: 3;
   pointer-events: none;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.08) 70%);
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.5), 0 2px 5px rgba(0, 0, 0, 0.12);
-}
-.dark .dg-orb {
-  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.05) 70%);
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.85), var(--dg-orbc) 70%);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.5);
 }
 
-/* layer 4 — foreground content */
-.dg-content { position: relative; z-index: 4; display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100%; box-sizing: border-box; }
+/* the foreground content layer — always above the paint */
+.dg-content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  box-sizing: border-box;
+}
 
 /* ============================================================
-   ORGANIC ASYMMETRIC SILHOUETTES — per-card radii
+   PER-CARD 2D SHADOW TINTS + ORB COLORS
    ============================================================ */
-.dg-card--hero      { border-radius: 28px 34px 26px 38px / 24px 30px 32px 26px; }
-.dg-card--students  { border-radius: 28px 22px 26px 32px / 26px 24px 28px 22px; }
-.dg-card--teachers  { border-radius: 22px 30px 28px 24px / 24px 26px 22px 30px; }
-.dg-card--add       { border-radius: 26px 20px 24px 28px / 24px 22px 26px 20px; }
-.dg-card--results   { border-radius: 20px 27px 22px 26px / 24px 22px 28px 21px; }
-.dg-card--activity { border-radius: 27px 21px 26px 20px / 22px 26px 21px 27px; }
-.dg-card--news      { border-radius: 28px 24px 30px 24px / 24px 28px 24px 32px; }
-.dg-card--gallery   { border-radius: 24px 28px 24px 30px / 26px 24px 28px 22px; }
-.dg-card--audit     { border-radius: 24px 28px 24px 28px / 22px 24px 24px 22px; }
-.dg-card--yearend  { border-radius: 28px 24px 28px 24px / 24px 28px 22px 24px; }
+.dg-card--hero     { --dg-shadow: rgba(223, 131, 40, 0.28); --dg-orbc: rgba(244, 166, 74, 0.55); }
+.dg-card--students { --dg-shadow: rgba(34, 118, 206, 0.28); --dg-orbc: rgba(59, 155, 240, 0.5); }
+.dg-card--teachers { --dg-shadow: rgba(123, 66, 201, 0.28); --dg-orbc: rgba(158, 99, 236, 0.5); }
+.dg-card--add      { --dg-shadow: rgba(223, 126, 28, 0.28); --dg-orbc: rgba(247, 168, 59, 0.5); }
+.dg-card--results  { --dg-shadow: rgba(201, 38, 73, 0.28); --dg-orbc: rgba(236, 70, 103, 0.5); }
+.dg-card--activity { --dg-shadow: rgba(16, 140, 106, 0.28); --dg-orbc: rgba(37, 189, 146, 0.5); }
+.dg-card--news     { --dg-shadow: rgba(35, 91, 153, 0.28); --dg-orbc: rgba(58, 130, 196, 0.5); }
+.dg-card--gallery  { --dg-shadow: rgba(212, 93, 65, 0.28); --dg-orbc: rgba(240, 131, 101, 0.5); }
+.dg-card--audit    { --dg-shadow: rgba(22, 147, 150, 0.28); --dg-orbc: rgba(56, 196, 188, 0.5); }
+.dg-card--yearend  { --dg-shadow: rgba(103, 53, 184, 0.28); --dg-orbc: rgba(141, 88, 223, 0.5); }
+.dark .dg-card--hero     { --dg-orbc: rgba(255, 190, 98, 0.5); }
+.dark .dg-card--students { --dg-orbc: rgba(81, 213, 255, 0.45); }
+.dark .dg-card--teachers { --dg-orbc: rgba(224, 90, 191, 0.45); }
+.dark .dg-card--add      { --dg-orbc: rgba(255, 181, 46, 0.45); }
+.dark .dg-card--results  { --dg-orbc: rgba(255, 100, 124, 0.45); }
+.dark .dg-card--activity { --dg-orbc: rgba(118, 235, 192, 0.45); }
+.dark .dg-card--news     { --dg-orbc: rgba(35, 123, 190, 0.45); }
+.dark .dg-card--gallery  { --dg-orbc: rgba(255, 171, 115, 0.45); }
+.dark .dg-card--audit    { --dg-orbc: rgba(138, 240, 229, 0.45); }
+.dark .dg-card--yearend  { --dg-orbc: rgba(213, 168, 255, 0.45); }
 
 /* ============================================================
-   PER-CARD GRADIENT TOKENS — light default · .dark override
-   ============================================================ */
-
-/* — Director Hero — warm amber golds */
-.dg-base--hero { background: linear-gradient(156deg, #FFF0CF 0%, #FFD18A 34%, #FFB77D 66%, #E99A42 100%); }
-.dark .dg-base--hero { background: linear-gradient(152deg, #713A12 0%, #A94D16 36%, #E88A2E 72%, #FFBE62 100%); }
-.dg-card--hero { --dg-glow: rgba(232, 138, 46, 0.26); }
-.dark .dg-card--hero { --dg-glow: rgba(232, 138, 46, 0.34); }
-
-/* — Students — electric blue */
-.dg-base--students { background: linear-gradient(160deg, #A5E9FF 0%, #65C9FF 48%, #328CEB 100%); }
-.dark .dg-base--students { background: linear-gradient(158deg, #0756A8 0%, #168CEB 42%, #51D5FF 78%, #9DEAFF 100%); }
-.dg-card--students { --dg-glow: rgba(22, 140, 235, 0.26); }
-.dark .dg-card--students { --dg-glow: rgba(22, 140, 235, 0.32); }
-
-/* — Teachers — violet to magenta */
-.dg-base--teachers { background: linear-gradient(158deg, #F0A7E8 0%, #BD91FF 52%, #9657E8 100%); }
-.dark .dg-base--teachers { background: linear-gradient(154deg, #5421A8 0%, #8D36D9 40%, #E05ABF 74%, #E4B6FF 100%); }
-.dg-card--teachers { --dg-glow: rgba(141, 54, 217, 0.26); }
-.dark .dg-card--teachers { --dg-glow: rgba(141, 54, 217, 0.32); }
-
-/* — Add — sunshine orange */
-.dg-base--add { background: linear-gradient(157deg, #FFD05C 0%, #F6A33E 100%); }
-.dark .dg-base--add { background: linear-gradient(156deg, #C66A0C 0%, #F28B17 56%, #FFB52E 100%); }
-.dg-card--add { --dg-glow: rgba(242, 139, 23, 0.26); }
-.dark .dg-card--add { --dg-glow: rgba(242, 139, 23, 0.32); }
-
-/* — Results — coral rose */
-.dg-base--results { background: linear-gradient(159deg, #FF7188 0%, #ED4264 100%); }
-.dark .dg-base--results { background: linear-gradient(157deg, #A91635 0%, #F02E55 56%, #FF647C 100%); }
-.dg-card--results { --dg-glow: rgba(240, 46, 85, 0.26); }
-.dark .dg-card--results { --dg-glow: rgba(240, 46, 85, 0.32); }
-
-/* — School Activity — emerald */
-.dg-base--activity { background: linear-gradient(158deg, #74E6BE 0%, #24B98F 100%); }
-.dark .dg-base--activity { background: linear-gradient(157deg, #087C60 0%, #15B98A 52%, #76EBC0 100%); }
-.dg-card--activity { --dg-glow: rgba(21, 185, 138, 0.24); }
-.dark .dg-card--activity { --dg-glow: rgba(21, 185, 138, 0.30); }
-
-/* — Latest News — royal blue to cyan */
-.dg-base--news { background: linear-gradient(160deg, #A5E9F1 0%, #438ACB 52%, #285E9D 100%); }
-.dark .dg-base--news { background: linear-gradient(156deg, #102D59 0%, #1554A3 38%, #237BBE 72%, #62D9D0 100%); }
-.dg-card--news { --dg-glow: rgba(21, 84, 163, 0.26); }
-.dark .dg-card--news { --dg-glow: rgba(21, 84, 163, 0.32); }
-
-/* — Gallery — peach coral */
-.dg-base--gallery { background: linear-gradient(158deg, #FFB18C 0%, #F17C61 100%); }
-.dark .dg-base--gallery { background: linear-gradient(157deg, #A94325 0%, #E76A45 52%, #FFAB73 100%); }
-.dg-card--gallery { --dg-glow: rgba(231, 106, 69, 0.24); }
-.dark .dg-card--gallery { --dg-glow: rgba(231, 106, 69, 0.30); }
-
-/* — Audit — turquoise */
-.dg-base--audit { background: linear-gradient(158deg, #9CEBDD 0%, #52D5CD 100%); }
-.dark .dg-base--audit { background: linear-gradient(157deg, #087F83 0%, #35C7CB 52%, #8AF0E5 100%); }
-.dg-card--audit { --dg-glow: rgba(53, 199, 203, 0.24); }
-.dark .dg-card--audit { --dg-glow: rgba(53, 199, 203, 0.30); }
-
-/* — Year End — soft purple */
-.dg-base--yearend { background: linear-gradient(158deg, #B995F5 0%, #8755D7 100%); }
-.dark .dg-base--yearend { background: linear-gradient(157deg, #5925A7 0%, #974BE8 54%, #D5A8FF 100%); }
-.dg-card--yearend { --dg-glow: rgba(151, 75, 232, 0.24); }
-.dark .dg-card--yearend { --dg-glow: rgba(151, 75, 232, 0.30); }
-
-/* ============================================================
-   TYPOGRAPHY — deep navy on pastels (light) · white (dark)
+   TYPOGRAPHY — white on saturated blobs (both themes);
+   deep navy on the creamy hero in light mode.
    ============================================================ */
 .dg-label {
   font-family: var(--font-bricolage), var(--font-outfit), sans-serif;
   font-weight: 800;
   font-size: clamp(12px, 3.4vw, 15px);
   line-height: 1.12;
-  color: #182238;
+  color: #FFFFFF;
   letter-spacing: -0.01em;
 }
 .dg-sub {
   font-size: clamp(9px, 2.5vw, 11px);
   font-weight: 700;
-  color: #39445A;
-  letter-spacing: 0.02em;
-}
-.dark .dg-label { color: #FFFFFF; }
-.dark .dg-sub { color: rgba(255, 255, 255, 0.84); }
-
-/* saturated cards keep white text in BOTH themes */
-.dg-card--results .dg-label,
-.dg-card--gallery .dg-label,
-.dg-card--news .dg-headline {
-  color: #FFFFFF;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-}
-.dark .dg-card--results .dg-label,
-.dark .dg-card--gallery .dg-label,
-.dark .dg-card--news .dg-headline { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.28); }
-.dg-card--results .dg-sub, .dg-card--gallery .dg-sub {
   color: rgba(255, 255, 255, 0.92);
+  letter-spacing: 0.02em;
 }
 
 /* ---------------- hero ---------------- */
@@ -264,6 +217,7 @@
   color: #182238;
   letter-spacing: -0.015em;
   text-wrap: balance;
+  text-shadow: none;
 }
 .dark .dg-name { color: #FFFFFF; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.22); }
 
@@ -300,6 +254,7 @@
   color: #39445A;
   width: fit-content;
   white-space: nowrap;
+  text-shadow: none;
 }
 .dark .dg-meta {
   color: rgba(255, 255, 255, 0.9);
@@ -320,6 +275,7 @@
   color: #6B3A06;
   background: linear-gradient(140deg, rgba(255, 234, 178, 0.85), rgba(255, 196, 106, 0.6));
   border: 1px solid rgba(255, 178, 62, 0.55);
+  text-shadow: none;
 }
 .dark .dg-sem {
   color: #FFF3D9;
@@ -339,12 +295,13 @@
   color: #7A3E0A;
   background:
     radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.12) 46%, rgba(255, 255, 255, 0) 60%),
-    linear-gradient(150deg, rgba(255, 209, 138, 0.85) 0%, rgba(255, 183, 125, 0.55) 48%, rgba(233, 154, 66, 0.65) 100%);
+    linear-gradient(150deg, rgba(255, 209, 138, 0.85) 0%, rgba(255, 183, 125, 0.55) 48%, rgba(244, 166, 74, 0.65) 100%);
   border: 1px solid rgba(255, 205, 133, 0.75);
   box-shadow:
     inset 0 2px 4px rgba(255, 255, 255, 0.65),
     inset 0 -3px 6px rgba(146, 64, 14, 0.28),
     0 6px 16px -4px rgba(232, 138, 46, 0.45);
+  text-shadow: none;
 }
 .dark .dg-medal {
   color: #FFDFAE;
@@ -371,7 +328,8 @@
   background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.12) 72%);
   border: 1px solid rgba(255, 255, 255, 0.42);
   box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.45), 0 3px 9px rgba(0, 0, 0, 0.16);
-  color: inherit;
+  color: #FFFFFF;
+  text-shadow: none;
 }
 .dark .dg-badge {
   background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.06) 72%);
@@ -400,16 +358,13 @@
   background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.16) 74%);
   border: 1px solid rgba(255, 255, 255, 0.46);
   box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.5), 0 2px 6px rgba(0, 0, 0, 0.15);
-  color: inherit;
+  color: #FFFFFF;
+  text-shadow: none;
 }
 .dark .dg-arrow {
   background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.07) 74%);
   border-color: rgba(255, 255, 255, 0.36);
 }
-
-/* white-on-color icon furniture lives on saturated cards */
-.dg-on-color { color: #FFFFFF; }
-.dg-on-deep  { color: #182238; }
 
 /* the orange glowing notification dot */
 .dg-dot-live {
@@ -448,13 +403,14 @@
   box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.4), 0 2px 6px rgba(0, 0, 0, 0.15);
   -webkit-tap-highlight-color: transparent;
   cursor: pointer;
+  text-shadow: none;
 }
 .dark .dg-seeall {
   background: linear-gradient(140deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06));
   border-color: rgba(255, 255, 255, 0.32);
 }
 
-/* headline clamping */
+/* headline clamping — 3 lines max */
 .dg-headline {
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -466,23 +422,23 @@
   color: #FFFFFF;
 }
 
-/* gallery photo frames — real photos, glass-framed */
+/* gallery photo strip — two real photos, side-by-side */
 .dg-photos {
-  display: flex;
-  gap: clamp(6px, 1.8vw, 9px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(6px, 1.8vw, 8px);
   flex: 1 1 auto;
   min-height: 0;
   margin-top: clamp(6px, 1.6vh, 9px);
 }
 .dg-photo {
   position: relative;
-  flex: 1 1 0;
   min-width: 0;
   min-height: 0;
   border-radius: clamp(10px, 3vw, 14px);
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  box-shadow: 0 4px 12px -3px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 4px 12px -3px rgba(0, 0, 0, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.16);
 }
 .dg-photo img {
@@ -499,8 +455,44 @@
 }
 .dark .dg-skel { background: linear-gradient(150deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04)); }
 
-/* ---------------- decorative SVG waves ---------------- */
-.dg-wave path { vector-effect: non-scaling-stroke; }
+/* ============================================================
+   LAPTOP / DESKTOP BENTO (>= 768px) — 12-column rearrangement
+   inside a centered frame; never stretched mobile pills.
+   768–1023px: the app still shows the bottom dock, so the
+   dvh lock below 1024px keeps accounting for it.
+   ============================================================ */
+@media (min-width: 768px) {
+  .dg-canvas {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows:
+      minmax(0, 1.38fr)   /* hero */
+      minmax(0, 1.12fr)   /* Students + Teachers | Quick Actions */
+      minmax(0, 1.68fr)   /* Latest News + Gallery */
+      minmax(0, 0.84fr);  /* Audit + Year End */
+    max-width: min(900px, 94vw);
+    margin-inline: auto;
+  }
+  .dg-row--1 { grid-column: 1 / -1; }
+  .dg-row--2 { grid-column: 1 / 8; }
+  .dg-row--3 { grid-column: 8 / -1; }
+  .dg-row--4 { grid-column: 1 / -1; }
+  .dg-row--5 { grid-column: 1 / -1; }
+}
+
+@media (min-width: 1024px) {
+  /* true desktop: no dock — fit between header, footer and main padding */
+  .dg-canvas {
+    height: calc(100dvh - 57px - 50px - 32px - 2px);
+    margin-bottom: 0;
+    max-width: min(1160px, 92vw);
+    margin-inline: auto;
+    border-radius: 26px;
+    box-shadow: 0 18px 44px -18px rgba(24, 34, 56, 0.22);
+  }
+  .dark .dg-canvas {
+    box-shadow: 0 18px 44px -18px rgba(0, 0, 0, 0.55);
+  }
+}
 
 /* ============================================================
    MOTION — press feedback only, guarded by prefers-reduced-motion
@@ -508,7 +500,7 @@
    ============================================================ */
 @media (prefers-reduced-motion: no-preference) {
   .dg-card[role="button"] {
-    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .dg-card[role="button"]:active {
     transform: scale(0.98);
