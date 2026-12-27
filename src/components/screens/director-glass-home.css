@@ -1,733 +1,555 @@
 /* ============================================================
-   DIRECTOR LIQUID DECK v4 — the pixel-faithful home stylesheet.
-   Two complete worlds, exactly as the reference mockups:
-     · LIGHT  — warm cream ivory canvas, golden hero, saturated
-       azure / violet / gold / crimson / emerald / deep-blue /
-       coral / teal / purple blob cards, dark ink on the hero.
-     · DARK   — near-black obsidian canvas, chocolate→amber hero,
-       white ink, deeper glowing gradients.
-   Phone (<1024px): full-viewport zero-scroll grid — the five
-   rows share the exact screen height, edge to edge.
-   Laptop (≥1024px): the same blobs as a centered bento with
-   comfortable clamped row heights.
+   DIRECTOR CLAY DECK v6 — premium claymorphism stylesheet.
+   Two complete worlds:
+     · LIGHT — soft lavender/ivory canvas, solid colorful clay
+       cards: rich blue / violet / warm orange / coral red /
+       emerald / blue-indigo / warm orange / turquoise / purple.
+     · DARK  — deep midnight-navy canvas, darker saturated
+       versions of the same clays, controlled highlights, light
+       readable typography.
+   Phone + tablet (<1024px): full-viewport zero-scroll deck —
+   header + four card rows share the exact space between the
+   untouched topbar and the untouched bottom dock.
+   Laptop (≥1024px): centered bento with clamped row heights.
+   Pure clay: solid faces with subtle tonal lighting, inner
+   highlights, soft realistic drop shadows, raised icons.
    ============================================================ */
 
 /* ---------- the canvas ---------- */
 .dg-canvas {
-  /* ambient cream — warm peachy paper, like the mockup */
-  --dg-bg-1: #F8F0E3;
-  --dg-bg-2: #F1E6D3;
-  /* hero ink + meta */
-  --dg-ink: #221704;
-  --dg-meta-ink: #96600E;
+  /* LIGHT clay palette — face lighting tokens per card */
+  --c-students-hi: #5590F8;  --c-students-base: #3D7BF5;  --c-students-lo: #2F66DE;
+  --c-teachers-hi: #9D74F4;   --c-teachers-base: #8B5CF0;  --c-teachers-lo: #7646E0;
+  --c-add-hi: #FFAE33;        --c-add-base: #F59E14;       --c-add-lo: #E4880A;
+  --c-results-hi: #F57873;    --c-results-base: #F0605A;   --c-results-lo: #DE4A45;
+  --c-activity-hi: #2CCB96;   --c-activity-base: #12B881;  --c-activity-lo: #0EA26C;
+  --c-news-hi: #5A78F0;      --c-news-base: #4363E8;      --c-news-lo: #3A53D4;
+  --c-gallery-hi: #FB8845;    --c-gallery-base: #F0742B;   --c-gallery-lo: #DC6118;
+  --c-audit-hi: #2AC8B8;     --c-audit-base: #10B5A5;     --c-audit-lo: #0E9D8E;
+  --c-yend-hi: #9055F2;      --c-yend-base: #7C3AEE;      --c-yend-lo: #6B2CD8;
+  --c-drop-strength: 0.40;
 
-  /* the peachy hero — flat, soft, cream-leaning like the mockup */
-  --dg-hero-1: #F5AC6C;
-  --dg-hero-2: #F1A464;
-  --dg-hero-3: #E8A067;
-
-  /* row 2 — pastel cyan-blue + bright magenta-lavender */
-  --dg-students-1: #82C7F4;
-  --dg-students-2: #5FABE9;
-  --dg-students-3: #4394DC;
-  --dg-teachers-1: #DC9BF1;
-  --dg-teachers-2: #C976EC;
-  --dg-teachers-3: #AD57E0;
-
-  /* row 3 — soft amber, rose, teal-green */
-  --dg-add-1: #F8CC8E;
-  --dg-add-2: #F2B56A;
-  --dg-add-3: #E9A052;
-  --dg-results-1: #F4A6AE;
-  --dg-results-2: #EC8C97;
-  --dg-results-3: #DF7180;
-  --dg-activity-1: #93D2B8;
-  --dg-activity-2: #6FBEA2;
-  --dg-activity-3: #55A889;
-
-  /* row 4 */
-  --dg-news-1: #6AAEEA;
-  --dg-news-2: #4E97E2;
-  --dg-news-3: #3A82D4;
-  --dg-gallery-1: #FBA878;
-  --dg-gallery-2: #F48D5C;
-  --dg-gallery-3: #EB7B4A;
-
-  /* row 5 */
-  --dg-audit-1: #7ACEBB;
-  --dg-audit-2: #54C0A5;
-  --dg-audit-3: #3BAB8C;
-  --dg-yearend-1: #C094EC;
-  --dg-yearend-2: #A973E2;
-  --dg-yearend-3: #9155D6;
+  /* header clay */
+  --hd-face-1: #FFFFFF;
+  --hd-face-2: #F5F1EA;
+  --hd-ink: #241B3A;
+  --hd-hi-ink: #8A7BA8;
+  --hd-meta-ink: #7A6E96;
+  --hd-drop: rgba(154, 143, 190, 0.32);
 
   position: relative;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  /* LIGHT deck — welcome slate + the five blob rows, measured straight
-     off the mockup: welcome 74 · hero 112 · pair 117 · trio 101 ·
-     news 186 · pills 75 (of 844), all sharing the exact space between
-     the topbar and the dock (zero scrolling) */
-  grid-template-rows: 11fr 16.5fr 17.5fr 15fr 28fr 11fr;
-  gap: 1.15dvh 12px;
-  padding: 12px 14px 10px;
+  /* the deck rows share the exact space between the topbar and the
+     dock — welcome header, pair, trio, info, wide pills */
+  grid-template-rows: 11.5fr 21fr 16.5fr 21.5fr 10fr;
+  gap: clamp(8px, 1.25dvh, 12px) clamp(8px, 2.6vw, 12px);
+  padding: clamp(10px, 1.4dvh, 14px) clamp(12px, 3.6vw, 16px) clamp(8px, 1.2dvh, 12px);
   width: 100%;
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
+  /* soft lavender fading into warm ivory */
   background:
-    radial-gradient(90% 26% at 14% 4%, rgba(245, 181, 46, 0.18), transparent 62%),
-    radial-gradient(70% 22% at 88% 26%, rgba(126, 47, 200, 0.10), transparent 68%),
-    radial-gradient(72% 24% at 86% 76%, rgba(47, 111, 212, 0.10), transparent 68%),
-    radial-gradient(120% 70% at 50% -10%, var(--dg-bg-1) 0%, var(--dg-bg-2) 58%, var(--dg-bg-2) 100%);
+    radial-gradient(90% 38% at 12% 0%, rgba(196, 181, 253, 0.20), transparent 62%),
+    radial-gradient(80% 32% at 88% 4%, rgba(255, 224, 190, 0.24), transparent 60%),
+    radial-gradient(90% 40% at 50% 112%, rgba(240, 235, 255, 0.55), transparent 62%),
+    linear-gradient(180deg, #F1EFF7 0%, #EEEAE2 100%);
   contain: paint;
 }
 
-/* DARK deck — no welcome slate in the mockup; the hero grows tall
-   (162px in the reference) and the rows stretch into the reclaimed
-   space (hero 162 · pair 103 · trio 103 · news 183 · pills 76) */
+/* DARK deck — midnight-navy canvas, deeper saturated clays, the
+   very same layout, order and proportions */
 html.dark .dg-canvas {
-  grid-template-rows: 26fr 16.5fr 16.5fr 29fr 12fr;
-}
-html.dark .dg-welcome { display: none; }
+  --c-students-hi: #3A6FE8;  --c-students-base: #2B5FD9;  --c-students-lo: #234BB4;
+  --c-teachers-hi: #8452E8;   --c-teachers-base: #7440D9;  --c-teachers-lo: #6232B8;
+  --c-add-hi: #E6A028;        --c-add-base: #D88F12;       --c-add-lo: #B87A08;
+  --c-results-hi: #E85560;   --c-results-base: #D93A44;   --c-results-lo: #BC2E38;
+  --c-activity-hi: #21BC8C;  --c-activity-base: #0FA878;  --c-activity-lo: #0C8A62;
+  --c-news-hi: #4258D9;      --c-news-base: #3247C4;      --c-news-lo: #2A3AA8;
+  --c-gallery-hi: #E8742E;   --c-gallery-base: #D86018;   --c-gallery-lo: #B84E0E;
+  --c-audit-hi: #1FB0A8;    --c-audit-base: #0E9C94;     --c-audit-lo: #0A8078;
+  --c-yend-hi: #7A40D4;     --c-yend-base: #6A2CC0;      --c-yend-lo: #5822A2;
+  --c-drop-strength: 0.52;
 
-html.dark .dg-canvas {
+  --hd-face-1: #232855;
+  --hd-face-2: #1B2044;
+  --hd-ink: #FFFFFF;
+  --hd-hi-ink: #A7A3C8;
+  --hd-meta-ink: #8E8AB0;
+  --hd-drop: rgba(0, 0, 0, 0.55);
+
   background:
-    radial-gradient(120% 70% at 50% -10%, var(--dg-bg-1) 0%, var(--dg-bg-2) 58%, var(--dg-bg-2) 100%);
+    radial-gradient(90% 38% at 12% 0%, rgba(90, 82, 220, 0.16), transparent 62%),
+    radial-gradient(80% 32% at 88% 4%, rgba(34, 86, 180, 0.12), transparent 60%),
+    radial-gradient(90% 42% at 50% 112%, rgba(124, 58, 237, 0.12), transparent 62%),
+    linear-gradient(180deg, #0E1224 0%, #0A0D1A 100%);
 }
 
-html.dark .dg-canvas {
-  --dg-bg-1: #100D07;
-  --dg-bg-2: #0A0806;
-  --dg-ink: #FFFFFF;
-  --dg-meta-ink: #E3D3B4;
-
-  --dg-hero-1: #6E4519;
-  --dg-hero-2: #A9702B;
-  --dg-hero-3: #D68E33;
-
-  --dg-students-1: #2F86DE;
-  --dg-students-2: #2470CE;
-  --dg-students-3: #1A56AC;
-  --dg-teachers-1: #9A46DE;
-  --dg-teachers-2: #8435CC;
-  --dg-teachers-3: #6B22B0;
-
-  --dg-add-1: #EBA42B;
-  --dg-add-2: #D98F0E;
-  --dg-add-3: #C27808;
-  --dg-results-1: #E86578;
-  --dg-results-2: #D43F55;
-  --dg-results-3: #B0203A;
-  --dg-activity-1: #35D4A8;
-  --dg-activity-2: #12BC90;
-  --dg-activity-3: #079E76;
-
-  --dg-news-1: #2E63BC;
-  --dg-news-2: #1F4A9E;
-  --dg-news-3: #143579;
-  --dg-gallery-1: #D96436;
-  --dg-gallery-2: #C74E24;
-  --dg-gallery-3: #B03D16;
-
-  --dg-audit-1: #3FC9C5;
-  --dg-audit-2: #1FB3B2;
-  --dg-audit-3: #0E9A9C;
-  --dg-yearend-1: #9252D8;
-  --dg-yearend-2: #7B34C4;
-  --dg-yearend-3: #641EAE;
-}
-
-/* tiny phones / landscape fallback — release the lock and let the
-   deck scroll with fixed, readable rows */
-@media (max-height: 560px) {
-  .dg-canvas {
-    flex: none;
-    height: auto;
-    min-height: 0;
-    grid-template-rows: 66px 116px 178px 134px 180px 74px;
-    overflow: visible;
-  }
-}
-
-/* ---------- rows ---------- */
+/* ---------- row placement ---------- */
 .dg-row { display: contents; }
-/* placement flows naturally row by row — the welcome slate opens the
-   light deck, so every blob card simply follows it (and in dark the
-   slate vanishes and the rows close the gap on their own) */
-.dg-welcome { grid-column: 1 / -1; }
-.dg-card--hero { grid-column: 1 / -1; }
-.dg-card--students { grid-column: 1 / 7; margin-right: 13px; }
-.dg-card--teachers { grid-column: 7 / -1; margin-left: 13px; }
-.dg-card--add { grid-column: 1 / 5; }
-.dg-card--results { grid-column: 5 / 9; }
-.dg-card--activity { grid-column: 9 / -1; }
-.dg-card--news { grid-column: 1 / 8; }
-.dg-card--gallery { grid-column: 8 / -1; }
-.dg-card--audit { grid-column: 1 / 7; margin-left: 8px; margin-right: 15px; }
-.dg-card--yearend { grid-column: 7 / -1; margin-left: 15px; margin-right: 11px; }
+.dg-header          { grid-column: 1 / -1; }
+.dg-card--students  { grid-column: 1 / 7; }
+.dg-card--teachers  { grid-column: 7 / -1; }
+.dg-card--add       { grid-column: 1 / 5; }
+.dg-card--results   { grid-column: 5 / 9; }
+.dg-card--activity  { grid-column: 9 / -1; }
+.dg-card--news      { grid-column: 1 / 8; }
+.dg-card--gallery   { grid-column: 8 / -1; }
+.dg-card--audit     { grid-column: 1 / 7; }
+.dg-card--yearend   { grid-column: 7 / -1; }
 
-/* ---------- ROW 0 — the welcome slate (light mockup) ----------
-   A quiet white card: bold ink greeting + the school motto in gray,
-   left-aligned, soft shadow, exactly as drawn. */
-.dg-welcome {
+/* ============================================================
+   THE HEADER — the crowned welcome card (kept unchanged)
+   ============================================================ */
+.dg-header {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 3vw, 16px);
+  padding: clamp(8px, 1.5dvh, 16px) clamp(14px, 4vw, 22px);
+  border-radius: clamp(18px, 5.2vw, 24px);
+  background: linear-gradient(180deg, var(--hd-face-1), var(--hd-face-2));
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.85),
+    inset 0 -9px 16px rgba(148, 131, 190, 0.10),
+    0 10px 22px var(--hd-drop),
+    0 2px 6px rgba(100, 90, 140, 0.10);
+  min-height: 0;
+  min-width: 0;
+}
+html.dark .dg-header {
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.14),
+    inset 0 -9px 16px rgba(0, 0, 0, 0.30),
+    0 10px 22px var(--hd-drop),
+    0 2px 6px rgba(0, 0, 0, 0.30);
+}
+
+.dg-crown {
+  width: clamp(34px, 9.6vw, 46px);
+  aspect-ratio: 44 / 34;
+  flex-shrink: 0;
+  display: block;
+  filter: drop-shadow(0 3px 5px rgba(190, 130, 20, 0.35));
+}
+.dg-crown > svg { width: 100%; height: 100%; display: block; }
+
+.dg-header-text {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  padding: 4% 6.5%;
-  border-radius: clamp(15px, 4.4vw, 20px);
-  background: #FFFFFF;
-  box-shadow:
-    0 8px 22px rgba(66, 45, 10, 0.10),
-    0 1px 3px rgba(66, 45, 10, 0.07);
+  gap: 1px;
 }
-.dg-welcome-h {
+.dg-header-name {
   margin: 0;
-  font-size: clamp(14.5px, 4.2vw, 17px);
+  font-size: clamp(16px, 4.6vw, 21px);
   font-weight: 800;
+  line-height: 1.12;
   letter-spacing: -0.012em;
-  line-height: 1.15;
-  color: #2B2A22;
+  color: var(--hd-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.dg-welcome-sub {
-  margin: 0;
-  font-size: clamp(11px, 3.1vw, 13px);
+.dg-header-hi { color: var(--hd-hi-ink); font-weight: 600; }
+.dg-header-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: clamp(11px, 3.1vw, 13.5px);
   font-weight: 500;
-  letter-spacing: 0.002em;
-  color: #8B8574;
+  color: var(--hd-meta-ink);
+  line-height: 1.1;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
+.dg-header-meta > svg { width: 1em; height: 1em; flex-shrink: 0; }
+.dg-header-dot { opacity: 0.55; }
+.dg-header-sem { font-weight: 700; color: var(--hd-hi-ink); }
 
-/* ---------- the card chassis ---------- */
+.dg-shield {
+  width: clamp(36px, 10.4vw, 48px);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  display: block;
+  filter: drop-shadow(0 4px 7px rgba(110, 95, 160, 0.30));
+}
+html.dark .dg-shield { filter: drop-shadow(0 4px 7px rgba(0, 0, 0, 0.45)); }
+.dg-shield > svg { width: 100%; height: 100%; display: block; }
+
+/* ============================================================
+   THE CLAY CARDS — one recipe, per-card clay tokens
+   ============================================================ */
 .dg-card {
   position: relative;
-  border: none;
-  padding: 0;
-  background: none;
+  min-width: 0;
+  min-height: 0;
+  border-radius: clamp(20px, 6vw, 28px);
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 0.16s cubic-bezier(0.34, 1.4, 0.64, 1), filter 0.16s ease;
-}
-.dg-card:focus-visible {
+  transition:
+    transform 0.16s cubic-bezier(0.2, 0.8, 0.3, 1),
+    box-shadow 0.16s ease;
   outline: none;
 }
-.dg-card:focus-visible::after {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  border-radius: 30px;
-  outline: 3px solid rgba(245, 181, 46, 0.9);
+.dg-card:focus-visible {
+  outline: 3px solid rgba(255, 255, 255, 0.85);
   outline-offset: 2px;
-  z-index: 9;
-  pointer-events: none;
 }
+
+/* the clay recipe — solid tonal face, inner rim light, soft
+   upper glow, bottom inner shade, floating colored drop */
+.dg-card {
+  background: linear-gradient(178deg, var(--c-hi) 0%, var(--c-base) 46%, var(--c-lo) 100%);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.38),
+    inset 0 10px 18px rgba(255, 255, 255, 0.10),
+    inset 0 -10px 18px rgba(0, 0, 0, 0.16),
+    0 10px 24px rgba(20, 30, 90, var(--c-drop-strength)),
+    0 2px 6px rgba(24, 22, 44, 0.10);
+}
+html.dark .dg-card {
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.22),
+    inset 0 10px 18px rgba(255, 255, 255, 0.06),
+    inset 0 -10px 18px rgba(0, 0, 0, 0.26),
+    0 12px 26px rgba(0, 0, 0, 0.55),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.dg-card:hover { transform: translateY(-1px); }
 .dg-card:active {
-  transform: scale(0.965);
-  filter: brightness(1.06);
+  transform: translateY(2px) scale(0.99);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.32),
+    inset 0 8px 14px rgba(255, 255, 255, 0.08),
+    inset 0 -6px 12px rgba(0, 0, 0, 0.14),
+    0 5px 12px rgba(20, 30, 90, calc(var(--c-drop-strength) * 0.8)),
+    0 1px 3px rgba(24, 22, 44, 0.12);
 }
 
-/* the blob painter — colored ambient shadow under the shape */
-.dg-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
+/* per-card clay bindings */
+.dg-card--students { --c-hi: var(--c-students-hi);  --c-base: var(--c-students-base);  --c-lo: var(--c-students-lo); }
+.dg-card--teachers { --c-hi: var(--c-teachers-hi);  --c-base: var(--c-teachers-base);  --c-lo: var(--c-teachers-lo); }
+.dg-card--add      { --c-hi: var(--c-add-hi);       --c-base: var(--c-add-base);       --c-lo: var(--c-add-lo); }
+.dg-card--results  { --c-hi: var(--c-results-hi);   --c-base: var(--c-results-base);   --c-lo: var(--c-results-lo); }
+.dg-card--activity { --c-hi: var(--c-activity-hi);  --c-base: var(--c-activity-base);  --c-lo: var(--c-activity-lo); }
+.dg-card--news     { --c-hi: var(--c-news-hi);      --c-base: var(--c-news-base);      --c-lo: var(--c-news-lo); }
+.dg-card--gallery  { --c-hi: var(--c-gallery-hi);   --c-base: var(--c-gallery-base);   --c-lo: var(--c-gallery-lo); }
+.dg-card--audit    { --c-hi: var(--c-audit-hi);     --c-base: var(--c-audit-base);     --c-lo: var(--c-audit-lo); }
+.dg-card--yearend  { --c-hi: var(--c-yend-hi);      --c-base: var(--c-yend-base);      --c-lo: var(--c-yend-lo); }
+
+/* the glyph cut colors — checker cells and doc lines */
+.dg-card--audit   { --dg-acc-audit: var(--c-audit-lo); }
+.dg-card--yearend { --dg-acc-yend: var(--c-yend-lo); }
+
+/* ---------- card inner scaffolds ---------- */
+.dg-inner--pair,
+.dg-inner--trio {
   height: 100%;
-  display: block;
-  filter: drop-shadow(0 10px 16px rgba(20, 12, 40, 0.28));
-}
-.dg-card--students .dg-svg { filter: drop-shadow(0 10px 16px rgba(31, 84, 168, 0.38)); }
-.dg-card--teachers .dg-svg { filter: drop-shadow(0 10px 16px rgba(126, 47, 200, 0.38)); }
-.dg-card--add .dg-svg { filter: drop-shadow(0 10px 16px rgba(214, 138, 20, 0.42)); }
-.dg-card--results .dg-svg { filter: drop-shadow(0 10px 16px rgba(198, 32, 62, 0.38)); }
-.dg-card--activity .dg-svg { filter: drop-shadow(0 10px 16px rgba(24, 148, 100, 0.4)); }
-.dg-card--news .dg-svg { filter: drop-shadow(0 12px 18px rgba(30, 72, 160, 0.42)); }
-.dg-card--gallery .dg-svg { filter: drop-shadow(0 12px 18px rgba(206, 84, 30, 0.4)); }
-.dg-card--audit .dg-svg { filter: drop-shadow(0 8px 14px rgba(30, 150, 115, 0.4)); }
-.dg-card--yearend .dg-svg { filter: drop-shadow(0 8px 14px rgba(120, 50, 190, 0.4)); }
-
-/* ---------- card content shells ---------- */
-.dg-content {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  z-index: 2;
-}
-
-/* ---------- HERO ---------- */
-.dg-content--hero {
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 5% 2% 6.5%;
-}
-.dg-hero-left {
   display: flex;
   flex-direction: column;
-  gap: clamp(4px, 0.9dvh, 9px);
-  min-width: 0;
-}
-.dg-name {
-  margin: 0;
-  font-size: clamp(19px, 5.8vw, 24px);
-  font-weight: 800;
-  letter-spacing: -0.016em;
-  line-height: 1.05;
-  color: var(--dg-ink);
-  overflow-wrap: anywhere;
-}
-html.dark .dg-name { font-size: clamp(23px, 7vw, 30px); }
-.dg-meta {
-  display: inline-flex;
   align-items: center;
-  gap: 7px;
-  font-size: clamp(11.5px, 3.4vw, 14px);
-  font-weight: 700;
-  color: var(--dg-meta-ink);
+  justify-content: center;
+  gap: clamp(6px, 1.5dvh, 13px);
+  padding: 8px 6px;
+  min-height: 0;
 }
-.dg-meta > svg {
-  width: 1.2em;
-  height: 1.2em;
-  flex-shrink: 0;
-}
-.dg-meta-dot { opacity: 0.55; }
-.dg-medal {
-  flex-shrink: 0;
-  width: clamp(50px, 14.5vw, 64px);
-  height: clamp(50px, 14.5vw, 64px);
-  margin-right: 3.5%;
-  transform: translateY(3%);
-  filter: drop-shadow(0 8px 16px rgba(120, 60, 8, 0.30));
-}
-.dg-medal > svg { width: 100%; height: 100%; display: block; }
+.dg-inner--trio { gap: clamp(4px, 1.1dvh, 10px); padding: 6px 4px; }
 
-/* the triple window dots, top right of the hero — seated in
-   the raised right lobe, clear of the wavy edge */
-.dg-triple {
-  position: absolute;
-  top: 11px;
-  right: 13%;
-  display: inline-flex;
-  gap: 5px;
-  z-index: 3;
-}
-.dg-triple i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.5);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6);
-}
-html.dark .dg-triple i { background: rgba(255, 255, 255, 0.45); }
-.dg-triple i:first-child { background: #FFFFFF; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
-
-/* ---------- floating glossy orbs ---------- */
-.dg-orb {
-  position: absolute;
-  border-radius: 50%;
-  z-index: 3;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 42%),
-    radial-gradient(circle at 50% 55%, var(--orb-hi), var(--orb-lo));
-  box-shadow:
-    0 6px 12px rgba(20, 12, 6, 0.3),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.22);
-  --orb-hi: #FFC24D;
-  --orb-lo: #E8821A;
-}
-.dg-orb--hero {
-  width: clamp(17px, 4.6vw, 23px);
-  height: clamp(17px, 4.6vw, 23px);
-  top: -11px;
-  left: 52%;
-}
-.dg-orb--students {
-  width: clamp(14px, 3.8vw, 19px);
-  height: clamp(14px, 3.8vw, 19px);
-  top: -8px;
-  right: 16%;
-  --orb-hi: #A8D4FF;
-  --orb-lo: #4E9BE8;
-}
-.dg-orb--teachers {
-  width: clamp(14px, 3.8vw, 19px);
-  height: clamp(14px, 3.8vw, 19px);
-  top: -8px;
-  right: 14%;
-  --orb-hi: #D9BDF5;
-  --orb-lo: #9B4FE0;
-}
-.dg-orb--add {
-  width: clamp(13px, 3.6vw, 18px);
-  height: clamp(13px, 3.6vw, 18px);
-  top: -7px;
-  left: 12%;
-  --orb-hi: #FFD98A;
-  --orb-lo: #F5A32B;
-}
-.dg-orb--news {
-  width: clamp(12px, 3.4vw, 17px);
-  height: clamp(12px, 3.4vw, 17px);
-  top: -8px;
-  right: 9%;
-  --orb-hi: #A8C8FF;
-  --orb-lo: #3D6FD6;
-}
-.dg-orb--gallery {
-  width: clamp(12px, 3.4vw, 17px);
-  height: clamp(12px, 3.4vw, 17px);
-  top: -8px;
-  right: 10%;
-  --orb-hi: #FFD0AE;
-  --orb-lo: #E97A48;
+.dg-inner--info {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(5px, 1dvh, 10px);
+  padding: clamp(9px, 1.6dvh, 16px) clamp(11px, 3vw, 18px);
+  min-height: 0;
 }
 
-/* ---------- ROW 2 — Students · Teachers ----------
-   The mockup composition, measured off the reference card: a small
-   glossy icon, the label beside it, the arrow pill tucked into the
-   right bulge — one airy row that never overflows the blob. */
-.dg-content--pair {
+.dg-inner--pill {
+  height: 100%;
+  display: flex;
   flex-direction: row;
   align-items: center;
-  gap: clamp(8px, 2.4vw, 14px);
-  padding: 6% 4.5% 9% 5.5%;
-}
-.dg-glyph { display: inline-flex; }
-.dg-glyph--users {
-  width: clamp(30px, 8.4vw, 42px);
-  height: auto;
-  flex-shrink: 0;
-}
-.dg-glyph--users > svg { width: 100%; height: auto; display: block; }
-.dg-glyph--tie {
-  width: clamp(24px, 7vw, 34px);
-  height: auto;
-  flex-shrink: 0;
-  margin-left: 1%;
-}
-.dg-glyph--tie > svg { width: 100%; height: auto; display: block; }
-.dg-label {
-  color: #FFFFFF;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  line-height: 1.02;
-  text-shadow: 0 1px 3px rgba(10, 10, 30, 0.25);
-  white-space: nowrap;
-}
-.dg-label--pair { font-size: clamp(13px, 3.7vw, 17px); }
-.dg-content--pair .dg-arrow {
-  margin-left: auto;
+  justify-content: center;
+  gap: clamp(10px, 2.8vw, 18px);
+  padding: 0 clamp(12px, 4vw, 26px);
 }
 
-/* ---------- ROW 3 — Add · Results · School Activity ---------- */
-.dg-content--trio {
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 8% 10% 11%;
-}
-.dg-trio-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-}
-.dg-glyph--disc {
-  width: clamp(38px, 10.5vw, 48px);
-  height: auto;
-  margin-left: -2%;
-}
-.dg-glyph--disc > svg { width: 100%; height: auto; display: block; }
-.dg-glyph--bars {
-  width: clamp(32px, 9vw, 42px);
-  height: auto;
-}
-.dg-glyph--bars > svg { width: 100%; height: auto; display: block; }
-.dg-glyph--pulse {
-  width: clamp(34px, 9.5vw, 44px);
-  height: auto;
-  margin-top: 4%;
-}
-.dg-glyph--pulse > svg { width: 100%; height: auto; display: block; }
-.dg-label--trio { font-size: clamp(13px, 3.6vw, 16.5px); font-weight: 700; }
-.dg-label--two { white-space: normal; max-width: 9ch; }
-.dg-trio-label--center { align-self: center; text-align: center; }
-
-/* ---------- the glossy arrow pill ---------- */
-.dg-arrow {
+/* ============================================================
+   THE RAISED ICON CHIPS — one coordinated dimensional style
+   ============================================================ */
+.dg-chip {
+  position: relative;
   display: grid;
   place-items: center;
-  width: clamp(28px, 8vw, 36px);
-  height: clamp(28px, 8vw, 36px);
-  border-radius: 50%;
   flex-shrink: 0;
-  background:
-    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.14) 58%, rgba(255, 255, 255, 0.07));
-  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 34%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.10));
   box-shadow:
-    inset 0 1px 1.5px rgba(255, 255, 255, 0.6),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.16),
-    0 4px 10px rgba(20, 12, 40, 0.22);
-  color: #FFFFFF;
+    inset 0 2px 2px rgba(255, 255, 255, 0.42),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.13),
+    0 4px 10px rgba(0, 0, 0, 0.17);
 }
-.dg-arrow > svg {
-  width: 44%;
-  height: 44%;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3));
+html.dark .dg-chip {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.06));
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.26),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.22),
+    0 4px 10px rgba(0, 0, 0, 0.30);
 }
-.dg-arrow--mini {
-  width: clamp(24px, 6.8vw, 30px);
-  height: clamp(24px, 6.8vw, 30px);
+.dg-chip > svg {
+  width: 58%;
+  height: 58%;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.24));
 }
 
-/* ---------- ROW 4 — Latest News ---------- */
-.dg-content--news {
-  flex-direction: column;
-  padding: 6.5% 5% 5.5%;
+.dg-chip--lg { width: clamp(50px, 15vw, 64px); aspect-ratio: 1; }
+.dg-chip--md { width: clamp(40px, 12.5vw, 52px); aspect-ratio: 1; }
+.dg-chip--sm { width: clamp(28px, 8.4vw, 38px); aspect-ratio: 1; border-radius: 36%; }
+
+/* the notification indicator — a clay badge riding the news icon */
+.dg-card--news .dg-chip--sm::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: clamp(9px, 2.6vw, 11px);
+  height: clamp(9px, 2.6vw, 11px);
+  border-radius: 999px;
+  background: #FF4757;
+  box-shadow:
+    0 0 0 2.5px var(--c-news-base),
+    0 2px 4px rgba(0, 0, 0, 0.30);
 }
-.dg-news-top {
+
+/* ============================================================
+   THE LABELS
+   ============================================================ */
+.dg-label {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #FFFFFF;
+  text-shadow: 0 1.5px 2px rgba(0, 0, 0, 0.18);
+  text-align: center;
+  line-height: 1.15;
+  overflow: hidden;
+}
+.dg-label--pair  { font-size: clamp(14px, 4.2vw, 18px); font-weight: 700; }
+.dg-label--trio  { font-size: clamp(10.5px, 3.3vw, 14px); }
+.dg-label--two   { max-width: 96%; white-space: normal; text-wrap: balance; line-height: 1.14; }
+.dg-label--info  { font-size: clamp(11px, 3.1vw, 16px); font-weight: 700; white-space: nowrap; }
+.dg-label--pill  { font-size: clamp(14px, 4vw, 17px); font-weight: 700; white-space: nowrap; }
+
+/* ============================================================
+   ROW 3 — Latest News · Gallery furniture
+   ============================================================ */
+.dg-info-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  min-width: 0;
+  gap: 10px;
+  min-height: 0;
 }
-.dg-news-heading {
-  display: inline-flex;
+.dg-info-heading {
+  display: flex;
   align-items: center;
-  gap: 6px;
+  gap: clamp(6px, 1.8vw, 10px);
   min-width: 0;
+  overflow: hidden;
 }
-.dg-label--news { font-size: clamp(13px, 3.4vw, 17px); }
-.dg-news-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 1.3em;
-  height: 1.3em;
-  flex-shrink: 0;
-  filter: drop-shadow(0 1px 2px rgba(10, 10, 30, 0.25));
+.dg-label--info {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 1;
 }
-.dg-news-icon > svg { width: 100%; height: 100%; }
-.dg-dot-live {
+
+/* the live pulse (kept as a subtle notification cue) */
+.dg-live-dot {
   width: 7px;
   height: 7px;
-  border-radius: 50%;
-  background: #F97316;
-  box-shadow: 0 0 8px rgba(249, 115, 22, 0.8);
+  border-radius: 999px;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
   flex-shrink: 0;
+  animation: dg-pulse 2.2s ease-in-out infinite;
 }
+@keyframes dg-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.28); }
+  50%      { box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.08); }
+}
+
+/* the See All action — a solid white clay pill, fully contained */
 .dg-seeall {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   flex-shrink: 0;
-  padding: 4px 7px;
+  padding: clamp(4px, 1.2dvh, 7px) clamp(7px, 2vw, 12px);
   border-radius: 999px;
-  border: 1.5px solid rgba(255, 255, 255, 0.62);
+  border: none;
   cursor: pointer;
-  font-size: clamp(10px, 2.7vw, 12.5px);
+  background: linear-gradient(180deg, #FFFFFF, #F0ECFD);
+  color: #3A53D4;
+  font-size: clamp(9.5px, 2.7vw, 12.5px);
   font-weight: 700;
-  color: #FFFFFF;
-  background: rgba(255, 255, 255, 0.13);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28), 0 3px 8px rgba(20, 12, 40, 0.22);
-  transition: background 0.15s ease, transform 0.15s ease;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 1),
+    inset 0 -3px 5px rgba(120, 100, 220, 0.18),
+    0 3px 8px rgba(0, 0, 0, 0.22);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
-.dg-seeall:hover { background: rgba(255, 255, 255, 0.26); }
-.dg-seeall:active { transform: scale(0.94); }
-.dg-seeall > svg { width: 0.9em; height: 0.9em; }
+.dg-seeall > svg { width: 1.05em; height: 1.05em; }
+.dg-seeall:hover { transform: translateY(-1px); }
+.dg-seeall:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 1),
+    inset 0 -2px 3px rgba(120, 100, 220, 0.18),
+    0 1px 3px rgba(0, 0, 0, 0.22);
+}
+.dg-seeall:focus-visible {
+  outline: 2.5px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 2px;
+}
 
+/* the headline — real data, readable, contained */
 .dg-news-body {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 8px;
-  min-width: 0;
-  margin-top: 4%;
 }
 .dg-headline {
   margin: 0;
-  font-size: clamp(12.5px, 3.6vw, 17px);
-  font-weight: 700;
-  line-height: 1.24;
+  font-size: clamp(12.5px, 3.6vw, 16px);
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.006em;
   color: #FFFFFF;
+  text-shadow: 0 1.5px 2px rgba(0, 0, 0, 0.20);
   display: -webkit-box;
-  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-shadow: 0 1px 3px rgba(10, 10, 30, 0.25);
-}
-.dg-underline {
-  width: clamp(28px, 8vw, 40px);
-  height: 4.5px;
-  border-radius: 3px;
-  background: #EA580C;
-  box-shadow: 0 1px 6px rgba(234, 88, 12, 0.55);
-}
-/* the dark mockup sets the headline on a single smaller line */
-html.dark .dg-headline {
-  font-size: clamp(11.5px, 3.2vw, 14px);
-  -webkit-line-clamp: 1;
-}
-.dg-news-foot {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 3%;
-}
-/* the trophy on its glassy pedestal */
-.dg-trophy {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: clamp(64px, 19vw, 86px);
-  padding: 6px 7px 8px;
-  border-radius: 50% / 42%;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.05));
-  box-shadow:
-    inset 0 1px 2px rgba(255, 255, 255, 0.5),
-    inset 0 -4px 8px rgba(0, 0, 0, 0.12);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-}
-.dg-trophy > svg {
-  width: clamp(34px, 10vw, 46px);
-  height: auto;
-  filter: drop-shadow(0 4px 8px rgba(20, 12, 40, 0.35));
+  overflow-wrap: anywhere;
 }
 
-/* ---------- pagination dots ---------- */
+/* the bottom rail — clay trophy + dots */
+.dg-news-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 0;
+}
+.dg-trophy {
+  width: clamp(26px, 7.6vw, 36px);
+  aspect-ratio: 1;
+  display: block;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.24));
+}
+.dg-trophy > svg { width: 100%; height: 100%; display: block; }
+
+/* pagination dots — one coordinated set */
 .dg-dots {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4.5px;
 }
-.dg-dots .dg-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.4);
-  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.12);
+.dg-dot {
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.48);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
 }
-.dg-card--news .dg-dot--on,
-.dg-card--gallery .dg-dot--on {
+.dg-dot--on {
+  width: 15px;
+  border-radius: 999px;
   background: #FFFFFF;
-  box-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
-  width: 8.5px;
-  height: 8.5px;
+}
+.dg-dots-row {
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+  padding-top: 2px;
 }
 
-/* ---------- ROW 4 — Gallery ---------- */
-.dg-content--gallery {
-  flex-direction: column;
-  padding: 7% 6.5% 6.5%;
-}
-.dg-gallery-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 5px;
-}
-.dg-gallery-heading {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-}
-.dg-tile {
-  display: grid;
-  place-items: center;
-  width: clamp(25px, 7vw, 32px);
-  height: clamp(25px, 7vw, 32px);
-  border-radius: 9px;
-  color: #FFFFFF;
-  background: rgba(255, 255, 255, 0.22);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 2px 5px rgba(20, 12, 40, 0.18);
-  flex-shrink: 0;
-}
-.dg-tile > svg { width: 55%; height: 55%; }
-.dg-label--gallery { font-size: clamp(13.5px, 3.9vw, 19px); }
+/* the gallery — two real photographs in clean clay frames */
 .dg-photos {
-  flex: 1;
-  display: flex;
-  gap: 4%;
+  flex: 1 1 auto;
   min-height: 0;
-  margin-top: 5%;
+  display: flex;
+  gap: clamp(5px, 1.6vw, 8px);
 }
 .dg-photo {
   flex: 1 1 0;
   min-width: 0;
-  min-height: 0;
-  border-radius: clamp(9px, 2.8vw, 15px);
+  border-radius: clamp(8px, 2.6vw, 12px);
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.25);
+  border: 2.5px solid rgba(255, 255, 255, 0.88);
   box-shadow:
-    inset 0 0 0 2px rgba(255, 255, 255, 0.55),
-    0 4px 10px rgba(20, 12, 40, 0.3);
+    0 4px 10px rgba(0, 0, 0, 0.24),
+    inset 0 1px 2px rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.25);
 }
-.dg-photo img,
-.dg-photo > svg {
+.dg-photo > img,
+.dg-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
-.dg-dots-row {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 5%;
-}
 
-/* ---------- ROW 5 — Audit · Year End pills ---------- */
-.dg-content--pill {
-  align-items: center;
-  gap: clamp(8px, 2.5vw, 14px);
-  padding: 0 9% 0 9%;
-}
-.dg-glyph--audit {
-  width: clamp(30px, 8.6vw, 40px);
-  height: auto;
-  flex-shrink: 0;
-}
-.dg-glyph--audit > svg { width: 100%; height: auto; display: block; }
-.dg-glyph--flag {
-  width: clamp(28px, 8vw, 38px);
-  height: auto;
-  flex-shrink: 0;
-}
-.dg-glyph--flag > svg { width: 100%; height: auto; display: block; }
-.dg-label--pill { font-size: clamp(14.5px, 4.2vw, 19px); }
-.dg-content--pill .dg-arrow { margin-left: auto; }
-
-/* ---------- skeletons ---------- */
+/* ============================================================
+   SKELETONS — clay-tinted shimmer
+   ============================================================ */
 .dg-skel {
-  border-radius: 10px;
-  background: linear-gradient(100deg, rgba(255, 255, 255, 0.18) 30%, rgba(255, 255, 255, 0.34) 50%, rgba(255, 255, 255, 0.18) 70%);
+  display: block;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.26);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.10);
+  background-image: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 80%
+  );
   background-size: 220% 100%;
   animation: dg-skel 1.3s linear infinite;
 }
-.dg-skel--line { width: 86%; height: 1.35em; border-radius: 7px; }
-.dg-skel--photo { }
+.dg-skel--line { width: 88%; height: 1.3em; }
+.dg-skel--photo { flex: 1 1 0; min-width: 0; height: auto; border-radius: clamp(8px, 2.6vw, 12px); }
 @keyframes dg-skel {
   to { background-position: -120% 0; }
 }
 
 /* ============================================================
-   TABLET — same immersive deck, a touch more air
+   SHORT-VIEWPORT FALLBACK — release the lock, scroll gently
+   ============================================================ */
+@media (max-height: 560px) {
+  .dg-canvas {
+    flex: none;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    grid-template-rows: 70px 140px 108px 148px 62px;
+  }
+}
+
+/* ============================================================
+   TABLET — the same immersive deck with a touch more air
    ============================================================ */
 @media (min-width: 640px) {
   .dg-canvas {
-    gap: 1.3dvh 14px;
-    padding: 14px 22px 12px;
+    gap: clamp(10px, 1.5dvh, 14px) clamp(12px, 2.2vw, 16px);
+    padding: clamp(14px, 2dvh, 20px) clamp(20px, 4vw, 28px) clamp(12px, 1.8dvh, 18px);
   }
-  .dg-label--two { max-width: none; white-space: nowrap; }
 }
 
 /* ============================================================
@@ -737,56 +559,41 @@ html.dark .dg-headline {
   .dg-canvas {
     flex: none;
     height: auto;
-    min-height: calc(100dvh - 56px - 40px);
-    max-width: 1200px;
+    /* fits the viewport between the topbar, the main padding and
+       the desktop footer with zero scrolling on laptops */
+    min-height: calc(100dvh - 158px);
+    max-width: 1180px;
     margin: 0 auto;
-    /* the laptop bento carries the welcome slate in BOTH themes —
-       on the big screen the greeting is part of the composition */
-    grid-template-rows: 74px clamp(150px, 19vh, 200px) clamp(160px, 21vh, 215px) clamp(150px, 19.5vh, 200px) clamp(185px, 24vh, 245px) clamp(74px, 9.5vh, 96px);
-    gap: 16px 18px;
-    padding: 20px 8px 26px;
+    grid-template-rows:
+      clamp(68px, 8.5vh, 84px)
+      clamp(140px, 17.5vh, 198px)
+      clamp(122px, 15.5vh, 162px)
+      clamp(150px, 19vh, 202px)
+      clamp(60px, 8vh, 76px);
+    gap: 14px 18px;
+    padding: 14px 10px 20px;
   }
-  html.dark .dg-canvas {
-    grid-template-rows: 74px clamp(150px, 19vh, 200px) clamp(160px, 21vh, 215px) clamp(150px, 19.5vh, 200px) clamp(185px, 24vh, 245px) clamp(74px, 9.5vh, 96px);
-  }
-  html.dark .dg-welcome { display: flex; }
-  .dg-welcome { padding: 14px 22px; }
-  .dg-welcome-h { font-size: 16.5px; }
-  .dg-welcome-sub { font-size: 13px; }
-  .dg-name { font-size: clamp(26px, 2.2vw, 33px); }
-  .dg-meta { font-size: 14.5px; }
-  .dg-medal { width: 84px; height: 84px; }
-  .dg-label--pair { font-size: clamp(16px, 1.3vw, 20px); }
-  .dg-label--trio { font-size: clamp(17px, 1.35vw, 21px); }
-  .dg-label--news { font-size: clamp(19px, 1.6vw, 24px); }
-  .dg-headline { font-size: clamp(15.5px, 1.3vw, 20px); -webkit-line-clamp: 2; }
-  .dg-label--gallery { font-size: clamp(17px, 1.45vw, 22px); }
+  .dg-crown { width: 46px; }
+  .dg-header-name { font-size: clamp(21px, 1.8vw, 26px); }
+  .dg-header-meta { font-size: 13.5px; }
+  .dg-shield { width: 48px; }
+  .dg-label--pair { font-size: clamp(17px, 1.4vw, 21px); }
+  .dg-label--trio { font-size: clamp(13.5px, 1.1vw, 16.5px); }
+  .dg-label--info { font-size: clamp(16px, 1.3vw, 20px); }
   .dg-label--pill { font-size: clamp(16px, 1.3vw, 20px); }
-  .dg-glyph--users { width: clamp(36px, 3vw, 46px); }
-  .dg-glyph--tie { width: clamp(26px, 2.2vw, 34px); }
-  .dg-glyph--disc { width: clamp(50px, 4.2vw, 62px); }
-  .dg-glyph--bars { width: clamp(42px, 3.6vw, 54px); }
-  .dg-glyph--pulse { width: clamp(44px, 3.8vw, 56px); }
-  .dg-glyph--audit { width: clamp(34px, 2.9vw, 44px); }
-  .dg-glyph--flag { width: clamp(32px, 2.7vw, 42px); }
-  .dg-arrow { width: 34px; height: 34px; }
-  .dg-arrow--mini { width: 28px; height: 28px; }
-  .dg-trophy { width: 76px; }
-  .dg-trophy > svg { width: 44px; }
-  /* keep the bottom furniture clear of the wavy blob edges on the
-     bento so the trophy / dots never kiss the row below */
-  .dg-content--news { padding-bottom: 14%; }
-  .dg-content--gallery { padding-bottom: 8%; }
+  .dg-chip--lg { width: clamp(58px, 5vw, 70px); }
+  .dg-chip--md { width: clamp(46px, 4vw, 56px); }
+  .dg-chip--sm { width: clamp(34px, 3vw, 42px); }
+  .dg-headline { font-size: clamp(15px, 1.25vw, 19px); }
+  .dg-seeall { font-size: 12.5px; }
+  .dg-trophy { width: 38px; }
+  .dg-inner--info { padding-bottom: 20px; }
 }
 
 /* ---------- motion safety ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .dg-card { transition: none; }
+  .dg-card, .dg-seeall { transition: none; }
+  .dg-card:hover { transform: none; }
   .dg-skel { animation: none; }
+  .dg-live-dot { animation: none; }
 }
-
-/* the Year End glyph swaps with the theme — the light mockup draws a
-   pixelated mosaic, the dark mockup draws terminal marks */
-.dg4-year-dark { display: none; }
-html.dark .dg4-year-light { display: none; }
-html.dark .dg4-year-dark { display: block; }
