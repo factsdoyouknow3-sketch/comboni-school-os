@@ -1,0 +1,599 @@
+"use client";
+
+/* ============================================================
+   ONBOARDING SCREEN — the absolute entry point of Comboni OS.
+
+   Layout (100dvh flex column, never scrolls):
+     header   — geometric logo + “Comboni OS” wordmark, then
+                 “Welcome to Comboni OS” / “Explore our digital
+                 ecosystem” in deep slate-indigo #1A1235.
+     deck     — 3D layered card fan (flex-1, measured, so the
+                 card ALWAYS fits — no vertical overflow even
+                 on iPhone SE class devices).
+     caption  — current card title + description, crossfading.
+     dots     — pagination pills (8px circles / 24px active pill).
+     cta      — SKIP → / GET STARTED → capsule, safe-area aware.
+
+   3D FAN MATH (per card, d = index − animated progress):
+     d = 0   → x 0,        scale 1,    rotate 0°,   z 10, opacity 1
+     |d| = 1 → x ±70%·W,   scale 0.84, rotate ∓8°,  z 5,  opacity 0.75
+     |d| ≥ 2 → x ±130%·W,  scale 0.7,  rotate ∓15°, z 1,  opacity 0
+   All values are continuous piecewise-linear functions of d,
+   so dragging the deck fans the cards around smoothly; the
+   position itself is a single spring (mass 1 / stiffness 180 /
+   damping 24 — the mandated profile).
+
+   GESTURES (pointer events, one unified state machine):
+     • drag > 10px  → horizontal carousel drag (locks out taps)
+     • swipe ≥ 50px → commit to next/previous card
+     • tap < 5px    → open the fullscreen preview lightbox
+     • a transition lock guarantees no double-triggered springs
+   ============================================================ */
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  useMotionValue,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
+import { ONBOARDING_CARDS, type OnboardingCard } from "./onboarding-cards";
+import { OnboardingLightbox } from "./onboarding-lightbox";
+
+/* ---------- mandated geometry & physics ---------- */
+
+const SPRING = { type: "spring" as const, mass: 1, stiffness: 180, damping: 24 };
+const SWIPE_THRESHOLD_PX = 50; // commit a swipe
+const TAP_MAX_MOVE_PX = 5; // a tap must stay this small
+const DRAG_LOCK_PX = 10; // beyond this, horizontal drag locks in
+const SIDE_X = 0.7; // adjacent cards at 70% of card width (spec: 65–75%)
+const OUTER_X = 1.3; // outer cards at 130% of card width
+const SIDE_SCALE = 0.84;
+const OUTER_SCALE = 0.7;
+const SIDE_ROT = 8;
+const OUTER_ROT = 15;
+const SIDE_OPACITY = 0.75;
+
+const INK = "#1A1235"; // deep refined slate-indigo
+const INK_MUTED = "#5C5478";
+const PURPLE = "#7038D6"; // Comboni OS purple
+const DOT_LAVENDER = "#D7CBEB";
+
+/* ---------- continuous fan math ---------- */
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+function xFor(d: number, w: number) {
+  const ad = Math.abs(d);
+  if (ad <= 1) return SIDE_X * w * d;
+  const s = Math.sign(d);
+  return s * lerp(SIDE_X * w, OUTER_X * w, Math.min(ad - 1, 1));
+}
+function scaleFor(d: number) {
+  const ad = Math.abs(d);
+  if (ad <= 1) return lerp(1, SIDE_SCALE, ad);
+  return lerp(SIDE_SCALE, OUTER_SCALE, Math.min(ad - 1, 1));
+}
+function rotateFor(d: number) {
+  const ad = Math.abs(d);
+  const s = Math.sign(d);
+  if (ad <= 1) return s * SIDE_ROT * ad;
+  return s * lerp(SIDE_ROT, OUTER_ROT, Math.min(ad - 1, 1));
+}
+function opacityFor(d: number) {
+  const ad = Math.abs(d);
+  if (ad <= 1) return lerp(1, SIDE_OPACITY, ad);
+  return lerp(SIDE_OPACITY, 0, Math.min(ad - 1, 1));
+}
+
+/* ============================================================
+   SCREEN
+   ============================================================ */
+
+export function OnboardingScreen({ onFinish }: { onFinish: () => void }) {
+  const total = ONBOARDING_CARDS.length;
+  const [active, setActive] = useState(0);
+  const [preview, setPreview] = useState<OnboardingCard | null>(null);
+
+  /** animated carousel position: `active` at rest, continuous while dragged */
+  const progress = useMotionValue(0);
+
+  /** transition lock — no new gesture/spring until the current one settles */
+  const locked = useRef(false);
+
+  const goTo = useCallback(
+    (target: number) => {
+      const t = Math.max(0, Math.min(total - 1, target));
+      setActive(t);
+      locked.current = true;
+      animate(progress, t, SPRING).then(() => {
+        locked.current = false;
+      });
+    },
+    [progress, total],
+  );
+
+  const next = useCallback(() => goTo(active + 1), [active, goTo]);
+  const prev = useCallback(() => goTo(active - 1), [active, goTo]);
+
+  /* ---------- deck geometry (fits ANY viewport, never overflows) ---------- */
+
+  const deckRef = useRef<HTMLDivElement>(null);
+  const [cardW, setCardW] = useState(0); // 0 = not yet measured
+  const cardH = Math.round((cardW * 16) / 9);
+
+  useEffect(() => {
+    const el = deckRef.current;
+    if (!el) return;
+    const measure = () => {
+      const availW = el.clientWidth;
+      const availH = el.clientHeight;
+      if (availW <= 0 || availH <= 0) return;
+      // spec: 240–280px wide depending on screen width…
+      let w = Math.min(280, Math.max(240, availW * 0.66));
+      // …but a 9:16 card must always fit the remaining height (SE-class too)
+      if ((w * 16) / 9 > availH) w = (availH * 9) / 16;
+      setCardW(Math.round(w));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  /* ---------- preload the remaining artwork once mounted ---------- */
+
+  useEffect(() => {
+    for (const c of ONBOARDING_CARDS) {
+      const img = new Image();
+      img.decoding = "async";
+      img.src = c.image;
+    }
+  }, []);
+
+  /* ---------- keyboard accessibility ---------- */
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (preview) return;
+      if (e.key === "ArrowRight") next();
+      else if (e.key === "ArrowLeft") prev();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [next, prev, preview]);
+
+  const isLast = active === total - 1;
+  const current = ONBOARDING_CARDS[active];
+
+  return (
+    <div
+      className="relative h-dvh w-full touch-none overflow-hidden select-none"
+      style={{
+        background:
+          "linear-gradient(180deg, #FFFFFF 0%, #FAF9FD 30%, #F4EFFD 68%, #EBE4F8 100%)",
+        WebkitTapHighlightColor: "transparent",
+      }}
+      aria-label="Welcome to Comboni OS"
+    >
+      {/* ---------- ambient background (minimal, aria-hidden) ---------- */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+        {/* soft radial glow centered behind the card deck */}
+        <div
+          className="absolute left-1/2 top-1/2 h-[560px] w-[560px] -translate-x-1/2"
+          style={{
+            top: "38%",
+            background:
+              "radial-gradient(closest-side, rgba(112,56,214,0.16), rgba(112,56,214,0.05) 55%, transparent 78%)",
+          }}
+        />
+        {/* sheen at the very top */}
+        <div
+          className="absolute inset-x-0 top-0 h-64"
+          style={{
+            background:
+              "radial-gradient(120% 90% at 50% -30%, rgba(255,255,255,0.9), transparent 70%)",
+          }}
+        />
+        {/* two quiet curves across the lower third */}
+        <svg
+          className="absolute inset-x-0 bottom-0 h-[46%] w-full"
+          viewBox="0 0 390 360"
+          preserveAspectRatio="none"
+          fill="none"
+        >
+          <path
+            d="M-20 90 C 90 40, 300 150, 410 80"
+            stroke="rgba(112,56,214,0.10)"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M-20 150 C 110 100, 280 210, 410 140"
+            stroke="rgba(112,56,214,0.06)"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M-20 210 C 100 170, 290 270, 410 205"
+            stroke="rgba(255,255,255,0.85)"
+            strokeWidth="2"
+          />
+        </svg>
+      </div>
+
+      {/* ---------- content column ---------- */}
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-md flex-col px-6">
+        {/* header */}
+        <header className="shrink-0 pt-[calc(env(safe-area-inset-top,0px)+22px)] text-center [@media(max-height:720px)]:pt-[calc(env(safe-area-inset-top,0px)+12px)]">
+          <div className="rise-in flex items-center justify-center gap-2.5">
+            <BrandMark size={40} />
+            <span
+              className="font-bricolage text-[19px] font-bold tracking-tight"
+              style={{ color: INK }}
+            >
+              Comboni OS
+            </span>
+          </div>
+          <h1
+            className="rise-in-1 font-bricolage mt-[18px] font-extrabold tracking-tight [@media(max-height:720px)]:mt-[10px]"
+            style={{
+              color: INK,
+              fontSize: "clamp(1.4rem, 6vw, 1.85rem)",
+              lineHeight: 1.12,
+            }}
+          >
+            Welcome to Comboni OS
+          </h1>
+          <p
+            className="rise-in-2 mt-1.5 font-medium [@media(max-height:720px)]:mt-1"
+            style={{ color: INK_MUTED, fontSize: "clamp(0.85rem, 3.4vw, 0.95rem)" }}
+          >
+            Explore our digital ecosystem
+          </p>
+        </header>
+
+        {/* 3D card deck */}
+        <main className="relative mt-2 min-h-0 w-full flex-1 [@media(max-height:720px)]:mt-0">
+          <div
+            ref={deckRef}
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Onboarding highlights"
+            tabIndex={0}
+            className="relative h-full w-full rounded-3xl outline-none"
+            onKeyDown={(e) => {
+              if (e.key === "ArrowRight") {
+                e.preventDefault();
+                next();
+              } else if (e.key === "ArrowLeft") {
+                e.preventDefault();
+                prev();
+              }
+            }}
+            onContextMenu={(e) => e.preventDefault()}
+          >
+            {cardW > 0 &&
+              ONBOARDING_CARDS.map((card, i) => (
+                <DeckCard
+                  key={card.id}
+                  card={card}
+                  index={i}
+                  progress={progress}
+                  cardW={cardW}
+                  cardH={cardH}
+                  isActive={i === active}
+                  lockedRef={locked}
+                  activeRef={active}
+                  previewOpen={preview !== null}
+                  onOpenPreview={() => setPreview(card)}
+                  onCommit={goTo}
+                />
+              ))}
+          </div>
+        </main>
+
+        {/* caption — current card context */}
+        <div
+          aria-live="polite"
+          className="mt-1 h-[76px] shrink-0 text-center sm:h-[84px] [@media(max-height:720px)]:h-[62px]"
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={current.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="px-2"
+            >
+              <h2
+                className="font-bricolage text-[17px] font-bold tracking-tight sm:text-lg"
+                style={{ color: INK }}
+              >
+                {current.title}
+              </h2>
+              <p
+                className="mx-auto mt-1 line-clamp-2 max-w-[34ch] text-[12.5px] leading-relaxed sm:text-[13px]"
+                style={{ color: INK_MUTED }}
+              >
+                {current.description}
+              </p>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* pagination dots */}
+        <nav
+          aria-label="Onboarding slides"
+          className="flex shrink-0 items-center justify-center"
+        >
+          <div className="flex items-center gap-1 py-2.5 [@media(max-height:720px)]:py-1.5">
+            {ONBOARDING_CARDS.map((c, i) => (
+              <button
+                key={c.id}
+                type="button"
+                aria-label={`Go to slide ${i + 1}: ${c.title}`}
+                aria-current={i === active ? "true" : undefined}
+                onClick={() => goTo(i)}
+                className="flex h-10 min-w-9 flex-1 items-center justify-center rounded-full transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{ outlineColor: PURPLE }}
+              >
+                <motion.span
+                  className="block rounded-full"
+                  animate={{
+                    width: i === active ? 24 : 8,
+                    height: 8,
+                    backgroundColor: i === active ? PURPLE : DOT_LAVENDER,
+                  }}
+                  transition={SPRING}
+                />
+              </button>
+            ))}
+          </div>
+        </nav>
+
+        {/* skip / get started */}
+        <div className="shrink-0 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] pt-1 [@media(max-height:720px)]:pb-[calc(env(safe-area-inset-bottom,0px)+12px)]">
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.96 }}
+            transition={{ type: "spring", mass: 1, stiffness: 400, damping: 17 }}
+            onClick={onFinish}
+            className="mx-auto flex h-[52px] w-[85%] max-w-[360px] items-center justify-center rounded-full border-[1.5px] bg-white text-[15px] font-bold tracking-wide"
+            style={{
+              borderColor: PURPLE,
+              color: PURPLE,
+              boxShadow:
+                "0 12px 28px rgba(112,56,214,0.16), 0 2px 6px rgba(26,18,53,0.06), inset 0 1px 0 rgba(255,255,255,0.9)",
+            }}
+          >
+            {isLast ? "GET STARTED →" : "SKIP →"}
+          </motion.button>
+        </div>
+      </div>
+
+      {/* ---------- fullscreen preview ---------- */}
+      <AnimatePresence>
+        {preview && (
+          <OnboardingLightbox card={preview} onClose={() => setPreview(null)} />
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/* ============================================================
+   ONE CARD — transform derivation + gesture surface
+   ============================================================ */
+
+function DeckCard({
+  card,
+  index,
+  progress,
+  cardW,
+  cardH,
+  isActive,
+  lockedRef,
+  activeRef,
+  previewOpen,
+  onOpenPreview,
+  onCommit,
+}: {
+  card: OnboardingCard;
+  index: number;
+  progress: MotionValue<number>;
+  cardW: number;
+  cardH: number;
+  isActive: boolean;
+  lockedRef: React.RefObject<boolean>;
+  activeRef: number;
+  previewOpen: boolean;
+  onOpenPreview: () => void;
+  onCommit: (target: number) => void;
+}) {
+  const gesture = useRef<{
+    id: number;
+    startX: number;
+    startY: number;
+    startTime: number;
+    horizontal: boolean | null; // null = undecided
+  } | null>(null);
+
+  const dist = useTransform(progress, (p) => index - p);
+  const x = useTransform(dist, (d) => xFor(d, cardW));
+  const scale = useTransform(dist, scaleFor);
+  const rotate = useTransform(dist, rotateFor);
+  const opacity = useTransform(dist, opacityFor);
+  const zIndex = useTransform(dist, (d) =>
+    Math.abs(d) < 0.5 ? 10 : Math.abs(d) < 1.5 ? 5 : 1,
+  );
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (!isActive || lockedRef.current || previewOpen) return;
+    try {
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    } catch {
+      /* best-effort capture */
+    }
+    gesture.current = {
+      id: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      startTime: performance.now(),
+      horizontal: null,
+    };
+  };
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    const g = gesture.current;
+    if (!g || e.pointerId !== g.id) return;
+    const dx = e.clientX - g.startX;
+    const dy = e.clientY - g.startY;
+
+    if (g.horizontal === null) {
+      if (Math.abs(dx) >= DRAG_LOCK_PX || Math.abs(dy) >= DRAG_LOCK_PX) {
+        g.horizontal = Math.abs(dx) > Math.abs(dy);
+      }
+    }
+    if (!g.horizontal) return; // vertical movement is ignored (page never scrolls)
+
+    // live drag → continuous progress with rubber-band at the deck edges
+    const total = ONBOARDING_CARDS.length;
+    const a = activeRef;
+    let p = a + dx / cardW;
+    if (p < 0) p *= 0.35;
+    else if (p > total - 1) p = total - 1 + (p - (total - 1)) * 0.35;
+    progress.set(p);
+  };
+
+  const onPointerUp = (e: React.PointerEvent) => {
+    const g = gesture.current;
+    if (!g || e.pointerId !== g.id) return;
+    gesture.current = null;
+
+    if (g.horizontal) {
+      const dx = e.clientX - g.startX;
+      if (dx <= -SWIPE_THRESHOLD_PX) onCommit(activeRef + 1);
+      else if (dx >= SWIPE_THRESHOLD_PX) onCommit(activeRef - 1);
+      else onCommit(activeRef); // spring back home
+      return;
+    }
+
+    // tap → fullscreen preview (spec: < 5px, quick)
+    const moved = Math.hypot(e.clientX - g.startX, e.clientY - g.startY);
+    const dt = performance.now() - g.startTime;
+    if (g.horizontal === null && moved < TAP_MAX_MOVE_PX && dt < 450 && !previewOpen) {
+      onOpenPreview();
+    }
+  };
+
+  const onPointerCancel = (e: React.PointerEvent) => {
+    const g = gesture.current;
+    if (!g || e.pointerId !== g.id) return;
+    gesture.current = null;
+    if (g.horizontal) onCommit(activeRef); // abort cleanly back to rest
+  };
+
+  return (
+    <motion.div
+      className="absolute will-change-transform"
+      style={{
+        left: `calc(50% - ${cardW / 2}px)`,
+        top: `calc(50% - ${cardH / 2}px)`,
+        width: cardW,
+        height: cardH,
+        x,
+        scale,
+        rotate,
+        opacity,
+        zIndex,
+      }}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerCancel}
+    >
+      <div
+        className="relative h-full w-full overflow-hidden rounded-[24px]"
+        style={{
+          border: "1px solid rgba(255, 255, 255, 0.4)",
+          boxShadow:
+            "0 20px 40px rgba(112, 56, 214, 0.12), 0 8px 16px rgba(0, 0, 0, 0.08)",
+        }}
+      >
+        <img
+          src={card.image}
+          alt={card.alt}
+          width={720}
+          height={1280}
+          draggable={false}
+          loading={index === 0 ? "eager" : "lazy"}
+          decoding="async"
+          className="pointer-events-none h-full w-full select-none object-cover"
+          style={{ WebkitUserDrag: "none" }}
+        />
+        {/* inner hairline + top sheen, above the artwork */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 rounded-[24px]"
+          style={{
+            boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.25)",
+          }}
+        />
+      </div>
+    </motion.div>
+  );
+}
+
+/* ============================================================
+   BRAND MARK — geometric purple logo of Comboni OS
+   (layered “deck” glyph: three stacked cards in a purple gradient)
+   ============================================================ */
+
+function BrandMark({ size = 40 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      fill="none"
+      aria-hidden
+      className="shrink-0"
+    >
+      <defs>
+        <linearGradient id="onb-brand-g" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#9F67FF" />
+          <stop offset="1" stopColor="#7038D6" />
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#onb-brand-g)" />
+      <rect
+        x="14.5"
+        y="10.5"
+        width="19"
+        height="19"
+        rx="5"
+        fill="none"
+        stroke="rgba(255,255,255,0.55)"
+        strokeWidth="2.2"
+      />
+      <rect
+        x="10.5"
+        y="17.5"
+        width="19"
+        height="19"
+        rx="5"
+        fill="#FFFFFF"
+        fillOpacity="0.96"
+      />
+      <path
+        d="M15 27.5h7.2c2.6 0 4.8 2 4.8 4.6"
+        stroke="#7038D6"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        opacity="0.9"
+      />
+    </svg>
+  );
+}

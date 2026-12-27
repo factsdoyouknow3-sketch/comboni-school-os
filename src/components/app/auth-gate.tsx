@@ -1,10 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { LoginScreen } from "@/components/app/login";
 import { ComboniApp } from "@/components/app/shell";
 import { api, getClientSessionToken, clearClientSessionToken } from "@/lib/store";
 import { CrestMark } from "@/components/school/atoms";
+import { OnboardingScreen } from "@/components/onboarding/onboarding-screen";
+import { ONBOARDING_SESSION_KEY } from "@/components/onboarding/onboarding-cards";
 import type { SessionUser } from "@/lib/auth";
 
 /* ============================================================
@@ -40,6 +42,47 @@ function GateInner({ serverUser }: { serverUser: SessionUser | null }) {
   const [user, setUser] = useState<SessionUser | null>(serverUser);
   const [watchdogFired, setWatchdogFired] = useState(false);
 
+  /* ----------------------------------------------------------
+     ONBOARDING — the absolute entry point before authentication.
+     Shows once per app session (sessionStorage). Completing it
+     swaps straight to the login screen with replace semantics —
+     history.replaceState drops any entry so Back can never land
+     on the onboarding again.
+
+     The flag is read lazily at first render. This never changes
+     the server-rendered output (the server always renders the
+     splash below), so there is no hydration mismatch — and the
+     value is settled long before the bootstrap resolves and the
+     login/onboarding branch renders.
+     ---------------------------------------------------------- */
+  const [onboardingDone, setOnboardingDone] = useState(() => {
+    try {
+      return (
+        typeof window !== "undefined" &&
+        sessionStorage.getItem(ONBOARDING_SESSION_KEY) === "1"
+      );
+    } catch {
+      return false; // storage blocked — onboarding simply shows again
+    }
+  });
+  const [showOnboarding, setShowOnboarding] = useState(true);
+
+  const finishOnboarding = useCallback(() => {
+    try {
+      sessionStorage.setItem(ONBOARDING_SESSION_KEY, "1");
+    } catch {
+      /* best-effort persistence */
+    }
+    try {
+      // replace, never push — Back must not re-enter onboarding
+      window.history.replaceState(null, "", "/");
+    } catch {
+      /* history API unavailable in odd embeds */
+    }
+    setOnboardingDone(true);
+    setShowOnboarding(false);
+  }, []);
+
   // Session bootstrap for cookie-less contexts: if a client token exists,
   // ask /api/auth/me for the full profile (the header carries the token).
   // Runs only on the client (enabled guard) — server render stays "pending",
@@ -74,8 +117,14 @@ function GateInner({ serverUser }: { serverUser: SessionUser | null }) {
   if (user) return <ComboniApp initialUser={user} />;
   if (isSuccess && me?.user) return <ComboniApp initialUser={me.user} />;
   /* Login screen paths: bootstrap finished with no session, the
-     bootstrap FAILED outright, or the watchdog fired. */
-  if (isSuccess || isError || watchdogFired) return <LoginScreen onAuthenticated={(u) => setUser(u)} />;
+     bootstrap FAILED outright, or the watchdog fired. Unseen
+     visitors first land on the onboarding carousel. */
+  if (isSuccess || isError || watchdogFired) {
+    if (!onboardingDone && showOnboarding) {
+      return <OnboardingScreen onFinish={finishOnboarding} />;
+    }
+    return <LoginScreen onAuthenticated={(u) => setUser(u)} />;
+  }
   return <BootSplash />;
 }
 
