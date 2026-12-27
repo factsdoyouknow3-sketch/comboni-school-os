@@ -1,5 +1,25 @@
 # Worklog
 
+## 2026-12-28 — Director Mode home v9: complete jewel-glass + champagne-rim overhaul
+
+**Task**: Full UI/UX reinvention of the Director home per a 13-section spec — glossy jewel-glass + champagne-rim skeuomorphic OS interface with exact Light/Dark parity, zero functional regressions.
+
+**Delivered**
+
+1. **Design system** (`director-glass-home.css`, complete rewrite, `dj-*` namespace, ~1,100 lines):
+   - Tokens on `:root`/`[data-theme="light"]` + `.dark`/`[data-theme="dark"]`, 240ms theme morphing; registered `@property` tile colors.
+   - Light: `#F6F3EC` ivory base + champagne/ice-lavender/emerald-sage ambient pools + 2.8% overlay grain. Dark: `#090C14` obsidian + cobalt/amethyst/amber pools + 3.8% soft-light grain.
+   - Champagne rim system (145° gradient frames, inner specular line), jewel-tile anatomy (specular band, bottom bounce reflection, sparkle glints, pointer-tracked `--mx/--my` glow, one-shot sheen sweep, `scale(0.972)` press physics), 3D glass sphere icon wells, frosted sub-pills, staggered mount (260ms / 35ms step), full `prefers-reduced-motion` collapse, GPU-only motion.
+2. **Deck component** (`director-home.tsx`, rewrite): Executive Glass Pass hero (faceted `JewelOrb` avatar w/ theme-aware facet tokens, champagne identity ring, white AT monogram; plum `#231942` light / white dark heading; tabular meta; embossed emerald-teal Verified pill). Bento: Students (sapphire, LIVE "422 Active" pill from `/api/admin/dashboard`), Teachers (amethyst), Add (honey-gold + Quick Entry), Results (ruby), School Activity (emerald ECG). Editorial: Latest News (indigo-violet, compact frosted badge, coral unread dot, truncation-proof header, See All pill, headline, embossed gold trophy, dots) + Gallery (bronze, 2 recessed photo frames, dots). Row 4: Audit (teal capsule) + Year End (violet capsule). All nav targets, aria labels, real data hooks preserved.
+3. **Jewel chrome** (`director-chrome.tsx`, new): brand capsule (crest · COMBONI OS · hairline · AT jewel pill → me-hub) + four convex glass orbs — menu (drawer, lg:hidden), search (GlobalSearch promoted to an orb at every width via scoped CSS), CSS-driven theme toggle (hydration-safe), bell with spec-anchored badge (`-top-1 -right-1 min-w-[18px] h-[18px] tabular-nums`, champagne outer ring). Floating dock: glass capsule, `pb-[calc(10px+env(safe-area-inset-bottom))]`, amber-gold active pill via framer-motion `layoutId`, Chat badge anchored to the icon.
+4. **Shell integration** (`shell.tsx`): `deckHome` mounts DirectorTopbar/DirectorDock; every other module keeps the standard chrome.
+5. **Bug fixes per spec §0**: "Latest News"/"Gallery" truncation eliminated (compact header furniture, measured fit: news row 22px slack, gallery 6px at 390px); sub-pills inset from rounded corners; light-mode topbar edge bleed removed (champagne hairline, no dark border).
+6. **Hydration fix (new + pre-existing)**: my initial JS-conditional theme icons caused SSR mismatch — replaced with CSS `dark:` visibility toggling; hero date/semester spans got `suppressHydrationWarning` (timezone-safe). Verified clean reload in both persisted themes.
+
+**Verification**: agent-browser E2E at 390×844 + 1280×800 — Students→Roster, See All→feed, menu→ConsoleDrawer, search→CommandDialog, dock tabs, theme toggle ×2 states, badge anchoring measured in-DOM (18px, no clipping). VLM final acceptance: **SHIP — 9.5/10 on all four shots** (light/dark × mobile/desktop), exact parity, zero truncation/clipping, champagne rims + amber dock pill confirmed. Remaining `Encountered a script tag` console notice is pre-existing on the login screen (unrelated surface). Lint: only pre-existing warnings/errors in untouched files.
+
+**State**: committed + pushed as the v9 deck. Standard chrome untouched for all other roles/modules.
+
 ## 2026-12-27 — Fresh-sandbox deployment from GitHub
 
 **Task**: Start fresh — clone `factsdoyouknow3-sketch/comboni-school-os` (HEAD `1563cce`, "Director home v8: premium hybrid-morphism satin deck") into this sandbox and make it run.
