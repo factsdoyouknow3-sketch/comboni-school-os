@@ -1,181 +1,209 @@
 /* ============================================================
-   COMBONI OS — DIRECTOR JEWEL-GLASS DECK (Flagship v9)
+   COMBONI OS — DIRECTOR SCULPTED-GLASS DECK (v10)
    ============================================================
-   A glossy jewel-glass + champagne-rim skeuomorphic system with
-   exact Light/Dark parity. One consistent upper-left key light:
-   champagne rims, convex glass orbs, faceted jewel tiles with
-   3D sphere icon wells, specular bands, sparkle glints and a
-   pointer-tracked glow. Every surface is GPU-cheap (transform +
-   opacity only); reduced-motion collapses all ambient motion.
+   Sculpted 3D textured glassmorphism between the header and
+   the dock. Every card stacks FOUR depth layers:
+     1. outer ambient shadow + hue-matched underglow
+     2. outer 1px specular rim (gradient, radius-safe)
+     3. inner recessed bevel ring (inset lip light + shade)
+     4. directional light-sweep veil (0.08-0.16, never
+        obscures text)
+   plus ONE unique micro-texture per card cut from pure CSS
+   repeating gradients. Zero backdrop-filter, zero runtime
+   paint cost, reduced-motion safe. Chrome (topbar + dock)
+   lives in the shell and is never touched here.
 
-   Namescape: dj-*  (Director Jewel)
+   Namespace: dj-*  (Director Jewel)
    ============================================================ */
 
-/* ---------- registered color tokens (240ms theme morphing) ---------- */
-@property --t-hi   { syntax: "<color>"; inherits: true; initial-value: #3B82F6; }
-@property --t-base { syntax: "<color>"; inherits: true; initial-value: #1D4ED8; }
-@property --t-lo   { syntax: "<color>"; inherits: true; initial-value: #122B6B; }
-@property --t-glow { syntax: "<color>"; inherits: true; initial-value: rgba(29, 78, 216, 0.38); }
+/* ---------- registered morph tokens (240ms theme cross-fade) ---------- */
+@property --t-hi   { syntax: "<color>"; inherits: true; initial-value: #2E73C8; }
+@property --t-base { syntax: "<color>"; inherits: true; initial-value: #2461B3; }
+@property --t-lo   { syntax: "<color>"; inherits: true; initial-value: #1B4F9C; }
 
 /* ============================================================
-   1 · DESIGN TOKENS — LIGHT  (:root / [data-theme="light"])
+   1 · DESIGN TOKENS — LIGHT
    ============================================================ */
 :root, [data-theme="light"] {
-  /* canvas */
-  --dj-base: #F6F3EC;
-  --dj-pool-gold: rgba(232, 204, 134, 0.28);
-  --dj-pool-lav: rgba(167, 184, 255, 0.22);
-  --dj-pool-sage: rgba(94, 212, 182, 0.16);
-  --dj-grain-op: 0.028;
+  /* canvas — warm alabaster/ivory with top-edge warmth */
+  --dj-canvas-a: #F4EFE8;
+  --dj-canvas-b: #EFE9E0;
+  --dj-canvas-warm: rgba(255, 248, 235, 0.55);
+  --dj-grain-op: 0.03;
   --dj-grain-blend: overlay;
 
-  /* champagne metallic rims */
-  --dj-rim: linear-gradient(145deg, #FFFDF7 0%, #E5D4A1 35%, #C9A959 70%, #FFF8E2 100%);
-  --dj-rim-soft: linear-gradient(145deg, rgba(255,253,247,0.9) 0%, rgba(229,212,161,0.55) 40%, rgba(201,169,89,0.4) 72%, rgba(255,248,226,0.9) 100%);
-  --dj-spec: inset 0 1px 0 rgba(255, 255, 255, 0.75);
-  --dj-rim-edge: rgba(201, 169, 89, 0.42);
-  --dj-rim-hairline: rgba(201, 169, 89, 0.22);
+  /* welcome — warm ivory frosted glass, champagne rim, dark ink */
+  --dj-w-face-1: #FBF8F1;
+  --dj-w-face-2: #F7F3EC;
+  --dj-w-face-3: #F1EBE1;
+  --dj-w-ink: #171B24;
+  --dj-w-ink-2: #5C6470;
+  --dj-w-ink-3: #8A92A0;
+  --dj-w-rim-1: rgba(196, 168, 118, 0.55);
+  --dj-w-rim-2: rgba(196, 168, 118, 0.28);
+  --dj-w-rim-3: rgba(255, 255, 255, 0.85);
+  --dj-w-edge: rgba(255, 252, 244, 0.9);
 
-  /* frosted faces */
-  --dj-face: rgba(255, 253, 247, 0.66);
-  --dj-face-2: rgba(255, 255, 255, 0.5);
-  --dj-face-ink: #231942;
-  --dj-ink: #231942;
-  --dj-ink-2: #6E6580;
-  --dj-ink-3: #948AA4;
+  /* action-card typography — crisp white with soft shadow */
+  --dj-card-ink: #FFFFFF;
+  --dj-card-ink-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --dj-card-ink-dim: rgba(255, 255, 255, 0.82);
 
-  /* elevations */
-  --dj-e1: 0 1px 2px rgba(64, 51, 20, 0.07), 0 4px 14px rgba(64, 51, 20, 0.08);
-  --dj-e2: 0 2px 4px rgba(64, 51, 20, 0.09), 0 10px 30px rgba(64, 51, 20, 0.13);
-  --dj-e3: 0 4px 10px rgba(64, 51, 20, 0.12), 0 18px 48px rgba(64, 51, 20, 0.18);
-  --dj-aura: rgba(64, 51, 20, 0.16);
+  /* specular rims — light-catching */
+  --dj-rim-grad: linear-gradient(148deg,
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(255, 255, 255, 0.16) 42%,
+    rgba(255, 255, 255, 0.10) 58%,
+    rgba(255, 255, 255, 0.38) 100%);
 
-  /* glass orb material */
-  --dj-orb-face: linear-gradient(160deg, rgba(255,255,255,0.94) 0%, rgba(247,243,233,0.82) 48%, rgba(238,232,217,0.9) 100%);
-  --dj-orb-ink: #4B4260;
-  --dj-orb-ink-soft: #7A7190;
+  /* bevel ring */
+  --dj-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.34),
+              inset 1px 0 0 rgba(255, 255, 255, 0.14),
+              inset 0 -2px 6px rgba(0, 0, 0, 0.20),
+              inset -1px 0 3px rgba(0, 0, 0, 0.08);
 
-  /* verified pill (emerald-teal glass) */
-  --dj-ok-face-1: #34D8B4;
-  --dj-ok-face-2: #0FA98A;
-  --dj-ok-glow: rgba(16, 184, 146, 0.38);
+  /* ambient elevation */
+  --dj-elev: 0 2px 5px rgba(24, 20, 12, 0.16),
+             0 10px 26px rgba(24, 20, 12, 0.18),
+             0 18px 44px -10px var(--dj-glowc, rgba(30, 40, 80, 0.25));
 
-  /* dock */
-  --dj-dock-face: rgba(252, 250, 244, 0.82);
-  --dj-dock-ink: #6E6580;
-  --dj-dock-ink-on: #7A4B08;
+  /* verified pill — emerald/mint glass */
+  --dj-ok-1: #33D6AE;
+  --dj-ok-2: #0E9E7E;
+  --dj-ok-glow: rgba(24, 193, 154, 0.42);
 
-  /* AT role pill (violet-indigo jewel) */
-  --dj-role-1: #8B5CF6;
-  --dj-role-2: #6D28D9;
-  --dj-role-3: #4C1D95;
+  /* AT avatar — violet/indigo glass */
+  --dj-av-1: #8B5CF6;
+  --dj-av-2: #6D3FE0;
+  --dj-av-3: #4C2BB8;
+  --dj-av-ring: rgba(255, 255, 255, 0.75);
+  --dj-av-glow: rgba(124, 92, 246, 0.48);
 
-  /* sub-pill frost on jewel tiles */
-  --dj-subp-bg: rgba(255, 255, 255, 0.2);
-  --dj-subp-bg-strong: rgba(255, 255, 255, 0.28);
-  --dj-subp-ring: rgba(255, 255, 255, 0.42);
+  /* frosted sub-pills on jewel glass */
+  --dj-subp-bg: rgba(255, 255, 255, 0.17);
+  --dj-subp-bg-2: rgba(255, 255, 255, 0.10);
+  --dj-subp-ring: rgba(255, 255, 255, 0.34);
+  --dj-subp-spec: inset 0 1px 0 rgba(255, 255, 255, 0.38);
+
+  /* icon wells — frosted circular glass discs */
+  --dj-well-face: linear-gradient(155deg,
+    rgba(255, 255, 255, 0.30) 0%,
+    rgba(255, 255, 255, 0.12) 58%,
+    rgba(255, 255, 255, 0.20) 100%);
+  --dj-well-ring: rgba(255, 255, 255, 0.30);
+  --dj-well-spec: inset 0 1px 0 rgba(255, 255, 255, 0.52),
+                  inset 0 -2px 4px rgba(0, 0, 0, 0.16);
+  --dj-well-drop: 0 3px 8px rgba(0, 0, 0, 0.20);
+
+  /* pagination dots */
+  --dj-dot-on: #FFFFFF;
+  --dj-dot-off: rgba(255, 255, 255, 0.52);
+  --dj-dot-ring: rgba(255, 255, 255, 0.42);
 
   /* skeleton shimmer */
-  --dj-skel: rgba(35, 25, 66, 0.08);
+  --dj-skel: rgba(255, 255, 255, 0.14);
+  --dj-skel-2: rgba(255, 255, 255, 0.08);
 
-  /* hero */
-  --dj-hero-face: rgba(255, 253, 247, 0.6);
-
-  /* faceted avatar orb — iridescent violet-periwinkle-champagne */
-  --dj-av-1: #D6C6FF;
-  --dj-av-2: #9D7BFF;
-  --dj-av-3: #6E4BE8;
-  --dj-av-4: #5433C9;
-  --dj-av-glint: rgba(255, 246, 214, 0.9);
+  /* see-all pill */
+  --dj-see-bg: rgba(255, 255, 255, 0.18);
+  --dj-see-ring: rgba(255, 255, 255, 0.36);
 }
 
 /* ============================================================
-   1 · DESIGN TOKENS — DARK  (.dark / [data-theme="dark"])
+   1 · DESIGN TOKENS — DARK
    ============================================================ */
 .dark, [data-theme="dark"] {
-  --dj-base: #090C14;
-  --dj-pool-gold: rgba(46, 124, 246, 0.16);
-  --dj-pool-lav: rgba(155, 93, 229, 0.14);
-  --dj-pool-sage: rgba(242, 193, 78, 0.08);
-  --dj-grain-op: 0.038;
+  /* canvas — deep obsidian/slate */
+  --dj-canvas-a: #070B12;
+  --dj-canvas-b: #0B101B;
+  --dj-canvas-warm: rgba(16, 22, 38, 0.5);
+  --dj-grain-op: 0.042;
   --dj-grain-blend: soft-light;
 
-  --dj-rim: linear-gradient(145deg, rgba(255, 255, 255, 0.42) 0%, rgba(212, 175, 55, 0.28) 55%, rgba(255, 255, 255, 0.08) 100%);
-  --dj-rim-soft: linear-gradient(145deg, rgba(255,255,255,0.2) 0%, rgba(212,175,55,0.16) 45%, rgba(255,255,255,0.05) 100%);
-  --dj-spec: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  --dj-rim-edge: rgba(212, 175, 55, 0.34);
-  --dj-rim-hairline: rgba(212, 175, 55, 0.2);
+  /* welcome — smoked slate glass, violet/cyan top reflection */
+  --dj-w-face-1: #182132;
+  --dj-w-face-2: #141C28;
+  --dj-w-face-3: #101827;
+  --dj-w-ink: #F2F5FA;
+  --dj-w-ink-2: #A7B0C2;
+  --dj-w-ink-3: #7C86A0;
+  --dj-w-rim-1: rgba(151, 172, 255, 0.38);
+  --dj-w-rim-2: rgba(94, 234, 212, 0.14);
+  --dj-w-rim-3: rgba(255, 255, 255, 0.34);
+  --dj-w-edge: rgba(151, 172, 255, 0.20);
 
-  --dj-face: rgba(22, 27, 42, 0.6);
-  --dj-face-2: rgba(30, 36, 54, 0.5);
-  --dj-face-ink: #F4F6FC;
-  --dj-ink: #FFFFFF;
-  --dj-ink-2: #A6ADC8;
-  --dj-ink-3: #6F7694;
+  --dj-card-ink: #FFFFFF;
+  --dj-card-ink-shadow: 0 1px 2px rgba(0, 0, 0, 0.44);
+  --dj-card-ink-dim: rgba(255, 255, 255, 0.80);
 
-  --dj-e1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.34);
-  --dj-e2: 0 2px 4px rgba(0, 0, 0, 0.44), 0 10px 30px rgba(0, 0, 0, 0.48);
-  --dj-e3: 0 4px 10px rgba(0, 0, 0, 0.5), 0 18px 48px rgba(0, 0, 0, 0.58);
-  --dj-aura: rgba(0, 0, 0, 0.42);
+  --dj-rim-grad: linear-gradient(148deg,
+    var(--dj-rimc-hi, rgba(255, 255, 255, 0.55)) 0%,
+    var(--dj-rimc, rgba(255, 255, 255, 0.16)) 46%,
+    rgba(255, 255, 255, 0.07) 60%,
+    var(--dj-rimc-hi, rgba(255, 255, 255, 0.34)) 100%);
 
-  --dj-orb-face: linear-gradient(160deg, rgba(38, 44, 66, 0.92) 0%, rgba(24, 29, 46, 0.86) 48%, rgba(17, 21, 34, 0.94) 100%);
-  --dj-orb-ink: #E7EAF6;
-  --dj-orb-ink-soft: #9BA3C0;
+  --dj-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.20),
+              inset 1px 0 0 rgba(255, 255, 255, 0.09),
+              inset 0 -2px 6px rgba(0, 0, 0, 0.34),
+              inset -1px 0 3px rgba(0, 0, 0, 0.16);
 
-  --dj-ok-face-1: #2ED3AE;
-  --dj-ok-face-2: #0B8A70;
-  --dj-ok-glow: rgba(46, 211, 174, 0.3);
+  --dj-elev: 0 2px 5px rgba(0, 0, 0, 0.44),
+             0 10px 26px rgba(0, 0, 0, 0.46),
+             0 20px 46px -10px var(--dj-glowc, rgba(40, 60, 120, 0.35));
 
-  --dj-dock-face: rgba(16, 20, 32, 0.78);
-  --dj-dock-ink: #8B93B0;
-  --dj-dock-ink-on: #FFD98A;
+  --dj-ok-1: #24CFA6;
+  --dj-ok-2: #0B8268;
+  --dj-ok-glow: rgba(36, 207, 166, 0.30);
 
-  --dj-role-1: #8FA8FF;
-  --dj-role-2: #5B6EE8;
-  --dj-role-3: #7C4DD8;
+  --dj-av-1: #7C5CFF;
+  --dj-av-2: #5B3BD8;
+  --dj-av-3: #37208F;
+  --dj-av-ring: rgba(196, 186, 255, 0.55);
+  --dj-av-glow: rgba(124, 92, 255, 0.42);
 
-  --dj-subp-bg: rgba(255, 255, 255, 0.16);
-  --dj-subp-bg-strong: rgba(255, 255, 255, 0.22);
-  --dj-subp-ring: rgba(255, 255, 255, 0.34);
+  --dj-subp-bg: rgba(255, 255, 255, 0.14);
+  --dj-subp-bg-2: rgba(255, 255, 255, 0.07);
+  --dj-subp-ring: rgba(255, 255, 255, 0.26);
+  --dj-subp-spec: inset 0 1px 0 rgba(255, 255, 255, 0.26);
 
-  --dj-skel: rgba(255, 255, 255, 0.07);
+  --dj-well-face: linear-gradient(155deg,
+    rgba(255, 255, 255, 0.20) 0%,
+    rgba(255, 255, 255, 0.07) 58%,
+    rgba(255, 255, 255, 0.13) 100%);
+  --dj-well-ring: rgba(255, 255, 255, 0.22);
+  --dj-well-spec: inset 0 1px 0 rgba(255, 255, 255, 0.34),
+                  inset 0 -2px 4px rgba(0, 0, 0, 0.24);
+  --dj-well-drop: 0 3px 9px rgba(0, 0, 0, 0.38);
 
-  --dj-hero-face: rgba(20, 25, 40, 0.55);
+  --dj-dot-on: #FFFFFF;
+  --dj-dot-off: rgba(255, 255, 255, 0.58);
+  --dj-dot-ring: rgba(255, 255, 255, 0.44);
 
-  /* faceted avatar orb — glowing amethyst-indigo crystal */
-  --dj-av-1: #C9B2FF;
-  --dj-av-2: #9B75F5;
-  --dj-av-3: #6B49E0;
-  --dj-av-4: #4A2FB8;
-  --dj-av-glint: rgba(196, 214, 255, 0.95);
+  --dj-skel: rgba(255, 255, 255, 0.10);
+  --dj-skel-2: rgba(255, 255, 255, 0.05);
+
+  --dj-see-bg: rgba(255, 255, 255, 0.13);
+  --dj-see-ring: rgba(255, 255, 255, 0.28);
 }
 
 /* ============================================================
-   2 · THE CANVAS — ivory paper / obsidian indigo
+   2 · THE CANVAS — warm ivory paper / deep obsidian slate
    ============================================================ */
 .dj-canvas {
   --dj-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
 
   position: relative;
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-template-rows:
-    auto
-    minmax(132px, 20.5fr)
-    minmax(104px, 15fr)
-    minmax(158px, 22.5fr)
-    minmax(54px, 8fr);
-  gap: clamp(8px, 1.2dvh, 12px) clamp(8px, 2.4vw, 12px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.25dvh, 12px);
   padding: clamp(10px, 1.4dvh, 14px) clamp(12px, 3.4vw, 16px) clamp(8px, 1.2dvh, 12px);
   width: 100%;
   flex: 1 1 auto;
-  min-height: calc(100dvh - 148px);
-  overflow: clip;
-  background-color: var(--dj-base);
+  min-height: 100%;
+  background-color: var(--dj-canvas-b);
   background-image:
-    radial-gradient(64% 34% at 0% 0%, var(--dj-pool-gold), transparent 62%),
-    radial-gradient(56% 40% at 100% 6%, var(--dj-pool-lav), transparent 60%),
-    radial-gradient(96% 36% at 50% 116%, var(--dj-pool-sage), transparent 64%);
+    linear-gradient(180deg, var(--dj-canvas-warm), transparent 22%),
+    linear-gradient(180deg, var(--dj-canvas-a), var(--dj-canvas-b));
   transition: background-color 0.24s ease;
   contain: paint;
 }
@@ -193,204 +221,620 @@
 }
 
 /* ============================================================
-   3 · CHAMPAGNE RIM PRIMITIVES
+   3 · THE SCULPTED CARD — four stacked depth layers
    ============================================================ */
-/* (each component — tiles, hero, brand, dock — builds its
-   champagne frame inline via ::before masked padding so the
-   radius always matches its host exactly) */
-
-/* ============================================================
-   4 · JEWEL TILES — the bento anatomy
-   ============================================================ */
-.dj-tile {
+.dj-card {
   position: relative;
   isolation: isolate;
   display: flex;
-  overflow: clip;
+  border-radius: var(--dj-r, 24px);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  border-radius: 28px;
-  box-shadow:
-    var(--dj-spec),
-    0 2px 5px rgba(10, 8, 30, 0.12),
-    0 10px 26px var(--t-glow),
-    0 22px 44px var(--dj-aura);
+  transition: transform 0.16s ease, box-shadow 0.24s ease, filter 0.16s ease;
+
+  /* LAYER 2 — outer 1px specular rim (gradient, radius-safe) */
+  border: 1px solid transparent;
+  /* LAYER 1+3 — ambient drop + hue underglow, bevel ring */
+  box-shadow: var(--dj-elev), var(--dj-bevel);
+
+  /* LAYER 4 — directional light-sweep veil over the face */
   background-image:
-    radial-gradient(120% 130% at 16% 8%, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.06) 34%, transparent 58%),
-    linear-gradient(158deg, var(--t-hi) 0%, var(--t-base) 52%, var(--t-lo) 100%);
-  transition:
-    --t-hi 0.24s ease, --t-base 0.24s ease, --t-lo 0.24s ease, --t-glow 0.24s ease,
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.24s ease;
-  outline: none;
+    linear-gradient(168deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.05) 26%,
+      rgba(255, 255, 255, 0) 46%,
+      rgba(255, 255, 255, 0.045) 88%),
+    var(--dj-face);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
 }
-.dj-tile:focus-visible {
-  box-shadow:
-    var(--dj-spec),
-    0 0 0 3px rgba(255, 255, 255, 0.9),
-    0 0 0 5px var(--dj-rim-edge),
-    0 10px 26px var(--t-glow),
-    0 22px 44px var(--dj-aura);
+.dark .dj-card,
+[data-theme="dark"] .dj-card {
+  /* sweep + internal jewel glow (padding-box) + face (border-box) */
+  background-image:
+    linear-gradient(168deg,
+      rgba(255, 255, 255, 0.075) 0%,
+      rgba(255, 255, 255, 0.02) 26%,
+      rgba(255, 255, 255, 0) 46%,
+      rgba(255, 255, 255, 0.03) 88%),
+    radial-gradient(130% 96% at 28% 10%, var(--dj-internal, rgba(255, 255, 255, 0.10)), transparent 58%),
+    var(--dj-face);
+  background-clip: padding-box, padding-box, border-box;
 }
 
-/* champagne rim */
-.dj-tile::before {
+/* LAYER 2 (top paint) — the crisp 1px specular rim ring:
+   pseudo paints only the 1px border ring via content-box XOR mask */
+.dj-card::before {
   content: "";
   position: absolute;
   inset: 0;
+  padding: 1px;
   border-radius: inherit;
-  padding: 1.5px;
-  background: var(--dj-rim);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  pointer-events: none;
+  z-index: 0;
+  background: var(--dj-rim-grad);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-  z-index: 3;
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask-composite: exclude;
 }
 
-/* diagonal specular band + bottom bounce, one composed layer */
-.dj-tile::after {
-  content: "";
+/* the unique micro-texture — sits above the face, below content */
+.dj-card > .dj-tex {
   position: absolute;
-  inset: 0;
+  inset: 1px;
   border-radius: inherit;
   pointer-events: none;
-  background:
-    linear-gradient(115deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.1) 26%, transparent 46%, transparent 74%, rgba(255, 255, 255, 0.08) 100%);
-  box-shadow: inset 0 -10px 24px rgba(0, 0, 0, 0.22);
+  z-index: 0;
+  background-image: var(--dj-tex-img);
+  background-size: var(--dj-tex-size, 7px 7px);
+  opacity: var(--dj-tex-op, 0.55);
+}
+
+/* content floats above texture + rim */
+.dj-card > * {
+  position: relative;
   z-index: 1;
 }
 
-/* pointer-tracked radial glow — pure CSS variables, no reflow */
-.dj-glow {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(180px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08) 46%, transparent 70%);
-  transition: opacity 0.28s ease;
-  z-index: 2;
+/* tactile press + desktop hover */
+.dj-card:active {
+  transform: scale(0.982);
+  filter: saturate(1.08) brightness(1.05);
+}
+.dj-card:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 2px;
 }
 @media (hover: hover) {
-  .dj-tile:hover .dj-glow { opacity: 1; }
+  .dj-card:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 4px 8px rgba(10, 12, 30, 0.20),
+      0 14px 34px rgba(10, 12, 30, 0.24),
+      0 22px 54px -10px var(--dj-glowc, rgba(30, 40, 80, 0.30)),
+      var(--dj-bevel);
+  }
 }
 
-/* sparkle glints — tiny static stars near the upper dome */
-.dj-spark {
-  position: absolute;
-  border-radius: 999px;
-  background: radial-gradient(circle, #fff 0%, rgba(255, 255, 255, 0.6) 38%, transparent 70%);
-  pointer-events: none;
-  z-index: 2;
-  animation: dj-sparkle 3.6s ease-in-out infinite;
-}
-.dj-spark--a { width: 5px; height: 5px; top: 13%; left: 20%; animation-delay: 0s; }
-.dj-spark--b { width: 3px; height: 3px; top: 22%; left: 34%; animation-delay: 1.2s; }
-.dj-spark--c { width: 4px; height: 4px; top: 9%; left: 44%; animation-delay: 2.3s; }
-@keyframes dj-sparkle {
-  0%, 100% { opacity: 0.24; transform: scale(0.8); }
-  50%      { opacity: 0.72; transform: scale(1.12); }
+/* ============================================================
+   4 · PER-CARD JEWEL TONES + UNIQUE TEXTURES (light)
+   ============================================================ */
+
+/* — Students · sapphire/cobalt · diagonal micro-dot mesh weave — */
+.dj-t--students {
+  --dj-face: linear-gradient(163deg, #2E73C8 0%, #2461B3 52%, #1B4F9C 100%);
+  --dj-glowc: rgba(46, 115, 200, 0.42);
+  --t-hi: #2E73C8; --t-base: #2461B3; --t-lo: #1B4F9C;
+  --dj-tex-img:
+    radial-gradient(circle at 1.2px 1.2px, rgba(255, 255, 255, 0.20) 1px, transparent 1.7px),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 6.5px);
+  --dj-tex-size: 7px 7px, 9.2px 9.2px;
+  --dj-tex-op: 0.6;
 }
 
-/* press physics — tactile squash */
-.dj-tile:active { transform: scale(0.972); }
-
-/* one-shot diagonal sheen sweep on hover / tap */
-.dj-sheen {
-  position: absolute;
-  top: -20%;
-  bottom: -20%;
-  left: -46%;
-  width: 34%;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.5) 50%, transparent 100%);
-  transform: translateX(-140%) skewX(-8deg);
-  opacity: 0;
-  z-index: 2;
-}
-@media (hover: hover) {
-  .dj-tile:hover .dj-sheen { animation: dj-sheen-once 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.04s; }
-}
-.dj-tile:active .dj-sheen { animation: dj-sheen-once 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.04s; }
-@keyframes dj-sheen-once {
-  0%   { transform: translateX(-140%) skewX(-8deg); opacity: 0; }
-  12%  { opacity: 0.85; }
-  100% { transform: translateX(420%) skewX(-8deg); opacity: 0; }
+/* — Teachers · royal violet/iris · horizontal brushed ribbing — */
+.dj-t--teachers {
+  --dj-face: linear-gradient(163deg, #7E4EC9 0%, #6A3DB4 52%, #562D9B 100%);
+  --dj-glowc: rgba(126, 78, 201, 0.42);
+  --t-hi: #7E4EC9; --t-base: #6A3DB4; --t-lo: #562D9B;
+  --dj-tex-img:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.10) 0 1px, transparent 1px 4.5px),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 9px);
+  --dj-tex-size: 100% 100%, 100% 100%;
+  --dj-tex-op: 0.5;
 }
 
-/* ---------- 3D glass sphere icon well ---------- */
-.dj-well {
+/* — Add · amber/ochre gold · concentric radial brushed sheen — */
+.dj-t--add {
+  --dj-face: linear-gradient(163deg, #D99B26 0%, #C2831A 52%, #A86F12 100%);
+  --dj-glowc: rgba(217, 155, 38, 0.45);
+  --t-hi: #D99B26; --t-base: #C2831A; --t-lo: #A86F12;
+  --dj-tex-img:
+    repeating-radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.11) 0 1px, transparent 1px 7px);
+  --dj-tex-size: 100% 100%;
+  --dj-tex-op: 0.55;
+}
+
+/* — Results · crimson/rose · fine vertical fluted grooves — */
+.dj-t--results {
+  --dj-face: linear-gradient(163deg, #D64B5A 0%, #BE3746 52%, #9E2A38 100%);
+  --dj-glowc: rgba(214, 75, 90, 0.42);
+  --t-hi: #D64B5A; --t-base: #BE3746; --t-lo: #9E2A38;
+  --dj-tex-img:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.11) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0 1px, transparent 1px 10px);
+  --dj-tex-size: 100% 100%, 100% 100%;
+  --dj-tex-op: 0.55;
+}
+
+/* — School Activity · emerald/teal · diagonal frosted scan — */
+.dj-t--activity {
+  --dj-face: linear-gradient(163deg, #299E8A 0%, #208375 52%, #176E60 100%);
+  --dj-glowc: rgba(41, 158, 138, 0.42);
+  --t-hi: #299E8A; --t-base: #208375; --t-lo: #176E60;
+  --dj-tex-img:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.085) 0 2px, transparent 2px 8px);
+  --dj-tex-size: 100% 100%;
+  --dj-tex-op: 0.55;
+}
+
+/* — Latest News · deep indigo/navy · faint PCB circuit traces — */
+.dj-t--news {
+  --dj-face: linear-gradient(163deg, #2D357A 0%, #242B69 52%, #1D2356 100%);
+  --dj-glowc: rgba(45, 53, 122, 0.48);
+  --t-hi: #2D357A; --t-base: #242B69; --t-lo: #1D2356;
+  --dj-tex-img:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.065) 0 1px, transparent 1px 13px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 11px),
+    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.14) 0.8px, transparent 1.4px);
+  --dj-tex-size: 100% 100%, 100% 100%, 13px 11px;
+  --dj-tex-op: 0.5;
+}
+
+/* — Gallery · cognac/bronze · warm vertical brushed framing — */
+.dj-t--gallery {
+  --dj-face: linear-gradient(163deg, #9E622B 0%, #85501F 52%, #6E4118 100%);
+  --dj-glowc: rgba(158, 98, 43, 0.45);
+  --t-hi: #9E622B; --t-base: #85501F; --t-lo: #6E4118;
+  --dj-tex-img:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.085) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.06) 0 1px, transparent 1px 8px);
+  --dj-tex-size: 100% 100%, 100% 100%;
+  --dj-tex-op: 0.5;
+}
+
+/* — Audit · deep teal/pine · fine vertical ribbing — */
+.dj-t--audit {
+  --dj-face: linear-gradient(163deg, #257A6E 0%, #1D655B 52%, #165249 100%);
+  --dj-glowc: rgba(37, 122, 110, 0.42);
+  --t-hi: #257A6E; --t-base: #1D655B; --t-lo: #165249;
+  --dj-tex-img:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 5.5px);
+  --dj-tex-size: 100% 100%;
+  --dj-tex-op: 0.5;
+}
+
+/* — Year End · muted amethyst/plum · fine micro-ribbing — */
+.dj-t--yearend {
+  --dj-face: linear-gradient(163deg, #6D48A8 0%, #59398F 52%, #4A2E7A 100%);
+  --dj-glowc: rgba(109, 72, 168, 0.45);
+  --t-hi: #6D48A8; --t-base: #59398F; --t-lo: #4A2E7A;
+  --dj-tex-img:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.075) 0 1px, transparent 1px 4px);
+  --dj-tex-size: 100% 100%;
+  --dj-tex-op: 0.5;
+}
+
+/* ============================================================
+   4b · PER-CARD JEWEL TONES + UNIQUE TEXTURES (dark)
+   smoked obsidian-infused jewel glass, luminous colored rims,
+   rich internal gradients, soft inner glows
+   ============================================================ */
+
+.dark .dj-t--students,
+[data-theme="dark"] .dj-t--students {
+  --dj-face: linear-gradient(163deg, #1D3A66 0%, #162B4D 55%, #10213C 100%);
+  --dj-internal: rgba(90, 160, 255, 0.22);
+  --dj-glowc: rgba(64, 130, 235, 0.34);
+  --dj-rimc: rgba(110, 165, 255, 0.24);
+  --dj-rimc-hi: rgba(158, 200, 255, 0.50);
+  --t-hi: #1D3A66; --t-base: #162B4D; --t-lo: #10213C;
+  --dj-tex-img:
+    radial-gradient(circle at 1.2px 1.2px, rgba(170, 205, 255, 0.13) 1px, transparent 1.7px),
+    repeating-linear-gradient(45deg, rgba(160, 195, 255, 0.035) 0 1px, transparent 1px 6.5px);
+}
+.dark .dj-t--teachers,
+[data-theme="dark"] .dj-t--teachers {
+  --dj-face: linear-gradient(163deg, #382258 0%, #2A1947 55%, #1F1236 100%);
+  --dj-internal: rgba(178, 128, 255, 0.20);
+  --dj-glowc: rgba(148, 92, 236, 0.34);
+  --dj-rimc: rgba(186, 140, 255, 0.30);
+  --dj-rimc-hi: rgba(215, 180, 255, 0.64);
+  --t-hi: #382258; --t-base: #2A1947; --t-lo: #1F1236;
+  --dj-tex-img:
+    repeating-linear-gradient(0deg, rgba(215, 190, 255, 0.075) 0 1px, transparent 1px 4.5px),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.10) 0 1px, transparent 1px 9px);
+}
+.dark .dj-t--add,
+[data-theme="dark"] .dj-t--add {
+  --dj-face: linear-gradient(163deg, #57400F 0%, #473210 55%, #332308 100%);
+  --dj-internal: rgba(240, 185, 80, 0.20);
+  --dj-glowc: rgba(222, 168, 60, 0.30);
+  --dj-rimc: rgba(235, 186, 95, 0.30);
+  --dj-rimc-hi: rgba(250, 215, 140, 0.60);
+  --t-hi: #57400F; --t-base: #473210; --t-lo: #332308;
+  --dj-tex-img:
+    repeating-radial-gradient(circle at 50% 42%, rgba(250, 215, 140, 0.09) 0 1px, transparent 1px 7px);
+}
+.dark .dj-t--results,
+[data-theme="dark"] .dj-t--results {
+  --dj-face: linear-gradient(163deg, #5C2130 0%, #4A1620 55%, #361018 100%);
+  --dj-internal: rgba(255, 110, 130, 0.18);
+  --dj-glowc: rgba(224, 84, 104, 0.32);
+  --dj-rimc: rgba(255, 140, 158, 0.28);
+  --dj-rimc-hi: rgba(255, 185, 195, 0.58);
+  --t-hi: #5C2130; --t-base: #4A1620; --t-lo: #361018;
+  --dj-tex-img:
+    repeating-linear-gradient(90deg, rgba(255, 170, 180, 0.08) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 10px);
+}
+.dark .dj-t--activity,
+[data-theme="dark"] .dj-t--activity {
+  --dj-face: linear-gradient(163deg, #154B43 0%, #113B35 55%, #0C2B26 100%);
+  --dj-internal: rgba(80, 225, 190, 0.18);
+  --dj-glowc: rgba(48, 190, 160, 0.30);
+  --dj-rimc: rgba(95, 220, 190, 0.28);
+  --dj-rimc-hi: rgba(150, 240, 215, 0.58);
+  --t-hi: #154B43; --t-base: #113B35; --t-lo: #0C2B26;
+  --dj-tex-img:
+    repeating-linear-gradient(135deg, rgba(140, 235, 210, 0.065) 0 2px, transparent 2px 8px);
+}
+.dark .dj-t--news,
+[data-theme="dark"] .dj-t--news {
+  --dj-face: linear-gradient(163deg, #171C47 0%, #121633 55%, #0D1026 100%);
+  --dj-internal: rgba(120, 135, 255, 0.18);
+  --dj-glowc: rgba(92, 108, 230, 0.34);
+  --dj-rimc: rgba(140, 155, 255, 0.28);
+  --dj-rimc-hi: rgba(185, 198, 255, 0.60);
+  --t-hi: #171C47; --t-base: #121633; --t-lo: #0D1026;
+  --dj-tex-img:
+    repeating-linear-gradient(90deg, rgba(160, 175, 255, 0.055) 0 1px, transparent 1px 13px),
+    repeating-linear-gradient(0deg, rgba(160, 175, 255, 0.045) 0 1px, transparent 1px 11px),
+    radial-gradient(circle at 1px 1px, rgba(185, 198, 255, 0.11) 0.8px, transparent 1.4px);
+}
+.dark .dj-t--gallery,
+[data-theme="dark"] .dj-t--gallery {
+  --dj-face: linear-gradient(163deg, #482B12 0%, #3B230E 55%, #2B1808 100%);
+  --dj-internal: rgba(235, 170, 100, 0.16);
+  --dj-glowc: rgba(200, 130, 60, 0.30);
+  --dj-rimc: rgba(235, 175, 110, 0.28);
+  --dj-rimc-hi: rgba(250, 210, 160, 0.58);
+  --t-hi: #482B12; --t-base: #3B230E; --t-lo: #2B1808;
+  --dj-tex-img:
+    repeating-linear-gradient(90deg, rgba(240, 195, 140, 0.07) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 8px);
+}
+.dark .dj-t--audit,
+[data-theme="dark"] .dj-t--audit {
+  --dj-face: linear-gradient(163deg, #14403A 0%, #10332E 55%, #0A2521 100%);
+  --dj-internal: rgba(85, 215, 190, 0.15);
+  --dj-glowc: rgba(50, 180, 160, 0.28);
+  --dj-rimc: rgba(95, 220, 200, 0.28);
+  --dj-rimc-hi: rgba(160, 240, 220, 0.60);
+  --t-hi: #14403A; --t-base: #10332E; --t-lo: #0A2521;
+  --dj-tex-img:
+    repeating-linear-gradient(90deg, rgba(150, 235, 215, 0.065) 0 1px, transparent 1px 5.5px);
+}
+.dark .dj-t--yearend,
+[data-theme="dark"] .dj-t--yearend {
+  --dj-face: linear-gradient(163deg, #33215A 0%, #291A45 55%, #1E1233 100%);
+  --dj-internal: rgba(178, 140, 255, 0.17);
+  --dj-glowc: rgba(140, 100, 230, 0.30);
+  --dj-rimc: rgba(180, 150, 255, 0.28);
+  --dj-rimc-hi: rgba(215, 190, 255, 0.58);
+  --t-hi: #33215A; --t-base: #291A45; --t-lo: #1E1233;
+  --dj-tex-img:
+    repeating-linear-gradient(0deg, rgba(205, 180, 255, 0.06) 0 1px, transparent 1px 4px);
+}
+
+/* dark inner glow */
+.dark .dj-card,
+[data-theme="dark"] .dj-card {
+  box-shadow: var(--dj-elev), var(--dj-bevel), inset 0 0 22px -6px var(--dj-internal, rgba(255, 255, 255, 0.06));
+}
+
+/* ============================================================
+   5 · THE WELCOME CARD — ivory champagne / smoked slate
+   ============================================================ */
+.dj-hero {
+  --dj-r: 26px;
   position: relative;
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 999px;
-  flex-shrink: 0;
-  background:
-    radial-gradient(78% 66% at 30% 24%, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.14) 46%, transparent 72%),
-    linear-gradient(160deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.07) 58%, rgba(255, 255, 255, 0.16) 100%);
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 26px;
+  padding: 13px 14px;
+  cursor: default;
+  /* double champagne rim — outer gradient + inner hairline */
+  border: 1px solid transparent;
+  background-image:
+    linear-gradient(180deg, var(--dj-w-face-1), var(--dj-w-face-2) 55%, var(--dj-w-face-3)),
+    linear-gradient(148deg, var(--dj-w-rim-3), var(--dj-w-rim-1) 46%, var(--dj-w-rim-2) 72%, var(--dj-w-rim-3));
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.65),
-    inset 0 -8px 14px rgba(0, 0, 0, 0.16),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.34),
-    0 8px 18px rgba(0, 0, 0, 0.26);
-  z-index: 2;
+    0 1px 2px rgba(22, 18, 10, 0.08),
+    0 8px 22px rgba(22, 18, 10, 0.12),
+    inset 0 1px 0 var(--dj-w-edge),
+    inset 0 0 0 1px var(--dj-w-rim-2),
+    inset 0 -2px 6px rgba(30, 24, 12, 0.05);
+  transition: box-shadow 0.24s ease;
 }
-.dj-well svg, .dj-well img { width: 30px; height: 30px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28)); }
-.dj-well--sm { width: 46px; height: 46px; border-radius: 999px; }
-.dj-well--sm svg { width: 23px; height: 23px; }
+.dark .dj-hero,
+[data-theme="dark"] .dj-hero {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 10px 26px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px var(--dj-w-rim-2),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.3);
+}
 
-/* the top-left crescent reflection on the sphere */
-.dj-well::before {
+/* violet/cyan top-edge reflection (dark) — a thin light band */
+.dj-hero::before {
   content: "";
   position: absolute;
-  top: 7%;
-  left: 12%;
-  width: 44%;
-  height: 26%;
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.05));
-  transform: rotate(-18deg);
+  left: 10px;
+  right: 10px;
+  top: 1px;
+  height: 1px;
+  border-radius: 99px;
+  background: linear-gradient(90deg,
+    transparent,
+    rgba(151, 172, 255, 0.55) 22%,
+    rgba(94, 234, 212, 0.35) 55%,
+    rgba(151, 172, 255, 0.30) 78%,
+    transparent);
+  opacity: 0.45;
   pointer-events: none;
 }
+.dark .dj-hero::before { opacity: 1; }
+[data-theme="dark"] .dj-hero::before { opacity: 1; }
 
-/* ---------- header rows — truncation-proof furniture ---------- */
-/* compact frosted icon badge for editorial card headers (the
-   3D sphere well is reserved for the primary bento tiles) */
-.dj-ibadge {
-  position: relative;
+/* frosted glass sheen across the welcome face */
+.dj-hero::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(168deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 30%, transparent 52%);
+}
+.dark .dj-hero::after,
+[data-theme="dark"] .dj-hero::after {
+  background: linear-gradient(168deg, rgba(151, 172, 255, 0.06) 0%, transparent 34%);
+}
+.dj-hero > * { position: relative; z-index: 1; }
+
+/* — the AT avatar — violet/indigo glass disc with ring + glow — */
+.dj-avatar {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
   display: grid;
   place-items: center;
-  width: 27px;
-  height: 27px;
-  border-radius: 9px;
-  flex-shrink: 0;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.08) 58%, rgba(255, 255, 255, 0.16) 100%);
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(30, 10, 80, 0.45);
+  background-image: linear-gradient(155deg, var(--dj-av-1), var(--dj-av-2) 55%, var(--dj-av-3));
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
-    0 2px 5px rgba(0, 0, 0, 0.2);
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -2px 5px rgba(20, 8, 60, 0.35),
+    0 0 0 1.5px var(--dj-av-ring),
+    0 4px 12px var(--dj-av-glow),
+    0 2px 5px rgba(20, 14, 50, 0.3);
 }
-.dj-ibadge svg { width: 15px; height: 15px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.24)); }
 
-.dj-inner--info {
-  justify-content: space-between;
-  gap: 9px;
-  padding: 10px 10px 11px;
+.dj-hero-text {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
-/* header row — the label never truncates: title and See All both
-   hold nowrap, the row absorbs any overflow with min-w-0 */
+
+.dj-hero-name {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--dj-w-ink);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.dj-hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: var(--dj-w-ink-2);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
+  white-space: nowrap;
+}
+.dj-hero-meta svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  color: var(--dj-w-ink-3);
+}
+.dj-hero-dot {
+  color: var(--dj-w-ink-3);
+  padding: 0 1px;
+}
+
+/* — the verified pill — emerald/mint glass — */
+.dj-ok {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px 0 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(4, 60, 44, 0.4);
+  background-image: linear-gradient(155deg, var(--dj-ok-1), var(--dj-ok-2));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.14),
+    0 2px 6px var(--dj-ok-glow),
+    0 1px 2px rgba(0, 0, 0, 0.14);
+}
+.dj-ok svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+/* ============================================================
+   6 · CARD FURNITURE — wells, labels, pills, dots
+   ============================================================ */
+
+/* — centered frosted circular glass disc (icon well) — */
+.dj-well {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background-image: var(--dj-well-face);
+  box-shadow: var(--dj-well-spec), var(--dj-well-drop), inset 0 0 0 1px var(--dj-well-ring);
+}
+.dj-well svg {
+  display: block;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.22));
+}
+.dj-well--lg { width: 54px; height: 54px; padding: 11px; }
+.dj-well--sm { width: 42px; height: 42px; padding: 9px; }
+.dj-well--sq { border-radius: 14px; width: 40px; height: 40px; padding: 8px; }
+
+/* — the vertical stack inside big cards — */
+.dj-stack {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  height: 100%;
+  padding: 10px 6px 9px;
+  min-width: 0;
+}
+
+/* — bold white titles — */
+.dj-label {
+  color: var(--dj-card-ink);
+  text-shadow: var(--dj-card-ink-shadow);
+  font-weight: 800;
+  letter-spacing: -0.005em;
+  text-align: center;
+  line-height: 1.12;
+  white-space: nowrap;
+}
+.dj-label--lg   { font-size: 14px; }
+.dj-label--sm   { font-size: 11.5px; }
+.dj-label--info { font-size: 13px; text-align: left; white-space: nowrap; }
+.dj-label--pill { font-size: 13.5px; }
+
+/* — frosted sub-pills — */
+.dj-subp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--dj-card-ink);
+  text-shadow: var(--dj-card-ink-shadow);
+  white-space: nowrap;
+  background-image: linear-gradient(155deg, var(--dj-subp-bg), var(--dj-subp-bg-2));
+  box-shadow: var(--dj-subp-spec), 0 2px 5px rgba(0, 0, 0, 0.18), inset 0 0 0 1px var(--dj-subp-ring);
+}
+/* the glowing status dot inside a pill */
+.dj-subp i {
+  flex: none;
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 99px;
+  background: #FFFFFF;
+  box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.85);
+}
+
+/* — pagination dots — one elongated + rounds — */
+.dj-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4.5px;
+}
+.dj-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--dj-dot-off);
+  box-shadow: inset 0 0 0 1px var(--dj-dot-ring);
+}
+.dj-dot--on {
+  width: 16px;
+  height: 5.5px;
+  background: var(--dj-dot-on);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.55);
+}
+
+/* optical compensation — the elongated first dot's visual mass
+   sits left of the geometric center; nudge groups right so the
+   perceived center lands on the true card axis */
+.dj-news-foot .dj-dots,
+.dj-dots-row .dj-dots {
+  transform: translateX(3px);
+}
+
+/* ============================================================
+   7 · EDITORIAL CARDS — Latest News (no trophy) & Gallery
+   ============================================================ */
+.dj-info {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: 11px 12px 10px;
+  min-width: 0;
+}
+
+/* header row — title + dot | See All pill */
 .dj-info-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
   min-width: 0;
-  width: 100%;
-  z-index: 2;
 }
 .dj-info-heading {
   display: flex;
@@ -398,328 +842,120 @@
   gap: 6px;
   min-width: 0;
 }
-.dj-label--info {
-  font-size: 13.5px;
-  white-space: nowrap;
-  flex-shrink: 0;
+
+/* small frosted squircle icon badge (gallery) — crisp */
+.dj-ibadge {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.10) 60%, rgba(255, 255, 255, 0.16));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 2px 4px rgba(0, 0, 0, 0.18), inset 0 0 0 1px var(--dj-well-ring);
 }
+.dj-ibadge svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.30));
+}
+
+/* the tiny live dot beside Latest News */
+.dj-bead {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: #FFFFFF;
+  box-shadow: 0 0 7px 1.5px rgba(255, 255, 255, 0.75);
+}
+
+/* See All pill */
 .dj-seeall {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  flex-shrink: 0;
-  white-space: nowrap;
-  padding: 4px 9px 4px 10px;
-  border-radius: 999px;
-  background: var(--dj-subp-bg-strong);
-  box-shadow: inset 0 1px 0 var(--dj-subp-ring), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
-  color: #fff;
-  font-size: 10px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 99px;
+  font-size: 10.5px;
   font-weight: 800;
-  letter-spacing: 0.01em;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  letter-spacing: 0.015em;
+  color: var(--dj-card-ink);
+  text-shadow: var(--dj-card-ink-shadow);
+  background-image: linear-gradient(155deg, var(--dj-see-bg), rgba(255, 255, 255, 0.06));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 2px 5px rgba(0, 0, 0, 0.18), inset 0 0 0 1px var(--dj-see-ring);
+  transition: transform 0.14s ease, background-color 0.14s ease;
   cursor: pointer;
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease;
-  z-index: 3;
+  -webkit-tap-highlight-color: transparent;
 }
-.dj-label {
-  color: #fff;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.34), 0 2px 8px rgba(0, 0, 0, 0.18);
-  z-index: 2;
+.dj-seeall svg {
+  width: 11px;
+  height: 11px;
 }
-.dj-subp {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--dj-subp-bg);
-  box-shadow: inset 0 1px 0 var(--dj-subp-ring), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  line-height: 1.35;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  z-index: 2;
-  white-space: nowrap;
-}
-.dj-subp i {
-  width: 5px;
-  height: 5px;
-  border-radius: 999px;
-  background: #7CF7C8;
-  box-shadow: 0 0 6px rgba(124, 247, 200, 0.9);
-  flex-shrink: 0;
+.dj-seeall:hover { background-color: rgba(255, 255, 255, 0.08); }
+.dj-seeall:active { transform: scale(0.96); }
+.dj-seeall:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 1px;
 }
 
-/* ============================================================
-   5 · THE HERO — Executive Glass Pass
-   ============================================================ */
-.dj-hero {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: clamp(10px, 2.6vw, 14px);
-  grid-column: 1 / -1;
-  padding: clamp(12px, 1.9dvh, 16px) clamp(14px, 3.2vw, 18px);
-  border-radius: 26px;
-  overflow: clip;
-  background-color: transparent;
-  background-image: var(--dj-hero-face);
-  backdrop-filter: blur(18px) saturate(158%);
-  -webkit-backdrop-filter: blur(18px) saturate(158%);
-  box-shadow: var(--dj-e2), var(--dj-spec);
-  cursor: default;
-  transition: background-color 0.24s ease, box-shadow 0.24s ease;
-}
-/* diagonal sheen band across the card face */
-.dj-hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(112deg, transparent 18%, rgba(255, 255, 255, 0.32) 42%, rgba(255, 255, 255, 0.04) 52%, transparent 66%);
-  pointer-events: none;
-}
-/* soft bottom aura */
-.dj-hero-aura {
-  position: absolute;
-  left: 8%; right: 8%; bottom: -34%;
-  height: 64%;
-  background: radial-gradient(50% 100% at 50% 0%, var(--t-glow), transparent 72%);
-  opacity: 0.24;
-  pointer-events: none;
-}
-
-/* faceted avatar orb */
-.dj-avatar {
-  position: relative;
-  width: 56px;
-  height: 56px;
-  flex-shrink: 0;
-  border-radius: 999px;
-  z-index: 2;
-  filter: drop-shadow(0 6px 14px rgba(64, 36, 148, 0.42));
-}
-.dj-avatar svg { width: 100%; height: 100%; display: block; }
-
-.dj-hero-text { min-width: 0; flex: 1; z-index: 2; }
-.dj-hero-name {
-  margin: 0;
-  color: var(--dj-ink);
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: -0.022em;
-  line-height: 1.16;
-  transition: color 0.24s ease;
-}
-.dj-hero-hi { color: var(--dj-ink-2); font-weight: 700; }
-.dj-hero-meta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 5px;
-  color: var(--dj-ink-2);
-  font-size: 12px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.005em;
-  white-space: nowrap;
-  overflow: hidden;
-}
-.dj-hero-meta svg { width: 13px; height: 13px; opacity: 0.75; flex-shrink: 0; }
-.dj-hero-dot { opacity: 0.5; }
-
-/* embossed emerald-teal Verified pill */
-.dj-ok {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: linear-gradient(170deg, var(--dj-ok-face-1) 0%, var(--dj-ok-face-2) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    inset 0 -6px 10px rgba(0, 0, 0, 0.16),
-    0 6px 16px var(--dj-ok-glow);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.28);
-  z-index: 2;
-}
-.dj-ok svg { width: 12px; height: 12px; }
-
-/* ============================================================
-   6 · GRID ROWS (phone) → bento (laptop)
-   ============================================================ */
-.dj-row { display: contents; }
-.dj-t--students  { grid-column: span 3; --t-hi: #3B82F6; --t-base: #1D4ED8; --t-lo: #122B6B; --t-glow: rgba(29, 78, 216, 0.4); }
-.dj-t--teachers  { grid-column: span 3; --t-hi: #A855F7; --t-base: #6D28D9; --t-lo: #3B0F78; --t-glow: rgba(109, 40, 217, 0.4); }
-.dj-t--add       { grid-column: span 2; --t-hi: #F5C451; --t-base: #C6871A; --t-lo: #7D4E06; --t-glow: rgba(198, 135, 26, 0.42); }
-.dj-t--results   { grid-column: span 2; --t-hi: #F0627A; --t-base: #B91C3C; --t-lo: #6E0D22; --t-glow: rgba(185, 28, 60, 0.4); }
-.dj-t--activity  { grid-column: span 2; --t-hi: #2DD4BF; --t-base: #0F766E; --t-lo: #074742; --t-glow: rgba(15, 118, 110, 0.4); }
-.dj-t--news      { grid-column: span 4; --t-hi: #6D5BD0; --t-base: #4C3FB0; --t-lo: #241A63; --t-glow: rgba(76, 63, 176, 0.42); }
-.dj-t--gallery   { grid-column: span 2; --t-hi: #C77B48; --t-base: #93512C; --t-lo: #4E2A12; --t-glow: rgba(147, 81, 44, 0.42); }
-.dj-t--audit     { grid-column: span 3; --t-hi: #2AB8C6; --t-base: #0E7490; --t-lo: #083F4E; --t-glow: rgba(14, 116, 144, 0.4); border-radius: 999px; }
-.dj-t--yearend   { grid-column: span 3; --t-hi: #9B5DE5; --t-base: #6D28D9; --t-lo: #33115F; --t-glow: rgba(109, 40, 217, 0.42); border-radius: 999px; }
-
-/* Dark: deeper, luminous variants of the same jewels */
-.dark .dj-t--students { --t-hi: #5B9BFF; --t-base: #2563EB; --t-lo: #10265E; --t-glow: rgba(37, 99, 235, 0.5); }
-.dark .dj-t--teachers { --t-hi: #BE85FB; --t-base: #7C3AED; --t-lo: #2E1065; --t-glow: rgba(124, 58, 237, 0.5); }
-.dark .dj-t--add      { --t-hi: #FFD666; --t-base: #D99A2B; --t-lo: #6B4305; --t-glow: rgba(217, 154, 43, 0.5); }
-.dark .dj-t--results  { --t-hi: #F98AA0; --t-base: #CE2848; --t-lo: #5C0A1D; --t-glow: rgba(206, 40, 72, 0.5); }
-.dark .dj-t--activity { --t-hi: #5CEAD4; --t-base: #0D9488; --t-lo: #063B38; --t-glow: rgba(13, 148, 136, 0.5); }
-.dark .dj-t--news     { --t-hi: #8377E6; --t-base: #5A4EC6; --t-lo: #1D1550; --t-glow: rgba(90, 78, 198, 0.52); }
-.dark .dj-t--gallery  { --t-hi: #E09A62; --t-base: #A65E33; --t-lo: #3E2010; --t-glow: rgba(166, 94, 51, 0.52); }
-.dark .dj-t--audit    { --t-hi: #4FCDE0; --t-base: #0891B2; --t-lo: #06333F; --t-glow: rgba(8, 145, 178, 0.5); }
-.dark .dj-t--yearend  { --t-hi: #B587F5; --t-base: #7C3AED; --t-lo: #2A0E52; --t-glow: rgba(124, 58, 237, 0.5); }
-
-/* inner layouts */
-.dj-inner {
-  position: relative;
+/* headline zone — fills the middle, optically centered
+   (padding-bottom lifts the block to the true card midpoint) */
+.dj-info-mid {
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
-  gap: 8px;
-  width: 100%;
-  height: 100%;
-  padding: clamp(12px, 1.8dvh, 15px);
-  z-index: 2;
-}
-.dj-inner--pair { padding: clamp(14px, 2dvh, 17px); padding-right: 17px; }
-.dj-inner--pill {
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 10px;
-  padding: 8px 12px 8px 9px;
-  min-height: 54px;
-}
-.dj-label--pair { font-size: 17px; }
-.dj-label--trio { font-size: 13px; }
-.dj-label--pill { font-size: 14px; }
-.dj-label--two { max-width: 100%; white-space: nowrap; }
-
-/* label rows carrying a trailing sub-pill — inset from the tile's
-   rounded corner so the pill never sits flush against the edge */
-.dj-subrow { padding-right: 5px; }
-@media (min-width: 1024px) { .dj-subrow { padding-right: 7px; } }
-
-/* ============================================================
-   7 · EDITORIAL — Latest News & Gallery
-   ============================================================ */
-/* header row furniture (dj-ibadge, dj-info-top, dj-label--info,
-   dj-seeall) lives with the shared tile anatomy in section 4 */
-.dj-seeall:hover { background: rgba(255, 255, 255, 0.34); }
-.dj-seeall:active { transform: scale(0.94); }
-.dj-seeall svg { width: 11px; height: 11px; }
-
-/* ≥640px — the editorial headers relax back to the roomy spec sizing */
-@media (min-width: 640px) {
-  .dj-label--info { font-size: 15px; }
-  .dj-seeall { padding: 5px 11px 5px 12px; font-size: 11px; }
-  .dj-seeall svg { width: 12px; height: 12px; }
-  .dj-info-top { gap: 8px; }
-  .dj-info-heading { gap: 8px; }
-  .dj-inner--info { gap: 10px; padding: clamp(12px, 1.8dvh, 15px); }
-  .dj-ibadge { width: 30px; height: 30px; border-radius: 10px; }
-  .dj-ibadge svg { width: 17px; height: 17px; }
+  justify-content: center;
+  padding-bottom: 18px;
 }
 
-/* unread coral dot beside the news title */
-.dj-unread {
-  width: 7px; height: 7px;
-  border-radius: 999px;
-  background: #FF8080;
-  box-shadow: 0 0 8px rgba(255, 128, 128, 0.95), 0 0 2px #fff;
-  flex-shrink: 0;
-}
-
+/* headline — max 2 lines, editorial weight */
 .dj-headline {
-  margin: 0;
-  color: #fff;
-  font-size: clamp(15px, 3.8vw, 17px);
-  font-weight: 700;
-  line-height: 1.28;
-  letter-spacing: -0.012em;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.34);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  z-index: 2;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.008em;
+  line-height: 1.3;
+  color: var(--dj-card-ink);
+  text-shadow: var(--dj-card-ink-shadow);
+  overflow-wrap: anywhere;
 }
+
+/* news foot — dots centered, editorial balance */
 .dj-news-foot {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
-  z-index: 2;
+  justify-content: center;
+  margin-top: auto;
 }
 
-/* embossed gold trophy tile */
-.dj-trophy {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 13px;
-  background: linear-gradient(165deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.06) 55%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    inset 0 -4px 8px rgba(0, 0, 0, 0.22),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
-    0 4px 10px rgba(0, 0, 0, 0.22);
-  flex-shrink: 0;
-}
-.dj-trophy svg { width: 24px; height: 24px; }
-
-/* carousel indicator dots */
-.dj-dots { display: inline-flex; align-items: center; gap: 5px; }
-.dj-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.34);
-  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.2);
-}
-.dj-dot--on {
-  width: 16px;
-  background: #fff;
-  box-shadow: 0 0 8px rgba(255, 255, 255, 0.55), inset 0 1px 1px rgba(0, 0, 0, 0.12);
-}
-.dj-dots-row { display: flex; justify-content: center; width: 100%; margin-top: 2px; }
-
-/* recessed photo frames */
+/* gallery framed photo strip — recessed 1px glass frames */
 .dj-photos {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  display: flex;
+  gap: 6px;
   width: 100%;
-  z-index: 2;
+  min-height: 0;
+  flex: 1 1 auto;
 }
 .dj-photo {
-  position: relative;
-  display: block;
-  aspect-ratio: 4 / 2.9;
-  border-radius: 14px;
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 12px;
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(0, 0, 0, 0.22);
   box-shadow:
-    inset 0 2px 6px rgba(0, 0, 0, 0.4),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.32),
+    inset 0 3px 8px rgba(0, 0, 0, 0.34),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.10),
+    0 2px 5px rgba(0, 0, 0, 0.14);
+  position: relative;
 }
 .dj-photo img {
   width: 100%;
@@ -728,439 +964,149 @@
   display: block;
 }
 
-/* skeleton shimmer while news/gallery load */
-.dj-skel {
-  border-radius: 10px;
-  background: var(--dj-skel);
-  background-image: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.16) 50%, transparent 80%);
-  background-size: 220% 100%;
-  animation: dj-skel 1.4s ease-in-out infinite;
-  z-index: 2;
-}
-.dj-skel--line { width: 86%; height: 16px; }
-.dj-skel--photo { width: 100%; aspect-ratio: 4 / 2.9; border-radius: 14px; }
-@keyframes dj-skel {
-  0%   { background-position: 140% 0; }
-  100% { background-position: -60% 0; }
+/* centered gallery dots */
+.dj-dots-row {
+  display: flex;
+  justify-content: center;
+  margin-top: auto;
+  padding-top: 2px;
 }
 
 /* ============================================================
-   8 · TOP CHROME — brand capsule + glass orbs
+   8 · THE GRID ROWS
    ============================================================ */
-.dj-topbar {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  background:
-    linear-gradient(180deg, var(--dj-base) 68%, transparent 100%);
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  transition: background-color 0.24s ease;
-}
-.dj-topbar-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  height: 60px;
-  padding: 0 12px 0 10px;
-  margin: 0 -4px;
-}
-@media (min-width: 640px) { .dj-topbar-row { padding: 0 16px 0 12px; } }
-
-/* the brand capsule — double champagne frame + frost */
-.dj-brand {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  max-width: 62vw;
-  height: 42px;
-  padding: 0 8px 0 9px;
-  border-radius: 999px;
-  background: var(--dj-face-2);
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
-  box-shadow: var(--dj-e1), var(--dj-spec);
-  transition: background-color 0.24s ease, box-shadow 0.24s ease;
-}
-.dj-brand::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 999px;
-  padding: 1.5px;
-  background: var(--dj-rim);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-/* outer soft champagne aura ring (the second frame layer) */
-.dj-brand::after {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  border-radius: 999px;
-  background: var(--dj-rim-soft);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  padding: 1.5px;
-  opacity: 0.55;
-  pointer-events: none;
-}
-.dj-brand-crest { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; }
-.dj-brand-word {
-  color: var(--dj-ink);
-  font-size: 13.5px;
-  font-weight: 800;
-  letter-spacing: -0.015em;
-  white-space: nowrap;
-  transition: color 0.24s ease;
-}
-.dj-brand-div {
-  width: 1px;
-  height: 20px;
-  background: linear-gradient(180deg, transparent, var(--dj-rim-edge), transparent);
-  flex-shrink: 0;
-}
-
-/* the AT role pill — jewel capsule */
-.dj-role {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 28px;
-  min-width: 34px;
-  padding: 0 10px;
-  border-radius: 999px;
-  background: linear-gradient(160deg, var(--dj-role-1) 0%, var(--dj-role-2) 58%, var(--dj-role-3) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    inset 0 -4px 8px rgba(0, 0, 0, 0.2),
-    0 3px 9px rgba(76, 29, 149, 0.36);
-  color: #fff;
-  font-size: 11.5px;
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
-  flex-shrink: 0;
-  cursor: pointer;
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
-}
-.dj-role:active { transform: scale(0.93); }
-
-/* convex glass orbs (right utility cluster) */
-.dj-orbs { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; }
-.dj-orb {
-  position: relative;
+.dj-row {
   display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  background: var(--dj-orb-face);
-  box-shadow:
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.6),
-    inset 0 -6px 10px rgba(0, 0, 0, 0.07),
-    0 3px 8px var(--dj-aura);
-  color: var(--dj-orb-ink);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, color 0.24s ease;
+  gap: 12px;
+  min-height: 0;
 }
-.dj-orb::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 999px;
-  padding: 1.5px;
-  background: var(--dj-rim);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
+.dj-row--pair {
+  grid-template-columns: 1fr 1fr;
+  flex: 1.62 1 0;
+  min-height: 148px;
 }
-.dj-orb::after {
-  content: "";
-  position: absolute;
-  top: 8%;
-  left: 16%;
-  width: 38%;
-  height: 22%;
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.04));
-  transform: rotate(-16deg);
-  pointer-events: none;
+.dj-row--trio {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  flex: 1.18 1 0;
+  min-height: 114px;
 }
-.dj-orb:hover { transform: translateY(-1px); }
-.dj-orb:active { transform: scale(0.93); }
-.dj-orb:focus-visible { outline: 2px solid var(--dj-rim-edge); outline-offset: 2px; }
-.dj-orb svg { width: 17px; height: 17px; }
-
-/* theme toggle icon morph — driven purely by the html.dark class so
-   SSR and client markup are identical (hydration-safe) */
-.dj-orb-icon { display: grid; place-items: center; transition: transform 0.5s cubic-bezier(0.34, 1.4, 0.44, 1), opacity 0.2s ease; }
-.dark .dj-orb .dj-orb-icon { transform: rotate(180deg) scale(1.08); }
-
-/* notification badge — anchored strictly inside the orb wrapper */
-.dj-badge {
-  position: absolute;
-  top: -1px;
-  right: -1px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  background: linear-gradient(165deg, #FF6B7E 0%, #D93A4E 60%, #B22234 100%);
-  box-shadow:
-    0 0 0 2px var(--dj-base),
-    0 0 0 3.5px var(--dj-rim-edge),
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    0 2px 6px rgba(185, 40, 60, 0.5);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  z-index: 3;
-  pointer-events: none;
+.dj-row--edit {
+  grid-template-columns: 1.18fr 1fr;
+  flex: 1.92 1 0;
+  min-height: 164px;
+}
+.dj-row--pills {
+  grid-template-columns: 1fr 1fr;
+  flex: 0.6 1 0;
+  min-height: 56px;
 }
 
-/* ============================================================
-   9 · DOCK — floating jewel-glass capsule
-   ============================================================ */
-.dj-dock {
-  position: fixed;
-  bottom: 0;
-  inset-inline: 0;
-  z-index: 40;
-  padding: 8px 14px;
-  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-  pointer-events: none;
-}
-.dj-dock-cap {
-  position: relative;
-  display: grid;
-  height: 62px;
-  border-radius: 28px;
-  background: var(--dj-dock-face);
-  backdrop-filter: blur(22px) saturate(170%);
-  -webkit-backdrop-filter: blur(22px) saturate(170%);
-  box-shadow: var(--dj-e3), var(--dj-spec);
-  pointer-events: auto;
-  transition: background-color 0.24s ease, box-shadow 0.24s ease;
-}
-/* champagne rim */
-.dj-dock-cap::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 28px;
-  padding: 1.5px;
-  background: var(--dj-rim);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-.dj-dock-tab {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2.5px;
-  height: 100%;
-  border-radius: 20px;
-  color: var(--dj-dock-ink);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.dj-dock-tab:active { transform: scale(0.93); }
-.dj-dock-tab:focus-visible { outline: 2px solid var(--dj-rim-edge); outline-offset: -2px; }
-.dj-dock-tab svg { width: 20px; height: 20px; position: relative; z-index: 1; }
-.dj-dock-tab-label {
+/* radii per spec — 26 / 26 / 24 / 24 / 20 */
+.dj-r-26 { --dj-r: 26px; }
+.dj-r-24 { --dj-r: 24px; }
+.dj-r-20 { --dj-r: 20px; }
+
+/* utility pill row inner layout */
+.dj-pill-inner {
   position: relative;
   z-index: 1;
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-}
-
-/* active tab — warm amber-gold jewel highlight pill */
-.dj-dock-pill {
-  position: absolute;
-  inset: 6px 5px;
-  border-radius: 18px;
-  background:
-    radial-gradient(120% 130% at 18% 0%, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.05) 38%, transparent 62%),
-    linear-gradient(158deg, #FFD57A 0%, #E8A93C 56%, #B97F14 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.65),
-    inset 0 -5px 10px rgba(0, 0, 0, 0.18),
-    0 4px 12px rgba(200, 140, 30, 0.45);
-}
-.dj-dock-tab[aria-current="page"] { color: #fff; }
-.dj-dock-tab[aria-current="page"] .dj-dock-tab-label {
-  color: var(--dj-dock-ink-on);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
-}
-
-/* dock chat badge — clean anchor top-right of the icon */
-.dj-dock-badge {
-  position: absolute;
-  top: -3px;
-  right: -7px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  background: linear-gradient(165deg, #FF6B7E 0%, #D93A4E 60%, #B22234 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    0 2px 5px rgba(185, 40, 60, 0.5);
-  color: #fff;
-  font-size: 9.5px;
-  font-weight: 700;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  z-index: 2;
-  pointer-events: none;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 0 12px;
 }
 
 /* ============================================================
-   9b · SEARCH ORB — GlobalSearch's trigger, promoted to a
-   champagne-rim glass orb at every width (its utility classes
-   and inline card-material styles are fully overridden here)
+   9 · SKELETONS
    ============================================================ */
-.dj-topbar button[aria-label="Search"] {
+.dj-skel {
+  border-radius: 8px;
+  background: var(--dj-skel);
   position: relative;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border-radius: 999px !important;
-  background: var(--dj-orb-face) !important;
-  border: none !important;
-  box-shadow:
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.6),
-    inset 0 -6px 10px rgba(0, 0, 0, 0.07),
-    0 3px 8px var(--dj-aura) !important;
-  color: var(--dj-orb-ink);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, color 0.24s ease;
+  overflow: hidden;
 }
-.dj-topbar button[aria-label="Search"]::before {
+.dj-skel::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 999px;
-  padding: 1.5px;
-  background: var(--dj-rim);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
+  background: linear-gradient(100deg, transparent 20%, var(--dj-skel-2) 50%, transparent 80%);
+  animation: dj-shimmer 1.4s ease-in-out infinite;
 }
-.dj-topbar button[aria-label="Search"]::after {
-  content: "";
-  position: absolute;
-  top: 8%;
-  left: 16%;
-  width: 38%;
-  height: 22%;
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.04));
-  transform: rotate(-16deg);
-  pointer-events: none;
+.dj-skel--line {
+  display: block;
+  width: 82%;
+  height: 15px;
 }
-.dj-topbar button[aria-label="Search"]:hover { transform: translateY(-1px); }
-.dj-topbar button[aria-label="Search"]:active { transform: scale(0.93); }
-.dj-topbar button[aria-label="Search"]:focus-visible { outline: 2px solid var(--dj-rim-edge); outline-offset: 2px; }
-.dj-topbar button[aria-label="Search"] svg { width: 17px; height: 17px; color: var(--dj-orb-ink); }
+.dj-skel--photo {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 12px;
+}
 
 /* ============================================================
-   10 · MOTION — staggered mount choreography
+   10 · MOTION — staggered rise, reduced-motion safe
    ============================================================ */
 .dj-rise {
-  opacity: 0;
-  transform: translateY(10px);
-  animation: dj-rise-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: var(--dj-d, 0s);
+  animation: dj-rise 0.44s cubic-bezier(0.22, 0.9, 0.30, 1.12) both;
+  animation-delay: var(--dj-d, 0.04s);
+  will-change: transform, opacity;
 }
-@keyframes dj-rise-in {
-  to { opacity: 1; transform: translateY(0); }
+@keyframes dj-rise {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes dj-shimmer {
+  from { transform: translateX(-70%); }
+  to   { transform: translateX(70%); }
 }
 
-/* ============================================================
-   11 · REDUCED MOTION — instant feedback, zero ambient drift
-   ============================================================ */
 @media (prefers-reduced-motion: reduce) {
-  .dj-rise { animation: none; opacity: 1; transform: none; }
-  .dj-spark { animation: none; opacity: 0.4; }
-  .dj-tile, .dj-tile:active,
-  .dj-orb, .dj-orb:active,
-  .dj-seeall, .dj-role,
-  .dj-dock-tab, .dj-dock-tab:active { transition: none; transform: none; }
-  .dj-sheen, .dj-tile:hover .dj-sheen, .dj-tile:active .dj-sheen { animation: none; opacity: 0; }
-  .dj-glow { display: none; }
-  .dj-skel { animation: none; }
-  .dj-orb-icon { transition: none; }
+  .dj-rise { animation: none; }
+  .dj-skel::after { animation: none; }
+  .dj-card,
+  .dj-seeall { transition: none; }
 }
 
 /* ============================================================
-   12 · LAPTOP BENTO — the same deck flows wide
+   11 · DESKTOP — roomier deck
    ============================================================ */
 @media (min-width: 1024px) {
   .dj-canvas {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-template-rows:
-      auto
-      minmax(152px, 20fr)
-      minmax(120px, 15fr)
-      minmax(170px, 22fr)
-      minmax(62px, 8fr);
-    padding: 16px 20px 18px;
-    min-height: calc(100dvh - 60px);
+    gap: 14px;
+    padding: 18px 20px 14px;
+    max-width: 640px;
+    width: 100%;
+    margin-inline: auto;
   }
-  .dj-t--students { grid-column: span 5; }
-  .dj-t--teachers { grid-column: span 7; }
-  .dj-t--add      { grid-column: span 3; }
-  .dj-t--results  { grid-column: span 5; }
-  .dj-t--activity { grid-column: span 4; }
-  .dj-t--news     { grid-column: span 7; }
-  .dj-t--gallery  { grid-column: span 5; }
-  .dj-t--audit    { grid-column: span 4; }
-  .dj-t--yearend  { grid-column: span 8; }
-  .dj-inner--pair { padding: 18px; }
-  .dj-label--pair { font-size: 21px; }
-  .dj-well { width: 72px; height: 72px; }
-  .dj-well svg { width: 34px; height: 34px; }
-  .dj-hero-name { font-size: 21px; }
-  .dj-avatar { width: 62px; height: 62px; }
-  .dj-photos { gap: 10px; }
+  .dj-row--pair { min-height: 168px; }
+  .dj-row--trio { min-height: 132px; }
+  .dj-row--edit { min-height: 186px; }
+  .dj-row--pills { min-height: 62px; }
+  .dj-well--lg { width: 58px; height: 58px; padding: 12px; }
+  .dj-well--sm { width: 46px; height: 46px; padding: 10px; }
+  .dj-label--lg { font-size: 15px; }
+  .dj-label--sm { font-size: 12.5px; }
+  .dj-label--info { font-size: 13.5px; }
+  .dj-headline { font-size: 15.5px; }
+  .dj-hero { padding: 16px 18px; }
+  .dj-avatar { width: 54px; height: 54px; font-size: 16px; }
+  .dj-hero-name { font-size: 19px; }
+  .dj-hero-meta { font-size: 12.5px; }
 }
 
-/* ============================================================
-   13 · CONTRAST GUARDS (WCAG on tricky jewel faces)
-   ============================================================ */
-/* amber Add tile needs a slightly deeper shadow under white text */
-.dj-t--add .dj-label { text-shadow: 0 1px 2px rgba(84, 54, 4, 0.55), 0 2px 8px rgba(84, 54, 4, 0.3); }
-.dark .dj-t--add .dj-label { text-shadow: 0 1px 2px rgba(58, 37, 3, 0.62), 0 2px 8px rgba(58, 37, 3, 0.34); }
+/* narrow phones (360-390px) — keep everything breathing */
+@media (max-width: 384px) {
+  .dj-canvas { padding-inline: 10px; gap: 8px; }
+  .dj-row { gap: 8px; }
+  .dj-hero { gap: 9px; padding: 12px 11px; }
+  .dj-avatar { width: 46px; height: 46px; }
+  .dj-hero-name { font-size: 15.5px; }
+  .dj-hero-meta { font-size: 10.5px; gap: 4px; }
+  .dj-ok { padding: 0 8px 0 7px; font-size: 10px; height: 23px; }
+  .dj-label--sm { font-size: 11px; }
+  .dj-subp { font-size: 9.5px; padding: 0 7px; }
+  .dj-seeall { font-size: 10px; padding: 0 8px; }
+  .dj-info { padding: 10px 10px 9px; }
+}

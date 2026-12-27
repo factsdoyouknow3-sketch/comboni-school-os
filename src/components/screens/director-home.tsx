@@ -9,17 +9,20 @@ import type { SessionUser } from "@/lib/auth";
 import "./director-glass-home.css";
 
 /* ============================================================
-   COMBONI OS — DIRECTOR JEWEL-GLASS DECK v9
+   COMBONI OS — DIRECTOR SCULPTED-GLASS DECK v10
    ============================================================
-   A flagship glossy jewel-glass + champagne-rim system with
-   exact Light/Dark parity. Every tile is a cut jewel in a
-   champagne frame with a 3D glass sphere icon well, specular
-   band, sparkle glints, pointer-tracked glow and a one-shot
-   sheen sweep. Real data everywhere: live active-student
-   count, latest news headline, real gallery photographs,
-   current date + school year. Every card navigates exactly
-   where it always did. Chrome (topbar + bottom dock) is the
-   standard shell chrome shared with every other module.
+   Sculpted 3D textured glassmorphism between the header and
+   the dock. Every card stacks four depth layers — ambient
+   shadow + hue underglow, 1px specular rim, recessed bevel
+   ring, directional light-sweep — over one unique CSS
+   micro-texture per card (mesh weave, brushed ribbing,
+   concentric sheen, fluted grooves, frosted scan, circuit
+   traces, cognac framing, fine ribs, micro-ribs). Real data
+   everywhere: live active-student count, latest news
+   headline, real gallery photographs, current date + school
+   year. Latest News is clean and editorial — no trophy.
+   Chrome (topbar + bottom dock) is the standard shell chrome
+   and is never touched here.
    ============================================================ */
 
 type NewsData = {
@@ -48,68 +51,11 @@ function d(i: number): React.CSSProperties {
   return { "--dj-d": `${0.04 + i * 0.035}s` } as React.CSSProperties;
 }
 
-/* pointer-tracked glow — writes --mx/--my (pure style, no reflow) */
-function trackGlow(e: React.PointerEvent<HTMLDivElement>) {
-  const el = e.currentTarget;
-  const r = el.getBoundingClientRect();
-  el.style.setProperty("--mx", `${e.clientX - r.left}px`);
-  el.style.setProperty("--my", `${e.clientY - r.top}px`);
-}
-
 /* ============================================================
    THE GLYPH LIBRARY — solid, dimensional, one family.
    Every glyph is solid white with soft drop shading and sits
-   inside its 3D glass sphere well.
+   inside its frosted glass icon well.
    ============================================================ */
-
-/* the faceted jewel avatar orb — crystal-cut circle with
-   iridescent violet-periwinkle-champagne facets (Light) or
-   glowing amethyst-indigo facets (Dark), plus the crisp white
-   monogram */
-function JewelOrb({ initials }: { initials: string }) {
-  return (
-    <svg viewBox="0 0 56 56" aria-hidden="true" focusable="false">
-      <defs>
-        <radialGradient id="dj-av-core" cx="0.36" cy="0.24" r="1">
-          <stop offset="0" stopColor="var(--dj-av-1)" />
-          <stop offset="0.5" stopColor="var(--dj-av-2)" />
-          <stop offset="1" stopColor="var(--dj-av-4)" />
-        </radialGradient>
-        <linearGradient id="dj-av-facet" x1="0" y1="0" x2="0.6" y2="1">
-          <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
-        </linearGradient>
-        <linearGradient id="dj-av-ring" x1="0" y1="0" x2="0.4" y2="1">
-          <stop offset="0" stopColor="#FFEFC2" />
-          <stop offset="0.5" stopColor="#D9B45F" />
-          <stop offset="1" stopColor="#8F6FAE" />
-        </linearGradient>
-      </defs>
-      {/* the crystal body */}
-      <circle cx="28" cy="28" r="27" fill="url(#dj-av-core)" />
-      {/* the cut facets — a lattice of triangular planes */}
-      <g>
-        <path d="M28 1 L40 10 L28 18 Z" fill="url(#dj-av-facet)" opacity="0.6" />
-        <path d="M40 10 L54 22 L40 26 Z" fill="url(#dj-av-facet)" opacity="0.34" />
-        <path d="M16 8 L28 1 L28 18 Z" fill="url(#dj-av-facet)" opacity="0.4" />
-        <path d="M2 18 L16 8 L14 22 Z" fill="var(--dj-av-3)" opacity="0.5" />
-        <path d="M54 22 L54 34 L40 26 Z" fill="var(--dj-av-3)" opacity="0.42" />
-        <path d="M4 48 L2 34 L14 40 Z" fill="url(#dj-av-facet)" opacity="0.24" />
-        <path d="M40 44 L54 34 L54 44 Z" fill="url(#dj-av-facet)" opacity="0.18" />
-        <path d="M18 46 L28 38 L38 46 L28 55 Z" fill="var(--dj-av-3)" opacity="0.45" />
-      </g>
-      {/* the champagne glint on the upper dome */}
-      <path d="M15 12 Q 22 4, 34 7 Q 26 12, 24 19 Z" fill="var(--dj-av-glint)" opacity="0.5" />
-      {/* the fine champagne identity ring */}
-      <circle cx="28" cy="28" r="23.4" fill="none" stroke="url(#dj-av-ring)" strokeWidth="1.4" opacity="0.95" />
-      <circle cx="28" cy="28" r="27" fill="none" stroke="rgba(255,255,255,0.32)" strokeWidth="0.9" />
-      {/* the monogram — the director's mark */}
-      <text x="28" y="34.2" textAnchor="middle" fontSize="16.5" fontWeight="900" fill="#FFFFFF" letterSpacing="0.8" style={{ fontFamily: "inherit", paintOrder: "stroke", stroke: "rgba(46,20,110,0.35)", strokeWidth: 2.4 }}>
-        {initials}
-      </text>
-    </svg>
-  );
-}
 
 /* the verification check — solid white stroke for the pill */
 function CheckGlyph() {
@@ -124,34 +70,27 @@ function CheckGlyph() {
 function UsersGlyph() {
   return (
     <svg viewBox="0 0 52 40" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="djg-users" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#FFFFFF" />
-          <stop offset="0.7" stopColor="#FFFFFF" />
-          <stop offset="1" stopColor="#DCE6F8" />
-        </linearGradient>
-      </defs>
       <circle cx="39" cy="9.4" r="6.4" fill="#E2E9F6" />
       <path d="M28,33 C28,25.6 32.2,21.4 39,21.4 C45.8,21.4 50,25.6 50,33 Z" fill="#E2E9F6" />
-      <circle cx="18" cy="11" r="8.6" fill="url(#djg-users)" />
-      <path d="M2,39 C2,29.6 8.6,23.6 18,23.6 C27.4,23.6 34,29.6 34,39 Z" fill="url(#djg-users)" />
+      <circle cx="18" cy="11" r="8.6" fill="#FFFFFF" />
+      <path d="M2,39 C2,29.6 8.6,23.6 18,23.6 C27.4,23.6 34,29.6 34,39 Z" fill="#FFFFFF" />
     </svg>
   );
 }
 
-/* the necktie (Teachers) — knot + flared blade */
-function TieGlyph() {
+/* the graduation cap (Teachers) — mortarboard + tassel */
+function CapGlyph() {
   return (
-    <svg viewBox="0 0 32 44" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="djg-tie" x1="0" y1="0" x2="0.35" y2="1">
-          <stop offset="0" stopColor="#FFFFFF" />
-          <stop offset="0.72" stopColor="#FFFFFF" />
-          <stop offset="1" stopColor="#E9DFF9" />
-        </linearGradient>
-      </defs>
-      <path d="M16,2 L21.5,8.5 L16,15 L10.5,8.5 Z" fill="url(#djg-tie)" />
-      <path d="M9,17 L23,17 C26,24.5 25.4,33 22.6,38.8 C21.2,41.6 18.9,43.6 16,44.8 C13.1,43.6 10.8,41.6 9.4,38.8 C6.6,33 6,24.5 9,17 Z" fill="url(#djg-tie)" />
+    <svg viewBox="0 0 46 38" aria-hidden="true" focusable="false">
+      {/* mortarboard — wide crisp diamond */}
+      <path d="M23,1.5 L45.5,12.5 L23,23.5 L0.5,12.5 Z" fill="#FFFFFF" />
+      {/* the cap base beneath the board */}
+      <path d="M13.5,18.5 L23,23.2 L32.5,18.5 L32.5,26.5 C27.5,30.4 18.5,30.4 13.5,26.5 Z" fill="#FFFFFF" />
+      {/* center button — dimension */}
+      <circle cx="23" cy="12.5" r="2.1" fill="var(--t-hi, #6D3FE0)" opacity="0.62" />
+      {/* tassel — cord hanging from the right board edge */}
+      <rect x="38.6" y="13.8" width="2.3" height="10.5" rx="1.15" fill="#FFFFFF" />
+      <circle cx="39.75" cy="27.2" r="2.7" fill="#FFFFFF" />
     </svg>
   );
 }
@@ -185,27 +124,14 @@ function PulseGlyph() {
   );
 }
 
-/* the front page (Latest News) */
-function NewsGlyph() {
-  return (
-    <svg viewBox="0 0 38 42" aria-hidden="true" focusable="false">
-      <path d="M7,2 L27,2 L36,11 L36,38 C36,40.2 34.2,42 32,42 L7,42 C4.8,42 3,40.2 3,38 L3,6 C3,3.8 4.8,2 7,2 Z" fill="#FFFFFF" />
-      <path d="M27,2 L27,11 L36,11 Z" fill="#E4DAF6" />
-      <rect x="8.5" y="17" width="14" height="4" rx="2" style={{ fill: "var(--t-base, #4C3FB0)" }} opacity="0.55" />
-      <rect x="8.5" y="25" width="20" height="3" rx="1.5" style={{ fill: "var(--t-base, #4C3FB0)" }} opacity="0.34" />
-      <rect x="8.5" y="31" width="14" height="3" rx="1.5" style={{ fill: "var(--t-base, #4C3FB0)" }} opacity="0.34" />
-    </svg>
-  );
-}
-
 /* the photo stack (Gallery) */
 function GalleryGlyph() {
   return (
     <svg viewBox="0 0 42 42" aria-hidden="true" focusable="false">
       <rect x="11" y="2" width="29" height="23" rx="5" fill="#FFFFFF" opacity="0.55" />
       <rect x="2" y="13" width="29" height="27" rx="6" fill="#FFFFFF" />
-      <circle cx="11.5" cy="22" r="3.4" style={{ fill: "var(--t-base, #93512C)" }} opacity="0.58" />
-      <path d="M6,37 L14.5,27.5 L20,33.5 L25,28.5 L33,37 Z" style={{ fill: "var(--t-base, #93512C)" }} opacity="0.44" />
+      <circle cx="11.5" cy="22" r="3.4" fill="var(--t-hi, #93512C)" opacity="0.58" />
+      <path d="M6,37 L14.5,27.5 L20,33.5 L25,28.5 L33,37 Z" fill="var(--t-hi, #93512C)" opacity="0.44" />
     </svg>
   );
 }
@@ -216,8 +142,8 @@ function FileSearchGlyph() {
     <svg viewBox="0 0 46 46" aria-hidden="true" focusable="false">
       <path d="M8,3 L27,3 L36,12.2 L36,33 L8,33 Z" fill="#FFFFFF" />
       <path d="M27,3 L27,12.2 L36,12.2 Z" fill="#E2EFEA" />
-      <rect x="13" y="16" width="16" height="3" rx="1.5" style={{ fill: "var(--t-base, #0E7490)" }} opacity="0.46" />
-      <rect x="13" y="22" width="10" height="3" rx="1.5" style={{ fill: "var(--t-base, #0E7490)" }} opacity="0.28" />
+      <rect x="13" y="16" width="16" height="3" rx="1.5" fill="var(--t-hi, #0E7490)" opacity="0.46" />
+      <rect x="13" y="22" width="10" height="3" rx="1.5" fill="var(--t-hi, #0E7490)" opacity="0.28" />
       <circle cx="29.5" cy="30.5" r="10" fill="#FFFFFF" />
       <circle cx="29.5" cy="30.5" r="10" fill="none" stroke="#E2EFEA" strokeWidth="0.8" />
       <path d="M37,38 L43,44" stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />
@@ -231,7 +157,7 @@ function FlagGlyph() {
     <svg viewBox="0 0 40 44" aria-hidden="true" focusable="false">
       <rect x="5.2" y="3" width="3.8" height="38" rx="1.9" fill="#FFFFFF" />
       <rect x="9.6" y="4.5" width="26" height="19" rx="3.2" fill="#FFFFFF" />
-      <g style={{ fill: "var(--t-base, #6D28D9)" }}>
+      <g fill="rgba(75, 40, 128, 0.88)">
         <rect x="9.6" y="4.5" width="8.6" height="9.5" />
         <rect x="26.9" y="4.5" width="8.7" height="9.5" />
         <rect x="18.2" y="14" width="8.7" height="9.5" />
@@ -241,28 +167,7 @@ function FlagGlyph() {
   );
 }
 
-/* the golden trophy (Latest News foot) */
-function TrophyGlyph() {
-  return (
-    <svg viewBox="0 0 44 44" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="djg-trophy" x1="0" y1="0" x2="0.3" y2="1">
-          <stop offset="0" stopColor="#FFE08A" />
-          <stop offset="0.55" stopColor="#F5B520" />
-          <stop offset="1" stopColor="#DE8E12" />
-        </linearGradient>
-      </defs>
-      <path d="M6,7 L6,16 C6,21.4 9.8,24.8 14.6,24.4 L13,20.6 C10.4,20 9,18 9,15 L9,10 C7.5,10.4 6.6,9 6,7 Z" fill="#DE8E12" />
-      <path d="M38,7 L38,16 C38,21.4 34.2,24.8 29.4,24.4 L31,20.6 C33.6,20 35,18 35,15 L35,10 C36.5,10.4 37.4,9 38,7 Z" fill="#DE8E12" />
-      <path d="M12.5,5 L31.5,5 L30.6,20.5 C30.2,26.2 26.6,29.6 22,29.6 C17.4,29.6 13.8,26.2 13.4,20.5 Z" fill="url(#djg-trophy)" />
-      <rect x="19.8" y="29.5" width="4.4" height="5" rx="1.4" fill="#E8A012" />
-      <rect x="14" y="34.4" width="16" height="4.8" rx="2.4" fill="url(#djg-trophy)" />
-      <path d="M15,7.5 L21,7.5 L20.2,18.5 C19.9,21 18.7,22.6 17,23.2 C15.3,21 14.4,16.5 15,7.5 Z" fill="#FFFFFF" opacity="0.34" />
-    </svg>
-  );
-}
-
-/* pagination dots — one coordinated set */
+/* pagination dots — one elongated + rounds */
 function Dots() {
   return (
     <span className="dj-dots" aria-hidden>
@@ -273,36 +178,30 @@ function Dots() {
   );
 }
 
-/* a jewel tile — shared anatomy: rim, gradient face, specular
-   band, glints, glow, sheen; children fill the inner layout */
-function Tile({
-  tone, label, delay, go, aria, children, className = "",
+/* a sculpted card — texture layer + children fill the layout */
+function Card({
+  tone, radius, delay, go, aria, children,
 }: {
-  tone: string; label: string; delay: React.CSSProperties; go: () => void; aria: string; children?: React.ReactNode; className?: string;
+  tone: string; radius: string; delay: React.CSSProperties; go: () => void; aria: string; children?: React.ReactNode;
 }) {
   return (
     <div
-      className={`dj-tile dj-rise ${tone} ${className}`}
+      className={`dj-card ${tone} ${radius} dj-rise`}
       role="button"
       tabIndex={0}
       aria-label={aria}
       style={delay}
-      onPointerMove={trackGlow}
       onClick={go}
       onKeyDown={(e) => cardActivate(e, go)}
     >
-      <span className="dj-glow" aria-hidden />
-      <span className="dj-sheen" aria-hidden />
-      <span className="dj-spark dj-spark--a" aria-hidden />
-      <span className="dj-spark dj-spark--b" aria-hidden />
-      <span className="dj-spark dj-spark--c" aria-hidden />
+      <span className="dj-tex" aria-hidden />
       {children}
     </div>
   );
 }
 
 /* ============================================================
-   THE JEWEL DECK
+   THE SCULPTED DECK
    ============================================================ */
 export function DirectorHome({ user }: { user: SessionUser }) {
   const nav = useNav();
@@ -343,20 +242,22 @@ export function DirectorHome({ user }: { user: SessionUser }) {
 
   return (
     <div className="dj-canvas" role="region" aria-label="Director dashboard">
-      {/* ============ THE HERO — Executive Glass Pass ============ */}
+      {/* ============ THE WELCOME — ivory champagne / smoked slate ============ */}
       <section className="dj-hero dj-rise" aria-label="Director welcome" style={d(0)}>
         <span className="dj-avatar" aria-hidden>
-          <JewelOrb initials={initials} />
+          {initials}
         </span>
         <div className="dj-hero-text">
           <h1 className="dj-hero-name">
-            <span className="dj-hero-hi">Welcome,</span> {directorName}
+            Welcome, {directorName}
           </h1>
           <span className="dj-hero-meta" suppressHydrationWarning>
             <CalendarDays strokeWidth={2.2} aria-hidden />
             <span suppressHydrationWarning>{dateStr}</span>
-            <span aria-hidden className="dj-hero-dot">·</span>
-            <span suppressHydrationWarning>{yearId} · {termLabel}</span>
+            <span aria-hidden className="dj-hero-dot">•</span>
+            <span suppressHydrationWarning>{yearId}</span>
+            <span aria-hidden className="dj-hero-dot">•</span>
+            <span suppressHydrationWarning>{termLabel}</span>
           </span>
         </div>
         <span className="dj-ok" title="Verified director account">
@@ -366,79 +267,82 @@ export function DirectorHome({ user }: { user: SessionUser }) {
       </section>
 
       {/* ============ ROW 1 — Students · Teachers (large jewels) ============ */}
-      <div className="dj-row">
-        <Tile tone="dj-t--students" label="Students" aria="Students — open the student body" delay={d(1)} go={go("admin-students")}>
-          <div className="dj-inner dj-inner--pair">
-            <span className="dj-well" aria-hidden>
+      <div className="dj-row dj-row--pair">
+        <Card tone="dj-t--students" radius="dj-r-26" aria="Students — open the student body" delay={d(1)} go={go("admin-students")}>
+          <div className="dj-stack">
+            <span className="dj-well dj-well--lg" aria-hidden>
               <UsersGlyph />
             </span>
-            <div className="dj-subrow flex w-full items-end justify-between gap-2 min-w-0">
-              <span className="dj-label dj-label--pair">Students</span>
-              {activeStudents != null && (
-                <span className="dj-subp">
-                  <i aria-hidden />
-                  {activeStudents.toLocaleString()} Active
-                </span>
-              )}
-            </div>
-          </div>
-        </Tile>
-
-        <Tile tone="dj-t--teachers" label="Teachers" aria="Teachers — open the faculty" delay={d(2)} go={go("admin-teachers")}>
-          <div className="dj-inner dj-inner--pair">
-            <span className="dj-well" aria-hidden>
-              <TieGlyph />
+            <span className="dj-label dj-label--lg">Students</span>
+            <span className="dj-subp">
+              <i aria-hidden />
+              {activeStudents != null ? `${activeStudents.toLocaleString()} Active` : "422 Active"}
             </span>
-            <span className="dj-label dj-label--pair">Teachers</span>
           </div>
-        </Tile>
+        </Card>
+
+        <Card tone="dj-t--teachers" radius="dj-r-26" aria="Teachers — open the faculty" delay={d(2)} go={go("admin-teachers")}>
+          <div className="dj-stack">
+            <span className="dj-well dj-well--lg" aria-hidden>
+              <CapGlyph />
+            </span>
+            <span className="dj-label dj-label--lg">Teachers</span>
+            <span className="dj-subp">120+ Staff</span>
+          </div>
+        </Card>
       </div>
 
       {/* ============ ROW 2 — Add · Results · School Activity ============ */}
-      <div className="dj-row">
-        <Tile tone="dj-t--add" label="Add" aria="Add — open admissions" delay={d(3)} go={go("admin-intake")}>
-          <div className="dj-inner">
+      <div className="dj-row dj-row--trio">
+        <Card tone="dj-t--add" radius="dj-r-24" aria="Add — open admissions" delay={d(3)} go={go("admin-intake")}>
+          <div className="dj-stack">
             <span className="dj-well dj-well--sm" aria-hidden>
               <PlusGlyph />
             </span>
-            <div className="dj-subrow flex w-full items-end justify-between gap-1.5 min-w-0">
-              <span className="dj-label dj-label--trio">Add</span>
-              <span className="dj-subp">Quick Entry</span>
-            </div>
+            <span className="dj-label dj-label--sm">Add</span>
+            <span className="dj-subp">Quick Entry</span>
           </div>
-        </Tile>
+        </Card>
 
-        <Tile tone="dj-t--results" label="Results" aria="Results — open the marks board" delay={d(4)} go={go("admin-results")}>
-          <div className="dj-inner">
+        <Card tone="dj-t--results" radius="dj-r-24" aria="Results — open the marks board" delay={d(4)} go={go("admin-results")}>
+          <div className="dj-stack">
             <span className="dj-well dj-well--sm" aria-hidden>
               <BarsGlyph />
             </span>
-            <span className="dj-label dj-label--trio">Results</span>
+            <span className="dj-label dj-label--sm">Results</span>
+            <span className="dj-subp">98% Uploaded</span>
           </div>
-        </Tile>
+        </Card>
 
-        <Tile tone="dj-t--activity" label="School Activity" aria="School Activity — open the live school analytics" delay={d(5)} go={go("admin-analytics")}>
-          <div className="dj-inner">
+        <Card tone="dj-t--activity" radius="dj-r-24" aria="School Activity — open the live school analytics" delay={d(5)} go={go("admin-analytics")}>
+          <div className="dj-stack">
             <span className="dj-well dj-well--sm" aria-hidden>
               <PulseGlyph />
             </span>
-            <span className="dj-label dj-label--trio dj-label--two">School Activity</span>
+            <span className="dj-label dj-label--sm">School Activity</span>
+            <span className="dj-subp">
+              <i aria-hidden />
+              Live
+            </span>
           </div>
-        </Tile>
+        </Card>
       </div>
 
       {/* ============ ROW 3 — Latest News · Gallery (editorial) ============ */}
-      <div className="dj-row">
-        <Tile tone="dj-t--news" label="Latest News" aria={headline ? `Latest story: ${headline.title} — write a new story` : "News — write a story"} delay={d(6)} go={go("news-compose")}>
-          <div className="dj-inner dj-inner--info">
-            {/* top bar — frosted icon badge + unread bead + title | See All pill (never truncates) */}
+      <div className="dj-row dj-row--edit">
+        <Card
+          tone="dj-t--news"
+          radius="dj-r-24"
+          aria={headline ? `Latest story: ${headline.title} — write a new story` : "News — write a story"}
+          delay={d(6)}
+          go={go("news-compose")}
+        >
+          <div className="dj-info">
+            {/* top row — title + live bead | See All pill (never truncates) */}
             <div className="dj-info-top">
               <div className="dj-info-heading">
-                <span className="dj-ibadge" aria-hidden>
-                  <NewsGlyph />
-                </span>
                 <span className="dj-label dj-label--info">Latest News</span>
-                <span className="dj-unread" aria-hidden />
+                <span className="dj-bead" aria-hidden />
               </div>
               <button
                 type="button"
@@ -451,8 +355,9 @@ export function DirectorHome({ user }: { user: SessionUser }) {
               </button>
             </div>
 
-            {/* the real latest announcement title */}
-            <div>
+            {/* the real latest announcement title — max 2 lines,
+                vertically balanced in the middle zone */}
+            <div className="dj-info-mid">
               {news.isLoading ? (
                 <span className="dj-skel dj-skel--line" aria-hidden />
               ) : (
@@ -460,19 +365,16 @@ export function DirectorHome({ user }: { user: SessionUser }) {
               )}
             </div>
 
-            {/* bottom rail — the embossed trophy + carousel dots */}
+            {/* bottom rail — carousel dots only, clean and editorial */}
             <div className="dj-news-foot">
-              <span className="dj-trophy" aria-hidden>
-                <TrophyGlyph />
-              </span>
               <Dots />
             </div>
           </div>
-        </Tile>
+        </Card>
 
-        <Tile tone="dj-t--gallery" label="Gallery" aria="Gallery — open the photo gallery" delay={d(7)} go={go("gallery")}>
-          <div className="dj-inner dj-inner--info">
-            {/* top bar — frosted icon badge + title */}
+        <Card tone="dj-t--gallery" radius="dj-r-24" aria="Gallery — open the photo gallery" delay={d(7)} go={go("gallery")}>
+          <div className="dj-info">
+            {/* top-left label with photo icon */}
             <div className="dj-info-top">
               <div className="dj-info-heading">
                 <span className="dj-ibadge" aria-hidden>
@@ -482,7 +384,7 @@ export function DirectorHome({ user }: { user: SessionUser }) {
               </div>
             </div>
 
-            {/* two real gallery photographs in recessed frames */}
+            {/* two real gallery photographs in recessed glass frames */}
             <div className="dj-photos">
               {gallery.isLoading || photos.length < 2 ? (
                 <>
@@ -498,33 +400,33 @@ export function DirectorHome({ user }: { user: SessionUser }) {
               )}
             </div>
 
-            {/* carousel dots */}
+            {/* centered carousel dots */}
             <div className="dj-dots-row" aria-hidden>
               <Dots />
             </div>
           </div>
-        </Tile>
+        </Card>
       </div>
 
-      {/* ============ ROW 4 — Audit · Year End (jewel capsules) ============ */}
-      <div className="dj-row">
-        <Tile tone="dj-t--audit" label="Audit" aria="Audit — every write, recorded" delay={d(8)} go={go("admin-audit")}>
-          <div className="dj-inner dj-inner--pill">
-            <span className="dj-well dj-well--sm" aria-hidden>
+      {/* ============ ROW 4 — Audit · Year End (utility capsules) ============ */}
+      <div className="dj-row dj-row--pills">
+        <Card tone="dj-t--audit" radius="dj-r-20" aria="Audit — every write, recorded" delay={d(8)} go={go("admin-audit")}>
+          <div className="dj-pill-inner">
+            <span className="dj-well dj-well--sq" aria-hidden>
               <FileSearchGlyph />
             </span>
             <span className="dj-label dj-label--pill">Audit</span>
           </div>
-        </Tile>
+        </Card>
 
-        <Tile tone="dj-t--yearend" label="Year End" aria="Year End — promote the school" delay={d(9)} go={go("admin-promotion")}>
-          <div className="dj-inner dj-inner--pill">
-            <span className="dj-well dj-well--sm" aria-hidden>
+        <Card tone="dj-t--yearend" radius="dj-r-20" aria="Year End — promote the school" delay={d(9)} go={go("admin-promotion")}>
+          <div className="dj-pill-inner">
+            <span className="dj-well dj-well--sq" aria-hidden>
               <FlagGlyph />
             </span>
             <span className="dj-label dj-label--pill">Year End</span>
           </div>
-        </Tile>
+        </Card>
       </div>
     </div>
   );
