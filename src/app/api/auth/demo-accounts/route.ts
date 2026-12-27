@@ -58,15 +58,20 @@ export const GET = route(async () => {
       : "Guardian";
   }
 
-  const accounts = [
-    { role: "Student", name: "Dagim Dawit Darimo", detail: studentDetail, email: "dagim.darimo@student.csss.edu.et" },
-    { role: "Teacher", name: "Mr. Yonas Girma", detail: teacherDetail, email: "yonas.girma@csss.edu.et" },
-    { role: "Super Admin", name: "Sr. Lucia Disconsi", detail: "Principal · Full access", email: "sr.lucia@csss.edu.et" },
+  const accounts: { role: string; name: string; detail: string; email?: string }[] = [
+    /* No `email` on these entries: the login screen's quick-login capsules
+     * prefill only the NAME (Student/Teacher sign in by name + school code),
+     * so student/teacher/guardian addresses are a pure info leak here. */
+    { role: "Student", name: "Dagim Dawit Darimo", detail: studentDetail },
+    { role: "Teacher", name: "Mr. Yonas Girma", detail: teacherDetail },
+    { role: "Super Admin", name: "Sr. Lucia Disconsi", detail: "Principal · Full access" },
   ];
   if (guardianUser) {
-    accounts.push({ role: "Guardian", name: "Mrs. Ejigu Lema", detail: guardianDetail, email: "ejigu.lema@parent.csss.edu.et" });
+    accounts.push({ role: "Guardian", name: "Mrs. Ejigu Lema", detail: guardianDetail });
   }
   if (directorUser) {
+    /* The Director quick-login card posts email + password, so exactly ONE
+     * email survives on this public endpoint — the director's own. */
     accounts.push({ role: "Director", name: directorUser.displayName, detail: "Director · Sees everything · Results read-only", email: "director@csss.edu.et" });
   }
 

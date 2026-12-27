@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { requireRole, readJson, ApiError } from "@/lib/api";
 import { ok, route } from "@/lib/api";
 import { currentYearId, audit } from "@/lib/compute";
+import { broadcast, roomSchool } from "@/lib/realtime";
 
 /**
  * TIMETABLE CELL — the canonical inline editor contract.
@@ -58,6 +59,8 @@ export const PATCH = route(async (req: Request) => {
     const removed = existing.length;
     await db.timetableSlot.deleteMany({ where: { id: { in: existing.map((s) => s.id) } } });
     await audit(user.id, "TIMETABLE_CELL_CLEAR", "Section", sectionId, `Cleared ${removed} lesson(s) — ${sectionLabel} ${["Mon", "Tue", "Wed", "Thu", "Fri"][dayOfWeek - 1]} P${periodNumber}`);
+    // realtime push — every client invalidates its timetable queries
+    broadcast([roomSchool()], "timetable", { sectionId });
     return ok({ cleared: removed, cell: null, conflict: null });
   }
 
@@ -150,6 +153,8 @@ export const PATCH = route(async (req: Request) => {
     slotId,
     `${assignment.subject.name} → ${sectionLabel} ${["Mon", "Tue", "Wed", "Thu", "Fri"][dayOfWeek - 1]} P${periodNumber}${conflict ? ` (conflict: ${conflict.teacherName} also in ${conflict.otherSection})` : ""}`,
   );
+  // realtime push — every client invalidates its timetable queries
+  broadcast([roomSchool()], "timetable", { sectionId });
 
   return ok({
     slot: { id: slotId, dayOfWeek, periodNumber, start: period.start, end: period.end, room: slotData.room },

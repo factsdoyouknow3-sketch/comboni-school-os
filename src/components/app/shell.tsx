@@ -13,6 +13,7 @@ import {
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useNav, api, clearClientSessionToken, type Module, type NavParams } from "@/lib/store";
 import type { SessionUser } from "@/lib/auth";
+import { RealtimeProvider } from "@/components/app/realtime-provider";
 import { CrestMark, InitialsAvatar } from "@/components/school/atoms";
 import { cn } from "@/lib/utils";
 import { SCHOOL } from "@/lib/school";
@@ -35,9 +36,9 @@ import { ChatScreen } from "@/components/screens/chat";
 import { NotificationsScreen } from "@/components/screens/notifications";
 import { GalleryScreen } from "@/components/screens/gallery";
 import { NewsScreen } from "@/components/screens/feed";
-import { TeacherHome } from "@/components/screens/teacher-home";
 import { TeacherCockpit } from "@/components/screens/teacher-cockpit";
 import { DirectorHome } from "@/components/screens/director-home";
+import { DirectorCodes } from "@/components/screens/director-codes";
 import { TeacherAi } from "@/components/screens/teacher-ai";
 import { StudentTop50 } from "@/components/screens/student-top50";
 import { GlobalSearch } from "@/components/app/global-search";
@@ -198,7 +199,10 @@ function UserApp({ initialUser }: { initialUser: SessionUser }) {
   }, [initialUser.id]);
   return (
     <QueryClientProvider client={client}>
-      <AppInner initialUser={initialUser} />
+      {/* realtime push layer — socket.io invalidations scoped to this user's cache */}
+      <RealtimeProvider userId={initialUser.id}>
+        <AppInner initialUser={initialUser} />
+      </RealtimeProvider>
     </QueryClientProvider>
   );
 }
@@ -507,6 +511,7 @@ function screenFor(user: SessionUser, module: Module, params: Record<string, str
     case "admin-analytics": return <AdminAnalytics />;
     case "admin-timetable": return <AdminTimetable />;
     case "admin-attendance": return <AdminAttendance />;
+    case "director-codes": return <DirectorCodes />;
     case "top50": return <StudentTop50 />;
     case "timetables": return <TimetablesScreen />;
     default: return <PlaceholderScreen module={module} />;

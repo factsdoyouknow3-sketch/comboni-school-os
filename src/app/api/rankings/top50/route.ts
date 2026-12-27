@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/api";
 import { ok, route } from "@/lib/api";
-import { currentYearId, pct } from "@/lib/compute";
+import { cohortOverallAverages, currentYearId } from "@/lib/compute";
 
 export const GET = route(async () => {
   const user = await requireUser();
@@ -18,32 +18,22 @@ export const GET = route(async () => {
     orderBy: { rollNumber: "asc" },
   });
 
-  const assignmentIds = (await db.subjectAssignment.findMany({ where: { academicYearId: yearId }, select: { id: true } })).map((x) => x.id);
-  const results = assignmentIds.length
-    ? await db.result.findMany({
-        where: { assessment: { subjectAssignmentId: { in: assignmentIds }, status: "PUBLISHED" } },
-        select: { studentId: true, score: true, assessment: { select: { maxScore: true } } },
-      })
-    : [];
+  /* Shared math — the SAME grouped pass (cohortOverallAverages) that
+   * studentRank uses for report-card class ranks, so the leaderboard and
+   * report cards can never drift apart again. (This route previously
+   * recomputed its own pct(totalScore/totalMax) aggregate, which could
+   * disagree with the mean-of-subject-averages every other surface shows.) */
+  const averages = await cohortOverallAverages(
+    enrollments.map((e) => ({ studentId: e.studentId, sectionId: e.sectionId, academicYearId: e.academicYearId })),
+  );
 
-  const totals = new Map<string, { score: number; max: number }>();
-  for (const r of results) {
-    const cur = totals.get(r.studentId) ?? { score: 0, max: 0 };
-    cur.score += r.score;
-    cur.max += r.assessment.maxScore;
-    totals.set(r.studentId, cur);
-  }
-
-  const rows = enrollments.map((e) => {
-    const total = totals.get(e.studentId);
-    return {
-      studentId: e.studentId,
-      fullName: e.student.fullName,
-      sectionLabel: `Grade ${e.section.grade.level}${e.section.name}`,
-      average: total ? Math.round(pct(total.score, total.max) * 10) / 10 : null,
-      avatarColor: e.student.user?.avatarColor ?? null,
-    };
-  });
+  const rows = enrollments.map((e) => ({
+    studentId: e.studentId,
+    fullName: e.student.fullName,
+    sectionLabel: `Grade ${e.section.grade.level}${e.section.name}`,
+    average: averages.get(e.studentId) ?? null,
+    avatarColor: e.student.user?.avatarColor ?? null,
+  }));
 
   rows.sort((a, b) => {
     const av = a.average ?? -1;

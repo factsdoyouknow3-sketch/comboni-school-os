@@ -97,18 +97,126 @@ export async function studentOverallAverage(studentId: string): Promise<number |
   return Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10;
 }
 
-/** Privacy-safe ranking: returns position + cohort size only.
- * Tie-breaking follows the Director's grading rules: with rankTieBreak="roll"
- * equal averages are ordered by roll number (lowest roll first). */
+/**
+ * Grouped overall averages for a whole cohort in ONE pass — the N+1-free
+ * core behind studentRank, the Top-50 leaderboard and the guardian
+ * overviews (previously each surface ran studentOverallAverage per
+ * student, i.e. O(students x subjects) queries).
+ *
+ * Semantics are IDENTICAL to running studentOverallAverage per student:
+ * for every subject assignment of the student's (section, academic year),
+ * the subject percentage is pct(sum of published scores / sum of max
+ * scores) over assessments with status PUBLISHED that carry a result for
+ * that student; the overall average is the mean of those subject
+ * percentages (subjects with zero published results excluded), rounded
+ * to one decimal. Three queries total, regardless of cohort size.
+ */
+export async function cohortOverallAverages(
+  enrollments: { studentId: string; sectionId: string; academicYearId: string }[],
+): Promise<Map<string, number | null>> {
+  const out = new Map<string, number | null>();
+  if (enrollments.length === 0) return out;
+  for (const e of enrollments) if (!out.has(e.studentId)) out.set(e.studentId, null);
+
+  // distinct (section, year) pairs the cohort actually spans
+  const pairOf = (sectionId: string, academicYearId: string) => `${sectionId} ${academicYearId}`;
+  const pairs = new Set(enrollments.map((e) => pairOf(e.sectionId, e.academicYearId)));
+
+  const assignments = await db.subjectAssignment.findMany({
+    where: {
+      sectionId: { in: [...new Set(enrollments.map((e) => e.sectionId))] },
+      academicYearId: { in: [...new Set(enrollments.map((e) => e.academicYearId))] },
+    },
+    select: { id: true, sectionId: true, academicYearId: true, subject: { select: { name: true } } },
+  });
+  const assignmentsByPair = new Map<string, { id: string; name: string }[]>();
+  for (const a of assignments) {
+    const key = pairOf(a.sectionId, a.academicYearId);
+    if (!pairs.has(key)) continue; // section x year combination nobody in the cohort is enrolled in
+    const list = assignmentsByPair.get(key);
+    if (list) list.push({ id: a.id, name: a.subject.name });
+    else assignmentsByPair.set(key, [{ id: a.id, name: a.subject.name }]);
+  }
+
+  const assignmentIds = assignments.map((a) => a.id);
+  const results =
+    assignmentIds.length > 0
+      ? await db.result.findMany({
+          where: {
+            studentId: { in: [...out.keys()] },
+            assessment: { status: "PUBLISHED", subjectAssignmentId: { in: assignmentIds } },
+          },
+          select: { studentId: true, score: true, assessment: { select: { maxScore: true, subjectAssignmentId: true } } },
+          orderBy: { assessmentId: "asc" }, // deterministic per-subject sum order (assessment creation order)
+        })
+      : [];
+
+  // (studentId, assignmentId) -> { score, max } — exactly the per-subject
+  // item sums studentSubjectAverages computes per student
+  const sums = new Map<string, { score: number; max: number }>();
+  for (const r of results) {
+    const key = `${r.studentId} ${r.assessment.subjectAssignmentId}`;
+    const cur = sums.get(key) ?? { score: 0, max: 0 };
+    cur.score += r.score;
+    cur.max += r.assessment.maxScore;
+    sums.set(key, cur);
+  }
+
+  for (const e of enrollments) {
+    const key = pairOf(e.sectionId, e.academicYearId);
+    // Subject percentages in SUBJECT-NAME order — the exact order
+    // studentSubjectAverages -> studentOverallAverage sums them in, so
+    // even the floating-point addition order (and thus every .x5
+    // rounding boundary) matches the per-student path byte-for-byte.
+    const pairsForStudent = (assignmentsByPair.get(key) ?? [])
+      .map((a) => {
+        const s = sums.get(`${e.studentId} ${a.id}`);
+        return s ? { name: a.name, pct: pct(s.score, s.max) } : null; // only subjects with >= 1 published result count
+      })
+      .filter((v): v is { name: string; pct: number } => v !== null)
+      .sort((a, b) => a.name.localeCompare(b.name));
+    const vals = pairsForStudent.map((pr) => pr.pct);
+    out.set(e.studentId, vals.length ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10 : null);
+  }
+  return out;
+}
+
+/**
+ * Privacy-safe ranking: returns position + cohort size only.
+ *
+ * TIE RULE (preserved verbatim from the per-peer implementation this
+ * replaced): the rank is the 1-based ORDINAL position in the section's
+ * current-enrollment list sorted by overall average DESCENDING — it is
+ * NOT standard competition ranking (1,2,2,4). The SchoolSetting grading
+ * rankTieBreak selects only the ORDER of tied averages:
+ *   - "roll" — equal averages are ordered by roll number ascending
+ *     (lowest roll takes the earlier position), so ties still receive
+ *     distinct, roll-ordered positions.
+ *   - "none" — equal averages keep the database fetch order of the
+ *     section's current enrollments (Array.prototype.sort is stable),
+ *     so tied students receive DISTINCT, consecutive positions and no
+ *     rank is skipped.
+ * The live school config currently sets rankTieBreak = "none" -> the
+ * ordinal rule applies (1,2,3..., ties get sequential ranks). The
+ * position/total/percentile values are byte-for-byte the ones the
+ * per-peer implementation produced; only the peer averages changed —
+ * they now come from one grouped pass (cohortOverallAverages) instead
+ * of a studentOverallAverage query-storm per peer.
+ */
 export async function studentRank(studentId: string) {
   const enrollment = await db.studentEnrollment.findFirst({ where: { studentId, isCurrent: true }, include: { section: true } });
   if (!enrollment) return null;
   const rules = await getGradingRules();
-  const peers = await db.studentEnrollment.findMany({ where: { sectionId: enrollment.sectionId, isCurrent: true }, select: { studentId: true, rollNumber: true } });
-  const averages: { studentId: string; avg: number | null; roll: number }[] = [];
-  for (const p of peers) {
-    averages.push({ studentId: p.studentId, avg: await studentOverallAverage(p.studentId), roll: p.rollNumber });
-  }
+  const peers = await db.studentEnrollment.findMany({
+    where: { sectionId: enrollment.sectionId, isCurrent: true },
+    select: { studentId: true, rollNumber: true, sectionId: true, academicYearId: true },
+  });
+  const avgByStudent = await cohortOverallAverages(peers);
+  const averages: { studentId: string; avg: number | null; roll: number }[] = peers.map((p) => ({
+    studentId: p.studentId,
+    avg: avgByStudent.get(p.studentId) ?? null,
+    roll: p.rollNumber,
+  }));
   const myAvg = averages.find((a) => a.studentId === studentId)?.avg;
   if (myAvg === null || myAvg === undefined) return null;
   const sorted = averages

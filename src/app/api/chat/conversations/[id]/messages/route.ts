@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { requireUser, readJson, ApiError } from "@/lib/api";
 import { ok, route } from "@/lib/api";
 import { notify } from "@/lib/compute";
+import { broadcast, roomUser } from "@/lib/realtime";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -163,5 +164,7 @@ export const POST = route<Ctx>(async (req, ctx) => {
       `chat:${id}`,
     );
   }
+  // realtime push — other participants' clients refetch the thread + inbox
+  broadcast(others.map((o) => roomUser(o.userId)), "chat:message", { conversationId: id });
   return ok({ message: { id: message.id, sentAt: message.sentAt } });
 });

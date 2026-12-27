@@ -3,6 +3,7 @@ import { requireRole, readJson, ApiError } from "@/lib/api";
 import { ok, route } from "@/lib/api";
 import { currentYearId } from "@/lib/compute";
 import { notifyMany, audit } from "@/lib/compute";
+import { broadcast, roomSchool } from "@/lib/realtime";
 
 export const POST = route(async (req: Request) => {
   const user = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN", "DIRECTOR");
@@ -36,6 +37,8 @@ export const POST = route(async (req: Request) => {
   if (userIds.length) {
     await notifyMany(userIds, "ANNOUNCEMENT", announcement.title, announcement.body.slice(0, 140), "announcements");
   }
+  // realtime push — every online client refetches alerts + the announcement feed
+  broadcast([roomSchool()], "notif", { kind: "announcement" });
   await audit(user.id, "ANNOUNCEMENT_PUBLISH", "Announcement", announcement.id, `Published '${announcement.title}' to ${body.audience}${body.sectionId ? ` (${body.sectionId})` : ""}`);
   return ok({ announcement });
 });

@@ -74,8 +74,16 @@ export async function rosterForDate(sectionId: string, date: Date) {
 /**
  * Upsert the day's records (one per student per date, never duplicates).
  * Only students currently enrolled in the section are accepted. The
- * absence notification the old per-lesson handler sent to the STUDENT
- * is preserved verbatim in spirit: absent → one notice to the student.
+ * upsert keys on the REAL unique constraint — DailyAttendance
+ * @@unique([studentId, date]) — so re-submitting the same (student, date)
+ * with a different status (Late → Present, Absent → Late …) UPDATES the
+ * single row in place instead of duplicating it. Every counter
+ * downstream (admin attendance board, analytics, report cards, guardian
+ * overviews) is DERIVED from these rows — nothing is cached or
+ * incremented anywhere, so status flips reconcile automatically.
+ * The absence notification the old per-lesson handler sent to the
+ * STUDENT is preserved verbatim in spirit: absent → one notice to the
+ * student.
  */
 export async function saveDay(options: {
   sectionId: string;
@@ -105,7 +113,7 @@ export async function saveDay(options: {
 
   for (const r of records) {
     await db.dailyAttendance.upsert({
-      where: { id: `AT-${dateStr}-${r.studentId}` },
+      where: { studentId_date: { studentId: r.studentId, date } },
       create: {
         id: `AT-${dateStr}-${r.studentId}`,
         studentId: r.studentId,

@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client'
-import { copyFileSync, existsSync, mkdirSync } from 'fs'
+import { copyFileSync, existsSync, mkdirSync, statSync } from 'fs'
 import path from 'path'
 
 /**
@@ -58,6 +58,35 @@ function resolveRuntimeDatasourceUrl(): string | undefined {
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined
+  prismaIdentity?: string
+}
+
+/* ---------- dev self-heal: DB file swapped under the server ----------
+   Local dev points Prisma at db/custom.db, and that file can be REPLACED
+   under the long-lived dev server (bun run db:push, seed/restore scripts):
+   the open SQLite handle then refers to the deleted inode — every write
+   fails with SQLITE_READONLY and reads silently serve the stale snapshot.
+   Tag the cached client with the file's identity (device + inode) and
+   rebuild the client whenever the file underneath changed. On Vercel the
+   datasource is an instance-local copy that never swaps — identity is a
+   constant and the check is free. */
+function localDbFile(): string | null {
+  const url = process.env.DATABASE_URL ?? ''
+  if (!url.startsWith('file:')) return null
+  const p = url.slice(5).replace(/\?.*$/, '')
+  return p.startsWith('/') ? p : path.join(process.cwd(), p)
+}
+
+function localDbIdentity(): string {
+  if (process.env.VERCEL) return 'vercel'
+  const file = localDbFile()
+  if (!file) return 'no-file-url'
+  try {
+    const st = statSync(file)
+    return `${st.dev}:${st.ino}`
+  } catch {
+    return 'missing'
+  }
 }
 
 function createClient(): PrismaClient {
@@ -70,7 +99,28 @@ function createClient(): PrismaClient {
   })
 }
 
-export const db =
-  globalForPrisma.prisma ?? createClient()
+/** The shared client, rebuilt automatically when the DB file is swapped. */
+function currentClient(): PrismaClient {
+  const identity = localDbIdentity()
+  if (globalForPrisma.prisma && globalForPrisma.prismaIdentity === identity) {
+    return globalForPrisma.prisma
+  }
+  const stale = globalForPrisma.prisma
+  if (stale) void stale.$disconnect().catch(() => {}) // old inode is gone — release it
+  const client = createClient()
+  globalForPrisma.prisma = client
+  globalForPrisma.prismaIdentity = identity
+  return client
+}
 
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = db
+/* `db` is a thin lazy proxy: every property access re-runs the identity
+   check (a single stat — nanoseconds), so a db push/swap heals on the
+   very next query instead of waiting for a reload. Delegates and methods
+   are handed out from the live client untouched. */
+export const db: PrismaClient = new Proxy({} as PrismaClient, {
+  get(_target, prop) {
+    const client = currentClient()
+    const value = Reflect.get(client, prop, client)
+    return typeof value === 'function' ? (value as (...args: never[]) => unknown).bind(client) : value
+  },
+})

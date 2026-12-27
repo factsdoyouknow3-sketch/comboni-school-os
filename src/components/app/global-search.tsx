@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  CalendarHeart, GraduationCap, Landmark, Megaphone, Newspaper, Search,
+  CalendarHeart, GraduationCap, KeyRound, Landmark, Megaphone, Newspaper, Search,
   BookOpen, User, type LucideIcon,
 } from "lucide-react";
 import { api, useNav, type Module } from "@/lib/store";
@@ -41,18 +41,21 @@ const KIND_TINT: Record<SearchHit["kind"], string> = {
   ANNOUNCEMENT: "#f59e0b",
 };
 
-/* quick links per role (shown when the query is empty) */
-const QUICK_LINKS: Record<string, { label: string; module: Module; hint: string; params?: Record<string, string> }[]> = {
+/* quick links per role (shown when the query is empty).
+   Every module key below is a real screen in the shell switch — the old
+   dm-* console keys were retired and are remapped to their live screens. */
+const QUICK_LINKS: Record<string, { label: string; module: Module; hint: string; params?: Record<string, string>; icon?: LucideIcon }[]> = {
   DIRECTOR: [
     { label: "Home", module: "home", hint: "The morning deck" },
-    { label: "Students", module: "dm-students", hint: "Grades · sections · roster" },
-    { label: "Teachers", module: "dm-teachers", hint: "Faculty · subjects" },
-    { label: "Results", module: "dm-academics", hint: "Marks & publishing" },
-    { label: "Conduct & Attendance", module: "dm-conduct", hint: "Register · incidents" },
-    { label: "School Analytics", module: "dm-analytics", hint: "Charts & trends" },
-    { label: "News & Gallery", module: "dm-news", hint: "Stories · albums" },
-    { label: "Messages", module: "dm-messages", hint: "Conversations" },
-    { label: "Academic Years", module: "dm-years", hint: "Calendar spine" },
+    { label: "Students", module: "admin-students", hint: "Grades · sections · roster" },
+    { label: "Teachers", module: "admin-teachers", hint: "Faculty · subjects" },
+    { label: "Results", module: "admin-results", hint: "Marks & publishing" },
+    { label: "Conduct & Attendance", module: "admin-analytics", hint: "Register · incidents" },
+    { label: "School Analytics", module: "admin-analytics", hint: "Charts & trends" },
+    { label: "News & Gallery", module: "feed", hint: "Stories · albums" },
+    { label: "Messages", module: "chat", hint: "Conversations" },
+    { label: "Academic Years", module: "admin-promotion", hint: "Calendar spine" },
+    { label: "Access Codes", module: "director-codes", hint: "Sign-in codes vault", icon: KeyRound },
   ],
   STUDENT: [
     { label: "My timetable", module: "timetable", hint: "Today & full week" },
@@ -233,7 +236,7 @@ export function GlobalSearch({ user, variant = "all" }: { user: SessionUser; var
               <CommandGroup heading="Quick links">
                 {quickLinks.map((l) => (
                   <CommandItem key={`${l.module}-${l.label}`} onSelect={() => go(l.module, l.params)} value={`go-${l.module}-${l.label}`}>
-                    <QuickLinkRow label={l.label} hint={l.hint} />
+                    <QuickLinkRow label={l.label} hint={l.hint} icon={l.icon} />
                   </CommandItem>
                 ))}
               </CommandGroup>
@@ -302,7 +305,7 @@ export function GlobalSearch({ user, variant = "all" }: { user: SessionUser; var
   );
 }
 
-function QuickLinkRow({ label, hint }: { label: string; hint: string }) {
+function QuickLinkRow({ label, hint, icon: Icon }: { label: string; hint: string; icon?: LucideIcon }) {
   const c = dotColorFor(label);
   return (
     <div className="flex items-center gap-3 w-full">
@@ -311,7 +314,7 @@ function QuickLinkRow({ label, hint }: { label: string; hint: string }) {
         style={{ background: `color-mix(in srgb, ${c} 13%, transparent)`, color: c }}
         aria-hidden
       >
-        <span className="h-1.5 w-1.5 rounded-full" style={{ background: c }} />
+        {Icon ? <Icon className="h-3.5 w-3.5" strokeWidth={2.2} /> : <span className="h-1.5 w-1.5 rounded-full" style={{ background: c }} />}
       </span>
       <span className="type-body-sm font-semibold">{label}</span>
       <span className="ml-auto type-caption" style={{ color: "var(--muted-foreground)" }}>{hint}</span>

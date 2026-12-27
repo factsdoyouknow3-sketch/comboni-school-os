@@ -1,11 +1,17 @@
 import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
+import { requireRole, route } from "@/lib/api";
 
 /**
  * GET /api/boot-debug — runtime diagnostics for cloud deployments.
  * Lists what the unpacked package ACTUALLY contains around the Prisma
  * client so packer/unpacker file loss is visible. Read-only.
+ *
+ * SUPER_ADMIN only (requireRole, same pattern as /api/admin/audit): the
+ * payload exposes environment layout + DB internals, so it must not be
+ * world-readable. Edge middleware already rejects anonymous callers;
+ * this role check is the real authorization.
  */
 async function ls(p: string): Promise<unknown> {
   try {
@@ -16,7 +22,8 @@ async function ls(p: string): Promise<unknown> {
   }
 }
 
-export async function GET() {
+export const GET = route(async () => {
+  await requireRole("SUPER_ADMIN");
   const root = process.cwd();
   const info: Record<string, unknown> = {
     ok: true,
@@ -58,4 +65,4 @@ export async function GET() {
     info.error = e instanceof Error ? e.message : String(e);
   }
   return NextResponse.json(info);
-}
+});

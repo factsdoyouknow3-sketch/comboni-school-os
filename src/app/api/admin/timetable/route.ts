@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { requireRole, readJson, ApiError } from "@/lib/api";
 import { ok, route } from "@/lib/api";
 import { sectionTimetable, currentYearId, audit } from "@/lib/compute";
+import { broadcast, roomSchool } from "@/lib/realtime";
 
 /**
  * Timetable builder — the Director's control room.
@@ -74,6 +75,8 @@ export const POST = route(async (req: Request) => {
     },
   });
   await audit(user.id, "TIMETABLE_ADD", "TimetableSlot", slot.id, `${assignment.subject.name} · Grade ${assignment.section.grade.level}${assignment.section.name} · day ${dayOfWeek} ${startMinutes}-${endMinutes}`);
+  // realtime push — every client invalidates its timetable queries
+  broadcast([roomSchool()], "timetable", { sectionId: assignment.sectionId });
   return ok({ slot: { id: slot.id } }, 201);
 });
 
@@ -100,6 +103,8 @@ export const PUT = route(async (req: Request) => {
     },
   });
   await audit(user.id, "TIMETABLE_EDIT", "TimetableSlot", body.id, `day ${dayOfWeek} ${startMinutes}-${endMinutes}`);
+  // realtime push — every client invalidates its timetable queries
+  broadcast([roomSchool()], "timetable", { sectionId: slot.subjectAssignment.sectionId });
   return ok({ updated: true });
 });
 
@@ -108,11 +113,17 @@ export const DELETE = route(async (req: Request) => {
   const url = new URL(req.url);
   const id = url.searchParams.get("id");
   if (!id) throw new ApiError(400, "id is required");
-  const slot = await db.timetableSlot.findUnique({ where: { id } });
+  const slot = await db.timetableSlot.findUnique({
+    where: { id },
+    include: { subjectAssignment: { select: { sectionId: true } } },
+  });
   if (!slot) throw new ApiError(404, "Lesson not found");
   // attendance is a daily register now — a slot can be dropped freely
   // (legacy per-lesson rows, if any, have their slotId set to null)
+  const sectionId = slot.subjectAssignment?.sectionId ?? null;
   await db.timetableSlot.delete({ where: { id } });
   await audit(user.id, "TIMETABLE_DELETE", "TimetableSlot", id, "removed lesson");
+  // realtime push — every client invalidates its timetable queries
+  broadcast([roomSchool()], "timetable", { sectionId });
   return ok({ deleted: true });
 });

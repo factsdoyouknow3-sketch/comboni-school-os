@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Award, CalendarCheck, CalendarDays, Check, ChevronRight, Database, FileArchive, FileText,
   HardDriveDownload, KeyRound, Lock, LogOut, Megaphone, MessageSquare, Moon, Sun, User,
@@ -129,13 +129,49 @@ function Section({ index, label, children }: { index: string; label: string; chi
 // ============================================================
 // SCREEN — the console (opaline restyle)
 // ============================================================
+/* ---------- persisted notification preferences (User.prefsJson) ---------- */
+const DEFAULT_PREFS = { results: true, announcements: true, events: true, messages: true, attendance: true, weekly: false };
+type Prefs = typeof DEFAULT_PREFS;
+
+type PrefKey = keyof Prefs;
+
 export function SettingsScreen() {
   const { theme, setTheme } = useTheme();
   const { toast } = useToast();
   const router = useRouter();
   const boot = useNav();
   const source = useSourceInfo();
-  const [prefs, setPrefs] = useState({ results: true, announcements: true, events: true, messages: true, attendance: true, weekly: false });
+  const qc = useQueryClient();
+
+  /* real persistence — load from the server, flip optimistically,
+     save through PUT /api/auth/prefs, reconcile on refetch */
+  const prefsQ = useQuery<{ prefs: Partial<Prefs> }>({
+    queryKey: ["prefs"],
+    queryFn: () => api<{ prefs: Partial<Prefs> }>("/api/auth/prefs"),
+    staleTime: 60_000,
+  });
+  const [overrides, setOverrides] = useState<Partial<Prefs>>({});
+  const prefs: Prefs = { ...DEFAULT_PREFS, ...prefsQ.data?.prefs, ...overrides };
+
+  const savePrefs = useMutation({
+    mutationFn: (patch: Partial<Prefs>) =>
+      api<{ prefs: Partial<Prefs> }>("/api/auth/prefs", { method: "PUT", body: JSON.stringify(patch) }),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: ["prefs"] }); },
+  });
+
+  function togglePref(key: PrefKey, v: boolean, label: string) {
+    setOverrides((o) => ({ ...o, [key]: v })); /* optimistic flip — refetch reconciles */
+    savePrefs.mutate(
+      { [key]: v } as Partial<Prefs>,
+      {
+        onSuccess: () => toast({ title: `${label} ${v ? "enabled" : "muted"}`, description: "Preference saved." }),
+        onError: (err) => {
+          setOverrides((o) => { const next = { ...o }; delete next[key]; return next; });
+          toast({ title: "Could not save preference", description: err.message, variant: "destructive" });
+        },
+      },
+    );
+  }
 
   /* U3D — students and teachers keep school-issued credentials permanently:
      no self-serve password change, only the front office can reset. */
@@ -232,8 +268,8 @@ export function SettingsScreen() {
               hint={row.hint}
               right={
                 <ChipToggle
-                  checked={prefs[row.key as keyof typeof prefs]}
-                  onCheckedChange={(v) => { setPrefs((p) => ({ ...p, [row.key]: v })); toast({ title: `${row.label} ${v ? "enabled" : "muted"}` }); }}
+                  checked={prefs[row.key as PrefKey]}
+                  onCheckedChange={(v) => togglePref(row.key as PrefKey, v, row.label)}
                   label={`${row.label} notifications`}
                 />
               }

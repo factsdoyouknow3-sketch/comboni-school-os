@@ -7,7 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft, BookOpen, CalendarHeart, CalendarDays, Check, CheckCheck, ChevronDown, ChevronLeft,
   ChevronRight, ChevronUp, Clock, Copy, Download, FileText, Forward, ImagePlus, Inbox, Info,
-  ListChecks, Loader2, MapPin, Megaphone, MessageSquare, Mic, MoreVertical, Paperclip, Reply,
+  ListChecks, Loader2, MapPin, Megaphone, MessageSquare, MoreVertical, Paperclip, Reply,
   Search, Send, Trash2, Trophy, Users, X,
 } from "lucide-react";
 import { api, getClientSessionToken, useNav } from "@/lib/store";
@@ -729,7 +729,6 @@ export function ChatScreen({ embedded = false }: { embedded?: boolean }) {
         onCancelReply={() => setReplyTo(null)}
         onAttach={() => setAttachSheetOpen(true)}
         onQuickPhoto={() => photoInputRef.current?.click()}
-        onVoiceTap={() => toast({ title: "Voice notes are coming soon", description: "For now, type a message or attach a file." })}
         selectionMode={selectionMode}
         selectedIds={selectedIds}
         onToggleSelect={toggleSelect}
@@ -1207,7 +1206,6 @@ type ActiveChatProps = {
   onCancelReply: () => void;
   onAttach: () => void;
   onQuickPhoto: () => void;
-  onVoiceTap: () => void;
   selectionMode: boolean;
   selectedIds: string[];
   onToggleSelect: (id: string) => void;
@@ -1774,7 +1772,6 @@ function ActiveChatSurface(p: ActiveChatProps) {
             sending={p.sending}
             onAttach={p.onAttach}
             onQuickPhoto={p.onQuickPhoto}
-            onVoiceTap={p.onVoiceTap}
             attachLabel={attachLabel}
             onFocus={() => {
               window.setTimeout(() => {
@@ -1954,15 +1951,14 @@ function TgMeta({ own, inFlight, read, time }: { own: boolean; inFlight: boolean
   );
 }
 
-/* ---- the sleek bottom composer: media · pill input · mic → send ---- */
+/* ---- the sleek bottom composer: media · pill input · send ---- */
 function TelegramComposer({
-  onSend, sending, onAttach, onQuickPhoto, onVoiceTap, onFocus, attachLabel,
+  onSend, sending, onAttach, onQuickPhoto, onFocus, attachLabel,
 }: {
   onSend: (text: string) => void;
   sending: boolean;
   onAttach: () => void;
   onQuickPhoto: () => void;
-  onVoiceTap: () => void;
   onFocus: () => void;
   attachLabel: string;
 }) {
@@ -2027,15 +2023,15 @@ function TelegramComposer({
       <button
         type="button"
         className="tg-send"
-        onClick={() => (hasText || sending ? submit() : onVoiceTap())}
-        aria-label={hasText ? "Send message" : "Record a voice message"}
+        onClick={submit}
+        aria-label="Send message"
+        aria-disabled={!hasText || sending}
+        style={hasText || sending ? undefined : { opacity: 0.5 }}
       >
         {sending ? (
           <Loader2 className="h-[19px] w-[19px] animate-spin" aria-label="Sending" />
-        ) : hasText ? (
-          <Send className="h-[19px] w-[19px]" strokeWidth={2.2} />
         ) : (
-          <Mic className="h-[20px] w-[20px]" strokeWidth={2.1} />
+          <Send className="h-[19px] w-[19px]" strokeWidth={2.2} />
         )}
       </button>
     </div>
@@ -2174,7 +2170,7 @@ function TgComposerGhost() {
             <SkeletonBlock className="h-10 flex-1 rounded-full" />
           </span>
           <span className="tg-send">
-            <Mic className="h-5 w-5" strokeWidth={2.1} />
+            <Send className="h-5 w-5" strokeWidth={2.1} />
           </span>
         </div>
       </div>

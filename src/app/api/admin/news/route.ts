@@ -1,7 +1,8 @@
 import { db } from "@/lib/db";
 import { requireUser, readJson, ApiError } from "@/lib/api";
 import { ok, route } from "@/lib/api";
-import { audit } from "@/lib/compute";
+import { audit, notifyMany } from "@/lib/compute";
+import { broadcast, roomSchool } from "@/lib/realtime";
 
 /**
  * News publishing is open to the admin trio always, plus teachers who
@@ -41,6 +42,21 @@ export const POST = route(async (req: Request) => {
       authorId: user.id,
     },
   });
+  /* honest fanout — publishing news previously created NO notification
+     rows; now every active student/teacher/admin account gets one
+     ("ANNOUNCEMENT" is the closest existing Notification type). */
+  const audience = await db.user.findMany({
+    where: {
+      role: { in: ["STUDENT", "TEACHER", "CLASS_TEACHER", "ACADEMIC_ADMIN", "SUPER_ADMIN", "DIRECTOR"] },
+      codeRevokedAt: null,
+    },
+    select: { id: true },
+  });
+  if (audience.length) {
+    await notifyMany(audience.map((u) => u.id), "ANNOUNCEMENT", article.title, article.excerpt, "news");
+  }
+  // realtime push — every online client refetches alerts + feeds
+  broadcast([roomSchool()], "notif", { kind: "news" });
   await audit(user.id, "NEWS_PUBLISH", "NewsArticle", article.id, `Published news story '${article.title}'`);
   return ok({ article });
 });

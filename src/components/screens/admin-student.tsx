@@ -1012,7 +1012,6 @@ function CommunicationTab({ data }: { data: WorkspaceData }) {
 
 /* ============ Documents ============ */
 function DocumentsTab({ data }: { data: WorkspaceData }) {
-  const { toast } = useToast();
   if (data.documents.length === 0) {
     return (
       <div className="op-card">
@@ -1030,11 +1029,21 @@ function DocumentsTab({ data }: { data: WorkspaceData }) {
         {data.documents.map((d) => {
           const Icon = DOC_TYPE_ICON[d.type] ?? File;
           const access = ACCESS_META[d.accessLevel] ?? { bg: "var(--muted)", fg: "var(--muted-foreground)", icon: Lock };
+          /* a row without a real url can't be opened — show it greyed and
+             inert rather than pretending with a toast */
+          const openable = typeof d.url === "string" && d.url.trim().length > 0;
           return (
             <li key={d.id}>
               <button
-                onClick={() => toast({ title: "Opening document", description: d.title })}
-                className="w-full flex items-center gap-3 rounded-2xl p-3 text-left animate-micro hover:bg-[color-mix(in_srgb,var(--acc)_6%,transparent)]"
+                onClick={() => { if (openable) window.open(d.url, "_blank", "noopener"); }}
+                disabled={!openable}
+                aria-disabled={!openable}
+                className={cn(
+                  "w-full flex items-center gap-3 rounded-2xl p-3 text-left animate-micro",
+                  openable
+                    ? "hover:bg-[color-mix(in_srgb,var(--acc)_6%,transparent)]"
+                    : "cursor-not-allowed opacity-50",
+                )}
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl" style={{ background: "var(--surface-flat)", color: "var(--acc-deep)" }}>
                   <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} />

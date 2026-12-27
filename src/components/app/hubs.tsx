@@ -7,7 +7,7 @@ import {
 import {
   CalendarClock, BookOpen, Newspaper, PenSquare, ClipboardCheck, FileQuestion,
   UserPlus, Landmark, Activity, Flag, ScrollText, CalendarCheck, ChartSpline, Grid3x3,
-  Settings, LogOut, Bell, CheckCheck, ChevronRight, X, Timer, Users, CalendarDays, Clock,
+  Settings, LogOut, Bell, CheckCheck, ChevronRight, X, Timer, Users, CalendarDays, Clock, KeyRound,
 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNav, api, type Module, type NavParams } from "@/lib/store";
@@ -67,6 +67,27 @@ function Zig({ x, tilt }: { x: number; tilt: number }) {
 export function SchoolHub() {
   const nav = useNav();
   const todayIdx = (new Date().getDay() + 6) % 7;
+
+  /* live counts — shared cache keys with the real screens; a failed
+     query (wrong role for the endpoint, etc.) simply hides the chip,
+     never shows a wrong number */
+  const { data: subjectsData } = useQuery<{ subjects: unknown[] }>({
+    queryKey: ["student-subjects"],
+    queryFn: () => api<{ subjects: unknown[] }>("/api/student/subjects"),
+    staleTime: 60_000,
+    retry: false,
+  });
+  const subjectCount = Array.isArray(subjectsData?.subjects) ? subjectsData.subjects.length : null;
+
+  const { data: galleryData } = useQuery<{ albums: { photos: string[] }[] }>({
+    queryKey: ["gallery"],
+    queryFn: () => api<{ albums: { photos: string[] }[] }>("/api/gallery"),
+    staleTime: 60_000,
+    retry: false,
+  });
+  const galleryCount = galleryData
+    ? galleryData.albums.reduce((n, a) => n + (a.photos?.length ?? 0), 0)
+    : null;
 
   return (
     <div className="relative op-acc-teal px-4 pt-7 pb-10 max-w-xl mx-auto">
@@ -134,7 +155,7 @@ export function SchoolHub() {
         {/* 3 — Subjects · squircle row stone, left, count chip */}
         <motion.button
           onClick={() => nav.navigate("subjects")}
-          aria-label="Subjects, 8 courses"
+          aria-label={subjectCount != null ? `Subjects, ${subjectCount} courses` : "Subjects"}
           initial={{ opacity: 0, y: 26 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.17, ...SPRING }}
@@ -144,7 +165,9 @@ export function SchoolHub() {
         >
           <span className="op-gem shrink-0"><BookOpen className="h-6 w-6" strokeWidth={2} /></span>
           <span className="flex-1 font-bricolage text-[17px] font-extrabold leading-none">Subjects</span>
-          <span className="op-chip shrink-0"><span className="op-num text-[13px] font-extrabold leading-none">8</span></span>
+          {subjectCount != null && (
+            <span className="op-chip shrink-0"><span className="op-num text-[13px] font-extrabold leading-none">{subjectCount}</span></span>
+          )}
         </motion.button>
 
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.22 }}>
@@ -154,7 +177,7 @@ export function SchoolHub() {
         {/* 4 — Gallery · photo deck stone, right */}
         <motion.button
           onClick={() => nav.navigate("gallery")}
-          aria-label="Gallery, 57 photos"
+          aria-label={galleryCount != null ? `Gallery, ${galleryCount} photos` : "Gallery"}
           initial={{ opacity: 0, y: 26, rotate: 1.5 }}
           animate={{ opacity: 1, y: 0, rotate: 0 }}
           transition={{ delay: 0.23, ...SPRING }}
@@ -178,12 +201,14 @@ export function SchoolHub() {
             style={{ background: "rgba(0,0,0,0.55)" }}
           >
             <span className="font-bricolage text-[16px] font-extrabold leading-none text-white">Gallery</span>
-            <span
-              className="op-num rounded-full px-2.5 py-1 text-[12px] font-extrabold leading-none"
-              style={{ background: "rgba(255,255,255,0.94)", color: "var(--acc-deep)" }}
-            >
-              57
-            </span>
+            {galleryCount != null && (
+              <span
+                className="op-num rounded-full px-2.5 py-1 text-[12px] font-extrabold leading-none"
+                style={{ background: "rgba(255,255,255,0.94)", color: "var(--acc-deep)" }}
+              >
+                {galleryCount}
+              </span>
+            )}
           </span>
         </motion.button>
       </div>
@@ -448,8 +473,17 @@ export function ManageHub() {
   const nav = useNav();
   const reduce = useReducedMotion();
 
+  /* the real student-body total — same cache entry as the Students screen's
+     unfiltered query; on failure the count is simply omitted (never wrong) */
+  const { data: studentsData } = useQuery<{ total: number }>({
+    queryKey: ["admin-students", ""],
+    queryFn: () => api<{ total: number }>("/api/admin/students"),
+    staleTime: 60_000,
+    retry: false,
+  });
+
   const people: { key: Module; label: string; name: string; count?: number }[] = [
-    { key: "admin-students", label: "Students", name: "Student Body", count: 412 },
+    { key: "admin-students", label: "Students", name: "Student Body", count: studentsData?.total },
     { key: "admin-teachers", label: "Teachers", name: "The Faculty" },
     { key: "admin-intake", label: "Admissions", name: "" },
   ];
@@ -465,6 +499,7 @@ export function ManageHub() {
     { key: "admin-analytics", label: "Pulse", icon: Activity },
     { key: "admin-promotion", label: "Year End", icon: Flag },
     { key: "admin-audit", label: "Audit", icon: ScrollText },
+    { key: "director-codes", label: "Access Codes", icon: KeyRound },
   ];
 
   return (
