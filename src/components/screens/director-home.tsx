@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import {
-  ArrowRight, CalendarDays, Images,
+  ArrowRight, CalendarDays, Images, Newspaper,
 } from "lucide-react";
 import { api, useNav, type Module } from "@/lib/store";
 import { useSchoolYear } from "@/lib/use-school-year";
@@ -47,15 +47,15 @@ function cardActivate(e: React.KeyboardEvent<HTMLDivElement>, go: () => void) {
 const SIL = {
   hero: {
     vb: "0 0 400 122",
-    path: "M10,66 C8,32 28,12 64,8 C104,2 148,10 184,7 C212,4 238,12 262,9 C288,5 310,-3 338,3 C368,9 392,28 394,56 C396,82 388,102 362,112 C300,125 178,121 106,118 C44,115 12,102 10,66 Z",
+    path: "M10,66 C8,32 28,12 64,8 C104,4 148,11 184,8 C212,6 238,12 262,10 C288,7 310,2 338,5 C368,9 392,28 394,56 C396,82 388,102 362,112 C300,125 178,121 106,118 C44,115 12,102 10,66 Z",
   },
   students: {
     vb: "0 0 400 350",
-    path: "M10,120 C4,180 4,244 10,282 C16,318 40,340 84,346 C150,354 240,352 306,344 C348,338 380,320 392,286 C402,254 400,192 394,146 C388,102 368,66 330,40 C300,20 262,10 224,8 C180,6 140,12 106,26 C68,42 34,68 20,96 C14,108 11,112 10,120 Z",
+    path: "M22,140 C10,200 12,258 26,296 C40,332 84,352 146,356 C224,360 308,342 344,326 C378,311 398,282 397,234 C396,182 386,128 366,86 C346,44 312,14 262,6 C210,-2 152,10 106,34 C60,58 34,80 22,140 Z",
   },
   teachers: {
     vb: "0 0 400 350",
-    path: "M14,110 C6,160 2,224 8,268 C14,310 38,338 82,346 C130,354 210,354 268,348 C312,343 350,332 374,306 C392,286 398,254 398,214 C398,168 394,120 380,84 C366,48 336,22 296,12 C256,2 204,4 162,14 C118,24 40,36 14,110 Z",
+    path: "M14,150 C4,214 8,274 22,306 C36,336 74,350 138,346 C214,342 286,354 332,336 C372,320 398,288 399,240 C400,186 390,126 368,84 C346,42 300,6 246,8 C192,10 150,32 116,66 C82,100 24,86 14,150 Z",
   },
   add: {
     vb: "0 0 400 400",
@@ -93,10 +93,11 @@ function vh(slot: Slot): number {
   return Number(SIL[slot].vb.split(/\s+/)[3]);
 }
 
-/* per-slot gradient geometry — the hero flows left→right, the
-   small cards carry the classic diagonal */
+/* per-slot gradient geometry — the hero pours diagonally like the
+   mockup (lighter at the top-left, deeper toward the bottom-right),
+   the small cards carry the classic diagonal */
 const GRAD: Record<Slot, { x1: number; y1: number; x2: number; y2: number }> = {
-  hero: { x1: 0.02, y1: 0.12, x2: 0.98, y2: 0.82 },
+  hero: { x1: 0.12, y1: 0.08, x2: 0.88, y2: 0.92 },
   students: { x1: 0.08, y1: 0, x2: 0.92, y2: 1 },
   teachers: { x1: 0.08, y1: 0, x2: 0.92, y2: 1 },
   add: { x1: 0.08, y1: 0, x2: 0.92, y2: 1 },
@@ -143,12 +144,27 @@ function Blob({ slot, extraWave }: { slot: Slot; extraWave?: string }) {
         <clipPath id={id("clip")}>
           <path d={s.path} />
         </clipPath>
+        {/* the soft-focus filter — keeps the wave bands liquid but
+           still clearly layered, like the mockup */}
+        <filter id={id("soft")} x="-8%" y="-8%" width="116%" height="116%">
+          <feGaussianBlur stdDeviation="3.5" />
+        </filter>
       </defs>
       <path d={s.path} fill={`url(#${id("base")})`} />
       <g clipPath={`url(#${id("clip")})`}>
-        <path d={sweep1(h)} fill="#FFFFFF" opacity="0.16" />
-        <path d={sweep2(h)} fill="#FFFFFF" opacity="0.10" />
-        <path d={sweep2(h)} transform={`translate(0,${(-h * 0.16).toFixed(0)})`} fill="#000000" opacity="0.07" />
+        <path d={sweep1(h)} fill="#FFFFFF" opacity="0.24" filter={`url(#${id("soft")})`} />
+        <path d={sweep2(h)} fill="#FFFFFF" opacity="0.15" filter={`url(#${id("soft")})`} />
+        <path d={sweep2(h)} transform={`translate(0,${(-h * 0.16).toFixed(0)})`} fill="#000000" opacity="0.09" filter={`url(#${id("soft")})`} />
+        {/* the faint contour line along the wave crest — the subtle
+           layered texture line the mockup carries inside every card */}
+        <path
+          d={sweep1(h)}
+          fill="none"
+          stroke="#FFFFFF"
+          strokeOpacity="0.20"
+          strokeWidth="2.2"
+          filter={`url(#${id("soft")})`}
+        />
         {extraWave ? <path d={extraWave} fill="#8AE8F2" opacity="0.28" /> : null}
         <rect x="0" y="0" width="400" height={h} fill={`url(#${id("sheen")})`} />
         <path d={s.path} fill="none" stroke="#FFFFFF" strokeOpacity="0.5" strokeWidth="2.6" />
@@ -212,26 +228,27 @@ function TieGlyph({ className }: { className?: string }) {
   );
 }
 
-/* the embossed plus disc (Add) */
+/* the glass plus disc (Add) — a frosted translucent white circle
+   carrying a plain white plus, exactly as the mockup draws it */
 function PlusDiscGlyph({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 66 66" className={className} aria-hidden="true" focusable="false">
       <defs>
         <radialGradient id="dg4-disc" cx="36%" cy="28%" r="80%">
-          <stop offset="0" stopColor="#FFFFFF" />
-          <stop offset="0.55" stopColor="#FFF7E6" />
-          <stop offset="1" stopColor="#F3D9A8" />
+          <stop offset="0" stopColor="rgba(255,255,255,0.5)" />
+          <stop offset="0.6" stopColor="rgba(255,255,255,0.26)" />
+          <stop offset="1" stopColor="rgba(255,255,255,0.15)" />
         </radialGradient>
       </defs>
-      <circle cx="33" cy="33" r="31" fill="url(#dg4-disc)" />
-      <circle cx="33" cy="33" r="31" fill="none" stroke="#FFFFFF" strokeOpacity="0.85" strokeWidth="2" />
-      <circle cx="33" cy="33" r="28.5" fill="none" stroke="#C26A0C" strokeOpacity="0.18" strokeWidth="1.4" />
-      {/* the fat plus */}
+      <circle cx="33" cy="33" r="30" fill="url(#dg4-disc)" />
+      <circle cx="33" cy="33" r="30" fill="none" stroke="#FFFFFF" strokeOpacity="0.8" strokeWidth="2.2" />
+      {/* the white plus */}
       <path
-        d="M33,16 C35.2,16 37,17.8 37,20 L37,29 L46,29 C48.2,29 50,30.8 50,33 C50,35.2 48.2,37 46,37 L37,37 L37,46 C37,48.2 35.2,50 33,50 C30.8,50 29,48.2 29,46 L29,37 L20,37 C17.8,37 16,35.2 16,33 C16,30.8 17.8,29 20,29 L29,29 L29,20 C29,17.8 30.8,16 33,16 Z"
-        fill="#EFA62B"
+        d="M33,18 C35.2,18 37,19.8 37,22 L37,29 L44,29 C46.2,29 48,30.8 48,33 C48,35.2 46.2,37 44,37 L37,37 L37,44 C37,46.2 35.2,48 33,48 C30.8,48 29,46.2 29,44 L29,37 L22,37 C19.8,37 18,35.2 18,33 C18,30.8 19.8,29 22,29 L29,29 L29,22 C29,19.8 30.8,18 33,18 Z"
+        fill="#FFFFFF"
       />
-      <path d="M25,31.2 L31,31.2 L31,25 L35,25 L35,31.2 L41,31.2 L41,34.6 L35,34.6 L35,41 L31,41 L31,34.6 L25,34.6 Z" fill="#FFFFFF" opacity="0.25" />
+      {/* top rim gloss */}
+      <ellipse cx="26" cy="21" rx="11" ry="4.5" fill="#FFFFFF" opacity="0.4" transform="rotate(-18 26 21)" />
     </svg>
   );
 }
@@ -282,32 +299,32 @@ function PulseGlyph({ className }: { className?: string }) {
   );
 }
 
-/* the glossy shield medallion (hero) — cream ring, orange shield, white check */
+/* the glassy hero medallion — a lighter translucent disc with a white
+   outlined shield + check, as drawn in the mockup */
 function ShieldBadge({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 88 88" className={className} aria-hidden="true" focusable="false">
+    <svg viewBox="0 0 72 72" className={className} aria-hidden="true" focusable="false">
       <defs>
-        <radialGradient id="dg4-badge-o" cx="38%" cy="28%" r="85%">
-          <stop offset="0" stopColor="#FFFEF6" />
-          <stop offset="0.55" stopColor="#FFF3D8" />
-          <stop offset="1" stopColor="#F5DCAC" />
-        </radialGradient>
-        <radialGradient id="dg4-badge-i" cx="42%" cy="30%" r="80%">
-          <stop offset="0" stopColor="#FFB03C" />
-          <stop offset="0.6" stopColor="#F08A1E" />
-          <stop offset="1" stopColor="#D96F0A" />
+        <radialGradient id="dg4-badge-o" cx="38%" cy="26%" r="85%">
+          <stop offset="0" stopColor="rgba(255,255,255,0.55)" />
+          <stop offset="0.6" stopColor="rgba(255,246,230,0.30)" />
+          <stop offset="1" stopColor="rgba(255,235,205,0.18)" />
         </radialGradient>
       </defs>
-      <circle cx="44" cy="44" r="42" fill="url(#dg4-badge-o)" />
-      <circle cx="44" cy="44" r="42" fill="none" stroke="#FFFFFF" strokeOpacity="0.85" strokeWidth="2.4" />
-      <circle cx="44" cy="44" r="34" fill="url(#dg4-badge-i)" />
-      <circle cx="44" cy="44" r="34" fill="none" stroke="#FFFFFF" strokeOpacity="0.35" strokeWidth="1.5" />
-      {/* the orange shield with white check */}
-      <path d="M44,21 L61,28.5 C61,44 54.5,55 44,61 C33.5,55 27,44 27,28.5 Z" fill="url(#dg4-badge-i)" stroke="#FFFFFF" strokeWidth="1.6" strokeOpacity="0.5" />
-      <path d="M31,30.5 L44,24.5 L44,61 C33.5,55 27,44 27,28.5 Z" fill="#FFD9A0" opacity="0.35" />
-      <path d="M36,41.5 L41.5,47 L52,35.5" fill="none" stroke="#FFFFFF" strokeWidth="4.8" strokeLinecap="round" strokeLinejoin="round" />
-      {/* specular */}
-      <ellipse cx="33" cy="26" rx="16" ry="7" fill="#FFFFFF" opacity="0.55" transform="rotate(-20 33 26)" />
+      <circle cx="36" cy="36" r="33" fill="url(#dg4-badge-o)" />
+      <circle cx="36" cy="36" r="33" fill="none" stroke="#FFFFFF" strokeOpacity="0.75" strokeWidth="2.6" />
+      <circle cx="36" cy="36" r="29" fill="none" stroke="#FFFFFF" strokeOpacity="0.22" strokeWidth="1.2" />
+      {/* the white outlined shield with the check */}
+      <path
+        d="M36,18.5 L51,25 C51,38.5 45.5,48.5 36,54 C26.5,48.5 21,38.5 21,25 Z"
+        fill="rgba(255,255,255,0.16)"
+        stroke="#FFFFFF"
+        strokeWidth="3.2"
+        strokeLinejoin="round"
+      />
+      <path d="M28.5,34 L34,39.5 L44,29" fill="none" stroke="#FFFFFF" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+      {/* top rim gloss */}
+      <ellipse cx="28" cy="19" rx="15" ry="5.5" fill="#FFFFFF" opacity="0.35" transform="rotate(-18 28 19)" />
     </svg>
   );
 }
@@ -333,33 +350,55 @@ function TrophyGlyph({ className }: { className?: string }) {
   );
 }
 
-/* the checkered racing flag (Year End) — bold 3x3 checker */
+/* the mosaic glyph (Year End) — a frosted tile carrying a grid of
+   little squares, some bright some dim, as drawn in the mockup */
 function FlagCheckGlyph({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 34 28" className={className} aria-hidden="true" focusable="false">
+    <svg viewBox="0 0 44 44" className={className} aria-hidden="true" focusable="false">
       <defs>
-        <linearGradient id="dg4-flag" x1="0" y1="0" x2="0.2" y2="1">
-          <stop offset="0" stopColor="#FFFFFF" />
-          <stop offset="1" stopColor="#F0DDFF" />
-        </linearGradient>
+        <radialGradient id="dg4-tile" cx="36%" cy="26%" r="85%">
+          <stop offset="0" stopColor="rgba(255,255,255,0.45)" />
+          <stop offset="0.6" stopColor="rgba(255,255,255,0.22)" />
+          <stop offset="1" stopColor="rgba(255,255,255,0.13)" />
+        </radialGradient>
       </defs>
-      <rect x="2.5" y="1" width="3" height="26" rx="1.5" fill="url(#dg4-flag)" opacity="0.95" />
-      <g fill="url(#dg4-flag)">
-        <rect x="7.5" y="2.5" width="8" height="6.4" rx="1.6" />
-        <rect x="23.5" y="2.5" width="8" height="6.4" rx="1.6" opacity="0.42" />
-        <rect x="15.5" y="8.9" width="8" height="6.4" rx="1.6" opacity="0.42" />
-        <rect x="7.5" y="15.3" width="8" height="6.4" rx="1.6" opacity="0.42" />
-        <rect x="23.5" y="15.3" width="8" height="6.4" rx="1.6" />
-        <rect x="15.5" y="21.7" width="8" height="6.4" rx="1.6" />
+      <rect x="3" y="3" width="38" height="38" rx="12" fill="url(#dg4-tile)" />
+      <rect x="3" y="3" width="38" height="38" rx="12" fill="none" stroke="#FFFFFF" strokeOpacity="0.6" strokeWidth="1.8" />
+      {/* the 3x3 mosaic — the light mockup's pixelated block */}
+      <g className="dg4-year-light" fill="#FFFFFF">
+        <rect x="11" y="11" width="6.4" height="6.4" rx="1.6" opacity="0.95" />
+        <rect x="19" y="11" width="6.4" height="6.4" rx="1.6" opacity="0.45" />
+        <rect x="27" y="11" width="6.4" height="6.4" rx="1.6" opacity="0.9" />
+        <rect x="11" y="19" width="6.4" height="6.4" rx="1.6" opacity="0.5" />
+        <rect x="19" y="19" width="6.4" height="6.4" rx="1.6" opacity="0.95" />
+        <rect x="27" y="19" width="6.4" height="6.4" rx="1.6" opacity="0.4" />
+        <rect x="11" y="27" width="6.4" height="6.4" rx="1.6" opacity="0.9" />
+        <rect x="19" y="27" width="6.4" height="6.4" rx="1.6" opacity="0.4" />
+        <rect x="27" y="27" width="6.4" height="6.4" rx="1.6" opacity="0.95" />
+      </g>
+      {/* the </> terminal marks — the dark mockup's glyph */}
+      <g className="dg4-year-dark" fill="none" stroke="#FFFFFF" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M17,16 L11,22 L17,28" />
+        <path d="M27,16 L33,22 L27,28" />
+        <path d="M24,14 L20,30" />
       </g>
     </svg>
   );
 }
 
-/* the doc + magnifier (Audit) — bold shapes */
+/* the doc + magnifier (Audit) — bold shapes on a frosted tile */
 function FileSearchGlyph({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 44 44" className={className} aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="dg4-tile-a" cx="36%" cy="26%" r="85%">
+          <stop offset="0" stopColor="rgba(255,255,255,0.45)" />
+          <stop offset="0.6" stopColor="rgba(255,255,255,0.22)" />
+          <stop offset="1" stopColor="rgba(255,255,255,0.13)" />
+        </radialGradient>
+      </defs>
+      <rect x="3" y="3" width="38" height="38" rx="12" fill="url(#dg4-tile-a)" />
+      <rect x="3" y="3" width="38" height="38" rx="12" fill="none" stroke="#FFFFFF" strokeOpacity="0.6" strokeWidth="1.8" />
       <defs>
         <linearGradient id="dg4-doc" x1="0" y1="0" x2="0.3" y2="1">
           <stop offset="0" stopColor="#FFFFFF" />
@@ -431,6 +470,12 @@ export function DirectorHome({ user }: { user: SessionUser }) {
 
   return (
     <div className="dg-canvas" role="region" aria-label="Director dashboard">
+      {/* ============ ROW 0 — the welcome slate (light mockup only) ============ */}
+      <section className="dg-welcome" aria-label="Welcome">
+        <h2 className="dg-welcome-h">Welcome, {directorName}</h2>
+        <p className="dg-welcome-sub">Always more, always better.</p>
+      </section>
+
       {/* ============ ROW 1 — the Director profile hero ============ */}
       <div className="dg-row dg-row--1">
         <section className="dg-card dg-card--hero" aria-label="Director profile">
@@ -578,9 +623,12 @@ export function DirectorHome({ user }: { user: SessionUser }) {
           <span className="dg-orb dg-orb--news" aria-hidden />
 
           <div className="dg-content dg-content--news">
-            {/* top bar — heading + live dot | See All pill */}
+            {/* top bar — icon + heading + live dot | See All pill */}
             <div className="dg-news-top">
               <div className="dg-news-heading">
+                <span className="dg-news-icon" aria-hidden>
+                  <Newspaper strokeWidth={2.2} />
+                </span>
                 <span className="dg-label dg-label--news">Latest News</span>
                 <span className="dg-dot-live" aria-hidden />
               </div>

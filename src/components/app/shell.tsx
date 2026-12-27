@@ -265,11 +265,11 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
 
   const screen = screenFor(user, nav.module, nav.params, logout);
 
-  /* the Director's home is a full-bleed immersive deck on phone + tablet —
-     the mockup identity: no topbar, no dock, the blob grid owns the screen.
-     On laptop the shell keeps its sidebar + topbar and the deck centers
-     itself as a bento. */
-  const immersiveHome = isDirector && nav.module === "home";
+  /* the Director's home lives INSIDE the standard shell chrome — topbar
+     above, dock below, exactly like the reference mockups. On phone +
+     tablet the viewport is locked (deck-lock) so the entire deck is
+     visible with zero scrolling; on laptop the deck flows as a bento. */
+  const deckHome = isDirector && nav.module === "home";
 
   /* full-bleed screens (AI chat cockpits) skip the spatial padding —
      the conversation IS the screen, edge to edge. The Director's home
@@ -292,7 +292,7 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
     <div className="relative min-h-screen flex flex-col bg-background overflow-x-hidden op-acc-teal spatial-shell">
       {/* full-bleed AI chat screens lock the app to the viewport —
           the conversation scrolls inside its own river, nothing else moves */}
-      <div className={cn("flex flex-1", fullBleed ? "h-dvh max-h-dvh overflow-hidden" : "min-h-dvh")}>
+      <div className={cn("flex flex-1", fullBleed ? "h-dvh max-h-dvh overflow-hidden" : deckHome ? "deck-lock min-h-dvh" : "min-h-dvh")}>
         {/* ---------- sidebar (desktop) ---------- */}
         <aside className="hidden lg:flex w-[264px] shrink-0 flex-col sticky top-0 h-screen spatial-sidebar" style={{ borderRight: "1px solid var(--border)" }}>
           <div className="relative p-5 pb-5" style={{ borderBottom: "1px solid var(--border)" }}>
@@ -328,7 +328,7 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
             {/* topbar — ONE brand pill: crest, wordmark and account share a
                 left-aligned container, height-matched (40px rail) with the
                 adjacent search bar for optical alignment at every width */}
-            <header className={cn("sticky top-0 z-30 spatial-topbar", immersiveHome && "hidden lg:block")} style={{ borderBottom: "1px solid var(--border)" }}>
+            <header className="sticky top-0 z-30 spatial-topbar" style={{ borderBottom: "1px solid var(--border)" }}>
               <div className="topbar-row flex h-14 items-center gap-1.5 px-3 sm:px-4">
                 {/* the brand pill — logo + profile, one container, every role */}
                 <div
@@ -394,10 +394,10 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
             key={screenKey}
             className={cn(
               "flex-1 min-h-0 flex flex-col screen-enter",
-              fullBleed ? "pb-[92px] lg:pb-0" : immersiveHome ? "pb-0 lg:pb-8" : "pb-[142px] lg:pb-8",
+              fullBleed ? "pb-[92px] lg:pb-0" : deckHome ? "pb-[84px] lg:pb-8" : "pb-[142px] lg:pb-8",
             )}
           >
-            {fullBleed || immersiveHome ? screen : <SpatialScreen tone={spatialTone}>{screen}</SpatialScreen>}
+            {fullBleed || deckHome ? screen : <SpatialScreen tone={spatialTone}>{screen}</SpatialScreen>}
           </main>
 
           {/* footer (desktop) */}
@@ -419,7 +419,7 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
       )}
 
       {/* ---------- floating bottom bar (mobile) — bright white pill ---------- */}
-      <nav className={cn("lg:hidden fixed bottom-0 inset-x-0 z-40 px-4 pt-1 spatial-bottom-dock", immersiveHome && "hidden")} aria-label="Primary">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 px-4 pt-1 spatial-bottom-dock" aria-label="Primary">
         <div className="op-bar relative h-[64px]">
           <div className="grid h-full" style={{ gridTemplateColumns: `repeat(${primary.length}, minmax(0, 1fr))` }}>
             {primary.map((item) => (

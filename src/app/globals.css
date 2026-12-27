@@ -931,6 +931,22 @@
   border-bottom: 1px solid var(--border) !important;
 }
 .spatial-bottom-dock { padding-bottom: max(.65rem, env(safe-area-inset-bottom)); }
+
+/* the Director deck viewport lock — on phone + tablet the whole home
+   is visible with zero scrolling (topbar above, dock below, deck
+   between). Released on laptop and on very short viewports where the
+   deck gracefully falls back to scrolling. */
+.deck-lock {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+@media (min-width: 1024px) {
+  .deck-lock { height: auto; max-height: none; overflow: visible; }
+}
+@media (max-height: 560px) {
+  .deck-lock { height: auto; max-height: none; overflow: visible; }
+}
 .spatial-bottom-dock .op-bar { border-radius: 1.25rem; }
 .spatial-bottom-dock .op-bar button { position: relative; }
 .spatial-bottom-dock .op-bar button::after {
