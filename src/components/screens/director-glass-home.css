@@ -1,83 +1,91 @@
 /* ============================================================
-   DIRECTOR CLAY DECK v7 — premium sculpted claymorphism.
-   Two complete worlds on a textured, atmospherically lit
-   canvas:
-     · LIGHT — warm ivory / soft lavender / muted champagne /
-       subtle blush. Delicate material grain, layered ambient
-       light, gentle colored illumination between the cards.
-     · DARK  — rich charcoal, deep aubergine, dark plum and
-       near-black. Restrained warm reflections, soft
-       atmospheric shadows, fine matte grain, no blue wash.
-   Solid colorful clay cards: sapphire, amethyst, amber, ruby,
-   emerald, plum-indigo, burnt terracotta, turquoise-jade,
-   royal purple. Matte clay texture, specular sheen, inner rim
-   light, raised icon platforms, realistic contact shadows.
-   Staggered entrance, ambient light drift, tactile press
-   physics, desktop hover elevation, reduced-motion safe.
-   Phone + tablet: the deck fills the viewport between the
-   untouched topbar and dock, with a little graceful scroll
-   on short screens. Laptop: centered bento.
+   DIRECTOR SATIN DECK v8 — hybrid-morphism premium system.
+   Material mix: 35% satin surfaces / 30% soft clay / 20%
+   subtle neumorphism / 10% glass accents / 5% flat details.
+
+   Two independent worlds:
+     · LIGHT — warm ivory #F7F2EA base with muted lavender
+       #EAE2EF, soft blush #F2E3DC and paper-grain texture.
+     · DARK  — deep charcoal #17131D with atmospheric plum
+       #302039, warm undertones #38252D, matte grain and
+       restrained violet / amber / terracotta reflections.
+
+   Every raised surface shares one believable light source
+   (upper-left): inner edge illumination, natural contact
+   shadows, layered ambient shadows, restrained colored rim
+   light, satin reflection bands and fine material grain.
+   Registered custom properties let the card colors morph
+   smoothly through light/dark theme transitions.
    ============================================================ */
+
+/* ---------- registered tokens (smooth theme morphing) ---------- */
+@property --c-hi   { syntax: "<color>"; inherits: true; initial-value: #4A7DE0; }
+@property --c-base { syntax: "<color>"; inherits: true; initial-value: #3269D5; }
+@property --c-lo   { syntax: "<color>"; inherits: true; initial-value: #2754AC; }
+@property --c-glow { syntax: "<color>"; inherits: true; initial-value: rgba(43, 84, 176, 0.34); }
 
 /* ---------- the shared fine-grain material texture ---------- */
 .dg-canvas {
   --dg-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* ---------- the canvas ---------- */
+/* ============================================================
+   THE CANVAS — a designed environment, not a flat screen
+   ============================================================ */
 .dg-canvas {
-  /* LIGHT clay palette — face lighting tokens per card */
-  --c-students-hi: #5B95FA;  --c-students-base: #3D7BF5;  --c-students-lo: #2E63D8;
-  --c-teachers-hi: #9D74F4;   --c-teachers-base: #8B5CF0;  --c-teachers-lo: #7646E0;
-  --c-add-hi: #FFAE33;        --c-add-base: #F59E14;       --c-add-lo: #E4880A;
-  --c-results-hi: #F57873;    --c-results-base: #F0605A;   --c-results-lo: #DE4A45;
-  --c-activity-hi: #2CCB96;   --c-activity-base: #12B881;  --c-activity-lo: #0EA26C;
-  --c-news-hi: #9A66F2;      --c-news-base: #7E46E8;      --c-news-lo: #6A33CF;
-  --c-gallery-hi: #EE8A54;   --c-gallery-base: #DE6B33;   --c-gallery-lo: #C05420;
-  --c-audit-hi: #2AC8B8;     --c-audit-base: #10B5A5;     --c-audit-lo: #0E9D8E;
-  --c-yend-hi: #9055F2;      --c-yend-base: #7C3AEE;      --c-yend-lo: #6B2CD8;
-  --c-drop-strength: 0.38;
+  /* LIGHT card palette — hi / base / lo / tinted ambient glow */
+  --c-students-hi: #4A7DE0;  --c-students-base: #3269D5;  --c-students-lo: #2754AC;  --c-students-glow: rgba(39, 84, 172, 0.34);
+  --c-teachers-hi: #8756C6;  --c-teachers-base: #7543B5;  --c-teachers-lo: #5E3596;  --c-teachers-glow: rgba(94, 53, 150, 0.34);
+  --c-add-hi: #E29A3B;       --c-add-base: #D88A27;       --c-add-lo: #B26E14;       --c-add-glow: rgba(178, 110, 20, 0.36);
+  --c-results-hi: #DA5B69;   --c-results-base: #CF4656;   --c-results-lo: #AE3644;   --c-results-glow: rgba(174, 54, 68, 0.34);
+  --c-activity-hi: #22A082;  --c-activity-base: #168C70;  --c-activity-lo: #0F6E57;  --c-activity-glow: rgba(15, 110, 87, 0.34);
+  --c-news-hi: #7554B0;      --c-news-base: #6545A0;      --c-news-lo: #513681;      --c-news-glow: rgba(81, 54, 129, 0.36);
+  --c-gallery-hi: #CC7449;   --c-gallery-base: #BD6337;   --c-gallery-lo: #9A4F28;   --c-gallery-glow: rgba(154, 79, 40, 0.36);
+  --c-audit-hi: #22A29A;     --c-audit-base: #168E87;     --c-audit-lo: #0F6E68;     --c-audit-glow: rgba(15, 110, 104, 0.34);
+  --c-yend-hi: #804ABC;      --c-yend-base: #7138AD;      --c-yend-lo: #5A2A8D;      --c-yend-glow: rgba(90, 42, 141, 0.34);
+  --dg-drop: 0.30;
 
-  /* welcome card clay — champagne ivory */
-  --hd-face-1: #FFFDF8;
-  --hd-face-2: #F3EBDC;
+  /* welcome panel — warm ivory satin by day */
+  --hd-face: #FBF6EC;
+  --hd-socket: #EFE6D4;
   --hd-inset: rgba(186, 156, 112, 0.14);
-  --hd-ink: #332441;
-  --hd-hi-ink: #A07BD2;
-  --hd-meta-ink: #8C7A94;
-  --hd-drop: rgba(150, 118, 88, 0.26);
+  --hd-ink: #3A2A4C;
+  --hd-hi-ink: #8A5FC6;
+  --hd-meta-ink: #8B7B95;
+  --hd-drop: rgba(150, 118, 88, 0.30);
+  --hd-sheen: rgba(255, 255, 255, 0.55);
 
   position: relative;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  /* the deck rows share the space between the topbar and the
-     dock — welcome header, pair, trio, info, wide pills. Generous
-     minimums keep the cards beautiful; on shorter phones the deck
-     grows a little and scrolls gracefully. */
+  /* the deck rows share the space between the untouched topbar
+     and the dock — graceful, minimal scroll on short phones */
   grid-template-rows:
     auto
-    minmax(148px, 21fr)
-    minmax(110px, 15.5fr)
-    minmax(152px, 21.5fr)
+    minmax(146px, 21fr)
+    minmax(112px, 15.5fr)
+    minmax(150px, 21.5fr)
     minmax(56px, 8fr);
   gap: clamp(8px, 1.2dvh, 12px) clamp(8px, 2.6vw, 12px);
   padding: clamp(10px, 1.4dvh, 14px) clamp(12px, 3.6vw, 16px) clamp(8px, 1.2dvh, 12px);
   width: 100%;
   flex: 1 1 auto;
   min-height: calc(100dvh - 142px);
-  overflow: hidden;
-  /* warm ivory foundation with lavender, champagne and blush
-     ambient washes — a designed surface, not a wallpaper */
-  background:
-    radial-gradient(58% 24% at 86% 0%, rgba(255, 214, 165, 0.40), transparent 62%),
-    radial-gradient(64% 30% at 8% 2%, rgba(205, 186, 253, 0.38), transparent 60%),
-    radial-gradient(90% 34% at 50% 114%, rgba(247, 205, 205, 0.40), transparent 62%),
-    linear-gradient(180deg, #F7F2E9 0%, #F2ECDF 55%, #EFE7DA 100%);
+  overflow: clip;
+  background-color: #F7F2EA; /* transitions with the theme */
+  /* warm ivory foundation with lavender, blush and champagne
+     ambient washes — layered tonal depth, not a wallpaper */
+  background-image:
+    radial-gradient(58% 22% at 88% -2%, rgba(234, 226, 239, 0.85), transparent 60%),
+    radial-gradient(62% 26% at 4% 0%, rgba(242, 227, 220, 0.55), transparent 58%),
+    radial-gradient(88% 32% at 50% 114%, rgba(240, 233, 228, 0.9), transparent 62%),
+    linear-gradient(180deg, #F7F2EA 0%, #F5EFE5 55%, #F0E9E4 100%);
+  transition: background-color 0.45s ease;
   contain: paint;
 }
 
-/* the ambient light — two soft luminaires that drift very slowly,
-   painted BEHIND the cards so the space between them breathes */
+/* the ambient light — two soft luminaires drifting very slowly,
+   painted behind the cards so the space between them breathes */
 .dg-canvas::before {
   content: "";
   position: absolute;
@@ -85,9 +93,9 @@
   pointer-events: none;
   z-index: -1;
   background:
-    radial-gradient(42% 30% at 24% 20%, rgba(255, 236, 206, 0.40), transparent 62%),
-    radial-gradient(38% 26% at 76% 30%, rgba(228, 206, 255, 0.34), transparent 60%);
-  animation: dg-drift 26s ease-in-out infinite alternate;
+    radial-gradient(40% 28% at 22% 18%, rgba(255, 242, 218, 0.55), transparent 62%),
+    radial-gradient(36% 26% at 78% 28%, rgba(230, 216, 248, 0.45), transparent 60%);
+  animation: dg-drift 32s ease-in-out infinite alternate;
   will-change: transform;
 }
 /* the matte grain — fine material texture over the whole canvas */
@@ -103,42 +111,47 @@
   mix-blend-mode: soft-light;
 }
 @keyframes dg-drift {
-  from { transform: translate3d(-2.2%, -1%, 0); }
-  to   { transform: translate3d(2.2%, 1.2%, 0); }
+  from { transform: translate3d(-2%, -1%, 0); }
+  to   { transform: translate3d(2%, 1.2%, 0); }
 }
 
-/* DARK deck — rich charcoal / aubergine / plum, near-black
-   foundation, restrained warm reflections, no blue wash */
+/* DARK deck — deep charcoal base, atmospheric plum, warm
+   undertones; restrained violet / amber / terracotta
+   reflections; no blue wash, never pitch black */
 html.dark .dg-canvas {
-  --c-students-hi: #3A6FE8;  --c-students-base: #2B5FD9;  --c-students-lo: #234BB4;
-  --c-teachers-hi: #8452E8;   --c-teachers-base: #7440D9;  --c-teachers-lo: #6232B8;
-  --c-add-hi: #E6A028;        --c-add-base: #D88F12;       --c-add-lo: #B87A08;
-  --c-results-hi: #E85560;   --c-results-base: #D93A44;   --c-results-lo: #BC2E38;
-  --c-activity-hi: #21BC8C;  --c-activity-base: #0FA878;  --c-activity-lo: #0C8A62;
-  --c-news-hi: #7448D8;      --c-news-base: #6436C4;      --c-news-lo: #5228A6;
-  --c-gallery-hi: #D0763E;  --c-gallery-base: #BC5E28;   --c-gallery-lo: #9C4A1A;
-  --c-audit-hi: #1FB0A8;    --c-audit-base: #0E9C94;     --c-audit-lo: #0A8078;
-  --c-yend-hi: #7A40D4;     --c-yend-base: #6A2CC0;      --c-yend-lo: #5822A2;
-  --c-drop-strength: 0.52;
+  --c-students-hi: #3F72DA;  --c-students-base: #2E60C8;  --c-students-lo: #23499C;  --c-students-glow: rgba(23, 45, 110, 0.50);
+  --c-teachers-hi: #7C4FBC;  --c-teachers-base: #6A3CA6;  --c-teachers-lo: #522F84;  --c-teachers-glow: rgba(60, 35, 120, 0.50);
+  --c-add-hi: #D99530;       --c-add-base: #C27E1C;       --c-add-lo: #9E6410;       --c-add-glow: rgba(130, 86, 18, 0.50);
+  --c-results-hi: #D2505F;   --c-results-base: #BE3A48;   --c-results-lo: #9B2C38;   --c-results-glow: rgba(120, 32, 42, 0.50);
+  --c-activity-hi: #1F9A7D;  --c-activity-base: #127C64;  --c-activity-lo: #0C604C;  --c-activity-glow: rgba(12, 86, 68, 0.50);
+  --c-news-hi: #6F4FA4;      --c-news-base: #5C3D8E;      --c-news-lo: #482F73;      --c-news-glow: rgba(58, 38, 96, 0.55);
+  --c-gallery-hi: #C06B3E;   --c-gallery-base: #A95828;   --c-gallery-lo: #87411A;   --c-gallery-glow: rgba(104, 60, 26, 0.55);
+  --c-audit-hi: #20988F;     --c-audit-base: #147D76;     --c-audit-lo: #0D5F5A;     --c-audit-glow: rgba(10, 74, 70, 0.50);
+  --c-yend-hi: #7A45B2;      --c-yend-base: #6530A0;      --c-yend-lo: #4F2582;      --c-yend-glow: rgba(64, 30, 116, 0.55);
+  --dg-drop: 0.55;
 
-  --hd-face-1: #2C2335;
-  --hd-face-2: #1F1828;
-  --hd-inset: rgba(0, 0, 0, 0.34);
-  --hd-ink: #F5EFFC;
-  --hd-hi-ink: #C3A9EE;
-  --hd-meta-ink: #A899B8;
-  --hd-drop: rgba(0, 0, 0, 0.52);
+  /* welcome panel — deep plum / charcoal satin by night */
+  --hd-face: #271E31;
+  --hd-socket: #231B2D;
+  --hd-inset: rgba(0, 0, 0, 0.36);
+  --hd-ink: #F3EDFA;
+  --hd-hi-ink: #C4A6F0;
+  --hd-meta-ink: #A293B2;
+  --hd-drop: rgba(0, 0, 0, 0.55);
+  --hd-sheen: rgba(255, 255, 255, 0.10);
 
-  background:
-    radial-gradient(56% 26% at 84% 0%, rgba(218, 152, 88, 0.10), transparent 62%),
-    radial-gradient(64% 30% at 10% 2%, rgba(152, 92, 228, 0.16), transparent 60%),
-    radial-gradient(90% 36% at 50% 114%, rgba(98, 54, 138, 0.18), transparent 62%),
-    linear-gradient(180deg, #272031 0%, #1A1421 46%, #120E15 100%);
+  background-color: #17131D;
+  background-image:
+    radial-gradient(58% 24% at 86% -2%, rgba(48, 32, 57, 0.92), transparent 60%),
+    radial-gradient(64% 28% at 6% 0%, rgba(56, 37, 45, 0.85), transparent 58%),
+    radial-gradient(88% 34% at 50% 114%, rgba(18, 15, 23, 0.95), transparent 62%),
+    linear-gradient(180deg, #211927 0%, #17131D 55%, #131018 100%);
 }
 html.dark .dg-canvas::before {
   background:
-    radial-gradient(42% 30% at 24% 20%, rgba(206, 146, 96, 0.13), transparent 62%),
-    radial-gradient(38% 26% at 76% 30%, rgba(166, 106, 234, 0.17), transparent 60%);
+    radial-gradient(40% 28% at 22% 18%, rgba(166, 106, 234, 0.09), transparent 62%),
+    radial-gradient(36% 26% at 78% 28%, rgba(218, 152, 88, 0.06), transparent 60%),
+    radial-gradient(30% 22% at 55% 88%, rgba(190, 99, 55, 0.05), transparent 60%);
 }
 html.dark .dg-canvas::after { opacity: 0.07; }
 
@@ -156,28 +169,48 @@ html.dark .dg-canvas::after { opacity: 0.07; }
 .dg-card--yearend   { grid-column: 7 / -1; }
 
 /* ============================================================
-   THE WELCOME CARD — compact, elegant, identity-led (no crown):
-   sculpted emblem tile, welcome text, date + school year,
-   jade verification pill. Champagne ivory by day, deep
-   aubergine by night.
+   THE WELCOME PANEL — compact executive identity card.
+   Satin ivory surface by day, deep plum satin by night; a
+   neumorphic recessed socket carrying a compact monogram
+   emblem; elegant welcome copy, date + academic year, and a
+   small jade verification pill. No crown, no oversized badge.
    ============================================================ */
 .dg-header {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: clamp(10px, 2.8vw, 15px);
-  padding: clamp(8px, 1.2dvh, 13px) clamp(12px, 3.4vw, 20px);
+  padding: clamp(8px, 1.2dvh, 12px) clamp(12px, 3.4vw, 20px);
   border-radius: clamp(18px, 5vw, 24px);
-  background: linear-gradient(180deg, var(--hd-face-1), var(--hd-face-2));
+  background-color: var(--hd-face);
   box-shadow:
-    inset 0 2px 2px rgba(255, 255, 255, 0.90),
-    inset 0 -10px 18px var(--hd-inset),
-    0 2px 5px rgba(122, 96, 70, 0.10),
-    0 12px 26px var(--hd-drop);
-  isolation: isolate;
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -12px 20px var(--hd-inset),
+    0 1px 3px rgba(122, 96, 70, 0.10),
+    0 14px 30px -8px var(--hd-drop);
+  transition: background-color 0.45s ease, box-shadow 0.35s ease;
   min-width: 0;
   min-height: 0;
 }
-/* the champagne grain on the welcome card */
+/* the satin reflection band on the welcome surface */
+.dg-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 32%,
+    var(--hd-sheen) 47%,
+    var(--hd-sheen) 53%,
+    transparent 70%
+  );
+  opacity: 0.5;
+}
+/* the fine paper grain */
 .dg-header::after {
   content: "";
   position: absolute;
@@ -187,45 +220,69 @@ html.dark .dg-canvas::after { opacity: 0.07; }
   pointer-events: none;
   background-image: var(--dg-grain);
   background-size: 150px 150px;
-  opacity: 0.06;
+  opacity: 0.05;
   mix-blend-mode: soft-light;
 }
 html.dark .dg-header {
   box-shadow:
-    inset 0 2px 2px rgba(255, 255, 255, 0.13),
-    inset 0 -10px 18px var(--hd-inset),
-    0 2px 5px rgba(0, 0, 0, 0.30),
-    0 12px 26px var(--hd-drop);
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.12),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    inset 0 -12px 20px var(--hd-inset),
+    0 1px 3px rgba(0, 0, 0, 0.32),
+    0 14px 30px -10px var(--hd-drop);
 }
+html.dark .dg-header::before { opacity: 0.4; }
 
-/* the identity emblem — sculpted violet clay tile, gold ring */
+/* the neumorphic recessed socket holding the monogram */
 .dg-emblem {
-  width: clamp(40px, 11.2vw, 54px);
+  position: relative;
+  width: clamp(46px, 11.8vw, 58px);
   aspect-ratio: 1;
   flex-shrink: 0;
-  display: block;
-  filter: drop-shadow(0 5px 9px rgba(94, 58, 160, 0.34));
+  display: grid;
+  place-items: center;
+  padding: clamp(5px, 1.3vw, 6.5px);
+  border-radius: 36%;
+  background: var(--hd-socket);
+  box-shadow:
+    inset 0 2.5px 6px rgba(148, 118, 86, 0.28),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.85),
+    0 1px 2px rgba(150, 118, 88, 0.14);
+  transition: box-shadow 0.35s ease;
 }
-html.dark .dg-emblem { filter: drop-shadow(0 5px 9px rgba(0, 0, 0, 0.5)); }
-.dg-emblem > svg { width: 100%; height: 100%; display: block; }
+html.dark .dg-emblem {
+  box-shadow:
+    inset 0 2.5px 6px rgba(0, 0, 0, 0.42),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.07),
+    0 1px 2px rgba(0, 0, 0, 0.30);
+}
+/* the compact satin monogram disc */
+.dg-emblem > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 3px 6px rgba(80, 50, 150, 0.32));
+}
+html.dark .dg-emblem > svg { filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45)); }
 
 .dg-header-text {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 1.5px;
+  gap: 2px;
 }
 .dg-header-name {
   margin: 0;
-  font-size: clamp(15.5px, 4.4vw, 20px);
-  font-weight: 800;
+  font-size: clamp(15.5px, 4.5vw, 20px);
+  font-weight: 650;
   line-height: 1.12;
   letter-spacing: -0.012em;
   color: var(--hd-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition: color 0.35s ease;
 }
 .dg-header-hi { color: var(--hd-hi-ink); font-weight: 600; }
 .dg-header-meta {
@@ -233,12 +290,13 @@ html.dark .dg-emblem { filter: drop-shadow(0 5px 9px rgba(0, 0, 0, 0.5)); }
   align-items: center;
   gap: 5px;
   font-size: clamp(10.5px, 2.9vw, 13px);
-  font-weight: 500;
+  font-weight: 550;
   color: var(--hd-meta-ink);
   line-height: 1.1;
   white-space: nowrap;
   overflow: hidden;
   min-width: 0;
+  transition: color 0.35s ease;
 }
 .dg-header-meta > svg { width: 1em; height: 1em; flex-shrink: 0; }
 .dg-header-dot { opacity: 0.55; }
@@ -249,7 +307,7 @@ html.dark .dg-emblem { filter: drop-shadow(0 5px 9px rgba(0, 0, 0, 0.5)); }
   text-overflow: ellipsis;
 }
 
-/* the verification pill — jade clay, subtle and premium */
+/* the verification pill — a small jade satin capsule */
 .dg-verified {
   display: inline-flex;
   align-items: center;
@@ -257,68 +315,135 @@ html.dark .dg-emblem { filter: drop-shadow(0 5px 9px rgba(0, 0, 0, 0.5)); }
   flex-shrink: 0;
   padding: 5px 9px 5px 7px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #23CFA0, #0FA97E);
+  background: linear-gradient(180deg, #35D6A6, #12A87E);
   color: #FFFFFF;
-  font-size: clamp(9.5px, 2.7vw, 11px);
-  font-weight: 700;
+  font-size: clamp(9px, 2.5vw, 10.5px);
+  font-weight: 650;
   letter-spacing: 0.02em;
   line-height: 1;
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.16),
-    0 3px 8px rgba(16, 150, 110, 0.32);
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.50),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.16),
+    0 2px 6px rgba(14, 150, 110, 0.32);
 }
 .dg-verified > svg { width: 1em; height: 1em; flex-shrink: 0; }
 html.dark .dg-verified {
-  background: linear-gradient(180deg, #13B48C, #0B8D6B);
+  background: linear-gradient(180deg, #17B48B, #0C8A68);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.28),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.24),
-    0 3px 8px rgba(0, 0, 0, 0.40);
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.30),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.24),
+    0 2px 6px rgba(0, 0, 0, 0.40);
 }
 
 /* ============================================================
-   THE CLAY CARDS — one sculpted recipe, per-card clay tokens
+   THE CARDS — shared geometry + three material recipes.
+   Geometry system: larger radii for primary cards, slightly
+   smaller for compact actions, consistent icon platforms.
    ============================================================ */
 .dg-card {
   position: relative;
   isolation: isolate;
   min-width: 0;
   min-height: 0;
-  border-radius: clamp(20px, 6vw, 28px);
+  border-radius: clamp(20px, 6vw, 26px);
   cursor: pointer;
-  transition:
-    transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1),
-    box-shadow 0.18s ease;
   outline: none;
+  transition:
+    transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1),
+    box-shadow 0.28s ease,
+    --c-hi 0.5s ease,
+    --c-base 0.5s ease,
+    --c-lo 0.5s ease,
+    --c-glow 0.5s ease;
 }
 .dg-card:focus-visible {
   outline: 3px solid rgba(255, 255, 255, 0.85);
   outline-offset: 2px;
 }
 
-/* the clay recipe — solid tonal face, inner rim light, top glow,
-   bottom inner shade, tight contact shadow + soft floating drop */
-.dg-card {
-  background: linear-gradient(178deg, var(--c-hi) 0%, var(--c-base) 46%, var(--c-lo) 100%);
+/* ---- SATIN (35%) — primary navigation + editorial panels ---- */
+.dg-mat--satin {
+  background:
+    radial-gradient(130% 64% at 16% -12%, rgba(255, 255, 255, 0.235), transparent 56%),
+    linear-gradient(173deg, var(--c-hi) 0%, var(--c-base) 54%, var(--c-lo) 100%);
   box-shadow:
-    inset 0 2px 2px rgba(255, 255, 255, 0.42),
-    inset 0 12px 20px rgba(255, 255, 255, 0.10),
-    inset 0 -12px 20px rgba(0, 0, 0, 0.16),
-    0 3px 6px rgba(24, 22, 44, 0.10),
-    0 14px 28px rgba(20, 30, 90, var(--c-drop-strength));
+    inset 0 1px 1px rgba(255, 255, 255, 0.34),
+    inset 1.5px 0 1.5px rgba(255, 255, 255, 0.09),
+    inset 0 -1.5px 2.5px rgba(0, 0, 0, 0.16),
+    0 1px 2px rgba(22, 16, 32, 0.08),
+    0 10px 18px -8px var(--c-glow),
+    0 20px 36px -14px rgba(28, 20, 42, var(--dg-drop));
 }
-html.dark .dg-card {
+html.dark .dg-mat--satin {
+  background:
+    radial-gradient(130% 64% at 16% -12%, rgba(255, 255, 255, 0.17), transparent 56%),
+    linear-gradient(173deg, var(--c-hi) 0%, var(--c-base) 54%, var(--c-lo) 100%);
   box-shadow:
-    inset 0 2px 2px rgba(255, 255, 255, 0.28),
-    inset 0 12px 20px rgba(255, 255, 255, 0.07),
-    inset 0 -12px 20px rgba(0, 0, 0, 0.28),
-    0 3px 6px rgba(0, 0, 0, 0.35),
-    0 16px 30px rgba(0, 0, 0, 0.58);
+    inset 0 1px 1px rgba(255, 255, 255, 0.17),
+    inset 1.5px 0 1.5px rgba(255, 255, 255, 0.05),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.045),
+    inset 0 -1.5px 2.5px rgba(0, 0, 0, 0.32),
+    0 1px 2px rgba(0, 0, 0, 0.38),
+    0 12px 22px -8px var(--c-glow),
+    0 22px 40px -14px rgba(0, 0, 0, 0.60);
 }
 
-/* the specular sheen — a controlled soft reflection on the upper
-   face, painted above the clay, below the content */
+/* ---- CLAY (30%) — the tactile compact action cards ---- */
+.dg-mat--clay {
+  background:
+    radial-gradient(150% 78% at 30% -16%, rgba(255, 255, 255, 0.30), transparent 58%),
+    linear-gradient(176deg, var(--c-hi) 0%, var(--c-base) 48%, var(--c-lo) 100%);
+  box-shadow:
+    inset 0 2px 2.5px rgba(255, 255, 255, 0.45),
+    inset 0 13px 18px rgba(255, 255, 255, 0.10),
+    inset 0 -14px 22px rgba(0, 0, 0, 0.18),
+    0 2px 4px rgba(22, 16, 32, 0.10),
+    0 12px 22px -8px var(--c-glow),
+    0 20px 34px -12px rgba(28, 20, 42, var(--dg-drop));
+}
+html.dark .dg-mat--clay {
+  background:
+    radial-gradient(150% 78% at 30% -16%, rgba(255, 255, 255, 0.22), transparent 58%),
+    linear-gradient(176deg, var(--c-hi) 0%, var(--c-base) 48%, var(--c-lo) 100%);
+  box-shadow:
+    inset 0 2px 2.5px rgba(255, 255, 255, 0.28),
+    inset 0 13px 18px rgba(255, 255, 255, 0.07),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.045),
+    inset 0 -14px 22px rgba(0, 0, 0, 0.30),
+    0 2px 4px rgba(0, 0, 0, 0.38),
+    0 14px 24px -8px var(--c-glow),
+    0 22px 38px -12px rgba(0, 0, 0, 0.60);
+}
+
+/* ---- HYBRID — satin body with a clay inner glow (Year End) ---- */
+.dg-mat--hybrid {
+  background:
+    radial-gradient(140% 70% at 24% -14%, rgba(255, 255, 255, 0.27), transparent 57%),
+    linear-gradient(175deg, var(--c-hi) 0%, var(--c-base) 50%, var(--c-lo) 100%);
+  box-shadow:
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.40),
+    inset 0 12px 16px rgba(255, 255, 255, 0.09),
+    inset 0 -1.5px 2.5px rgba(0, 0, 0, 0.16),
+    0 1px 2px rgba(22, 16, 32, 0.08),
+    0 11px 20px -8px var(--c-glow),
+    0 20px 36px -14px rgba(28, 20, 42, var(--dg-drop));
+}
+html.dark .dg-mat--hybrid {
+  background:
+    radial-gradient(140% 70% at 24% -14%, rgba(255, 255, 255, 0.19), transparent 57%),
+    linear-gradient(175deg, var(--c-hi) 0%, var(--c-base) 50%, var(--c-lo) 100%);
+  box-shadow:
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.22),
+    inset 0 12px 16px rgba(255, 255, 255, 0.06),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.045),
+    inset 0 -1.5px 2.5px rgba(0, 0, 0, 0.30),
+    0 1px 2px rgba(0, 0, 0, 0.38),
+    0 12px 22px -8px var(--c-glow),
+    0 22px 40px -14px rgba(0, 0, 0, 0.60);
+}
+
+/* the satin reflection band — every card catches the same
+   upper-left light; it slides gently on hover */
 .dg-card::before {
   content: "";
   position: absolute;
@@ -326,13 +451,18 @@ html.dark .dg-card {
   border-radius: inherit;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(120% 62% at 20% -6%, rgba(255, 255, 255, 0.30), transparent 56%),
-    radial-gradient(88% 46% at 82% -8%, rgba(255, 255, 255, 0.13), transparent 52%);
-  opacity: 0.85;
-  transition: opacity 0.25s ease;
+  background: linear-gradient(
+    112deg,
+    transparent 34%,
+    rgba(255, 255, 255, 0.05) 46%,
+    rgba(255, 255, 255, 0.13) 51%,
+    rgba(255, 255, 255, 0.04) 58%,
+    transparent 70%
+  );
+  opacity: 0.9;
+  transition: opacity 0.3s ease, transform 0.35s ease;
 }
-/* the matte clay grain — fine material texture on every face */
+/* the matte grain — fine material texture on every face */
 .dg-card::after {
   content: "";
   position: absolute;
@@ -345,32 +475,67 @@ html.dark .dg-card {
   opacity: 0.06;
   mix-blend-mode: soft-light;
 }
-html.dark .dg-card::before { opacity: 0.72; }
+html.dark .dg-card::before {
+  opacity: 0.92;
+  background: linear-gradient(
+    112deg,
+    transparent 34%,
+    rgba(255, 255, 255, 0.06) 46%,
+    rgba(255, 255, 255, 0.16) 51%,
+    rgba(255, 255, 255, 0.05) 58%,
+    transparent 70%
+  );
+}
 html.dark .dg-card::after { opacity: 0.08; }
 
-/* gentle hover elevation — desktop pointers only */
+/* gentle hover elevation + reflection shift — desktop only */
 @media (hover: hover) and (pointer: fine) {
   .dg-card:hover { transform: translateY(-3px); }
-  .dg-card:hover::before { opacity: 1; }
+  .dg-card:hover::before { opacity: 1; transform: translateX(6px); }
+  .dg-card:hover .dg-chip { transform: translateY(-2px); }
 }
 
 /* tactile press — the card sinks onto its contact shadow */
-.dg-card:active {
-  transform: translateY(2px) scale(0.988);
+.dg-card:active { transform: translateY(2px) scale(0.985); }
+.dg-mat--satin:active {
   box-shadow:
-    inset 0 2px 2px rgba(255, 255, 255, 0.36),
-    inset 0 8px 14px rgba(255, 255, 255, 0.08),
-    inset 0 -8px 14px rgba(0, 0, 0, 0.14),
-    0 2px 5px rgba(24, 22, 44, 0.12),
-    0 7px 16px rgba(20, 30, 90, calc(var(--c-drop-strength) * 0.8));
+    inset 0 1px 1px rgba(255, 255, 255, 0.30),
+    inset 1.5px 0 1.5px rgba(255, 255, 255, 0.08),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.14),
+    0 1px 2px rgba(22, 16, 32, 0.10),
+    0 6px 12px -6px var(--c-glow),
+    0 10px 20px -10px rgba(28, 20, 42, calc(var(--dg-drop) * 0.75));
 }
-html.dark .dg-card:active {
+.dg-mat--clay:active,
+.dg-mat--hybrid:active {
   box-shadow:
-    inset 0 2px 2px rgba(255, 255, 255, 0.20),
-    inset 0 8px 14px rgba(255, 255, 255, 0.05),
-    inset 0 -8px 14px rgba(0, 0, 0, 0.24),
-    0 2px 5px rgba(0, 0, 0, 0.35),
-    0 8px 18px rgba(0, 0, 0, 0.5);
+    inset 0 2px 2.5px rgba(255, 255, 255, 0.38),
+    inset 0 9px 13px rgba(255, 255, 255, 0.08),
+    inset 0 -10px 16px rgba(0, 0, 0, 0.16),
+    0 1px 2px rgba(22, 16, 32, 0.10),
+    0 7px 13px -6px var(--c-glow),
+    0 11px 20px -10px rgba(28, 20, 42, calc(var(--dg-drop) * 0.75));
+}
+html.dark .dg-mat--satin:active {
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.14),
+    inset 1.5px 0 1.5px rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.28),
+    0 1px 2px rgba(0, 0, 0, 0.42),
+    0 7px 14px -6px var(--c-glow),
+    0 11px 22px -10px rgba(0, 0, 0, 0.55);
+}
+html.dark .dg-mat--clay:active,
+html.dark .dg-mat--hybrid:active {
+  box-shadow:
+    inset 0 2px 2.5px rgba(255, 255, 255, 0.22),
+    inset 0 9px 13px rgba(255, 255, 255, 0.05),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    inset 0 -10px 16px rgba(0, 0, 0, 0.28),
+    0 1px 2px rgba(0, 0, 0, 0.42),
+    0 8px 15px -6px var(--c-glow),
+    0 11px 22px -10px rgba(0, 0, 0, 0.55);
 }
 
 /* the staggered entrance — every tile rises into place */
@@ -382,22 +547,24 @@ html.dark .dg-card:active {
 @keyframes dg-rise {
   from {
     opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(0.96);
+    transform: translate3d(0, 16px, 0) scale(0.965);
   }
 }
 
-/* per-card clay bindings */
-.dg-card--students { --c-hi: var(--c-students-hi);  --c-base: var(--c-students-base);  --c-lo: var(--c-students-lo); }
-.dg-card--teachers { --c-hi: var(--c-teachers-hi);  --c-base: var(--c-teachers-base);  --c-lo: var(--c-teachers-lo); }
-.dg-card--add      { --c-hi: var(--c-add-hi);       --c-base: var(--c-add-base);       --c-lo: var(--c-add-lo); }
-.dg-card--results  { --c-hi: var(--c-results-hi);   --c-base: var(--c-results-base);   --c-lo: var(--c-results-lo); }
-.dg-card--activity { --c-hi: var(--c-activity-hi);  --c-base: var(--c-activity-base);  --c-lo: var(--c-activity-lo); }
-.dg-card--news     { --c-hi: var(--c-news-hi);      --c-base: var(--c-news-base);      --c-lo: var(--c-news-lo); }
-.dg-card--gallery  { --c-hi: var(--c-gallery-hi);   --c-base: var(--c-gallery-base);   --c-lo: var(--c-gallery-lo); }
-.dg-card--audit    { --c-hi: var(--c-audit-hi);     --c-base: var(--c-audit-base);     --c-lo: var(--c-audit-lo); }
-.dg-card--yearend  { --c-hi: var(--c-yend-hi);      --c-base: var(--c-yend-base);      --c-lo: var(--c-yend-lo); }
+/* per-card material + color bindings */
+.dg-card--students { --c-hi: var(--c-students-hi); --c-base: var(--c-students-base); --c-lo: var(--c-students-lo); --c-glow: var(--c-students-glow); }
+.dg-card--teachers { --c-hi: var(--c-teachers-hi); --c-base: var(--c-teachers-base); --c-lo: var(--c-teachers-lo); --c-glow: var(--c-teachers-glow); }
+.dg-card--add      { --c-hi: var(--c-add-hi);      --c-base: var(--c-add-base);      --c-lo: var(--c-add-lo);      --c-glow: var(--c-add-glow); }
+.dg-card--results  { --c-hi: var(--c-results-hi);   --c-base: var(--c-results-base);   --c-lo: var(--c-results-lo);   --c-glow: var(--c-results-glow); }
+.dg-card--activity { --c-hi: var(--c-activity-hi);  --c-base: var(--c-activity-base);  --c-lo: var(--c-activity-lo);  --c-glow: var(--c-activity-glow); }
+.dg-card--news     { --c-hi: var(--c-news-hi);      --c-base: var(--c-news-base);      --c-lo: var(--c-news-lo);      --c-glow: var(--c-news-glow); }
+.dg-card--gallery  { --c-hi: var(--c-gallery-hi);   --c-base: var(--c-gallery-base);   --c-lo: var(--c-gallery-lo);   --c-glow: var(--c-gallery-glow); }
+.dg-card--audit    { --c-hi: var(--c-audit-hi);     --c-base: var(--c-audit-base);     --c-lo: var(--c-audit-lo);     --c-glow: var(--c-audit-glow); }
+.dg-card--yearend  { --c-hi: var(--c-yend-hi);      --c-base: var(--c-yend-base);      --c-lo: var(--c-yend-lo);      --c-glow: var(--c-yend-glow); }
 
-/* the glyph cut colors — checker cells and doc lines */
+/* the glyph cut colors — details engraved in each card's clay */
+.dg-card--news    { --dg-acc-news: var(--c-news-lo); }
+.dg-card--gallery { --dg-acc-gallery: var(--c-gallery-lo); }
 .dg-card--audit   { --dg-acc-audit: var(--c-audit-lo); }
 .dg-card--yearend { --dg-acc-yend: var(--c-yend-lo); }
 
@@ -413,7 +580,7 @@ html.dark .dg-card:active {
   padding: 8px 6px;
   min-height: 0;
 }
-.dg-inner--trio { gap: clamp(4px, 1.1dvh, 10px); padding: 6px 4px; }
+.dg-inner--trio { gap: clamp(5px, 1.3dvh, 11px); padding: 6px 4px 7px; }
 
 .dg-inner--info {
   height: 100%;
@@ -435,29 +602,29 @@ html.dark .dg-card:active {
 }
 
 /* ============================================================
-   THE RAISED ICON PLATFORMS — one coordinated dimensional style.
-   Luminous plates: translucent clay with a bright inner rim,
-   a soft underglow, and glyphs that cast their own shadows.
+   THE RAISED ICON PLATFORMS — soft neumorphic-clay plates.
+   Translucent clay with a bright inner rim, a soft underglow,
+   and glyphs that cast their own small shadows.
    ============================================================ */
 .dg-chip {
   position: relative;
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  border-radius: 34%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.10) 55%, rgba(255, 255, 255, 0.16));
+  border-radius: 36%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.12) 55%, rgba(255, 255, 255, 0.17));
   box-shadow:
-    inset 0 2px 2px rgba(255, 255, 255, 0.52),
-    inset 0 -5px 9px rgba(0, 0, 0, 0.15),
-    0 5px 12px rgba(0, 0, 0, 0.18);
-  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.3, 1);
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.50),
+    inset 0 -5px 8px rgba(0, 0, 0, 0.14),
+    0 4px 9px rgba(0, 0, 0, 0.16);
+  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 html.dark .dg-chip {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.10) 55%, rgba(255, 255, 255, 0.15));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.10) 55%, rgba(255, 255, 255, 0.15));
   box-shadow:
-    inset 0 2px 2px rgba(255, 255, 255, 0.32),
-    inset 0 -5px 9px rgba(0, 0, 0, 0.22),
-    0 5px 12px rgba(0, 0, 0, 0.32);
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.32),
+    inset 0 -5px 8px rgba(0, 0, 0, 0.22),
+    0 4px 9px rgba(0, 0, 0, 0.32);
 }
 .dg-chip > svg {
   width: 58%;
@@ -465,13 +632,14 @@ html.dark .dg-chip {
   filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.26));
 }
 /* the icon responds when the card is pressed */
-.dg-card:active .dg-chip { transform: scale(0.88) translateY(1px); }
+.dg-card:active .dg-chip { transform: scale(0.9) translateY(1px); }
 
-.dg-chip--lg { width: clamp(50px, 15vw, 64px); aspect-ratio: 1; }
-.dg-chip--md { width: clamp(40px, 12.5vw, 52px); aspect-ratio: 1; }
-.dg-chip--sm { width: clamp(28px, 8.4vw, 38px); aspect-ratio: 1; border-radius: 36%; }
+.dg-chip--lg { width: clamp(48px, 14vw, 62px); aspect-ratio: 1; }
+.dg-chip--md { width: clamp(36px, 11.4vw, 48px); aspect-ratio: 1; }
+.dg-chip--sm { width: clamp(27px, 7.8vw, 34px); aspect-ratio: 1; border-radius: 38%; }
 
-/* the notification indicator — a clay badge riding the news icon */
+/* the notification indicator — a glossy glass bead riding
+   the news icon, one of the deck's selective glass accents */
 .dg-card--news .dg-chip--sm::after {
   content: "";
   position: absolute;
@@ -480,33 +648,53 @@ html.dark .dg-chip {
   width: clamp(9px, 2.6vw, 11px);
   height: clamp(9px, 2.6vw, 11px);
   border-radius: 999px;
-  background: #FF4757;
+  background: radial-gradient(circle at 32% 28%, #FF97A0, #E5303F 58%, #BC1A29);
   box-shadow:
     0 0 0 2.5px var(--c-news-base),
-    0 2px 4px rgba(0, 0, 0, 0.30);
+    inset 0 1px 1px rgba(255, 255, 255, 0.55),
+    0 2px 4px rgba(0, 0, 0, 0.28);
 }
 
 /* ============================================================
-   THE LABELS
+   THE LABELS — consistent weights, everything contained
    ============================================================ */
 .dg-label {
-  font-weight: 600;
+  font-weight: 650;
   letter-spacing: -0.01em;
   color: #FFFFFF;
-  text-shadow: 0 1.5px 2px rgba(0, 0, 0, 0.18);
+  text-shadow: 0 1.5px 2px rgba(0, 0, 0, 0.20);
   text-align: center;
   line-height: 1.15;
   overflow: hidden;
 }
-.dg-label--pair  { font-size: clamp(14px, 4.2vw, 18px); font-weight: 700; }
-.dg-label--trio  { font-size: clamp(10.5px, 3.3vw, 14px); }
+.dg-label--pair  { font-size: clamp(15px, 4.5vw, 18px); font-weight: 700; }
+.dg-label--trio  { font-size: clamp(13px, 3.6vw, 15px); }
 .dg-label--two   { max-width: 96%; white-space: normal; text-wrap: balance; line-height: 1.14; }
-.dg-label--info  { font-size: clamp(11px, 3.1vw, 16px); font-weight: 700; white-space: nowrap; }
-.dg-label--pill  { font-size: clamp(14px, 4vw, 17px); font-weight: 700; white-space: nowrap; }
+.dg-label--info  { font-size: clamp(12px, 3.3vw, 15.5px); font-weight: 700; white-space: nowrap; }
+.dg-label--pill  { font-size: clamp(14px, 3.9vw, 16.5px); white-space: nowrap; }
 
 /* ============================================================
-   ROW 3 — Latest News · Gallery furniture
+   ROW 3 — the editorial information panels
    ============================================================ */
+
+/* extra tonal depth for the info cards — a lower vignette and
+   a per-card atmospheric reflection, below the content */
+.dg-depth {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 40% at 50% 118%, rgba(0, 0, 0, 0.15), transparent 55%),
+    radial-gradient(72% 30% at 82% -8%, rgba(213, 190, 255, 0.14), transparent 56%);
+}
+.dg-card--gallery .dg-depth {
+  background:
+    radial-gradient(120% 40% at 50% 118%, rgba(0, 0, 0, 0.14), transparent 55%),
+    radial-gradient(90% 40% at 84% -8%, rgba(255, 208, 160, 0.20), transparent 58%);
+}
+
 .dg-info-top {
   display: flex;
   align-items: center;
@@ -527,7 +715,7 @@ html.dark .dg-chip {
   flex-shrink: 1;
 }
 
-/* the See All action — a solid white clay pill, fully contained */
+/* the See All action — a compact satin pill, fully contained */
 .dg-seeall {
   display: inline-flex;
   align-items: center;
@@ -537,41 +725,41 @@ html.dark .dg-chip {
   border-radius: 999px;
   border: none;
   cursor: pointer;
-  background: linear-gradient(180deg, #FFFFFF, #F0ECFD);
-  color: #6A33CF;
+  background: #FDFCFE;
+  color: #563487;
   font-size: clamp(9.5px, 2.7vw, 12.5px);
   font-weight: 700;
   letter-spacing: 0.01em;
   line-height: 1;
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 1),
-    inset 0 -3px 5px rgba(120, 100, 220, 0.18),
-    0 3px 8px rgba(0, 0, 0, 0.22);
-  transition: transform 0.14s ease, box-shadow 0.14s ease;
+    inset 0 1px 1px #FFFFFF,
+    inset 0 -2.5px 5px rgba(120, 86, 190, 0.22),
+    0 2px 5px rgba(24, 14, 44, 0.24);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.3s ease;
 }
 html.dark .dg-seeall {
-  background: linear-gradient(180deg, #FBF9FF, #E4DCF8);
-  color: #5228A6;
+  background: #EDE7F7;
+  color: #4C2E85;
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.9),
-    inset 0 -3px 5px rgba(90, 60, 190, 0.24),
-    0 3px 8px rgba(0, 0, 0, 0.35);
+    inset 0 1px 1px #FFFFFF,
+    inset 0 -2.5px 5px rgba(90, 60, 190, 0.26),
+    0 2px 5px rgba(0, 0, 0, 0.36);
 }
 .dg-seeall > svg { width: 1.05em; height: 1.05em; }
 .dg-seeall:hover { transform: translateY(-1px); }
 .dg-seeall:active {
   transform: translateY(1px);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 1),
-    inset 0 -2px 3px rgba(120, 100, 220, 0.18),
-    0 1px 3px rgba(0, 0, 0, 0.22);
+    inset 0 1px 1px #FFFFFF,
+    inset 0 -1.5px 3px rgba(120, 86, 190, 0.20),
+    0 1px 3px rgba(24, 14, 44, 0.24);
 }
 .dg-seeall:focus-visible {
   outline: 2.5px solid rgba(255, 255, 255, 0.9);
   outline-offset: 2px;
 }
 
-/* the headline — real data, readable, contained */
+/* the headline — real data, strong typography, contained */
 .dg-news-body {
   flex: 1 1 auto;
   min-height: 0;
@@ -581,21 +769,22 @@ html.dark .dg-seeall {
 }
 .dg-headline {
   margin: 0;
-  font-size: clamp(12.5px, 3.6vw, 16px);
-  font-weight: 600;
-  line-height: 1.32;
+  font-size: clamp(13.5px, 3.8vw, 16.5px);
+  font-weight: 650;
+  line-height: 1.3;
   letter-spacing: -0.006em;
   color: #FFFFFF;
-  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.28);
+  text-shadow: 0 1.5px 2.5px rgba(0, 0, 0, 0.26);
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
   overflow-wrap: anywhere;
+  animation: dg-content-in 0.4s ease both;
 }
 
-/* the bottom rail — clay trophy + dots */
+/* the bottom rail — neumorphic trophy socket + dots */
 .dg-news-foot {
   display: flex;
   align-items: center;
@@ -604,31 +793,43 @@ html.dark .dg-seeall {
   min-height: 0;
 }
 .dg-trophy {
-  width: clamp(26px, 7.6vw, 36px);
-  aspect-ratio: 1;
-  display: block;
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
-  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.24));
+  width: clamp(36px, 10vw, 48px);
+  aspect-ratio: 1;
+  border-radius: 34%;
+  background: rgba(0, 0, 0, 0.10);
+  box-shadow:
+    inset 0 2.5px 5px rgba(0, 0, 0, 0.22),
+    inset 0 -1.5px 2px rgba(255, 255, 255, 0.16);
 }
-.dg-trophy > svg { width: 100%; height: 100%; display: block; }
+.dg-trophy > svg {
+  width: 62%;
+  height: 62%;
+  display: block;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
+}
 
-/* pagination dots — one coordinated set */
+/* pagination dots — clean flat detail, one coordinated set */
 .dg-dots {
   display: inline-flex;
   align-items: center;
   gap: 4.5px;
 }
 .dg-dot {
-  width: 5.5px;
-  height: 5.5px;
+  width: 5px;
+  height: 5px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.48);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+  background: rgba(255, 255, 255, 0.50);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
 }
 .dg-dot--on {
-  width: 15px;
-  border-radius: 999px;
-  background: #FFFFFF;
+  width: 14px;
+  background: linear-gradient(180deg, #FFFFFF, #E9E1F7);
+  box-shadow:
+    inset 0 1px 1px #FFFFFF,
+    0 1px 3px rgba(0, 0, 0, 0.22);
 }
 .dg-dots-row {
   display: flex;
@@ -637,7 +838,8 @@ html.dark .dg-seeall {
   padding-top: 2px;
 }
 
-/* the gallery — two real photographs in clean clay frames */
+/* the gallery — two real photographs, slim elegant frames
+   with subtle shadows (no thick white borders) */
 .dg-photos {
   flex: 1 1 auto;
   min-height: 0;
@@ -647,13 +849,14 @@ html.dark .dg-seeall {
 .dg-photo {
   flex: 1 1 0;
   min-width: 0;
-  border-radius: clamp(8px, 2.6vw, 12px);
+  border-radius: clamp(8px, 2.4vw, 11px);
   overflow: hidden;
-  border: 2.5px solid rgba(255, 255, 255, 0.88);
+  border: 2px solid rgba(255, 255, 255, 0.92);
   box-shadow:
-    0 4px 10px rgba(0, 0, 0, 0.24),
-    inset 0 1px 2px rgba(255, 255, 255, 0.4);
-  background: rgba(255, 255, 255, 0.25);
+    0 3px 8px rgba(66, 34, 16, 0.26),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.22);
+  animation: dg-content-in 0.4s ease both;
 }
 .dg-photo > img,
 .dg-photo img {
@@ -662,9 +865,13 @@ html.dark .dg-seeall {
   object-fit: cover;
   display: block;
 }
+@keyframes dg-content-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
 
 /* ============================================================
-   SKELETONS — clay-tinted shimmer
+   SKELETONS — satin-tinted shimmer while data loads
    ============================================================ */
 .dg-skel {
   display: block;
@@ -681,7 +888,7 @@ html.dark .dg-seeall {
   animation: dg-skel 1.3s linear infinite;
 }
 .dg-skel--line { width: 88%; height: 1.3em; }
-.dg-skel--photo { flex: 1 1 0; min-width: 0; height: auto; border-radius: clamp(8px, 2.6vw, 12px); }
+.dg-skel--photo { flex: 1 1 0; min-width: 0; height: auto; border-radius: clamp(8px, 2.4vw, 11px); }
 @keyframes dg-skel {
   to { background-position: -120% 0; }
 }
@@ -697,38 +904,41 @@ html.dark .dg-seeall {
 }
 
 /* ============================================================
-   LAPTOP / DESKTOP — centered bento, clamped row heights
+   LAPTOP / DESKTOP — centered bento, spec typography scale
    ============================================================ */
 @media (min-width: 1024px) {
   .dg-canvas {
     flex: none;
-    height: auto;
-    min-height: calc(100dvh - 158px);
+    /* definite height so the fr rows fill exactly the space
+       between the topbar and the footer; the floor keeps the
+       clamped rows intact on short windows (a little scroll) */
+    height: calc(100dvh - 158px);
+    min-height: 706px;
     max-width: 1180px;
     margin: 0 auto;
     grid-template-rows:
-      clamp(66px, 8.5vh, 84px)
-      clamp(150px, 18vh, 202px)
-      clamp(124px, 15vh, 164px)
-      clamp(154px, 19vh, 206px)
-      clamp(60px, 8vh, 78px);
+      clamp(64px, 8.5vh, 82px)
+      minmax(clamp(150px, 18vh, 200px), 1.9fr)
+      minmax(clamp(122px, 15vh, 158px), 1.45fr)
+      minmax(clamp(150px, 19vh, 198px), 1.95fr)
+      minmax(clamp(58px, 8vh, 76px), 0.75fr);
     gap: 14px 18px;
     padding: 14px 12px 22px;
   }
-  .dg-emblem { width: 52px; }
-  .dg-header-name { font-size: clamp(21px, 1.8vw, 26px); }
-  .dg-header-meta { font-size: 13px; }
+  .dg-emblem { width: 56px; }
+  .dg-header-name { font-size: clamp(20px, 1.7vw, 21px); }
+  .dg-header-meta { font-size: 13.5px; }
   .dg-verified { font-size: 11px; }
-  .dg-label--pair { font-size: clamp(17px, 1.4vw, 21px); }
-  .dg-label--trio { font-size: clamp(13.5px, 1.1vw, 16.5px); }
-  .dg-label--info { font-size: clamp(16px, 1.3vw, 20px); }
-  .dg-label--pill { font-size: clamp(16px, 1.3vw, 20px); }
-  .dg-chip--lg { width: clamp(58px, 5vw, 70px); }
-  .dg-chip--md { width: clamp(46px, 4vw, 56px); }
-  .dg-chip--sm { width: clamp(34px, 3vw, 42px); }
-  .dg-headline { font-size: clamp(15px, 1.25vw, 19px); }
+  .dg-label--pair { font-size: clamp(17.5px, 1.4vw, 19px); }
+  .dg-label--trio { font-size: clamp(14.5px, 1.1vw, 16px); }
+  .dg-label--info { font-size: clamp(15.5px, 1.25vw, 18px); }
+  .dg-label--pill { font-size: clamp(16px, 1.3vw, 17px); }
+  .dg-chip--lg { width: clamp(56px, 5vw, 68px); }
+  .dg-chip--md { width: clamp(44px, 3.8vw, 54px); }
+  .dg-chip--sm { width: clamp(32px, 2.8vw, 40px); }
+  .dg-headline { font-size: clamp(17px, 1.3vw, 18.5px); }
   .dg-seeall { font-size: 12.5px; }
-  .dg-trophy { width: 38px; }
+  .dg-trophy { width: 48px; }
   .dg-inner--info { padding-bottom: 20px; }
 }
 
@@ -736,7 +946,10 @@ html.dark .dg-seeall {
 @media (prefers-reduced-motion: reduce) {
   .dg-card, .dg-seeall, .dg-chip { transition: none; }
   .dg-card:hover { transform: none; }
+  .dg-card:hover::before { transform: none; }
+  .dg-card:hover .dg-chip { transform: none; }
   .dg-canvas::before { animation: none; }
   .dg-header, .dg-card { animation: none; }
   .dg-skel { animation: none; }
+  .dg-headline, .dg-photo { animation: none; }
 }
