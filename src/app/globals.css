@@ -932,20 +932,12 @@
 }
 .spatial-bottom-dock { padding-bottom: max(.65rem, env(safe-area-inset-bottom)); }
 
-/* the Director deck viewport lock — on phone + tablet the whole home
-   is visible with zero scrolling (topbar above, dock below, deck
-   between). Released on laptop and on very short viewports where the
-   deck gracefully falls back to scrolling. */
+/* the Director deck — on phone + tablet the home fills the viewport
+   (topbar above, dock below) and the card deck keeps generous,
+   beautiful proportions; on shorter screens the page may scroll a
+   little so no card is ever crushed. Laptop flows as a bento. */
 .deck-lock {
-  height: 100dvh;
-  max-height: 100dvh;
-  overflow: hidden;
-}
-@media (min-width: 1024px) {
-  .deck-lock { height: auto; max-height: none; overflow: visible; }
-}
-@media (max-height: 560px) {
-  .deck-lock { height: auto; max-height: none; overflow: visible; }
+  min-height: 100dvh;
 }
 .spatial-bottom-dock .op-bar { border-radius: 1.25rem; }
 .spatial-bottom-dock .op-bar button { position: relative; }

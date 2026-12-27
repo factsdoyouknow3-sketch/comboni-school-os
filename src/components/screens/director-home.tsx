@@ -11,15 +11,17 @@ import type { SessionUser } from "@/lib/auth";
 import "./director-glass-home.css";
 
 /* ============================================================
-   DIRECTOR CLAY DECK v6 — premium claymorphism.
-   Solid, colorful, softly sculpted 3D surfaces: rounded-square
-   and rounded-rectangle geometry with consistent radii, subtle
-   inner highlights, realistic soft drop shadows and raised
-   dimensional icons. No glass, no blobs, no waves — clean clay.
-   Real data: live news headline, real gallery photographs,
-   current date + semester. Every card navigates where it
-   always did. Header (crown + name + date + shield) and the
-   shell chrome are untouched.
+   DIRECTOR CLAY DECK v7 — premium sculpted claymorphism.
+   Solid, colorful, softly sculpted 3D surfaces on a textured,
+   atmospherically lit canvas: rounded-square and rounded-rect
+   geometry, matte clay grain, inner rim lights, specular
+   sheens, realistic contact shadows and raised dimensional
+   icon platforms. Staggered entrance, ambient light drift,
+   tactile press physics, desktop hover elevation.
+   Real data everywhere: live news headline, real gallery
+   photographs, current date + school year. Every card
+   navigates where it always did. The shell chrome (topbar,
+   bottom dock) is untouched.
    ============================================================ */
 
 type NewsData = {
@@ -39,6 +41,11 @@ function cardActivate(e: React.KeyboardEvent<HTMLDivElement>, go: () => void) {
   }
 }
 
+/* stagger delay helper — the entrance choreography */
+function d(i: number): React.CSSProperties {
+  return { "--dg-d": `${0.04 + i * 0.055}s` } as React.CSSProperties;
+}
+
 /* ============================================================
    THE CLAY GLYPH LIBRARY — solid, dimensional, coordinated.
    Every glyph is solid white with a whisper of cool shading at
@@ -46,60 +53,49 @@ function cardActivate(e: React.KeyboardEvent<HTMLDivElement>, go: () => void) {
    the whole deck shares one raised clay icon style.
    ============================================================ */
 
-/* the golden crown (header) — chunky, solid, five finial balls */
-function CrownGlyph() {
+/* the director identity emblem — a sculpted violet clay tile
+   with a gold identity ring and bold initials (crown removed) */
+function EmblemGlyph({ initials }: { initials: string }) {
   return (
-    <svg viewBox="0 0 44 34" aria-hidden="true" focusable="false">
+    <svg viewBox="0 0 56 56" aria-hidden="true" focusable="false">
       <defs>
-        <linearGradient id="dgc-crown" x1="0" y1="0" x2="0.18" y2="1">
-          <stop offset="0" stopColor="#FFE08A" />
-          <stop offset="0.55" stopColor="#F5B52E" />
-          <stop offset="1" stopColor="#E89B2C" />
+        <linearGradient id="dge-tile" x1="0" y1="0" x2="0.34" y2="1">
+          <stop offset="0" stopColor="#A47CF8" />
+          <stop offset="0.55" stopColor="#8555EC" />
+          <stop offset="1" stopColor="#6A36D6" />
+        </linearGradient>
+        <linearGradient id="dge-ring" x1="0" y1="0" x2="0.32" y2="1">
+          <stop offset="0" stopColor="#FFE9A8" />
+          <stop offset="0.6" stopColor="#F2BC4E" />
+          <stop offset="1" stopColor="#DE9E30" />
         </linearGradient>
       </defs>
-      {/* the golden diadem */}
-      <path
-        d="M4.5,26 L4.5,11.5 C4.5,9.8 6.3,8.8 7.7,9.8 L13.8,14.4 C14.8,15.1 16.1,14.9 16.8,13.8 L20.6,6.8 C21.4,5.3 23.6,5.3 24.4,6.8 L28.2,13.8 C28.9,14.9 30.2,15.1 31.2,14.4 L37.3,9.8 C38.7,8.8 40.5,9.8 40.5,11.5 L40.5,26 Z"
-        fill="url(#dgc-crown)"
-      />
-      {/* the base band */}
-      <rect x="4.5" y="26.4" width="36" height="4.8" rx="2.4" fill="#DE8E12" />
-      {/* finial balls */}
-      <g fill="#FFE08A">
-        <circle cx="5.1" cy="8.6" r="2.5" />
-        <circle cx="15.6" cy="4.6" r="2.5" />
-        <circle cx="22.5" cy="3.4" r="2.8" />
-        <circle cx="29.4" cy="4.6" r="2.5" />
-        <circle cx="39.9" cy="8.6" r="2.5" />
-      </g>
-      {/* the controlled reflection on the left lobe */}
-      <path d="M7.5,13 C9.5,12 11.5,13 12.5,14.5 L10.5,17 C9,15.5 7.5,14.5 7.5,13 Z" fill="#FFFFFF" opacity="0.42" />
+      {/* the clay tile */}
+      <rect x="2.6" y="2.6" width="50.8" height="50.8" rx="15.8" fill="url(#dge-tile)" />
+      {/* the gold identity ring */}
+      <rect x="6.7" y="6.7" width="42.6" height="42.6" rx="12.3" fill="none" stroke="url(#dge-ring)" strokeWidth="1.7" opacity="0.92" />
+      {/* the top sheen */}
+      <ellipse cx="28" cy="12.4" rx="16.4" ry="5.4" fill="#FFFFFF" opacity="0.26" />
+      {/* the initials — the director's mark */}
+      <text x="28" y="36.4" textAnchor="middle" fontSize="19" fontWeight="800" fill="#FFFFFF" letterSpacing="0.6" style={{ fontFamily: "inherit" }}>
+        {initials}
+      </text>
     </svg>
   );
 }
 
-/* the shield medallion (header) — solid white clay shield with a
-   gold check, riding a soft raised disc */
-function ShieldGlyph() {
+/* the verification check — solid white stroke for the pill */
+function CheckGlyph() {
   return (
-    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="dgc-shield" x1="0.2" y1="0" x2="0.55" y2="1">
-          <stop offset="0" stopColor="#FFFFFF" />
-          <stop offset="1" stopColor="#E7E2F3" />
-        </linearGradient>
-        <radialGradient id="dgc-shield-disc" cx="38%" cy="24%" r="86%">
-          <stop offset="0" stopColor="#F3EFFB" />
-          <stop offset="0.62" stopColor="#E9E3F7" />
-          <stop offset="1" stopColor="#DDD5EE" />
-        </radialGradient>
-      </defs>
-      <circle cx="24" cy="24" r="23" fill="url(#dgc-shield-disc)" />
+    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
       <path
-        d="M24,10.5 L36.5,16 C36.5,27.5 32,36.5 24,41.5 C16,36.5 11.5,27.5 11.5,16 Z"
-        fill="url(#dgc-shield)"
+        d="M3.1,8.6 L6.6,12.1 L12.9,4.6"
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
-      <path d="M18.5,24 L22.8,28.5 L30,20.5" fill="none" stroke="#E8940A" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -264,7 +260,7 @@ function Dots() {
    ============================================================ */
 export function DirectorHome({ user }: { user: SessionUser }) {
   const nav = useNav();
-  const { termLabel } = useSchoolYear();
+  const { yearId, termLabel } = useSchoolYear();
   const news = useQuery<NewsData>({
     queryKey: ["cd-news"],
     queryFn: () => api<NewsData>("/api/news"),
@@ -277,8 +273,7 @@ export function DirectorHome({ user }: { user: SessionUser }) {
   });
 
   const now = new Date();
-  const dateStr = now.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  const sem = /2/.test(termLabel.trim().split(/\s+/).pop() ?? "") ? "S2" : "S1";
+  const dateStr = now.toLocaleDateString("en-US", { month: "short", day: "numeric" });
   const headline = news.data?.articles?.[0] ?? null;
 
   /* two REAL photographs from the newest featured album */
@@ -290,13 +285,16 @@ export function DirectorHome({ user }: { user: SessionUser }) {
   /* the displayed director identity */
   const directorName =
     (user.displayName ?? "").replace(/^(?:Mr\.|Ms\.|Mrs\.|Dr\.)\s+/i, "").trim() || "Aba Teshale";
+  const initials =
+    directorName.split(/\s+/).filter(Boolean).slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() ?? "").join("") || "AT";
 
   return (
     <div className="dg-canvas" role="region" aria-label="Director dashboard">
-      {/* ============ THE HEADER — the crowned welcome card ============ */}
-      <section className="dg-header" aria-label="Director welcome">
-        <span className="dg-crown" aria-hidden>
-          <CrownGlyph />
+      {/* ============ THE WELCOME CARD — identity emblem, no crown ============ */}
+      <section className="dg-header" aria-label="Director welcome" style={d(0)}>
+        <span className="dg-emblem" aria-hidden>
+          <EmblemGlyph initials={initials} />
         </span>
         <div className="dg-header-text">
           <h1 className="dg-header-name">
@@ -306,11 +304,12 @@ export function DirectorHome({ user }: { user: SessionUser }) {
             <CalendarDays strokeWidth={2.2} aria-hidden />
             <span>{dateStr}</span>
             <span aria-hidden className="dg-header-dot">•</span>
-            <span className="dg-header-sem">{sem}</span>
+            <span className="dg-header-sem">{yearId} · {termLabel}</span>
           </span>
         </div>
-        <span className="dg-shield" aria-hidden>
-          <ShieldGlyph />
+        <span className="dg-verified" title="Verified director account">
+          <CheckGlyph />
+          Verified
         </span>
       </section>
 
@@ -321,6 +320,7 @@ export function DirectorHome({ user }: { user: SessionUser }) {
           role="button"
           tabIndex={0}
           aria-label="Students — open the student body"
+          style={d(1)}
           onClick={go("admin-students")}
           onKeyDown={(e) => cardActivate(e, go("admin-students"))}
         >
@@ -337,6 +337,7 @@ export function DirectorHome({ user }: { user: SessionUser }) {
           role="button"
           tabIndex={0}
           aria-label="Teachers — open the faculty"
+          style={d(2)}
           onClick={go("admin-teachers")}
           onKeyDown={(e) => cardActivate(e, go("admin-teachers"))}
         >
@@ -356,6 +357,7 @@ export function DirectorHome({ user }: { user: SessionUser }) {
           role="button"
           tabIndex={0}
           aria-label="Add — open admissions"
+          style={d(3)}
           onClick={go("admin-intake")}
           onKeyDown={(e) => cardActivate(e, go("admin-intake"))}
         >
@@ -372,6 +374,7 @@ export function DirectorHome({ user }: { user: SessionUser }) {
           role="button"
           tabIndex={0}
           aria-label="Results — open the marks board"
+          style={d(4)}
           onClick={go("admin-results")}
           onKeyDown={(e) => cardActivate(e, go("admin-results"))}
         >
@@ -388,6 +391,7 @@ export function DirectorHome({ user }: { user: SessionUser }) {
           role="button"
           tabIndex={0}
           aria-label="School Activity — open the live school analytics"
+          style={d(5)}
           onClick={go("admin-analytics")}
           onKeyDown={(e) => cardActivate(e, go("admin-analytics"))}
         >
@@ -407,11 +411,12 @@ export function DirectorHome({ user }: { user: SessionUser }) {
           role="button"
           tabIndex={0}
           aria-label={headline ? `Latest story: ${headline.title} — write a new story` : "News — write a story"}
+          style={d(6)}
           onClick={go("news-compose")}
           onKeyDown={(e) => cardActivate(e, go("news-compose"))}
         >
           <div className="dg-inner dg-inner--info">
-            {/* top bar — icon + title + live dot | See All pill */}
+            {/* top bar — icon + title + live badge | See All pill */}
             <div className="dg-info-top">
               <div className="dg-info-heading">
                 <span className="dg-chip dg-chip--sm" aria-hidden>
@@ -454,6 +459,7 @@ export function DirectorHome({ user }: { user: SessionUser }) {
           role="button"
           tabIndex={0}
           aria-label="Gallery — open the photo gallery"
+          style={d(7)}
           onClick={go("gallery")}
           onKeyDown={(e) => cardActivate(e, go("gallery"))}
         >
@@ -499,6 +505,7 @@ export function DirectorHome({ user }: { user: SessionUser }) {
           role="button"
           tabIndex={0}
           aria-label="Audit — every write, recorded"
+          style={d(8)}
           onClick={go("admin-audit")}
           onKeyDown={(e) => cardActivate(e, go("admin-audit"))}
         >
@@ -515,6 +522,7 @@ export function DirectorHome({ user }: { user: SessionUser }) {
           role="button"
           tabIndex={0}
           aria-label="Year End — promote the school"
+          style={d(9)}
           onClick={go("admin-promotion")}
           onKeyDown={(e) => cardActivate(e, go("admin-promotion"))}
         >
