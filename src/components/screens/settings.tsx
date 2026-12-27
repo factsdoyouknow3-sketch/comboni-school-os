@@ -1,14 +1,12 @@
 "use client";
-import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Award, CalendarCheck, CalendarDays, Check, ChevronRight, Database, FileArchive, FileText,
   HardDriveDownload, KeyRound, Lock, LogOut, Megaphone, MessageSquare, Moon, Sun, User,
 } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
-import { api, useNav } from "@/lib/store";
+import { api, clearClientSessionToken, useNav } from "@/lib/store";
 import { PasswordForm } from "@/components/app/password-gate";
 import { cn } from "@/lib/utils";
 
@@ -129,49 +127,30 @@ function Section({ index, label, children }: { index: string; label: string; chi
 // ============================================================
 // SCREEN — the console (opaline restyle)
 // ============================================================
-/* ---------- persisted notification preferences (User.prefsJson) ---------- */
-const DEFAULT_PREFS = { results: true, announcements: true, events: true, messages: true, attendance: true, weekly: false };
-type Prefs = typeof DEFAULT_PREFS;
-
-type PrefKey = keyof Prefs;
+type Prefs = { results: boolean; announcements: boolean; events: boolean; messages: boolean; attendance: boolean; weekly: boolean };
+const PREFS_DEFAULTS: Prefs = { results: true, announcements: true, events: true, messages: true, attendance: true, weekly: false };
 
 export function SettingsScreen() {
   const { theme, setTheme } = useTheme();
   const { toast } = useToast();
-  const router = useRouter();
   const boot = useNav();
   const source = useSourceInfo();
   const qc = useQueryClient();
 
-  /* real persistence — load from the server, flip optimistically,
-     save through PUT /api/auth/prefs, reconcile on refetch */
-  const prefsQ = useQuery<{ prefs: Partial<Prefs> }>({
+  /* notification preferences are SERVER-PERSISTED (User.prefsJson via
+     GET/PUT /api/auth/prefs) — never local-only fake state */
+  const prefsQuery = useQuery({
     queryKey: ["prefs"],
-    queryFn: () => api<{ prefs: Partial<Prefs> }>("/api/auth/prefs"),
-    staleTime: 60_000,
+    queryFn: () => api<{ prefs: Prefs }>("/api/auth/prefs"),
   });
-  const [overrides, setOverrides] = useState<Partial<Prefs>>({});
-  const prefs: Prefs = { ...DEFAULT_PREFS, ...prefsQ.data?.prefs, ...overrides };
-
-  const savePrefs = useMutation({
-    mutationFn: (patch: Partial<Prefs>) =>
-      api<{ prefs: Partial<Prefs> }>("/api/auth/prefs", { method: "PUT", body: JSON.stringify(patch) }),
-    onSuccess: () => { void qc.invalidateQueries({ queryKey: ["prefs"] }); },
+  const prefs: Prefs = { ...PREFS_DEFAULTS, ...(prefsQuery.data?.prefs ?? {}) };
+  const savePref = useMutation({
+    mutationFn: (patch: Partial<Prefs>) => api<{ prefs: Prefs }>("/api/auth/prefs", { method: "PUT", body: JSON.stringify(patch) }),
+    onSuccess: (d) => {
+      qc.setQueryData(["prefs"], d);
+    },
+    onError: () => toast({ title: "Could not save preference", description: "Please try again." }),
   });
-
-  function togglePref(key: PrefKey, v: boolean, label: string) {
-    setOverrides((o) => ({ ...o, [key]: v })); /* optimistic flip — refetch reconciles */
-    savePrefs.mutate(
-      { [key]: v } as Partial<Prefs>,
-      {
-        onSuccess: () => toast({ title: `${label} ${v ? "enabled" : "muted"}`, description: "Preference saved." }),
-        onError: (err) => {
-          setOverrides((o) => { const next = { ...o }; delete next[key]; return next; });
-          toast({ title: "Could not save preference", description: err.message, variant: "destructive" });
-        },
-      },
-    );
-  }
 
   /* U3D — students and teachers keep school-issued credentials permanently:
      no self-serve password change, only the front office can reset. */
@@ -183,8 +162,17 @@ export function SettingsScreen() {
   const schoolManaged = role === "STUDENT" || role === "TEACHER" || role === "CLASS_TEACHER";
 
   async function logout() {
-    await api("/api/auth/logout", { method: "POST" });
-    router.refresh();
+    /* mirror of the shell logout: kill the server session, clear the
+       sessionStorage fallback token, then hard-reload so AuthGate
+       remounts into the login screen (router.refresh() alone leaves the
+       mounted client session alive — fixed) */
+    try {
+      await api("/api/auth/logout", { method: "POST" });
+    } catch {
+      /* the token is cleared below regardless — entry is always reachable */
+    }
+    clearClientSessionToken();
+    window.location.reload();
   }
 
   return (
@@ -268,8 +256,11 @@ export function SettingsScreen() {
               hint={row.hint}
               right={
                 <ChipToggle
-                  checked={prefs[row.key as PrefKey]}
-                  onCheckedChange={(v) => togglePref(row.key as PrefKey, v, row.label)}
+                  checked={prefs[row.key as keyof Prefs]}
+                  onCheckedChange={(v) => {
+                    savePref.mutate({ [row.key]: v } as Partial<Prefs>);
+                    toast({ title: `${row.label} ${v ? "enabled" : "muted"}` });
+                  }}
                   label={`${row.label} notifications`}
                 />
               }
