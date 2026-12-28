@@ -331,7 +331,7 @@ export function OnboardingLightbox({
       exit={{ opacity: 0 }}
       transition={{ duration: 0.28, ease: "easeOut" }}
       style={{
-        background: "rgba(15, 10, 25, 0.92)",
+        background: "rgba(5, 5, 10, 0.95)",
         backdropFilter: "blur(20px)",
         WebkitBackdropFilter: "blur(20px)",
       }}
@@ -377,14 +377,6 @@ export function OnboardingLightbox({
         <X className="h-5 w-5" strokeWidth={2.4} aria-hidden />
       </button>
 
-      {/* caption — the artwork title, quiet and centered at the bottom */}
-      <p
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 text-center text-[13px] font-medium tracking-wide text-white/60"
-        style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 22px)" }}
-      >
-        {card.title}
-      </p>
     </motion.div>
   );
 }
