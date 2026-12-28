@@ -107,3 +107,21 @@
 - Pushes to `main` do NOT auto-deploy yet — connect the repo in Vercel → Project → Settings → Git for one-push deploys (until then: trigger via API).
 - File uploads on Vercel are instance-local (reset on cold start, documented) — Cloudinary is the fix: skills are installed; the Asset Management MCP needs connecting on the Plugins page + OAuth (agent cannot self-register MCP servers).
 - The Z.ai preview (`comboni-school-mtg7.zai-ai.site`) still runs the old SQLite build — its data has now diverged from Neon; decide which home stays canonical before users create new records on both.
+
+## 2026-12-29 — Download gate v4: crest above wordmark + expanded gold dust (deployed)
+
+**Goal**: per user — add the school logo above the "Comboni OS" wordmark (proportional, not big), noticeably more small golden animated dots at an "attractive, not excessive" level, keep the clean borderless canvas, verify the onboarding screen carries no download UI.
+
+**What was done**
+
+1. `src/components/onboarding/download-gate.tsx`:
+   - Crest: the real Comboni crest (`/school/logo.png`, transparent PNG) floating above the wordmark — height `clamp(96px, 13.5dvh, 124px)` (~2.5× title height), gentle perpetual y-drift (5.6s cycle), entrance beat ahead of the title/button sequence.
+   - Breathing champagne halo behind the crest (blur-feathered radial, no visible ring) + deep navy drop-shadow so the white shield is seated.
+   - Gold dust: 12 corner motes → 29 canvas-wide twinkle dots (upper band, side rails, crest flanks, full lower band; denser at edges, clear air around the focal stack) + 7 four-point star flares (cross-needle spans with bright cores).
+   - Rhythm: optical center ~45% viewport height; title→CTA gap widened so the button feels "presented".
+   - Button styling/colors/borders untouched, as required.
+2. **Screenshot QA (agent-browser + vision)**: 390×844 mobile scored 9/10, 1280×800 desktop 8.5/10; pixel-measured the stack (gaps 50/46px, center 44%) and rebalanced once after first VLM pass. Onboarding screen re-verified: no Download/Downloaded UI (a11y snapshot + vision).
+3. Build: `next build` compiled successfully (turbopack pool error if dev server is running — stop dev before `next build`).
+4. Commit `62e0aa5` pushed to `main`; Vercel deploy `dpl_PWNFcAkFwD317MqUVoMwhdiQbxZS` READY; **live verified at https://comboni-school-os.vercel.app** (fresh session shows crest + title + button + sparkles, no defects).
+
+**Gotcha worth remembering**: the Edit/MultiEdit tool hit torn-write races this session (a lost `}` in a JSX comment surfaced as a phantom parse error two lines away; two state-declaration lines briefly showed truncated). After any MultiEdit, re-read the exact bytes (`od -c`) before debugging logic.
