@@ -11,20 +11,20 @@
                 threads) + fine film-grain noise (kills banding)
      sparkle  — gold dust motes twinkling near the upper-right
                 and lower-left corners
-     linework — fine metallic gold rays fanning from the four
-                corners into a symmetrical Art Deco arch that
-                crowns the title; the center stays open navy
-     frame    — double-line champagne-gold border, stepped
-                ziggurat corners, soft outer dark vignette
+     focus    — no linework, no frame: a clean open navy
+                field (marble + grain + sparkles only), so
+                the wordmark and the CTA carry the screen alone
 
-   Focal stack (dead center):
+   Focal stack (title raised, button at mid-screen):
      title    — "Comboni OS" in Fraunces serif with a metallic
                 champagne gradient (cream → gold → bronze) and
-                a crisp dark drop shadow
-     CTA      — DOWNLOAD APP: glossy dark-navy pill, top
-                specular sheen, double champagne-gold border,
+                a crisp dark drop shadow, sitting high with
+                clear navy air around it
+     CTA      — DOWNLOAD APP: compact glossy dark-navy pill,
+                top specular sheen, double champagne-gold border,
                 warm gold outer glow, bare gold tray icon on
-                the left (no badge circle), off-white sans label
+                the left (no badge circle), off-white sans
+                label — placed directly beneath the wordmark
 
    Behaviour is unchanged from the previous gate:
      • Chrome/Edge (native prompt armed) → the browser install
@@ -56,9 +56,6 @@ const CHAMPAGNE_TEXT =
 const NAVY_BUTTON_BG =
   "linear-gradient(180deg, #1A2C49 0%, #0F1E38 48%, #0A1526 100%)";
 
-const GOLD_LINE = "rgba(203, 166, 80, 0.72)";
-const GOLD_LINE_DIM = "rgba(203, 166, 80, 0.38)";
-
 /* film grain — tiled feTurbulence noise, blended over the canvas */
 const GRAIN_URL =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E\")";
@@ -79,25 +76,6 @@ const SPARKS: { x: string; y: string; s: number; d: number; p: number }[] = [
   { x: "10%", y: "80%", s: 2, d: 3.2, p: 2.9 },
   { x: "3%", y: "88%", s: 2, d: 0.9, p: 2.6 },
 ];
-
-/* ---------- corner fan ray geometry (module-scope, static) ---------- */
-
-function polar(cx: number, cy: number, r: number, deg: number) {
-  const a = (deg * Math.PI) / 180;
-  return [cx + r * Math.cos(a), cy + r * Math.sin(a)] as const;
-}
-
-const FAN_RAYS = Array.from({ length: 8 }, (_, i) => {
-  const angle = 7 + i * 8.4; // 7° … 66° sweep
-  const len = 62 + 46 * Math.sin(Math.PI * (i / 7)); // longest mid-sweep
-  const [x, y] = polar(0, 0, len, angle);
-  return { d: `M0 0 L${x.toFixed(1)} ${y.toFixed(1)}`, w: 0.9 + (i % 3) * 0.15, o: 0.28 + (i % 4) * 0.09 };
-});
-const FAN_ARCS = [66, 84].map((r) => {
-  const [x1, y1] = polar(0, 0, r, 12);
-  const [x2, y2] = polar(0, 0, r, 58);
-  return { d: `M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`, o: r === 66 ? 0.4 : 0.3 };
-});
 
 /* ============================================================
    DECORATIVE LAYERS
@@ -135,93 +113,6 @@ function MarbleVeins() {
         </g>
       </g>
     </svg>
-  );
-}
-
-/** one quarter-fan of gold rays — placed at each viewport corner */
-function CornerFan({ className, flip }: { className: string; flip: string }) {
-  return (
-    <div
-      aria-hidden
-      className={`pointer-events-none absolute h-[110px] w-[110px] ${className}`}
-      style={{ transform: flip }}
-    >
-      <svg viewBox="-4 -4 118 118" className="h-full w-full overflow-visible">
-        <g stroke="#D4AF5E" fill="none" strokeLinecap="round">
-          {FAN_RAYS.map((r, i) => (
-            <path key={i} d={r.d} strokeWidth={r.w} opacity={r.o} />
-          ))}
-          {FAN_ARCS.map((a, i) => (
-            <path key={i} d={a.d} strokeWidth={0.8} opacity={a.o} />
-          ))}
-        </g>
-      </svg>
-    </div>
-  );
-}
-
-/** symmetrical Art Deco arch — three fine arcs with stepped plinths */
-function DecoArch() {
-  return (
-    <div aria-hidden className="pointer-events-none w-[min(74vw,330px)]">
-      <svg viewBox="0 0 360 240" className="h-auto w-full overflow-visible">
-        <g stroke="#D4AF5E" fill="none" strokeLinecap="round">
-          {/* three concentric arcs */}
-          <path d="M30 235 A 150 150 0 0 1 330 235" strokeWidth="1.2" opacity="0.55" />
-          <path d="M45 235 A 135 135 0 0 1 315 235" strokeWidth="0.9" opacity="0.4" />
-          <path d="M60 235 A 120 120 0 0 1 300 235" strokeWidth="0.6" opacity="0.28" />
-          {/* stepped plinths at the springing points */}
-          <path d="M30 235 V224 M330 235 V224 M45 235 V228 M315 235 V228" strokeWidth="1" opacity="0.45" />
-          {/* keystone accents at the crown */}
-          <path d="M180 74 V60 M172 66 H188" strokeWidth="0.9" opacity="0.5" />
-        </g>
-      </svg>
-    </div>
-  );
-}
-
-/** the double-line gold frame with stepped ziggurat corners */
-function DecoFrame() {
-  const corner = (pos: string, flip: string) => (
-    <div
-      aria-hidden
-      className={`pointer-events-none absolute h-[44px] w-[44px] ${pos}`}
-      style={{ transform: flip }}
-    >
-      <svg viewBox="0 0 44 44" className="h-full w-full overflow-visible">
-        <path
-          d="M0.75 44 V28 H7.5 V21 H14.5 V14 H21.5 V7 H28.5 V0.75 H44"
-          stroke={GOLD_LINE}
-          strokeWidth="1.5"
-          fill="none"
-        />
-        <path
-          d="M6.75 38 V29 H12.75 V23 H18.75 V17 H24.75 V11 H30.75 V6.75 H40"
-          stroke={GOLD_LINE_DIM}
-          strokeWidth="0.75"
-          fill="none"
-        />
-      </svg>
-    </div>
-  );
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 z-[6]">
-      {/* outer rail — 1.5px champagne line at 12px inset */}
-      <div className="absolute top-[12px] right-[56px] left-[56px] h-[1.5px]" style={{ background: GOLD_LINE }} />
-      <div className="absolute right-[12px] bottom-[12px] left-[12px] h-[1.5px]" style={{ background: GOLD_LINE }} />
-      <div className="absolute top-[56px] bottom-[56px] left-[12px] w-[1.5px]" style={{ background: GOLD_LINE }} />
-      <div className="absolute top-[56px] right-[12px] bottom-[56px] w-[1.5px]" style={{ background: GOLD_LINE }} />
-      {/* inner rail — fine line at 18px inset */}
-      <div className="absolute top-[18.4px] right-[58px] left-[58px] h-[0.75px]" style={{ background: GOLD_LINE_DIM }} />
-      <div className="absolute right-[18.4px] bottom-[18.4px] left-[18.4px] h-[0.75px]" style={{ background: GOLD_LINE_DIM }} />
-      <div className="absolute top-[58px] bottom-[58px] left-[18.4px] w-[0.75px]" style={{ background: GOLD_LINE_DIM }} />
-      <div className="absolute top-[58px] right-[18.4px] bottom-[58px] w-[0.75px]" style={{ background: GOLD_LINE_DIM }} />
-      {/* stepped ziggurat corners */}
-      {corner("top-[12px] left-[12px]", "none")}
-      {corner("top-[12px] right-[12px]", "scaleX(-1)")}
-      {corner("right-[12px] bottom-[12px]", "scale(-1, -1)")}
-      {corner("bottom-[12px] left-[12px]", "scaleY(-1)")}
-    </div>
   );
 }
 
@@ -302,35 +193,15 @@ export function DownloadGate({ onContinue }: { onContinue: () => void }) {
         ))}
       </div>
 
-      {/* ---------- L4 · corner fans (gold linework) ---------- */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 z-[4]">
-        <CornerFan className="top-[26px] left-[26px]" flip="none" />
-        <CornerFan className="top-[26px] right-[26px]" flip="scaleX(-1)" />
-        <CornerFan className="right-[26px] bottom-[26px]" flip="scale(-1, -1)" />
-        <CornerFan className="bottom-[26px] left-[26px]" flip="scaleY(-1)" />
-      </div>
-
-      {/* ---------- L5 · film grain (kills banding) ---------- */}
+      {/* ---------- L4 · film grain (kills banding) ---------- */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 z-[5]"
         style={{ backgroundImage: GRAIN_URL, opacity: 0.06, mixBlendMode: "overlay" }}
       />
 
-      {/* ---------- L6 · double-line champagne frame ---------- */}
-      <DecoFrame />
-
-      {/* ---------- focal stack · arch + title + CTA ---------- */}
-      <div className="relative z-10 mx-auto flex h-full w-full max-w-md flex-col items-center justify-center px-8">
-        {/* the arch crowns the title — center stays open navy */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, ease: "easeOut" }}
-          className="relative -mb-14"
-        >
-          <DecoArch />
-        </motion.div>
+      {/* ---------- focal stack · title raised, CTA at mid-screen ---------- */}
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-md flex-col items-center justify-center px-8 pb-36 md:pb-24">
 
         {/* title — serif, metallic champagne gradient, crisp dark shadow.
             NOTE: font-family is set inline via the next/font variable —
@@ -357,14 +228,14 @@ export function DownloadGate({ onContinue }: { onContinue: () => void }) {
           Comboni OS
         </motion.h1>
 
-        {/* ---------- THE DOWNLOAD APP BUTTON ---------- */}
-        <div className="relative mt-11">
+        {/* ---------- THE DOWNLOAD APP BUTTON — compact, right under the wordmark ---------- */}
+        <div className="relative mt-7">
           {/* breathing warm gold halo behind the capsule */}
           <AnimatePresence>
             {!isInstalled && (
               <motion.span
                 aria-hidden
-                className="pointer-events-none absolute -inset-[12px] -z-10 rounded-full"
+                className="pointer-events-none absolute -inset-[10px] -z-10 rounded-full"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: [0.35, 0.8, 0.35] }}
                 exit={{ opacity: 0 }}
@@ -388,8 +259,9 @@ export function DownloadGate({ onContinue }: { onContinue: () => void }) {
                 animate={{ scale: [0.7, 1.08, 1], opacity: 1 }}
                 exit={{ scale: 0.85, opacity: 0 }}
                 transition={{ duration: 0.55, ease: "easeOut" }}
-                className="relative flex h-[62px] w-[min(86vw,360px)] items-center justify-center gap-3 overflow-hidden rounded-full"
+                className="relative flex h-[54px] items-center justify-center gap-2.5 overflow-hidden rounded-full"
                 style={{
+                  width: "min(64vw, 240px)",
                   border: "1.5px solid rgba(203, 166, 80, 0.8)",
                   background: NAVY_BUTTON_BG,
                   boxShadow:
@@ -401,8 +273,8 @@ export function DownloadGate({ onContinue }: { onContinue: () => void }) {
                   className="pointer-events-none absolute inset-[4px] rounded-full"
                   style={{ border: "1px solid rgba(203, 166, 80, 0.45)" }}
                 />
-                <Check className="h-6 w-6" strokeWidth={2.4} style={{ color: "#E4C87F" }} aria-hidden />
-                <span className="text-[17px] font-bold tracking-[0.08em]" style={{ color: "#F2DFA6" }}>
+                <Check className="h-5 w-5" strokeWidth={2.4} style={{ color: "#E4C87F" }} aria-hidden />
+                <span className="text-[15px] font-bold tracking-[0.08em]" style={{ color: "#F2DFA6" }}>
                   Downloaded
                 </span>
               </motion.div>
@@ -418,8 +290,9 @@ export function DownloadGate({ onContinue }: { onContinue: () => void }) {
                 transition={{ ...SPRING, delay: 0.4 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={handleClick}
-                className="relative flex h-[62px] w-[min(86vw,360px)] touch-manipulation items-center justify-center gap-3 overflow-hidden rounded-full"
+                className="relative flex h-[54px] touch-manipulation items-center justify-center gap-2.5 overflow-hidden rounded-full"
                 style={{
+                  width: "min(64vw, 240px)",
                   border: "1.5px solid rgba(203, 166, 80, 0.85)",
                   background: NAVY_BUTTON_BG,
                   boxShadow:
@@ -444,11 +317,11 @@ export function DownloadGate({ onContinue }: { onContinue: () => void }) {
                 />
                 {/* champagne gold tray icon — bare, no badge circle */}
                 {busy ? (
-                  <Loader2 className="relative h-[24px] w-[24px] animate-spin" strokeWidth={2.2} style={{ color: "#E4C87F" }} aria-hidden />
+                  <Loader2 className="relative h-5 w-5 animate-spin" strokeWidth={2.2} style={{ color: "#E4C87F" }} aria-hidden />
                 ) : (
-                  <Download className="relative h-[24px] w-[24px]" strokeWidth={2.2} style={{ color: "#E4C87F" }} aria-hidden />
+                  <Download className="relative h-5 w-5" strokeWidth={2.2} style={{ color: "#E4C87F" }} aria-hidden />
                 )}
-                <span className="relative text-[17px] font-bold tracking-[0.08em]" style={{ color: "#F5F2E9" }}>
+                <span className="relative text-[15px] font-bold tracking-[0.08em]" style={{ color: "#F5F2E9" }}>
                   {busy ? "Downloading…" : "Download App"}
                 </span>
               </motion.button>
