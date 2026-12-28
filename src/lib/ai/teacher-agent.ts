@@ -1,6 +1,6 @@
-import ZAI from "z-ai-web-dev-sdk";
 import { db } from "@/lib/db";
 import { currentYearId, currentTermId } from "@/lib/compute";
+import { chatComplete } from "@/lib/ai/llm";
 import { extractJson } from "./agent-utils";
 import { TEACHER_TOOL_MAP, teacherToolCatalogPrompt, type AgentStep, type TeacherToolCtx } from "./teacher-tools";
 
@@ -12,13 +12,7 @@ import { TEACHER_TOOL_MAP, teacherToolCatalogPrompt, type AgentStep, type Teache
    ============================================================ */
 
 const MAX_STEPS = 12;
-const LLM_TIMEOUT_MS = 110_000;
-
-let zaiPromise: Promise<Awaited<ReturnType<typeof ZAI.create>>> | null = null;
-async function getZAI() {
-  if (!zaiPromise) zaiPromise = ZAI.create().catch((e) => { zaiPromise = null; throw e; });
-  return zaiPromise;
-}
+const LLM_TIMEOUT_MS = Number(process.env.LLM_TIMEOUT_MS) || 110_000;
 
 type ChatMessage = { role: "assistant" | "user"; content: string };
 
@@ -123,14 +117,9 @@ export async function runTeacherAgent(opts: RunTeacherAgentOptions): Promise<Run
   let nudged = false;
 
   for (let step = 0; step < MAX_STEPS; step++) {
-    const zai = await getZAI();
     let content = "";
     try {
-      const completion = await Promise.race([
-        zai.chat.completions.create({ messages, thinking: { type: "disabled" } }),
-        new Promise<never>((_, rej) => setTimeout(() => rej(new Error("The model is taking too long to respond. Try a shorter request.")), LLM_TIMEOUT_MS)),
-      ]);
-      content = completion.choices?.[0]?.message?.content ?? "";
+      content = await chatComplete(messages, LLM_TIMEOUT_MS);
     } catch (e) {
       return {
         reply: `I hit a problem while thinking: ${e instanceof Error ? e.message : "the AI service is unavailable"}. Nothing was changed. Please try again — the request often succeeds on retry.`,

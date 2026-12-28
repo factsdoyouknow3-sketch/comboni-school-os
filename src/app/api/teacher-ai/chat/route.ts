@@ -16,6 +16,10 @@ import type { TeacherToolCtx } from "@/lib/ai/teacher-tools";
  * tool runs inside THEIR classrooms only.
  */
 
+/* Vercel: the agent loop streams NDJSON while it runs — allow the full
+   Hobby-plan 60s per request (LLM_TIMEOUT_MS keeps each model call below). */
+export const maxDuration = 60;
+
 const MAX_UPLOADS_PER_MESSAGE = 3;
 
 type ChatBody = { message?: string; uploadIds?: string[] };

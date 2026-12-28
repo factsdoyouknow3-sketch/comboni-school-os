@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
+  /* Standalone output is for the Z.ai container packaging; Vercel builds
+     against its own runtime, so skip it there (Vercel sets VERCEL=1). */
+  output: process.env.VERCEL ? undefined : "standalone",
   /* The floating Next.js dev-tools "N" badge (bottom-left) collides with
      the mobile bottom navigation dock in the dev preview. It is dev-only
      chrome, so hide it for a clean preview; error overlays still work. */

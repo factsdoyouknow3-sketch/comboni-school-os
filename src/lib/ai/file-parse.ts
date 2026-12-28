@@ -1,6 +1,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { db } from "@/lib/db";
+import { uploadDir, uploadAssetPath } from "@/lib/upload-dir";
+import { visionComplete } from "@/lib/ai/llm";
 
 /* ============================================================
    Shared file ingestion for the AI assistants (LUMEN + MENTOR).
@@ -11,23 +13,17 @@ import { db } from "@/lib/db";
 
 export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 export const MAX_TEXT_CHARS = 120_000;
-const UPLOAD_DIR = path.join(process.cwd(), "uploads");
 
 export type ParsedFile = { kind: "pdf" | "docx" | "text" | "image" | "other"; text: string; note?: string };
 
 async function extractViaVision(buf: Buffer, mime: string): Promise<ParsedFile> {
-  const ZAI = (await import("z-ai-web-dev-sdk")).default;
-  const zai = await ZAI.create();
   const url = `data:${mime};base64,${buf.toString("base64")}`;
-  const content: any[] = [
-    { type: "text", text: "Extract ALL text from this school document (roster, marks sheet, table, list). Preserve every row: names, scores, sex, grade/section, guardian, phone. Output plain text only, one row per line. Do not summarize — copy faithfully." },
-    mime.startsWith("image/") ? { type: "image_url", image_url: { url } } : { type: "file_url", file_url: { url } },
-  ];
-  const completion = await zai.chat.completions.createVision({
-    messages: [{ role: "user", content }],
-    thinking: { type: "disabled" },
-  });
-  return { kind: mime.startsWith("image/") ? "image" : "pdf", text: (completion.choices?.[0]?.message?.content ?? "").trim() };
+  const text = await visionComplete(
+    "Extract ALL text from this school document (roster, marks sheet, table, list). Preserve every row: names, scores, sex, grade/section, guardian, phone. Output plain text only, one row per line. Do not summarize — copy faithfully.",
+    url,
+    mime,
+  );
+  return { kind: mime.startsWith("image/") ? "image" : "pdf", text: text.trim() };
 }
 
 async function extractPdfText(buf: Buffer): Promise<ParsedFile> {
@@ -92,12 +88,12 @@ export async function saveUploadFile(file: File, uploadedById: string) {
   const bytes = Buffer.from(await file.arrayBuffer());
   const ext = path.extname(safeName).slice(0, 12);
 
-  await mkdir(UPLOAD_DIR, { recursive: true });
+  await mkdir(uploadDir(), { recursive: true });
   const asset = await db.fileAsset.create({
     data: { name: safeName, mime: file.type || "application/octet-stream", size: bytes.length, path: "", uploadedById },
   });
   const relPath = path.join("uploads", `${asset.id}${ext}`);
-  await writeFile(path.join(process.cwd(), relPath), bytes);
+  await writeFile(uploadAssetPath(relPath), bytes);
   await db.fileAsset.update({ where: { id: asset.id }, data: { path: relPath } });
 
   const parsed = await parseFile(safeName, asset.mime, bytes);

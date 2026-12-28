@@ -22,6 +22,9 @@ type ImportPlan = {
  * resolves people/classes against the real DB, applies only supported operations,
  * records an audit event, and refuses ambiguous matches.
  */
+/* The remote AI gateway call has a 45s timeout — use the full Vercel cap. */
+export const maxDuration = 60;
+
 export const POST = route(async (req: Request) => {
   const user = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN", "DIRECTOR");
   const body = await readJson<{ message?: string; action?: string; assetId?: string; fileName?: string; plan?: ImportPlan }>(req);

@@ -21,6 +21,9 @@ import { parseFile, safeFileName, MAX_UPLOAD_BYTES, MAX_TEXT_CHARS } from "@/lib
  * (upload-dir.ts), then the TeacherUpload row carrying the parsed text
  * that the agent uses as context.
  */
+/* Document OCR (vision model) can take tens of seconds — use the full cap. */
+export const maxDuration = 60;
+
 export const POST = route(async (req: Request) => {
   const user = await requireRole("TEACHER", "CLASS_TEACHER");
 
