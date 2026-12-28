@@ -16,6 +16,10 @@ import path from 'path'
  * so the build-time seed scripts keep writing to the real db/custom.db.
  */
 function resolveRuntimeDatasourceUrl(): string | undefined {
+  // Postgres (Neon) deployments use DATABASE_URL as-is — the bundled
+  // SQLite copy below only applies when a file: URL is in play.
+  const url = process.env.DATABASE_URL ?? ''
+  if (url.startsWith('postgresql://') || url.startsWith('postgres://')) return undefined
   if (!process.env.VERCEL) return undefined
   if (process.env.NEXT_PHASE === 'phase-production-build') return undefined
   // Preferred path: start.sh already picked a writable directory (with
@@ -95,7 +99,9 @@ function createClient(): PrismaClient {
     return new PrismaClient({ datasourceUrl })
   }
   return new PrismaClient({
-    log: ['query'],
+    /* full query logging is a dev aid — on Vercel it would leak student
+       data into platform logs, so serverless keeps errors only */
+    log: process.env.VERCEL ? ['error'] : ['query'],
   })
 }
 
