@@ -9,17 +9,24 @@
                 #050914 edges)
      texture  — dark marble veining (turbulence-displaced
                 threads) + fine film-grain noise (kills banding)
-     sparkle  — gold dust motes twinkling near the upper-right
-                and lower-left corners
+     sparkle  — gold dust motes twinkling across the whole
+                canvas (denser toward the edges, clear air
+                around the focal stack) plus a handful of
+                four-point star flares — an attractive level,
+                not a snowstorm
      focus    — no linework, no frame: a clean open navy
                 field (marble + grain + sparkles only), so
-                the wordmark and the CTA carry the screen alone
+                the crest, wordmark and CTA carry the screen
 
-   Focal stack (title raised, button at mid-screen):
+   Focal stack (crest raised, button beneath the wordmark):
+     crest    — the real Comboni school crest (transparent
+                PNG, /school/logo.png) floating softly above
+                the wordmark — modest in size, breathing
+                champagne halo behind it, gentle perpetual
+                float
      title    — "Comboni OS" in Fraunces serif with a metallic
                 champagne gradient (cream → gold → bronze) and
-                a crisp dark drop shadow, sitting high with
-                clear navy air around it
+                a crisp dark drop shadow
      CTA      — DOWNLOAD APP: compact glossy dark-navy pill,
                 top specular sheen, double champagne-gold border,
                 warm gold outer glow, bare gold tray icon on
@@ -60,21 +67,55 @@ const NAVY_BUTTON_BG =
 const GRAIN_URL =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E\")";
 
-/* ---------- gold dust sparkles (upper-right & lower-left) ---------- */
+/* ---------- gold dust sparkles — canvas-wide, edges dense, focal air clear ---------- */
 
 const SPARKS: { x: string; y: string; s: number; d: number; p: number }[] = [
-  { x: "84%", y: "7%", s: 3, d: 0.0, p: 2.3 },
-  { x: "90%", y: "12%", s: 2, d: 0.7, p: 2.9 },
-  { x: "79%", y: "15%", s: 2.5, d: 1.3, p: 2.6 },
-  { x: "93%", y: "5%", s: 2, d: 2.1, p: 3.1 },
-  { x: "88%", y: "20%", s: 2, d: 2.8, p: 2.4 },
-  { x: "95%", y: "16%", s: 3, d: 1.7, p: 2.8 },
-  { x: "7%", y: "86%", s: 3, d: 0.4, p: 2.5 },
-  { x: "12%", y: "91%", s: 2, d: 1.1, p: 3.0 },
-  { x: "4%", y: "94%", s: 2.5, d: 1.9, p: 2.7 },
-  { x: "16%", y: "95%", s: 2, d: 2.5, p: 2.3 },
-  { x: "10%", y: "80%", s: 2, d: 3.2, p: 2.9 },
-  { x: "3%", y: "88%", s: 2, d: 0.9, p: 2.6 },
+  /* upper band */
+  { x: "8%", y: "7%", s: 2.5, d: 0.0, p: 2.6 },
+  { x: "22%", y: "13%", s: 2, d: 1.9, p: 3.2 },
+  { x: "37%", y: "5%", s: 2, d: 0.8, p: 2.8 },
+  { x: "54%", y: "11%", s: 2.5, d: 2.6, p: 3.4 },
+  { x: "68%", y: "4%", s: 2, d: 1.2, p: 2.5 },
+  { x: "83%", y: "8%", s: 3, d: 0.5, p: 3.0 },
+  { x: "94%", y: "13%", s: 2, d: 2.2, p: 2.7 },
+  { x: "14%", y: "22%", s: 2, d: 3.1, p: 2.9 },
+  { x: "78%", y: "20%", s: 2.5, d: 1.5, p: 3.3 },
+  { x: "91%", y: "17%", s: 2, d: 0.3, p: 2.4 },
+  /* flanks of the crest — far enough to keep the focal air clean */
+  { x: "13%", y: "33%", s: 2, d: 1.1, p: 3.1 },
+  { x: "87%", y: "30%", s: 2, d: 2.0, p: 2.8 },
+  /* side rails */
+  { x: "5%", y: "46%", s: 2.5, d: 0.6, p: 3.0 },
+  { x: "94%", y: "49%", s: 2, d: 2.9, p: 2.6 },
+  { x: "9%", y: "60%", s: 2, d: 1.7, p: 3.2 },
+  { x: "90%", y: "63%", s: 2.5, d: 0.9, p: 2.9 },
+  /* lower band */
+  { x: "12%", y: "78%", s: 3, d: 1.3, p: 2.7 },
+  { x: "26%", y: "85%", s: 2, d: 0.2, p: 3.1 },
+  { x: "41%", y: "80%", s: 2, d: 2.4, p: 2.5 },
+  { x: "58%", y: "89%", s: 2.5, d: 1.0, p: 3.3 },
+  { x: "73%", y: "83%", s: 2, d: 3.5, p: 2.8 },
+  { x: "87%", y: "91%", s: 3, d: 0.7, p: 3.0 },
+  { x: "95%", y: "76%", s: 2, d: 2.1, p: 2.6 },
+  { x: "19%", y: "93%", s: 2, d: 1.6, p: 3.4 },
+  { x: "67%", y: "95%", s: 2, d: 0.4, p: 2.9 },
+  /* bottom-balance fillers */
+  { x: "50%", y: "93%", s: 2, d: 2.7, p: 3.0 },
+  { x: "80%", y: "97%", s: 2.5, d: 1.4, p: 2.8 },
+  { x: "93%", y: "86%", s: 2, d: 0.3, p: 3.3 },
+  { x: "34%", y: "96%", s: 2, d: 3.0, p: 2.6 },
+];
+
+/* ---------- four-point star flares — a select few, placed away from the copy ---------- */
+
+const STARS: { x: string; y: string; s: number; d: number; p: number }[] = [
+  { x: "17%", y: "11%", s: 9, d: 0.6, p: 3.4 },
+  { x: "84%", y: "14%", s: 11, d: 1.8, p: 3.8 },
+  { x: "26%", y: "30%", s: 8, d: 0.9, p: 3.1 },
+  { x: "73%", y: "26%", s: 9, d: 2.3, p: 3.5 },
+  { x: "82%", y: "62%", s: 8, d: 1.2, p: 3.2 },
+  { x: "11%", y: "71%", s: 8, d: 2.7, p: 3.6 },
+  { x: "69%", y: "90%", s: 9, d: 0.8, p: 3.3 },
 ];
 
 /* ============================================================
@@ -113,6 +154,35 @@ function MarbleVeins() {
         </g>
       </g>
     </svg>
+  );
+}
+
+/** four-point gold star flare — thin crossing needles + a bright core */
+function StarSpark({ x, y, s, d, p }: { x: string; y: string; s: number; d: number; p: number }) {
+  return (
+    <motion.span
+      aria-hidden
+      className="absolute"
+      style={{ left: x, top: y, width: s, height: s }}
+      animate={{ opacity: [0.1, 0.95, 0.1], scale: [0.6, 1.05, 0.6] }}
+      transition={{ duration: p, repeat: Infinity, ease: "easeInOut", delay: d }}
+    >
+      {/* vertical needle */}
+      <span
+        className="absolute top-0 bottom-0 left-1/2 w-px -translate-x-1/2"
+        style={{ background: "linear-gradient(180deg, transparent, #F6E6B6 45%, #F6E6B6 55%, transparent)" }}
+      />
+      {/* horizontal needle */}
+      <span
+        className="absolute top-1/2 right-0 left-0 h-px -translate-y-1/2"
+        style={{ background: "linear-gradient(90deg, transparent, #F6E6B6 45%, #F6E6B6 55%, transparent)" }}
+      />
+      {/* bright core */}
+      <span
+        className="absolute inset-[36%] rounded-full"
+        style={{ background: "#F6E6B6", boxShadow: "0 0 7px rgba(240, 222, 170, 0.95)" }}
+      />
+    </motion.span>
   );
 }
 
@@ -173,8 +243,11 @@ export function DownloadGate({ onContinue }: { onContinue: () => void }) {
         }}
       />
 
-      {/* ---------- L3 · gold dust sparkles ---------- */}
+      {/* ---------- L3 · gold dust sparkles + star flares ---------- */}
       <div aria-hidden className="pointer-events-none absolute inset-0 z-[3]">
+        {STARS.map((t, i) => (
+          <StarSpark key={`star-${i}`} {...t} />
+        ))}
         {SPARKS.map((s, i) => (
           <motion.span
             key={i}
@@ -200,8 +273,51 @@ export function DownloadGate({ onContinue }: { onContinue: () => void }) {
         style={{ backgroundImage: GRAIN_URL, opacity: 0.06, mixBlendMode: "overlay" }}
       />
 
-      {/* ---------- focal stack · title raised, CTA at mid-screen ---------- */}
-      <div className="relative z-10 mx-auto flex h-full w-full max-w-md flex-col items-center justify-center px-8 pb-36 md:pb-24">
+      {/* ---------- focal stack · crest + wordmark + CTA, optically centered ---------- */}
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-md flex-col items-center justify-center px-8 pb-20 md:pb-16">
+
+        {/* crest — the real Comboni shield floating softly above the
+            wordmark. Modest on purpose: its height rides ~12dvh so it
+            stays proportional to the title on every phone. A warm
+            champagne halo breathes behind it; the crest itself never
+            stops its gentle drift. */}
+        <motion.div
+          initial={{ opacity: 0, y: 18, scale: 0.9 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.7, ease: "easeOut", delay: 0.05 }}
+          className="relative mb-6"
+        >
+          {/* breathing champagne halo behind the shield */}
+          <motion.span
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 left-1/2 rounded-full"
+            style={{
+              width: "230%",
+              height: "135%",
+              transform: "translate(-50%, -50%)",
+              background:
+                "radial-gradient(closest-side, rgba(212, 175, 94, 0.26), rgba(212, 175, 94, 0.06) 55%, transparent 100%)",
+              filter: "blur(2px)",
+            }}
+            animate={{ opacity: [0.5, 0.95, 0.5] }}
+            transition={{ duration: 4.4, repeat: Infinity, ease: "easeInOut", delay: 0.4 }}
+          />
+          {/* the crest itself — plain img: static public asset, no optimizer needed */}
+          <motion.img
+            src="/school/logo.png"
+            alt="Comboni school crest"
+            draggable={false}
+            className="relative block select-none"
+            style={{
+              height: "clamp(96px, 13.5dvh, 124px)",
+              width: "auto",
+              filter:
+                "drop-shadow(0 14px 30px rgba(1, 4, 10, 0.78)) drop-shadow(0 2px 10px rgba(212, 175, 94, 0.2))",
+            }}
+            animate={{ y: [0, -5, 0] }}
+            transition={{ duration: 5.6, repeat: Infinity, ease: "easeInOut", delay: 1.1 }}
+          />
+        </motion.div>
 
         {/* title — serif, metallic champagne gradient, crisp dark shadow.
             NOTE: font-family is set inline via the next/font variable —
@@ -229,7 +345,7 @@ export function DownloadGate({ onContinue }: { onContinue: () => void }) {
         </motion.h1>
 
         {/* ---------- THE DOWNLOAD APP BUTTON — compact, right under the wordmark ---------- */}
-        <div className="relative mt-7">
+        <div className="relative mt-9">
           {/* breathing warm gold halo behind the capsule */}
           <AnimatePresence>
             {!isInstalled && (
