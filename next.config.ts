@@ -1,5 +1,26 @@
 import type { NextConfig } from "next";
 
+/* Repo bulk that must never be traced into Vercel serverless functions —
+ * the Z.ai staging/deploy dirs, session-local backups, source snapshots,
+ * gallery originals, helper skills/scripts and the retired SQLite
+ * snapshot (the production database is Neon Postgres now). */
+const TRACING_EXCLUDES = [
+  ".deploy-prep/**",
+  ".reset-backup/**",
+  ".zcode-site/**",
+  ".zscripts/**",
+  ".tmp-judge/**",
+  ".agent-secrets/**",
+  "skills/**",
+  "examples/**",
+  "scripts/**",
+  "public/downloads/**",
+  "public/school/**",
+  "db/**",
+  "uploads/**",
+  "*.log",
+];
+
 const nextConfig: NextConfig = {
   /* Standalone output is for the Z.ai container packaging; Vercel builds
      against its own runtime, so skip it there (Vercel sets VERCEL=1). */
@@ -12,22 +33,36 @@ const nextConfig: NextConfig = {
      external runtime requires instead of bundling them. */
   serverExternalPackages: ["pdf-parse", "mammoth"],
   /* Turbopack's output tracing misses files that are only required
-     dynamically at runtime. Without these includes a standalone bundle
-     ships an incomplete @prisma/client/runtime and no pdf-parse/mammoth:
-     every database-touching route then crashes on clean deploys (works
-     locally only because the parent project's node_modules masks it). */
-  outputFileTracingIncludes: {
-    "/api/**": [
-      "./node_modules/@prisma/client/runtime/**",
-      "./node_modules/pdf-parse/**",
-      "./node_modules/mammoth/**",
-    ],
-    "/**": [
-      "./node_modules/@prisma/client/runtime/**",
-      "./node_modules/pdf-parse/**",
-      "./node_modules/mammoth/**",
-    ],
-  },
+     dynamically at runtime — the includes below fix the Z.ai standalone
+     bundle (incomplete @prisma/client/runtime, no pdf-parse/mammoth:
+     every database-touching route then crashes on clean deploys).
+     On Vercel those includes must NOT apply: they would be traced into
+     EVERY function and — combined with the dynamic path resolution in
+     api/admin/ai, which falls back to whole-project tracing — blow past
+     the deployment size limits ("Deploying outputs" then fails). So on
+     Vercel the includes are swapped for excludes of the repo bulk, and
+     Vercel's own tracer picks up the external runtime deps. */
+  ...(process.env.VERCEL
+    ? {
+        outputFileTracingExcludes: {
+          "/api/**": TRACING_EXCLUDES,
+          "/**": TRACING_EXCLUDES,
+        },
+      }
+    : {
+        outputFileTracingIncludes: {
+          "/api/**": [
+            "./node_modules/@prisma/client/runtime/**",
+            "./node_modules/pdf-parse/**",
+            "./node_modules/mammoth/**",
+          ],
+          "/**": [
+            "./node_modules/@prisma/client/runtime/**",
+            "./node_modules/pdf-parse/**",
+            "./node_modules/mammoth/**",
+          ],
+        },
+      }),
   /* Legacy Director Mode iterations (src/components/dm*, src/app/api/dm*)
      predate the current Prisma schema and carry pre-existing type errors in
      dead routes the active app never calls — ignore them at build time so
