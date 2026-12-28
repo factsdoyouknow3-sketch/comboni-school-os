@@ -228,22 +228,25 @@ export function OnboardingScreen({ onFinish }: { onFinish: () => void }) {
 
       {/* ---------- content column ---------- */}
       <div className="relative z-10 mx-auto flex h-full w-full max-w-md flex-col px-6">
-        {/* header — wordmark only, strictly no logo icon */}
-        <header className="shrink-0 pt-[calc(env(safe-area-inset-top,0px)+max(20px,3dvh))] text-center [@media(max-height:720px)]:pt-[calc(env(safe-area-inset-top,0px)+12px)]">
-          <div className="rise-in font-bricolage text-[20px] font-extrabold tracking-tight text-white">
-            Comboni OS
-          </div>
+        {/* header — only the welcome title, no wordmark, no logo */}
+        <header className="shrink-0 pt-[calc(env(safe-area-inset-top,0px)+max(20px,3dvh))] text-center [@media(max-height:720px)]:pt-[calc(env(safe-area-inset-top,0px)+14px)]">
           <h1
-            className="rise-in-1 font-bricolage mt-2.5 font-extrabold tracking-tight text-white [@media(max-height:720px)]:mt-1.5"
+            className="rise-in font-bricolage font-extrabold tracking-tight"
             style={{
-              fontSize: "clamp(1.35rem, 5.8vw, 1.8rem)",
-              lineHeight: 1.12,
+              fontSize: "clamp(1.55rem, 7vw, 2.15rem)",
+              lineHeight: 1.1,
+              backgroundImage: "linear-gradient(180deg, #FFFFFF 20%, #D8C8FF 62%, #A78BFA 100%)",
+              WebkitBackgroundClip: "text",
+              backgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              filter:
+                "drop-shadow(0 0 18px rgba(139, 92, 246, 0.45)) drop-shadow(0 2px 10px rgba(0, 0, 0, 0.4))",
             }}
           >
             Welcome to Comboni OS
           </h1>
           <p
-            className="rise-in-2 mt-1.5 font-medium [@media(max-height:720px)]:mt-1"
+            className="rise-in-1 mt-1.5 font-medium [@media(max-height:720px)]:mt-1"
             style={{ color: SUBTITLE_INK, fontSize: "clamp(0.85rem, 3.4vw, 0.95rem)" }}
           >
             Explore our digital ecosystem

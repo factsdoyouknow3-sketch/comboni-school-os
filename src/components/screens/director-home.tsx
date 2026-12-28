@@ -1,10 +1,12 @@
 "use client";
 
+import { useState } from "react";
+import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, CalendarDays } from "lucide-react";
 import { api, useNav, type Module } from "@/lib/store";
 import { useSchoolYear } from "@/lib/use-school-year";
-import { SafeImg } from "@/components/school/atoms";
+import { FALLBACK_PHOTO } from "@/components/school/atoms";
 import type { SessionUser } from "@/lib/auth";
 import "./director-glass-home.css";
 
@@ -178,6 +180,26 @@ function Dots() {
   );
 }
 
+/* a home gallery photo — server-optimized by next/image (sharp
+   resizes ~240–700KB originals down to a ~40KB source), loaded
+   with high fetch priority so the Gallery card paints instantly.
+   Falls back to the standard school photo if an asset is stale. */
+function HomePhoto({ src, alt }: { src: string; alt: string }) {
+  const [current, setCurrent] = useState(src || FALLBACK_PHOTO);
+  return (
+    <Image
+      src={current}
+      alt={alt}
+      fill
+      sizes="(max-width: 1024px) 32vw, 170px"
+      priority
+      draggable={false}
+      onError={() => setCurrent(FALLBACK_PHOTO)}
+      style={{ objectFit: "cover", userSelect: "none" }}
+    />
+  );
+}
+
 /* a sculpted card — texture layer + children fill the layout */
 function Card({
   tone, radius, delay, go, aria, children,
@@ -206,20 +228,28 @@ function Card({
 export function DirectorHome({ user }: { user: SessionUser }) {
   const nav = useNav();
   const { yearId, termLabel } = useSchoolYear();
+  /* long cache windows: revisits render instantly from the react-query
+     cache and refresh quietly in the background — no skeleton flashes */
   const news = useQuery<NewsData>({
     queryKey: ["cd-news"],
     queryFn: () => api<NewsData>("/api/news"),
-    staleTime: 60_000,
+    staleTime: 300_000,
+    gcTime: 600_000,
+    refetchOnMount: true,
   });
   const gallery = useQuery<GalleryData>({
     queryKey: ["dg-gallery"],
     queryFn: () => api<GalleryData>("/api/gallery"),
-    staleTime: 60_000,
+    staleTime: 300_000,
+    gcTime: 600_000,
+    refetchOnMount: true,
   });
   const dash = useQuery<DashData>({
     queryKey: ["dj-dash"],
     queryFn: () => api<DashData>("/api/admin/dashboard"),
-    staleTime: 60_000,
+    staleTime: 300_000,
+    gcTime: 600_000,
+    refetchOnMount: true,
   });
 
   const now = new Date();
@@ -242,6 +272,11 @@ export function DirectorHome({ user }: { user: SessionUser }) {
 
   return (
     <div className="dj-canvas" role="region" aria-label="Director dashboard">
+      {/* ============ THE AURORA — living colored light field ============ */}
+      <div className="dj-aurora" aria-hidden>
+        <i /><i /><i /><i />
+      </div>
+
       {/* ============ THE WELCOME — ivory champagne / smoked slate ============ */}
       <section className="dj-hero dj-rise" aria-label="Director welcome" style={d(0)}>
         <span className="dj-avatar" aria-hidden>
@@ -394,7 +429,7 @@ export function DirectorHome({ user }: { user: SessionUser }) {
               ) : (
                 photos.map((src, i) => (
                   <span className="dj-photo" key={`${src}-${i}`}>
-                    <SafeImg src={src} alt={album?.title ?? "School life"} draggable={false} />
+                    <HomePhoto src={src} alt={album?.title ?? "School life"} />
                   </span>
                 ))
               )}

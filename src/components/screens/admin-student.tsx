@@ -268,8 +268,8 @@ export function AdminStudentWorkspace({ studentId }: { studentId: string }) {
       <div className="sticky top-14 z-20" style={{ background: "var(--background)" }}>
         <div className="mx-auto max-w-[1180px] px-4 sm:px-6">
           <Tabs value={tab} onValueChange={setTab}>
-            <div className="overflow-x-auto scroll-x-hidden -mx-1 px-1 py-2.5">
-              <TabsList className="bg-transparent p-0 h-auto gap-1.5 rounded-none">
+            <div className="py-2.5">
+              <TabsList className="bg-transparent p-0 h-auto gap-1.5 rounded-none flex flex-wrap justify-center sm:justify-start">
                 {([
                   ["overview", "Overview"],
                   ["academics", "Academics"],
@@ -286,7 +286,7 @@ export function AdminStudentWorkspace({ studentId }: { studentId: string }) {
                   <TabsTrigger
                     key={key}
                     value={key}
-                    className="whitespace-nowrap rounded-full px-4 py-2 text-[12.5px] font-semibold text-muted-foreground h-auto shadow-none animate-micro data-[state=active]:text-white"
+                    className="whitespace-nowrap rounded-full px-3.5 py-1.5 sm:px-4 sm:py-2 text-[12px] sm:text-[12.5px] font-semibold text-muted-foreground h-auto shadow-none animate-micro data-[state=active]:text-white"
                     style={{ background: "var(--card)" }}
                   >
                     {label}

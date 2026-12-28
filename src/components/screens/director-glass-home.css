@@ -113,10 +113,10 @@
    1 · DESIGN TOKENS — DARK
    ============================================================ */
 .dark, [data-theme="dark"] {
-  /* canvas — deep obsidian/slate */
-  --dj-canvas-a: #070B12;
-  --dj-canvas-b: #0B101B;
-  --dj-canvas-warm: rgba(16, 22, 38, 0.5);
+  /* canvas — deeper obsidian with violet depth */
+  --dj-canvas-a: #05070E;
+  --dj-canvas-b: #080D18;
+  --dj-canvas-warm: rgba(20, 26, 46, 0.5);
   --dj-grain-op: 0.042;
   --dj-grain-blend: soft-light;
 
@@ -147,9 +147,9 @@
               inset 0 -2px 6px rgba(0, 0, 0, 0.34),
               inset -1px 0 3px rgba(0, 0, 0, 0.16);
 
-  --dj-elev: 0 2px 5px rgba(0, 0, 0, 0.44),
-             0 10px 26px rgba(0, 0, 0, 0.46),
-             0 20px 46px -10px var(--dj-glowc, rgba(40, 60, 120, 0.35));
+  --dj-elev: 0 2px 5px rgba(0, 0, 0, 0.5),
+             0 12px 30px rgba(0, 0, 0, 0.5),
+             0 24px 56px -12px var(--dj-glowc, rgba(40, 60, 120, 0.42));
 
   --dj-ok-1: #24CFA6;
   --dj-ok-2: #0B8268;
@@ -203,10 +203,16 @@
   background-color: var(--dj-canvas-b);
   background-image:
     linear-gradient(180deg, var(--dj-canvas-warm), transparent 22%),
+    radial-gradient(120% 46% at 50% 108%, var(--dj-canvas-floor, transparent), transparent 64%),
+    radial-gradient(90% 40% at 8% -6%, var(--dj-canvas-wash-1, transparent), transparent 60%),
+    radial-gradient(70% 34% at 102% 30%, var(--dj-canvas-wash-2, transparent), transparent 58%),
     linear-gradient(180deg, var(--dj-canvas-a), var(--dj-canvas-b));
   transition: background-color 0.24s ease;
   contain: paint;
 }
+
+/* content rows always float above the aurora field */
+.dj-canvas > *:not(.dj-aurora) { position: relative; z-index: 1; }
 
 /* micro-grain — static tile, zero runtime cost */
 .dj-canvas::after {
@@ -1109,4 +1115,178 @@
   .dj-subp { font-size: 9.5px; padding: 0 7px; }
   .dj-seeall { font-size: 10px; padding: 0 8px; }
   .dj-info { padding: 10px 10px 9px; }
+}
+
+/* ============================================================
+   12 · v11 AURORA GLOW-UP — living light field + sheen
+   ============================================================
+   A slow aurora of four colored light blooms drifts behind the
+   deck (transform/opacity only, GPU-composited, blur painted
+   once). Hovering a card fires a specular light-sweep across
+   its glass face. Small living pulses (bead, status dot,
+   active pagination dot) make the deck feel alive. Everything
+   is reduced-motion safe.
+   ============================================================ */
+
+/* ---------- floor glow tokens + canvas washes ---------- */
+:root, [data-theme="light"] {
+  --dj-canvas-floor: rgba(139, 92, 246, 0.07);
+  --dj-canvas-wash-1: rgba(139, 92, 246, 0.08);
+  --dj-canvas-wash-2: rgba(45, 170, 200, 0.07);
+}
+.dark, [data-theme="dark"] {
+  --dj-canvas-floor: rgba(124, 92, 255, 0.12);
+  --dj-canvas-wash-1: rgba(124, 92, 255, 0.12);
+  --dj-canvas-wash-2: rgba(56, 190, 220, 0.08);
+}
+
+/* ---------- the aurora field ---------- */
+.dj-aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.dj-aurora i {
+  position: absolute;
+  display: block;
+  border-radius: 999px;
+  filter: blur(46px);
+  will-change: transform;
+}
+
+/* violet — upper left, drifts right and breathes */
+.dj-aurora i:nth-child(1) {
+  width: 58vw; height: 58vw; max-width: 340px; max-height: 340px;
+  left: -18vw; top: -12vw;
+  background: radial-gradient(closest-side, var(--dj-au-1), transparent 72%);
+  animation: dj-au-drift-1 19s ease-in-out infinite alternate;
+}
+/* cyan — right mid, drifts up */
+.dj-aurora i:nth-child(2) {
+  width: 52vw; height: 52vw; max-width: 300px; max-height: 300px;
+  right: -20vw; top: 22%;
+  background: radial-gradient(closest-side, var(--dj-au-2), transparent 72%);
+  animation: dj-au-drift-2 23s ease-in-out infinite alternate;
+}
+/* rose — lower left, drifts across */
+.dj-aurora i:nth-child(3) {
+  width: 46vw; height: 46vw; max-width: 270px; max-height: 270px;
+  left: -14vw; bottom: -10vw;
+  background: radial-gradient(closest-side, var(--dj-au-3), transparent 72%);
+  animation: dj-au-drift-3 21s ease-in-out infinite alternate;
+}
+/* gold — center bottom, slow swell */
+.dj-aurora i:nth-child(4) {
+  width: 44vw; height: 44vw; max-width: 260px; max-height: 260px;
+  left: 30%; bottom: -16vw;
+  background: radial-gradient(closest-side, var(--dj-au-4), transparent 72%);
+  animation: dj-au-drift-4 26s ease-in-out infinite alternate;
+}
+
+/* light theme — pastel aurora washes on ivory paper */
+:root, [data-theme="light"] {
+  --dj-au-1: rgba(139, 92, 246, 0.45);
+  --dj-au-2: rgba(45, 170, 200, 0.34);
+  --dj-au-3: rgba(226, 106, 145, 0.30);
+  --dj-au-4: rgba(212, 160, 60, 0.32);
+}
+/* dark theme — luminous jewels on obsidian */
+.dark, [data-theme="dark"] {
+  --dj-au-1: rgba(124, 92, 255, 0.36);
+  --dj-au-2: rgba(56, 190, 220, 0.24);
+  --dj-au-3: rgba(240, 100, 160, 0.20);
+  --dj-au-4: rgba(235, 180, 80, 0.18);
+}
+
+@keyframes dj-au-drift-1 {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(9vw, 4vw, 0) scale(1.14); }
+}
+@keyframes dj-au-drift-2 {
+  from { transform: translate3d(0, 0, 0) scale(1.08); }
+  to   { transform: translate3d(-7vw, -6vw, 0) scale(0.94); }
+}
+@keyframes dj-au-drift-3 {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(11vw, -3vw, 0) scale(1.12); }
+}
+@keyframes dj-au-drift-4 {
+  from { transform: translate3d(0, 0, 0) scale(0.92); opacity: 0.8; }
+  to   { transform: translate3d(-6vw, -5vw, 0) scale(1.16); opacity: 1; }
+}
+
+/* ---------- hover specular sweep across the glass face ---------- */
+.dj-card::after {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(104deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.13) 48%,
+    rgba(255, 255, 255, 0.20) 50%,
+    rgba(255, 255, 255, 0.13) 52%,
+    transparent 60%);
+  transform: translateX(-72%) rotate(0.001deg);
+  opacity: 0;
+  transition: transform 0.72s cubic-bezier(0.3, 0.6, 0.2, 1), opacity 0.3s ease;
+}
+@media (hover: hover) {
+  .dj-card:hover::after {
+    transform: translateX(72%) rotate(0.001deg);
+    opacity: 1;
+  }
+}
+
+/* ---------- colored glow halo behind icon wells ---------- */
+.dj-well--lg, .dj-well--sq {
+  box-shadow:
+    var(--dj-well-spec),
+    var(--dj-well-drop),
+    inset 0 0 0 1px var(--dj-well-ring),
+    0 0 18px -2px color-mix(in srgb, var(--t-hi) 55%, transparent);
+}
+.dark .dj-well--lg, .dark .dj-well--sq,
+[data-theme="dark"] .dj-well--lg, [data-theme="dark"] .dj-well--sq {
+  box-shadow:
+    var(--dj-well-spec),
+    var(--dj-well-drop),
+    inset 0 0 0 1px var(--dj-well-ring),
+    0 0 22px -2px color-mix(in srgb, var(--t-hi) 70%, transparent);
+}
+
+/* ---------- living pulses ---------- */
+.dj-bead {
+  animation: dj-beat 2.4s ease-in-out infinite;
+}
+@keyframes dj-beat {
+  0%, 100% { box-shadow: 0 0 7px 1.5px rgba(255, 255, 255, 0.75); }
+  50%      { box-shadow: 0 0 12px 3px rgba(255, 255, 255, 0.95); }
+}
+.dj-subp i {
+  animation: dj-beat-soft 2.2s ease-in-out infinite;
+}
+@keyframes dj-beat-soft {
+  0%, 100% { box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.85); }
+  50%      { box-shadow: 0 0 10px 2.2px rgba(255, 255, 255, 1); }
+}
+.dj-dot--on {
+  animation: dj-dot-glow 3.2s ease-in-out infinite;
+}
+@keyframes dj-dot-glow {
+  0%, 100% { box-shadow: 0 0 8px rgba(255, 255, 255, 0.55); }
+  50%      { box-shadow: 0 0 12px rgba(255, 255, 255, 0.85); }
+}
+
+/* ---------- reduced-motion: freeze the aurora, keep the light ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .dj-aurora i,
+  .dj-bead,
+  .dj-subp i,
+  .dj-dot--on { animation: none; }
+  .dj-card::after { transition: none; opacity: 0; }
 }
