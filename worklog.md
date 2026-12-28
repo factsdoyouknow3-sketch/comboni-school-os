@@ -1,5 +1,17 @@
 # Worklog
 
+## 2026-12-28 — Pre-onboarding Download App gate (deployed to Vercel)
+
+**Task**: move the PWA install CTA off the onboarding screen and put a much bigger, more attractive DOWNLOAD APP button in front of it — and skip that new screen entirely for visitors who already have the app.
+
+**What was done**
+
+1. **`src/components/onboarding/download-gate.tsx`** (new): the first screen a fresh visitor sees — Comboni OS gradient wordmark, the real 512px home-screen icon floating in a violet halo with a specular sweep, and the hero CTA: a 64px obsidian-black capsule (`#1B1B22→#060608` gradient) with a five-layer shadow stack (deep stage + mid contact + violet aura + inset top specular + inset bottom depth), violet-lit icon chip, shimmer ribbon, breathing halo, spring press. Chrome/Edge native prompt on click; iOS/desktop get the centered **InstallHelpSheet** (`install-help-sheet.tsx`, new) with per-platform steps. A real install → emerald DOWNLOADED morph → auto-continue into onboarding. "Continue in browser →" escape hatch + "FREE · HOME SCREEN APP · WORKS OFFLINE" microcopy.
+2. **`auth-gate.tsx`**: gate renders BEFORE the onboarding, once per session (`comboni-download-gate-done` sessionStorage, mirroring the onboarding semantics). Skip decision frozen at first client render via new **`isAppInstalled()`** export in `use-pwa-install.ts` — standalone PWA or `comboni-os-installed` in localStorage ⇒ the link opens straight into the onboarding, gate never renders.
+3. **`onboarding-screen.tsx`**: corner DOWNLOAD APP capsule removed (file `install-app-button.tsx` deleted, logic absorbed into the gate); header is now safe-area aware.
+4. **Verification**: eslint clean; agent-browser E2E at 390×844 — fresh → gate → continue → onboarding with no install button in the a11y tree; installed flag → reload → straight to onboarding; manifest+SW blocked context → instruction sheet opens and closes; desktop 1280×800 balanced. VLM SHIP verdicts (gate 8.5/10, sheet 8.5/10, content centered). Production build passes.
+5. **Deployed**: pushed `c2e584e` → `scripts/vercel-deploy.py` (new: POST /v13/deployments gitSource + repoId, polls to READY) → deployment `dpl_Es5u3NR9MWrBTtiRUTbFccbj8cda` READY. Live-verified on https://comboni-school-os.vercel.app: fresh visit → GATE_LIVE, continue → ONBOARDING_CLEAN, installed flag → INSTALL_SKIP_WORKS.
+
 ## 2026-12-28 — Director Mode home v9: complete jewel-glass + champagne-rim overhaul
 
 **Task**: Full UI/UX reinvention of the Director home per a 13-section spec — glossy jewel-glass + champagne-rim skeuomorphic OS interface with exact Light/Dark parity, zero functional regressions.
