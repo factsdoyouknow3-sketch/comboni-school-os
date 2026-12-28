@@ -4,6 +4,7 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "next-themes";
 import { PWARegister } from "@/components/app/pwa-register";
+import { PhoneNudge } from "@/components/app/phone-nudge";
 
 const outfit = Outfit({
   variable: "--font-outfit",
@@ -69,6 +70,7 @@ export default function RootLayout({
           {children}
           <Toaster />
           <PWARegister />
+          <PhoneNudge />
         </ThemeProvider>
       </body>
     </html>

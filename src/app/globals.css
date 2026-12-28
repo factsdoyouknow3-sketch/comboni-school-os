@@ -7726,3 +7726,57 @@ html.tg-chat-open { overflow: hidden; }
 .dark .cd-name {
   filter: drop-shadow(0 1px 0 rgba(255, 236, 189, .25)) drop-shadow(0 2px 2px rgba(0, 0, 0, .6)) drop-shadow(0 0 11px rgba(234, 179, 8, .24));
 }
+
+/* ---------- 9.5 phone-nudge dialog ("open it on your phone") ---------- */
+/* scrim — theme-tuned: warm-umber dim over ivory (never reads dirty-gray),
+   near-black but airy in dark so the blurred app stays visible */
+.pn-veil { background: rgba(56, 44, 24, 0.62); }
+.dark .pn-veil { background: rgba(2, 4, 8, 0.52); }
+
+/* Light — ivory paper card, defined champagne rim */
+.pn-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f9f6ee 100%);
+  border: 1px solid rgba(154, 120, 55, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(154, 120, 55, 0.18),
+    0 16px 36px rgba(58, 49, 26, 0.24),
+    0 36px 90px rgba(58, 49, 26, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+.dark .pn-card {
+  background: linear-gradient(180deg, rgba(24, 28, 37, 0.97) 0%, rgba(13, 16, 22, 0.97) 100%);
+  border: 1px solid rgba(224, 186, 110, 0.40);
+  box-shadow:
+    0 0 0 1px rgba(224, 186, 110, 0.12),
+    0 16px 40px rgba(0, 0, 0, 0.60),
+    0 40px 90px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.pn-crest { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.28)); }
+.dark .pn-crest { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 10px rgba(224, 186, 110, 0.18)); }
+
+/* hint line — lifted contrast on both themes */
+.pn-hint { letter-spacing: 0.16em; }
+.pn-halo {
+  background: radial-gradient(closest-side, rgba(212, 168, 88, 0.42), rgba(212, 168, 88, 0.10) 62%, transparent 100%);
+}
+.dark .pn-halo {
+  background: radial-gradient(closest-side, rgba(224, 186, 110, 0.30), rgba(224, 186, 110, 0.06) 60%, transparent 100%);
+}
+.pn-body { text-wrap: balance; }
+
+/* OK — glossy champagne-gold capsule: gradient + one top specular,
+   no stacked rings */
+.pn-ok {
+  background: linear-gradient(180deg, #e0b25c 0%, #c88f2e 55%, #a9721d 100%);
+  box-shadow:
+    0 10px 24px rgba(150, 105, 30, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.dark .pn-ok {
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+.pn-ok:hover { filter: brightness(1.06); }
+.pn-ok:focus-visible { outline: 2px solid rgba(224, 178, 92, 0.8); outline-offset: 3px; }
