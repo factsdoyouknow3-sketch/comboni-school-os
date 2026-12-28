@@ -1,4 +1,5 @@
 import path from "path";
+import { createHash } from "crypto";
 import { mkdir, readFile, writeFile } from "fs/promises";
 import { db } from "@/lib/db";
 import { uploadAssetPath, uploadDir } from "@/lib/upload-dir";
@@ -55,26 +56,46 @@ function readCloudinaryCreds(): CloudinaryCreds | null {
   return null;
 }
 
-let cloudinaryConfigured = false;
+/* ---------- Cloudinary tier — plain REST, no SDK ----------
+   Deliberately implemented with fetch + node:crypto instead of the
+   cloudinary package: a dynamic import of the SDK inside this module
+   is what made the Turbopack build drop the /api/uploads route on
+   Vercel (route compiled fine locally with bun, vanished in the
+   serverless bundle). A signed REST call is dependency-free and
+   behaves identically. */
+async function cloudinaryRestUpload(
+  creds: { cloudName: string; apiKey: string; apiSecret: string },
+  dataUri: string,
+  assetId: string,
+): Promise<string | null> {
+  const timestamp = Math.floor(Date.now() / 1000).toString();
+  const params: Record<string, string> = {
+    folder: "comboni-school-os",
+    public_id: assetId, // → comboni-school-os/<assetId>
+    timestamp,
+  };
+  // signature: sha1 of sorted `key=value` pairs joined by & + api_secret
+  const toSign =
+    Object.keys(params)
+      .sort()
+      .map((k) => `${k}=${params[k]}`)
+      .join("&") + creds.apiSecret;
+  const signature = createHash("sha1").update(toSign).digest("hex");
 
-/** lazily import + configure the SDK; null when no credentials exist */
-async function getCloudinary() {
-  const creds = readCloudinaryCreds();
-  if (!creds) return null;
-  const { v2 } = await import("cloudinary");
-  if (!cloudinaryConfigured) {
-    v2.config({
-      cloud_name: creds.cloudName,
-      api_key: creds.apiKey,
-      api_secret: creds.apiSecret,
-      secure: true,
-    });
-    cloudinaryConfigured = true;
-  }
-  return v2;
+  const form = new FormData();
+  form.append("file", dataUri);
+  form.append("api_key", creds.apiKey);
+  for (const k of Object.keys(params)) form.append(k, params[k]);
+  form.append("signature", signature);
+
+  const res = await fetch(
+    `https://api.cloudinary.com/v1_1/${creds.cloudName}/auto/upload`,
+    { method: "POST", body: form },
+  );
+  if (!res.ok) throw new Error(`Cloudinary REST upload failed: HTTP ${res.status}`);
+  const json = (await res.json()) as { secure_url?: string };
+  return json.secure_url ?? null;
 }
-
-/* ---------- the chain ---------- */
 
 /**
  * Stores one uploaded file durably and returns the value for
@@ -91,18 +112,12 @@ export async function storeAssetBytes(opts: {
   const { assetId, mime, bytes, ext } = opts;
 
   /* 1 — Cloudinary */
-  const cloudinary = await getCloudinary();
-  if (cloudinary) {
+  const creds = readCloudinaryCreds();
+  if (creds) {
     try {
-      const res = await cloudinary.uploader.upload(
-        `data:${mime || "application/octet-stream"};base64,${bytes.toString("base64")}`,
-        {
-          resource_type: "auto",
-          folder: "comboni-school-os",
-          public_id: assetId, // → comboni-school-os/<assetId>
-        },
-      );
-      if (res?.secure_url) return res.secure_url;
+      const dataUri = `data:${mime || "application/octet-stream"};base64,${bytes.toString("base64")}`;
+      const secureUrl = await cloudinaryRestUpload(creds, dataUri, assetId);
+      if (secureUrl) return secureUrl;
     } catch (e) {
       console.error("[media] Cloudinary upload failed, falling back:", e);
     }

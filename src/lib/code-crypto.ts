@@ -1,5 +1,6 @@
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { createCipheriv, createDecipheriv, randomBytes, randomInt, scryptSync } from "node:crypto";
+import path from "node:path";
 
 /**
  * SEALED-AT-REST ACCESS CODE CRYPTO (v1)
@@ -23,12 +24,10 @@ const CODE_LENGTH = 8;
 let cachedKey: Buffer | null = null;
 
 function envFileCandidates(): string[] {
-  /* STATIC paths only. Dynamic joins (process.cwd() + path.join) make
-     Turbopack's tracer fall back to whole-project tracing — every
-     function's payload then references hundreds of repo files (bloat,
-     slow deploys, broken prebuilt uploads). A runtime-relative ".env"
-     resolves against the process cwd exactly like the old join did. */
-  return [".env", "/home/z/my-project/.env"];
+  const cwdFile = path.join(process.cwd(), ".env");
+  const list = [cwdFile];
+  if (!cwdFile.startsWith("/home/z/my-project")) list.push("/home/z/my-project/.env");
+  return list;
 }
 
 /** parse `CODE_ENC_KEY=…` out of a .env file without any dependency */
