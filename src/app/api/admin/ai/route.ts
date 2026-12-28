@@ -1,11 +1,12 @@
 import { randomBytes } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { db } from "@/lib/db";
 import { requireRole, readJson, ApiError } from "@/lib/api";
 import { ok, route } from "@/lib/api";
 import { audit, currentYearId } from "@/lib/compute";
 import { hashPassword } from "@/lib/auth";
 import { issueUserCode } from "@/lib/access-codes";
-import { loadAssetBytes } from "@/lib/media-store";
 
 type ImportPlan = {
   summary: string;
@@ -35,15 +36,15 @@ export const POST = route(async (req: Request) => {
   if (body.action === "inspect-file" && body.assetId) {
     const asset = await db.fileAsset.findUnique({ where: { id: body.assetId } });
     if (!asset) throw new ApiError(404, "Uploaded file not found");
-    /* bytes via the durable storage chain (Cloudinary / Postgres blob /
-       disk) — no dynamic path resolution, which would make Turbopack's
-       tracer fall back to whole-project tracing. */
-    const buf = asset.path ? await loadAssetBytes(asset) : null;
+    const absolute = asset.path ? path.resolve(process.cwd(), asset.path) : "";
     let preview = "";
     let base64: string | undefined;
-    if (buf) {
-      base64 = buf.toString("base64");
-      if (/text|csv|json/i.test(asset.mime) || /\.(txt|csv|json)$/i.test(asset.name)) preview = buf.toString("utf8").slice(0, 12000);
+    if (absolute) {
+      try {
+        const buf = await readFile(absolute);
+        base64 = buf.toString("base64");
+        if (/text|csv|json/i.test(asset.mime) || /\.(txt|csv|json)$/i.test(asset.name)) preview = buf.toString("utf8").slice(0, 12000);
+      } catch {}
     }
     const remote = await remoteAgent({
       userMessage: `Inspect this school file for academic year ${yearId}. File: ${asset.name}. Determine whether it is a student roster, teacher/staff list, class assignment list, or timetable. Extract structured changes and return a reviewable plan; do not guess ambiguous identities.`,

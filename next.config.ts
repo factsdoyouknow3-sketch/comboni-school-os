@@ -27,7 +27,6 @@ const TRACING_EXCLUDES = [
   "tests/**",
   "mini-services/**",
   "docs/**",
-  "prisma/**",
   "src/**",
   "public/downloads/**",
   "public/school/**",
