@@ -181,3 +181,27 @@
 **Docs**
 
 - `docs/CLOUDINARY-MCP-SERVERS.md` (new): the Cloudinary MCP primary server (Asset Management — the only one that needs the interactive OAuth connect on the Plugins page) and the five optional extra servers (Upload, Transformations, Next.js, Docs, Video) each rated for THIS app. Verdict: connect Asset Management; Upload + Transformations are the important knowledge (durable media on Vercel + f_auto/q_auto delivery speed); Next.js useful on integration day; Docs/Video skippable. All five exist as local reference skills already, so enabling their MCP checkboxes adds no new capability for this workspace.
+
+## 2026-12-29 — Phone-nudge dialog: "Please open it on your phone" (deployed)
+
+**Goal**: per user — on any NON-phone device (laptop, tablet, …) show a clean attractive blocking pop-up 20 s after the app is opened, wherever they are; they must click OK to continue; a second identical pop-up follows 2 minutes later (two total); on an actual phone it never appears at all.
+
+**What was done**
+
+1. **`src/components/app/phone-nudge.tsx`** (new, mounted in `layout.tsx` next to PWARegister so it covers every screen — gate, onboarding, login, all app modes):
+   - Device detection: UA-CH `userAgentData.mobile === true` is definitive-phone; a `false` is NOT trusted (emulators lie — Playwright reports mobile:false with an iPhone UA, caught live), it falls through to classic mobile-UA patterns (iPad / Android-without-Mobile deliberately NOT matched → tablets get the nudge) and a last-resort coarse-pointer + short-side ≤ 500 px probe (touch laptops keep big panels → stay laptops).
+   - Schedule: first nudge 20 s after mount; OK → count=1; second nudge 120 s after that OK; OK → count=2, silence forever. Count lives in sessionStorage, so a reload never re-nags (a reload after the first OK still delivers the remaining nudge).
+   - Blocking by design: `role=alertdialog`, body scroll-locked, focus moves to OK, Escape and veil-clicks are ignored — OK is the only way out. Focus-visible ring on OK.
+   - Visuals: champagne-gold / ivory luxury card matching the brand (crest + halo, eyebrow, Fraunces/Bricolage headline, balanced body, phone-icon caption row, glossy gold OK capsule). Theme-tuned per VLM passes: light scrim warm-umber (not gray-dirty), dark scrim airy so the blurred app stays visible, light card border defined, crest halo visible on ivory, glow contained, `text-wrap: balance` body.
+2. **globals.css** — `.pn-*` styles with light/dark variants.
+3. **History repair**: the sandbox recycle had rolled the local repo to a pre-push variant of the docs commit that DELETED `CODE_ENC_KEY` from the tracked `.env` (push was rejected as non-fast-forward). Verified the remote docs commit's tree, reset to `7cb6da3` (remote, `.env` intact), cherry-picked the feature (now `0810f4d`), pushed — clean linear history, exactly the 3-file diff on top of main.
+4. **Deployed**: `dpl_7GMZ2UjyC4BUYPYM9yTpuhNyhYQW` READY via `scripts/vercel-deploy.py` (gitSource, production).
+
+**Verified live on https://comboni-school-os.vercel.app (real browser)**
+
+- Desktop UA: pop-up at 20 s exactly; Escape + outside-click ignored; OK required and dismisses; second pop-up exactly 2 min after the first OK; no third ever (count=2).
+- iPhone emulation: NO pop-up after 25 s, count never written.
+- iPad emulation: pop-up DOES appear (tablet ≠ phone, as specified).
+- Reload-resume: after first OK + reload, the remaining nudge still fires 2 min in.
+- Regressions: director login 200, teacher live-code login 200, demo-accounts 0.45 s warm (2.0 s first hit = Neon cold wake), homepage 0.31 s, zero console/page errors.
+- Visual: VLM rounds → dark (the app default) SHIP at 8.5–9/10; light acceptable after scrim/border/halo fixes. A final-round "tofu icon" claim was disproven by DOM facts (SVG renders, 16 px, 1 path) and a 2.5x zoomed crop review (proper line icon, clean button).
