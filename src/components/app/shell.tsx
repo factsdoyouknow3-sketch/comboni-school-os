@@ -264,7 +264,8 @@ function AppInner({ initialUser }: { initialUser: SessionUser }) {
     }
     clearClientSessionToken();
     toast({ title: "Signed out", description: "May your day be blessed." });
-    window.location.assign("/");
+    // intentional hard reload of this route — re-bootstraps the whole app shell
+    window.location.reload();
   }
 
   const screen = screenFor(user, nav.module, nav.params, logout);

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, animate as fmAnimate, motion, useMotionValue, useReducedMotion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
@@ -114,9 +114,8 @@ export function NewsScreen() {
 function NewsDeck() {
   const nav = useNav();
   const reduce = !!useReducedMotion();
-  const [index, setIndex] = useState(0);
+  const [indexRaw, setIndex] = useState(0);
   const [viewer, setViewer] = useState<{ itemKey: string; photos: string[]; originIndex: number } | null>(null);
-  const [hintOn, setHintOn] = useState(false);
 
   const newsQ = useQuery<{ articles: Article[] }>({ queryKey: ["feed-news"], queryFn: () => api("/api/news") });
   const eventsQ = useQuery<{ events: SchoolEvent[] }>({
@@ -163,30 +162,30 @@ function NewsDeck() {
     return items;
   }, [newsQ.data, eventsQ.data]);
 
-  /* keep the position valid as the deck grows or shrinks */
-  useEffect(() => {
-    if (index > Math.max(0, deck.length - 1)) setIndex(Math.max(0, deck.length - 1));
-  }, [deck.length, index]);
+  /* keep the position valid as the deck grows or shrinks — clamped
+     while rendering instead of patched in an effect, so a shrinking
+     deck can never flash an out-of-range card */
+  const index = Math.min(indexRaw, Math.max(0, deck.length - 1));
 
-  /* the one-time pull hint — seen once, dismissed by any walk,
-     by its own timer, or by the first drag */
-  const dismissHint = useRef(() => {});
-  dismissHint.current = () => {
-    setHintOn(false);
+  /* the one-time pull hint — seen once, dismissed by any walk, by its
+     own timer, or by the first drag. "Seen" is read once from storage
+     at mount; the timer arms only while the hint is showing. */
+  const [hintSeen, setHintSeen] = useState(() => {
+    try { return window.localStorage.getItem(HINT_KEY) === "1"; } catch { return false; }
+  });
+  const showHint = !hintSeen && deck.length > 1 && !reduce;
+  const dismissHint = useCallback(() => {
+    setHintSeen(true);
     try { window.localStorage.setItem(HINT_KEY, "1"); } catch {}
-  };
+  }, []);
   useEffect(() => {
-    if (typeof window === "undefined" || deck.length < 2 || reduce) return;
-    let seen = false;
-    try { seen = window.localStorage.getItem(HINT_KEY) === "1"; } catch {}
-    if (seen) return;
-    setHintOn(true);
-    const t = window.setTimeout(() => dismissHint.current(), 6500);
+    if (!showHint) return;
+    const t = window.setTimeout(dismissHint, 6500);
     return () => window.clearTimeout(t);
-  }, [deck.length, reduce]);
+  }, [showHint, dismissHint]);
 
   const go = (dir: 1 | -1) => {
-    if (hintOn) dismissHint.current();
+    if (showHint) dismissHint();
     setIndex((i) => Math.min(Math.max(i + dir, 0), Math.max(deck.length - 1, 0)));
   };
 
@@ -206,7 +205,7 @@ function NewsDeck() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [viewer, deck.length, hintOn]);
+  }, [viewer, deck.length, showHint]);
 
   /* the wheel / trackpad walks too — a nudge accumulates until it
      overflows into a step, then the deck rests a moment */
@@ -228,7 +227,7 @@ function NewsDeck() {
     };
     window.addEventListener("wheel", onWheel, { passive: false });
     return () => window.removeEventListener("wheel", onWheel);
-  }, [viewer, deck.length, hintOn]);
+  }, [viewer, deck.length, showHint]);
 
   /* preload the photographs of the neighbours — and of the card
      that will appear behind at the upper-right when moving on */
@@ -305,7 +304,7 @@ function NewsDeck() {
 
             {/* the one-time pull hint — teaches the deck's gesture */}
             <AnimatePresence>
-              {hintOn && deck.length > 1 && <PullHint reduce={reduce} />}
+              {showHint && <PullHint reduce={reduce} />}
             </AnimatePresence>
 
             {/* tiny, subtle walking buttons — the accessibility fallback */}

@@ -182,7 +182,6 @@ export const PATCH = route<Ctx>(async (req: Request, ctx: Ctx) => {
   }>(req);
 
   const before = await db.student.findUnique({ where: { id }, include: { user: { select: { id: true, email: true } } } });
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
   if (!before) throw new ApiError(404, "Student not found");
 
   const data: Record<string, unknown> = {};

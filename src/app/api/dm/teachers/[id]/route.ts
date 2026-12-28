@@ -120,7 +120,10 @@ export const GET = route<Ctx>(async (req: Request, ctx: Ctx) => {
       if (a.status === "LATE") s.late++;
       else if (a.status === "ABSENT") s.absent++;
     }
-    for (const c of conduct) perStudent.get(c.studentId)?.conduct !== undefined && perStudent.get(c.studentId)!.conduct++;
+    for (const c of conduct) {
+      const s = perStudent.get(c.studentId);
+      if (s) s.conduct++;
+    }
     const students = enrolled
       .filter((e) => e.student.status === "ACTIVE")
       .map((e) => {

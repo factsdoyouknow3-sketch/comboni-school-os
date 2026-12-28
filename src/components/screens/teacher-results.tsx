@@ -788,13 +788,14 @@ function EntryView({ id, readOnly = false, quick = false }: { id: string; readOn
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const csvInputRef = useRef<HTMLInputElement | null>(null);
 
-  /* seed editable meta once per load */
-  useEffect(() => {
-    if (!data || metaSeeded) return;
+  /* seed editable meta once per load — adjusted during render (React's
+     prev-comparison pattern) rather than in an effect, so the inputs
+     fill without a cascading re-render */
+  if (data && !metaSeeded) {
+    setMetaSeeded(true);
     setTitle(data.assessment.name);
     setMaxInput(String(data.assessment.maxScore));
-    setMetaSeeded(true);
-  }, [data, metaSeeded]);
+  }
 
   const a = data?.assessment;
   const serverMax = a?.maxScore ?? 0;

@@ -160,9 +160,11 @@ function LoginScreenInner({ onAuthenticated }: { onAuthenticated?: (user: Sessio
         } catch {
           // fall through to a hard navigation below
         }
-        window.location.assign("/");
+        // intentional hard reload of this route — re-bootstraps the whole app shell
+        window.location.reload();
       } else {
-        window.location.assign("/");
+        // intentional hard reload of this route — re-bootstraps the whole app shell
+        window.location.reload();
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");
@@ -183,7 +185,8 @@ function LoginScreenInner({ onAuthenticated }: { onAuthenticated?: (user: Sessio
       if (!me.user) throw new Error("Session could not be created");
       setCodeOpen(false);
       onAuthenticated?.(me.user);
-      if (!onAuthenticated) window.location.assign("/");
+      // intentional hard reload of this route — re-bootstraps the whole app shell
+      if (!onAuthenticated) window.location.reload();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Code sign-in failed");
     } finally {

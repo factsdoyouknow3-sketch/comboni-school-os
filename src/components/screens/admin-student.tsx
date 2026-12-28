@@ -1320,17 +1320,19 @@ function GuardianTab({ data, studentId, onLogged }: { data: WorkspaceData; stude
           onLogged={onLogged}
         />
       )}
-      <LinkGuardianDialog
-        open={linkOpen}
-        onOpenChange={setLinkOpen}
-        studentId={studentId}
-        studentName={student.fullName}
-        existingEmails={new Set(student.guardianAccounts?.map((g) => g.email) ?? [])}
-        onLinked={() => {
-          toast({ title: "Family portal linked", description: "The guardian now sees this child on their porch — they were notified." });
-          onLogged();
-        }}
-      />
+      {linkOpen && (
+        <LinkGuardianDialog
+          open
+          onOpenChange={setLinkOpen}
+          studentId={studentId}
+          studentName={student.fullName}
+          existingEmails={new Set(student.guardianAccounts?.map((g) => g.email) ?? [])}
+          onLinked={() => {
+            toast({ title: "Family portal linked", description: "The guardian now sees this child on their porch — they were notified." });
+            onLogged();
+          }}
+        />
+      )}
       <UnlinkConfirmDialog
         link={unlinkFor}
         studentId={studentId}
@@ -1372,11 +1374,8 @@ function LinkGuardianDialog({ open, onOpenChange, studentId, studentName, existi
     queryFn: () => api<{ accounts: { id: string; name: string; email: string; linkCount: number }[]; total: number }>(`/api/admin/guardians?q=${encodeURIComponent(debounced)}`),
     enabled: open,
   });
-
-  // reset when reopened
-  useEffect(() => {
-    if (open) { setQ(""); setPicked(null); setRelation(""); setFormError(null); }
-  }, [open]);
+  /* mounted only while open (conditional render in the parent), so every
+    field starts fresh on each open — no reset effect needed */
 
   async function submit() {
     if (!picked) { setFormError("Pick a guardian account from the list."); return; }
