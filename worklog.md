@@ -125,3 +125,19 @@
 4. Commit `62e0aa5` pushed to `main`; Vercel deploy `dpl_PWNFcAkFwD317MqUVoMwhdiQbxZS` READY; **live verified at https://comboni-school-os.vercel.app** (fresh session shows crest + title + button + sparkles, no defects).
 
 **Gotcha worth remembering**: the Edit/MultiEdit tool hit torn-write races this session (a lost `}` in a JSX comment surfaced as a phantom parse error two lines away; two state-declaration lines briefly showed truncated). After any MultiEdit, re-read the exact bytes (`od -c`) before debugging logic.
+
+## 2026-12-29 — Dark-mode default + jet-black monochrome download gate (deployed)
+
+**Goal**: per user — (1) app must open in dark mode on first visit (user may change later), (2) the gate screen recolored from blue-with-textures to black-with-textures, white "Comboni OS" title with shadows, white/black "Download App" button.
+
+**What was done**
+
+1. `src/app/layout.tsx`: `defaultTheme="light"` → `"dark"` — fresh visitors get dark; explicit user toggles persist via next-themes localStorage (all `setTheme` calls are user-initiated, verified). Live: html class renders `dark` with no stored preference.
+2. `download-gate.tsx` — Art Deco monochrome edition (applied via `scripts/restyle-gate-mono.py`, 40+ exact-string edits):
+   - Canvas navy → jet-black radial (#131313 → #020202); marble veins retinted silver (#3D3D42) / black; vignette + film grain kept; golden dust kept as the accent color.
+   - Title: champagne gradient → moonlit ivory white (gradient #FFFFFF → #C2C2C8) with silver aura (`drop-shadow(0 0 26px rgba(255,255,255,.10))`) + crisp dark shadow.
+   - Button: glossy navy/gold → glossy ivory pill, jet-black label + tray icon, double black border, white breathing halo. Downloaded morph likewise ivory/black. Interaction logic untouched.
+   - Gold dust brightened (warmer core, deeper opacity range 0.18–1, stronger glow) and densified in the lower half + side rails (+8 motes, 2 more star flares → ~37 dust + 9 stars).
+3. `install-help-sheet.tsx`: monochrome restyle — black card, white border/title/icons, white "Got it" pill with black text.
+4. QA: mobile 390×844 (8.5/10) + desktop 1280×800 (9/10) vision reviews; help sheet pixel-verified (white pill found, 0 blue-dominant pixels); SW unregister + route-abort used to force the sheet; login screen dark verified (html class `dark`).
+5. Commit `8b99591` pushed; Vercel `dpl_CeqjPjuxopEDw9uuRCrturth9vmw` READY; **live verified at https://comboni-school-os.vercel.app** (black canvas, white title, white/black button, gold dust, crest — all confirmed on production).
