@@ -44,3 +44,27 @@
 7. Purged 177 stale sessions from the DB, committed `962baf8`, **pushed to `main`** — push flow confirmed working (`1563cce..962baf8`).
 
 **State**: running clean on port 3000; git clean; ready for future upgrades (push with `git push origin main`).
+
+## 2026-12-28 — Vercel + Neon Postgres production deployment
+
+**Goal**: deploy the app to Vercel through GitHub, with Neon Postgres (project "Comboni" `floral-butterfly-74245712`, org `org-raspy-truth-33830164`), Gemini and Pusher wired in. Live at **https://comboni-school-os.vercel.app** (project `prj_DNnSi1oi1afSKawWmZOODirG51I8`).
+
+**What was done**
+
+1. Synced sandbox to `origin/main` (113 commits behind; the repo already carried the Vercel prep: Gemini adapter, Pusher realtime + `/api/pusher/auth`, Vercel-safe build, `scripts/vercel-setup.py`, Cloudinary skills).
+2. **Neon setup via the official flow** — `npm i neon` (v9.25.0, API host is now `console.neon.tech/api/v2`) + `neon init -y --no-agent-setup --no-config --org-id … --project-id …`; pulled `DATABASE_URL` (pooled) + `DATABASE_URL_UNPOOLED` into `.env`.
+3. **SQLite → Postgres migration**:
+   - `prisma/schema.prisma` provider `sqlite` → `postgresql`; `prisma db push` against the direct endpoint.
+   - `scripts/migrate-sqlite-to-neon.ts`: DMMF-driven, deferrable-FK single-transaction load with orphan repair — **48,113 rows / 39 tables**, 53 dangling `Result.assessmentId` rows dropped (dead data pointing to deleted assessments), DateTime epoch-ms conversion, sequences reset. All count checks pass (456 users, 450 sealed codes, 422 students, 29,154 attendance).
+   - `src/lib/db.ts`: Postgres URLs bypass the SQLite-copy logic on Vercel; query logging serverless-reduced to errors (was leaking query params into platform logs).
+4. **.env productionized** (`scripts/set-deploy-env.py`): pooled URL + `pgbouncer=true&connection_limit=1`, `PG_URL`, `GEMINI_API_KEY`, `GEMINI_MODEL`, Pusher 5 vars. `.env` itself stays uncommitted — it now holds live secrets.
+5. **Deployment fix**: first deploy (build OK) died at "Deploying outputs…" — the `outputFileTracingIncludes` + a dynamic `path.resolve()` in `api/admin/ai` whole-project-traced the repo (`.deploy-prep` 99 MB, zips, gallery) into every lambda. `next.config.ts` now swaps includes → `outputFileTracingExcludes` on VERCEL (Z.ai standalone packaging unchanged). Also refreshed `comboni-school-os-src.zip` and dropped two stale snapshot zips (34 MB).
+6. **Deployed production from GitHub** (`POST /v13/deployments`, `gitSource` + `repoId 1503299986`): commit `c0d9660`. Env vars pushed with `scripts/vercel-setup.py` (11 vars incl. `CODE_ENC_KEY`).
+7. **End-to-end verified live**: homepage 200; `/api/news` correctly 401s without auth; temporary sealed-code user inserted → live login 200 → authenticated `/api/bootstrap` serves real 2026/27 data → cleanup. Source zip, manifest, robots all 200 on the CDN.
+
+**Notes / follow-ups**
+
+- The GitHub repo is **public** and the historical `.env` (with `CODE_ENC_KEY`) is committed — consider making the repo private or rotating the key (rotation re-seals all codes).
+- Pushes to `main` do NOT auto-deploy yet — connect the repo in Vercel → Project → Settings → Git for one-push deploys (until then: trigger via API).
+- File uploads on Vercel are instance-local (reset on cold start, documented) — Cloudinary is the fix: skills are installed; the Asset Management MCP needs connecting on the Plugins page + OAuth (agent cannot self-register MCP servers).
+- The Z.ai preview (`comboni-school-mtg7.zai-ai.site`) still runs the old SQLite build — its data has now diverged from Neon; decide which home stays canonical before users create new records on both.
