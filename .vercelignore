@@ -1,0 +1,39 @@
+# Vercel CLI upload ignore — keep the deployment source lean.
+# The production database is Neon Postgres (no SQLite snapshot needed),
+# and these dirs are sandbox-local tooling or media archives the runtime
+# never imports.
+.git
+.vercel
+.deploy-prep
+.reset-backup
+.zcode-site
+.zscripts
+.tmp-judge
+.agent-secrets
+node_modules
+skills
+examples
+scripts
+db
+uploads
+shots
+tool-results
+verify
+download
+tests
+mini-services
+json
+agents
+src/components/dm3
+src/components/dm4
+src/components/dm5
+src/components/dm6
+src/components/dm7
+public/downloads
+*.log
+*.zip
+*credentials*
+.env.local
+.next
+bun.lock.hidden
+39-final-light.png

@@ -14,10 +14,12 @@ import { issueUserCode, rotateUserCode } from "@/lib/access-codes";
  */
 export const POST = route(async (req: Request) => {
   const user = await requireRole("ACADEMIC_ADMIN", "SUPER_ADMIN", "DIRECTOR");
-  const body = await readJson<{ role: "STUDENT" | "TEACHER"; ids?: string[]; rotate?: boolean }>(req);
+  const body = await readJson<{ role: "STUDENT" | "TEACHER"; ids?: string[]; prefix?: string; rotate?: boolean; permanent?: boolean }>(req);
   const role = body.role;
   if (!["STUDENT", "TEACHER"].includes(role)) throw new ApiError(400, "role must be STUDENT or TEACHER");
   const yearId = await currentYearId();
+  const bindYear = body.permanent ? null : yearId;
+  const prefix = (body.prefix ?? "").trim() || undefined;
 
   if (role === "STUDENT") {
     const students = await db.student.findMany({
@@ -31,8 +33,8 @@ export const POST = route(async (req: Request) => {
       const code = s.user.accessCode && !body.rotate
         ? openCode(s.user.accessCode)
         : s.user.accessCode
-          ? await rotateUserCode(db, { userId: s.user.id, actorId: user.id, yearId })
-          : await issueUserCode(db, { userId: s.user.id, actorId: user.id, yearId });
+          ? await rotateUserCode(db, { userId: s.user.id, actorId: user.id, yearId: bindYear, prefix })
+          : await issueUserCode(db, { userId: s.user.id, actorId: user.id, yearId: bindYear, prefix });
       issued.push({ id: s.id, name: s.fullName, code: code ?? "", section: s.enrollments[0] ? `Grade ${s.enrollments[0].section.grade.level}${s.enrollments[0].section.name}` : "—" });
     }
     await audit(user.id, "ACCESS_CODES_ISSUE", "User", user.id, `Issued ${issued.length} student access codes for ${yearId}`);
@@ -46,8 +48,8 @@ export const POST = route(async (req: Request) => {
     const code = t.user.accessCode && !body.rotate
       ? openCode(t.user.accessCode)
       : t.user.accessCode
-        ? await rotateUserCode(db, { userId: t.user.id, actorId: user.id, yearId })
-        : await issueUserCode(db, { userId: t.user.id, actorId: user.id, yearId });
+        ? await rotateUserCode(db, { userId: t.user.id, actorId: user.id, yearId: bindYear, prefix })
+        : await issueUserCode(db, { userId: t.user.id, actorId: user.id, yearId: bindYear, prefix });
     issued.push({ id: t.id, name: t.fullName, code: code ?? "", homerooms: t.classTeacherOf.map((s) => `Grade ${s.grade.level}${s.name}`) });
   }
   await audit(user.id, "ACCESS_CODES_ISSUE", "User", user.id, `Issued ${issued.length} teacher access codes for ${yearId}`);

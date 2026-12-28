@@ -178,7 +178,16 @@ function LoginScreenInner({ onAuthenticated }: { onAuthenticated?: (user: Sessio
     e.preventDefault();
     setLoading(true); setError(null);
     try {
-      const res = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: schoolName, code: schoolCode, role: schoolRole }) });
+      /* Slow-network guard: the sheet may have prefilled a STATIC fallback
+       * code (the live roster had not arrived from /api/auth/demo-accounts
+       * yet). If the field still holds one of those fallback constants and
+       * the live account now carries a real code, submit the REAL one —
+       * a late-loading roster must never turn into a "code is not correct"
+       * error. Hand-typed codes are never touched. */
+      const liveAccount = schoolRole === "STUDENT" ? student : teacher;
+      const FALLBACK_CODES = ["STUDENT2026", "TEACHER2026"];
+      const code = FALLBACK_CODES.includes(schoolCode) && liveAccount.code ? liveAccount.code : schoolCode;
+      const res = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: schoolName, code, role: schoolRole }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Code sign-in failed");
       if (data.token) setClientSessionToken(data.token);

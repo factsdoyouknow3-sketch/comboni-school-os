@@ -134,10 +134,19 @@ export function hashCode(code: string): string {
   return scryptSync(normalizeCode(code), pepper, 32).toString("hex");
 }
 
-/** 8 unambiguous uppercase chars — same visual format the school already uses */
-export function makeCode(): string {
-  let code = "";
-  for (let i = 0; i < CODE_LENGTH; i++) code += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
+/** 8 unambiguous uppercase chars — same visual format the school already uses.
+ * An optional prefix (the Director's code generator offers up to 3 chars) is
+ * sanitized against the unambiguous alphabet and placed at the head; the
+ * remainder stays random. */
+export function makeCode(prefix?: string): string {
+  const clean = (prefix ?? "")
+    .toUpperCase()
+    .split("")
+    .filter((c) => CODE_ALPHABET.includes(c))
+    .slice(0, CODE_LENGTH - 2)
+    .join("");
+  let code = clean;
+  while (code.length < CODE_LENGTH) code += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
   return code;
 }
 

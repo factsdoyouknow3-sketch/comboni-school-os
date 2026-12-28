@@ -119,6 +119,8 @@ export const POST = route(async (req: Request) => {
   if (!["STUDENT", "TEACHER"].includes(body.role)) throw new ApiError(400, "role must be STUDENT or TEACHER");
   const yearId = await currentYearId();
   const bindYear = body.permanent ? null : yearId;
+  /* the generator's optional prefix (e.g. "9A") heads every minted code */
+  const prefix = (body.prefix ?? "").trim() || undefined;
 
   if (body.role === "STUDENT") {
     const students = await db.student.findMany({
@@ -132,8 +134,8 @@ export const POST = route(async (req: Request) => {
       const code = s.user.accessCode && !body.rotate
         ? openCode(s.user.accessCode)
         : s.user.accessCode
-          ? await rotateUserCode(db, { userId: s.user.id, actorId: user.id, yearId: bindYear })
-          : await issueUserCode(db, { userId: s.user.id, actorId: user.id, yearId: bindYear });
+          ? await rotateUserCode(db, { userId: s.user.id, actorId: user.id, yearId: bindYear, prefix })
+          : await issueUserCode(db, { userId: s.user.id, actorId: user.id, yearId: bindYear, prefix });
       issued.push({ id: s.id, name: s.fullName, code: code ?? "", section: s.enrollments[0] ? `Grade ${s.enrollments[0].section.grade.level}${s.enrollments[0].section.name}` : "—" });
     }
     await audit(user.id, "CODE_ISSUE", "User", "batch", `Issued ${issued.length} student code(s).`);
@@ -152,8 +154,8 @@ export const POST = route(async (req: Request) => {
     const code = t.user.accessCode && !body.rotate
       ? openCode(t.user.accessCode)
       : t.user.accessCode
-        ? await rotateUserCode(db, { userId: t.user.id, actorId: user.id, yearId: bindYear })
-        : await issueUserCode(db, { userId: t.user.id, actorId: user.id, yearId: bindYear });
+        ? await rotateUserCode(db, { userId: t.user.id, actorId: user.id, yearId: bindYear, prefix })
+        : await issueUserCode(db, { userId: t.user.id, actorId: user.id, yearId: bindYear, prefix });
     issued.push({ id: t.id, name: t.fullName, code: code ?? "", homerooms: t.classTeacherOf.map((s) => `Grade ${s.grade.level}${s.name}`) });
   }
   await audit(user.id, "CODE_ISSUE", "User", "batch", `Issued ${issued.length} teacher code(s).`);
@@ -182,7 +184,7 @@ export const PATCH = route(async (req: Request) => {
     return ok({ done: true, code: openCode(target.accessCode), status: "ACTIVE" });
   }
 
-  const code = await rotateUserCode(db, { userId: target.id, actorId: user.id, yearId });
+  const code = await rotateUserCode(db, { userId: target.id, actorId: user.id, yearId, prefix: (body.prefix ?? "").trim() || undefined });
   await audit(user.id, "CODE_ROTATE", "User", target.id, `Rotated the access code of ${name}.`);
   return ok({ done: true, code, status: "ACTIVE" });
 });

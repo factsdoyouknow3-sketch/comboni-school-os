@@ -13,7 +13,7 @@ import { hashCode, makeCode, openCode, sealCode } from "@/lib/code-crypto";
 
 type CodeTx = Prisma.TransactionClient | PrismaClient;
 
-export type CodeActor = { userId: string; actorId?: string | null; yearId?: string | null; detail?: string };
+export type CodeActor = { userId: string; actorId?: string | null; yearId?: string | null; detail?: string; prefix?: string };
 
 const MAX_UNIQUE_TRIES = 12;
 
@@ -24,9 +24,9 @@ async function writeAudit(tx: CodeTx, userId: string, actorId: string | null | u
 }
 
 /** mint a code that no other user's codeHash claims (checked inside the caller's tx view) */
-async function mintUniqueCode(tx: CodeTx): Promise<string> {
+async function mintUniqueCode(tx: CodeTx, prefix?: string): Promise<string> {
   for (let i = 0; i < MAX_UNIQUE_TRIES; i++) {
-    const code = makeCode();
+    const code = makeCode(prefix);
     const clash = await tx.user.findFirst({ where: { codeHash: hashCode(code) }, select: { id: true } });
     if (!clash) return code;
   }
@@ -46,9 +46,9 @@ async function requireUser(tx: CodeTx, userId: string): Promise<User> {
  * code to that academic year (accessCodeYearId), null → permanent,
  * undefined → leave the existing binding untouched.
  */
-export async function issueUserCode(tx: CodeTx, { userId, actorId, yearId, detail }: CodeActor): Promise<string> {
+export async function issueUserCode(tx: CodeTx, { userId, actorId, yearId, detail, prefix }: CodeActor): Promise<string> {
   const user = await requireUser(tx, userId);
-  const code = await mintUniqueCode(tx);
+  const code = await mintUniqueCode(tx, prefix);
   await tx.user.update({
     where: { id: userId },
     data: {
@@ -76,11 +76,11 @@ export async function issueUserCode(tx: CodeTx, { userId, actorId, yearId, detai
  * audit ROTATED. Users that never had a code are handled as a fresh
  * ISSUED (version 1). Returns the new plaintext code.
  */
-export async function rotateUserCode(tx: CodeTx, { userId, actorId, yearId, detail }: CodeActor): Promise<string> {
+export async function rotateUserCode(tx: CodeTx, { userId, actorId, yearId, detail, prefix }: CodeActor): Promise<string> {
   const user = await requireUser(tx, userId);
   if (!user.codeHash) return issueUserCode(tx, { userId, actorId, yearId, detail: detail ?? `First login code for ${user.displayName} (rotate requested)` });
 
-  const code = await mintUniqueCode(tx);
+  const code = await mintUniqueCode(tx, prefix);
   const newVersion = user.codeVersion + 1;
   await tx.user.update({
     where: { id: userId },

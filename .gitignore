@@ -49,3 +49,8 @@ apply_fixes_r2.py
 # agent work records (session-local)
 agent-ctx/
 .neon
+
+# deploy-time secrets & data snapshots (never commit)
+scripts/.deploy-secrets
+scripts/.role-repair-backup.json
+.vercel/
