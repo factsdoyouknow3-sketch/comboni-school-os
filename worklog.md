@@ -1,5 +1,19 @@
 # Worklog
 
+## 2026-12-28 — Download gate: luxury Art Deco edition (navy + champagne gold); favicon.ico
+
+**Task**: redesign the download screen from dark-purple to a luxury midnight-navy + champagne-gold Art Deco UI, swap the favicon to the school crest, redeploy.
+
+**What was done**
+
+1. **`download-gate.tsx` — full visual rebuild**: midnight-navy radial canvas (#0E1B33 → #050914) with turbulence-displaced marble veining + tiled feTurbulence film grain; twinkling gold dust sparkles (upper-right / lower-left); fine gold linework — corner ray fans at all four corners plus a three-arc symmetrical arch with stepped plinths crowning the title; double-line champagne border with stepped ziggurat corners and outer dark vignette. Title: Fraunces serif, metallic champagne gradient, dark drop shadow. CTA: glossy dark-navy pill — top specular sheen, double gold border, warm gold glow, bare gold tray icon, off-white sans label. Removed per spec: crest + rounded box, subtitle, "Continue in browser" link, FREE/OFFLINE footer, all purple/lavender/flat-black. Install/skip behavior unchanged.
+2. **Font fix discovered en route**: the `.font-fraunces` helper resolves `--font-serif`, which lives in Tailwind `@theme inline` and is never emitted as a real custom property — every user of that class silently falls back to sans. The gate now sets `font-family: var(--font-fraunces), Georgia, serif` inline.
+3. **`install-help-sheet.tsx`** restyled to match (navy card, gold icon chips, champagne "Got it" pill, fine gold inner line).
+4. **Favicon**: real multi-size `public/favicon.ico` (16/32/48, from the crest app icon) — `/favicon.ico` previously 404'd, so browsers requesting it directly had no tab icon. Now HTTP 200.
+5. **Sandbox-recycle recovery**: a mid-session platform recycle reverted `.git` to a stale pre-clone lineage; the Art Deco commit was rebuilt cleanly on top of `origin/main` (mixed reset + surgical staging — .env with live secrets and skill-file churn deliberately NOT committed).
+6. **Verification**: eslint clean; QA at 390×844 / 1280×800 / 320×568 — no overflow, no clipping, help sheet opens+closes, installed-visit skip intact; VLM SHIP (gate 9/10, sheet clean, desktop clean). Production build passes.
+7. **Deployed**: `17d603a` → deployment `dpl_2FVayF9D5axCrubpYwNhWfSaHp6h` READY; live-verified (CLEAN_ARTDECO, VLM SHIP, favicon 200).
+
 ## 2026-12-28 — Pre-onboarding Download App gate (deployed to Vercel)
 
 **Task**: move the PWA install CTA off the onboarding screen and put a much bigger, more attractive DOWNLOAD APP button in front of it — and skip that new screen entirely for visitors who already have the app.
