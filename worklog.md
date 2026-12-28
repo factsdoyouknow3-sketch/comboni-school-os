@@ -157,3 +157,27 @@
 5. **Verified working in production**: Director code vault (generate/rotate/revoke/restore flows + live code reveal), Director rotation route (`$transaction` is safe through the pooled Neon URL because of `pgbouncer=true&connection_limit=1`), MENTOR AI (Gemini replied in 1.9s), Pusher (auth for `private-user:{id}` + `private-school`, REST trigger verified 200 with the exact in-repo signing), Neon link (production DATABASE_URL = pooled endpoint of `floral-butterfly-74245712`, org `org-raspy-truth-33830164`).
 6. **Data audit**: the 53 `Result` rows missing vs SQLite are pre-existing dangling orphans (their assessments never existed in SQLite either) — the migration's orphan repair was correct to drop them; no data loss. 26 Session rows are runtime state.
 7. Deployed the fixed tree via Vercel CLI (files deployment) as `dpl_Ewrk8NbJ6d1J` — **production**, live-verified. NOTE: git push of the fix commit needs a GitHub credential in this sandbox (the previous PAT lives outside `~/my-project` and was not carried over).
+
+## 2026-12-29 — Deployed-site triage verified E2E + GitHub push + MCP docs
+
+**Goal**: user-reported production defects (Teachers "code is not correct", Directors opening Students mode, slow loading) — confirm the earlier fix deployment is actually healthy end-to-end, then push everything to GitHub with the new PAT and document the Cloudinary MCP extra servers.
+
+**Verified live on https://comboni-school-os.vercel.app (E2E, real browser)**
+
+1. **Teacher code sign-in**: name + live sealed code → 200, teacher cockpit renders. The previous root cause (all 456 roles migrated as STUDENT) is confirmed repaired; codes are sealed correctly and the codeHash lookup matches.
+2. **Director sign-in**: email+password → DIRECTOR role, full Director console (Home/Pulse/Students/Results/Classes/Attendance/Timetable Builder/Teachers/Admissions/Year End/Audit Log + Messages/Alerts/Settings). NOT Students mode.
+3. **Code generation loop (the exact flow the user demanded)**: Director → Codes Vault (Teachers tab) → rotate Mr. Yonas Girma's code → new live code issued (YM2EUN68 → B92NR6KZ) → sign out → Teacher sheet already prefills the NEW code (live roster) → sign in with the freshly generated code → teacher cockpit opens. Generation + sign-in with a generated code: perfect.
+4. **Student code sign-in**: live code → student dashboard (Grade 11A, attendance 88%, average 77%). Guardian + Super Admin were verified live in the previous session; API confirmed again today.
+5. **Performance (the user's "load fast fast")**: demo-accounts 0.38–0.44 s warm (was 5–9.4 s before the fra1 region move), homepage 0.26–0.28 s, bootstrap 0.09 s, static assets 0.05 s (CDN). Zero console errors / zero page errors on fresh loads.
+6. **Env**: all 11 production vars present on Vercel (DATABASE_URL → Neon pooled, CODE_ENC_KEY, GEMINI_*, PUSHER_* x5, LLM_TIMEOUT_MS).
+
+**Repo / deploy state**
+
+1. The production deployment (dpl_Ewrk8NbJ6d1J, files deployment) was already the fixed tree — today's E2E proves it live.
+2. Cleaned the working tree (85 sandbox-induced mode-only changes discarded after verifying content identity; .env restored to HEAD so local dev keeps CODE_ENC_KEY).
+3. **Pushed `65c88f6..e199c35` to GitHub main with the user's new PAT** (fix commit 93baad8 + worklog + two helper scripts). Remote auth is one-shot via PAT URL — the token is never written into the repo.
+4. Local dev server restarted (port 3000 + gateway 81 both 200; sandbox recycle had stopped it).
+
+**Docs**
+
+- `docs/CLOUDINARY-MCP-SERVERS.md` (new): the Cloudinary MCP primary server (Asset Management — the only one that needs the interactive OAuth connect on the Plugins page) and the five optional extra servers (Upload, Transformations, Next.js, Docs, Video) each rated for THIS app. Verdict: connect Asset Management; Upload + Transformations are the important knowledge (durable media on Vercel + f_auto/q_auto delivery speed); Next.js useful on integration day; Docs/Video skippable. All five exist as local reference skills already, so enabling their MCP checkboxes adds no new capability for this workspace.
