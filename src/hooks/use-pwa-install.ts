@@ -103,6 +103,19 @@ function capture() {
    seconds after load, long before the onboarding screen mounts. */
 if (typeof window !== "undefined") capture();
 
+/** imperative, hook-free read — true when the visitor already has
+ *  the app (running standalone, or installed earlier in this
+ *  browser). Used to freeze gate decisions at first render. */
+export function isAppInstalled(): boolean {
+  if (typeof window === "undefined") return false;
+  if (isStandalone()) return true;
+  try {
+    return localStorage.getItem(INSTALLED_FLAG) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export function usePwaInstall() {
   const [, setTick] = useState(0);
 

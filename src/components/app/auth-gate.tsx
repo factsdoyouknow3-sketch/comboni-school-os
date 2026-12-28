@@ -7,7 +7,13 @@ import { api, getClientSessionToken, clearClientSessionToken } from "@/lib/store
 import { CrestMark } from "@/components/school/atoms";
 import { OnboardingScreen } from "@/components/onboarding/onboarding-screen";
 import { ONBOARDING_SESSION_KEY } from "@/components/onboarding/onboarding-cards";
+import { DownloadGate } from "@/components/onboarding/download-gate";
+import { isAppInstalled } from "@/hooks/use-pwa-install";
 import type { SessionUser } from "@/lib/auth";
+
+/** sessionStorage flag — the download gate is shown once per app
+ *  session (exactly like the onboarding that follows it). */
+const DOWNLOAD_GATE_SESSION_KEY = "comboni-download-gate-done";
 
 /* ============================================================
    AUTH GATE — the single entry point of the app.
@@ -67,6 +73,38 @@ function GateInner({ serverUser }: { serverUser: SessionUser | null }) {
   });
   const [showOnboarding, setShowOnboarding] = useState(true);
 
+  /* ----------------------------------------------------------
+     DOWNLOAD GATE — before the onboarding: visitors who do not
+     have the app yet meet the big DOWNLOAD APP button. The skip
+     decision is FROZEN at the first client render (standalone
+     PWA or installed earlier in this browser) — once the app is
+     installed, opening the link starts straight with the
+     onboarding screen and this gate never renders again. The
+     dismissal flag mirrors the onboarding's session semantics.
+     ---------------------------------------------------------- */
+  const [downloadGateDone, setDownloadGateDone] = useState(() => {
+    try {
+      return (
+        typeof window !== "undefined" &&
+        sessionStorage.getItem(DOWNLOAD_GATE_SESSION_KEY) === "1"
+      );
+    } catch {
+      return false; // storage blocked — the gate simply shows again
+    }
+  });
+  /* frozen read — never flips reactively, so an in-flight install
+     on the gate itself finishes with its success beat */
+  const [downloadGateSkipped] = useState(() => isAppInstalled());
+
+  const finishDownloadGate = useCallback(() => {
+    try {
+      sessionStorage.setItem(DOWNLOAD_GATE_SESSION_KEY, "1");
+    } catch {
+      /* best-effort persistence */
+    }
+    setDownloadGateDone(true);
+  }, []);
+
   const finishOnboarding = useCallback(() => {
     try {
       sessionStorage.setItem(ONBOARDING_SESSION_KEY, "1");
@@ -118,8 +156,12 @@ function GateInner({ serverUser }: { serverUser: SessionUser | null }) {
   if (isSuccess && me?.user) return <ComboniApp initialUser={me.user} />;
   /* Login screen paths: bootstrap finished with no session, the
      bootstrap FAILED outright, or the watchdog fired. Unseen
-     visitors first land on the onboarding carousel. */
+     visitors meet the download gate first (skipped entirely when
+     the app is installed), then the onboarding carousel. */
   if (isSuccess || isError || watchdogFired) {
+    if (!downloadGateDone && !downloadGateSkipped) {
+      return <DownloadGate onContinue={finishDownloadGate} />;
+    }
     if (!onboardingDone && showOnboarding) {
       return <OnboardingScreen onFinish={finishOnboarding} />;
     }
