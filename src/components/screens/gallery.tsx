@@ -9,6 +9,7 @@ import {
   Check, ChevronLeft, ChevronRight, Images, Loader2, Plus, RotateCcw, Sparkles, X,
 } from "lucide-react";
 import { api, getClientSessionToken } from "@/lib/store";
+import { shrinkImageForUpload } from "@/lib/client-upload";
 import { CrestMark, EmptyState, ErrorState, SafeImg } from "@/components/school/atoms";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
@@ -573,6 +574,7 @@ function PhotoLightbox({
 /* ---------------- the composer — photos first, details after ---------------- */
 
 async function uploadPhoto(file: File, signal: AbortSignal): Promise<string> {
+  file = await shrinkImageForUpload(file); // photos ≤1600px — fits the serverless body cap
   const fd = new FormData();
   fd.append("file", file);
   const token = getClientSessionToken();

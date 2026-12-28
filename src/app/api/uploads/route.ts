@@ -1,16 +1,18 @@
-import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import { db } from "@/lib/db";
 import { requireUser, ApiError, ok, route } from "@/lib/api";
-import { uploadDir, uploadAssetPath } from "@/lib/upload-dir";
+import { storeAssetBytes } from "@/lib/media-store";
 
 /**
  * POST /api/uploads — multipart FormData (field `file`).
- * Saves to the writable upload directory (see src/lib/upload-dir.ts) and
- * returns FileAsset metadata. Max 15 MB. Must be parsed with
- * request.formData(), never JSON.
+ * Durable storage (Cloudinary → Postgres bytes → local disk, see
+ * src/lib/media-store.ts) and FileAsset metadata. Max 15 MB. Must be
+ * parsed with request.formData(), never JSON.
  */
 const MAX_BYTES = 15 * 1024 * 1024;
+
+/* media can outlive a chatty lambda clock — take the full cap */
+export const maxDuration = 60;
 
 export const POST = route(async (req: Request) => {
   const user = await requireUser();
@@ -35,21 +37,23 @@ export const POST = route(async (req: Request) => {
   const bytes = Buffer.from(await file.arrayBuffer());
   const ext = path.extname(safeName).slice(0, 12); // includes the dot
 
-  await mkdir(uploadDir(), { recursive: true });
-
-  // create the row first so the cuid id names the file on disk
+  // create the row first so the cuid id names the stored object
   const asset = await db.fileAsset.create({
     data: {
       name: safeName,
       mime: file.type || "application/octet-stream",
       size: bytes.length,
-      path: "", // filled below — the row id defines the filename
+      path: "", // filled below — the row id names the stored object
       uploadedById: user.id,
     },
   });
-  const relPath = path.join("uploads", `${asset.id}${ext}`);
-  await writeFile(uploadAssetPath(relPath), bytes);
-  await db.fileAsset.update({ where: { id: asset.id }, data: { path: relPath } });
+  const storedPath = await storeAssetBytes({
+    assetId: asset.id,
+    mime: asset.mime,
+    bytes,
+    ext,
+  });
+  await db.fileAsset.update({ where: { id: asset.id }, data: { path: storedPath } });
 
   return ok({ id: asset.id, name: safeName, mime: asset.mime, size: bytes.length });
 });

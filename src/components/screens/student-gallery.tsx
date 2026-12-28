@@ -7,6 +7,7 @@ import {
   Check, ChevronLeft, ChevronRight, Images, Loader2, Plus, RotateCcw, Sparkles, X,
 } from "lucide-react";
 import { api, getClientSessionToken } from "@/lib/store";
+import { shrinkImageForUpload } from "@/lib/client-upload";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import {
@@ -571,6 +572,7 @@ function ScLightbox({ album, index, dir, onClose, onNav }: {
    publish call to /api/admin/gallery are the school's own.
    ================================================================ */
 async function uploadPhoto(file: File, signal: AbortSignal): Promise<string> {
+  file = await shrinkImageForUpload(file); // photos ≤1600px — fits the serverless body cap
   const fd = new FormData();
   fd.append("file", file);
   const token = getClientSessionToken();

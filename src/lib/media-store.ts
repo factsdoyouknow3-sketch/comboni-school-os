@@ -1,0 +1,147 @@
+import path from "path";
+import { mkdir, writeFile } from "fs/promises";
+import { db } from "@/lib/db";
+import { uploadDir } from "@/lib/upload-dir";
+
+/* ============================================================
+   DURABLE MEDIA STORAGE — the fix for "images fail to upload".
+
+   Why this exists: /api/uploads used to write bytes to the local
+   disk. On Vercel that is an instance-local /tmp — the POST that
+   stores the bytes and the GET that serves them usually land on
+   DIFFERENT lambda instances, so images vanished ("File bytes are
+   missing"). Storage is now a three-tier chain, chosen per upload:
+
+     1. CLOUDINARY (preferred) — set CLOUDINARY_URL or
+        CLOUDINARY_CLOUD_NAME + API_KEY + API_SECRET and uploads
+        live in the CDN; the FileAsset row keeps the delivery URL.
+     2. POSTGRES FILEBLOB — with no Cloudinary credentials the
+        bytes ride in the FileBlob table (bytea, one row per
+        asset, far from the hot FileAsset queries). Durable on
+        every serverless platform, zero new accounts needed.
+        Used when process.env.VERCEL is set (production).
+     3. LOCAL DISK — plain development behaviour, unchanged.
+
+   All tiers flow through the same helpers, so every upload site
+   in the app (gallery, news, chat, MENTOR, imports) stays in
+   sync. Legacy rows written before this fix keep their
+   `uploads/<id>.<ext>` disk paths and still serve on local dev.
+   ============================================================ */
+
+/** marker written into FileAsset.path when the bytes live in FileBlob */
+export const DB_PATH = "db:";
+
+/** is this path an absolute URL (Cloudinary or otherwise)? */
+export function isHttpPath(p: string): boolean {
+  return /^https?:\/\//i.test(p);
+}
+
+/* ---------- Cloudinary wiring ---------- */
+
+type CloudinaryCreds = { cloudName: string; apiKey: string; apiSecret: string };
+
+/** reads creds from CLOUDINARY_URL (cloudinary://key:secret@cloud) or the triple */
+function readCloudinaryCreds(): CloudinaryCreds | null {
+  const url = process.env.CLOUDINARY_URL;
+  if (url) {
+    // cloudinary://<api_key>:<api_secret>@<cloud_name>
+    const m = url.match(/^cloudinary:\/\/([^:@]+):([^@]+)@([^/]+)$/);
+    if (m) return { apiKey: m[1], apiSecret: m[2], cloudName: m[3] };
+  }
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  if (cloudName && apiKey && apiSecret) return { cloudName, apiKey, apiSecret };
+  return null;
+}
+
+let cloudinaryConfigured = false;
+
+/** lazily import + configure the SDK; null when no credentials exist */
+async function getCloudinary() {
+  const creds = readCloudinaryCreds();
+  if (!creds) return null;
+  const { v2 } = await import("cloudinary");
+  if (!cloudinaryConfigured) {
+    v2.config({
+      cloud_name: creds.cloudName,
+      api_key: creds.apiKey,
+      api_secret: creds.apiSecret,
+      secure: true,
+    });
+    cloudinaryConfigured = true;
+  }
+  return v2;
+}
+
+/* ---------- the chain ---------- */
+
+/**
+ * Stores one uploaded file durably and returns the value for
+ * FileAsset.path. Never throws for storage-tier problems — a failed
+ * Cloudinary call falls back to the next tier so the upload itself
+ * still succeeds.
+ */
+export async function storeAssetBytes(opts: {
+  assetId: string;
+  mime: string;
+  bytes: Buffer;
+  ext: string; // includes the dot, used for the disk tier only
+}): Promise<string> {
+  const { assetId, mime, bytes, ext } = opts;
+
+  /* 1 — Cloudinary */
+  const cloudinary = await getCloudinary();
+  if (cloudinary) {
+    try {
+      const res = await cloudinary.uploader.upload(
+        `data:${mime || "application/octet-stream"};base64,${bytes.toString("base64")}`,
+        {
+          resource_type: "auto",
+          folder: "comboni-school-os",
+          public_id: assetId, // → comboni-school-os/<assetId>
+        },
+      );
+      if (res?.secure_url) return res.secure_url;
+    } catch (e) {
+      console.error("[media] Cloudinary upload failed, falling back:", e);
+    }
+  }
+
+  /* 2 — Postgres FileBlob on serverless (durable, no account needed) */
+  if (process.env.VERCEL) {
+    // Buffer IS a Uint8Array at runtime; the cast satisfies Prisma's
+    // Bytes field typing without copying megabytes around.
+    const raw = bytes as unknown as Uint8Array<ArrayBuffer>;
+    await db.fileBlob.upsert({
+      where: { assetId },
+      create: { assetId, bytes: raw },
+      update: { bytes: raw },
+    });
+    return DB_PATH;
+  }
+
+  /* 3 — local disk (development) */
+  await mkdir(uploadDir(), { recursive: true });
+  const relPath = path.join("uploads", `${assetId}${ext}`);
+  await writeFile(path.join(uploadDir(), path.basename(relPath)), bytes);
+  return relPath;
+}
+
+/* ---------- serving ---------- */
+
+/** fetch the durable blob for a "db:" asset (null when absent) */
+export async function readAssetBlob(assetId: string): Promise<Buffer | null> {
+  const blob = await db.fileBlob.findUnique({ where: { assetId } });
+  return blob ? Buffer.from(blob.bytes) : null;
+}
+
+/**
+ * Cloudinary delivery URL with the free optimisations applied —
+ * f_auto (smallest format the browser accepts) + q_auto (quality
+ * tuned for the eye) — only ever for images.
+ */
+export function optimisedHttpUrl(url: string, mime: string): string {
+  if (!mime.startsWith("image/")) return url;
+  return url.replace("/upload/", "/upload/f_auto,q_auto/");
+}

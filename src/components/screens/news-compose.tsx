@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, ChevronDown, Feather, ImagePlus, Loader2, Lock, Send, Star, X } from "lucide-react";
 import { api, getClientSessionToken, useNav } from "@/lib/store";
+import { shrinkImageForUpload } from "@/lib/client-upload";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +27,7 @@ type Photo = { id: string; preview: string; url: string | null; uploading: boole
 
 /** single-photo upload — FileAsset id → servable URL (same contract as the gallery composer) */
 async function uploadPhoto(file: File): Promise<string> {
+  file = await shrinkImageForUpload(file); // photos ≤1600px — fits the serverless body cap
   const fd = new FormData();
   fd.append("file", file);
   const token = getClientSessionToken();

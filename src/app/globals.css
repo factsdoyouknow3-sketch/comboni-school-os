@@ -7755,15 +7755,12 @@ html.tg-chat-open { overflow: hidden; }
 .pn-crest { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.28)); }
 .dark .pn-crest { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 10px rgba(224, 186, 110, 0.18)); }
 
-/* hint line — lifted contrast on both themes */
-.pn-hint { letter-spacing: 0.16em; }
 .pn-halo {
   background: radial-gradient(closest-side, rgba(212, 168, 88, 0.42), rgba(212, 168, 88, 0.10) 62%, transparent 100%);
 }
 .dark .pn-halo {
   background: radial-gradient(closest-side, rgba(224, 186, 110, 0.30), rgba(224, 186, 110, 0.06) 60%, transparent 100%);
 }
-.pn-body { text-wrap: balance; }
 
 /* OK — glossy champagne-gold capsule: gradient + one top specular,
    no stacked rings */

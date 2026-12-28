@@ -1,8 +1,7 @@
-import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import { db } from "@/lib/db";
 import { requireRole, ApiError, ok, route } from "@/lib/api";
-import { uploadDir, uploadAssetPath } from "@/lib/upload-dir";
+import { storeAssetBytes } from "@/lib/media-store";
 import { parseFile, safeFileName, MAX_UPLOAD_BYTES, MAX_TEXT_CHARS } from "@/lib/ai/file-parse";
 
 /**
@@ -16,10 +15,9 @@ import { parseFile, safeFileName, MAX_UPLOAD_BYTES, MAX_TEXT_CHARS } from "@/lib
  * on failure). `id` is the TeacherUpload id the chat endpoint later
  * receives in `uploadIds`.
  *
- * Storage follows the POST /api/uploads pattern: FileAsset row first (the
- * cuid id names the file on disk), bytes into the writable upload dir
- * (upload-dir.ts), then the TeacherUpload row carrying the parsed text
- * that the agent uses as context.
+ * Storage follows the POST /api/uploads pattern: the durable tier
+ * chain (media-store.ts) first, then the TeacherUpload row carrying
+ * the parsed text that the agent uses as context.
  */
 /* Document OCR (vision model) can take tens of seconds — use the full cap. */
 export const maxDuration = 60;
@@ -42,21 +40,23 @@ export const POST = route(async (req: Request) => {
   const bytes = Buffer.from(await file.arrayBuffer());
   const ext = path.extname(safeName).slice(0, 12); // includes the dot
 
-  await mkdir(uploadDir(), { recursive: true });
-
-  // create the row first so the cuid id names the file on disk
+  // create the row first so the cuid id names the stored object
   const asset = await db.fileAsset.create({
     data: {
       name: safeName,
       mime: file.type || "application/octet-stream",
       size: bytes.length,
-      path: "", // filled below — the row id defines the filename
+      path: "", // filled below — the row id names the stored object
       uploadedById: user.id,
     },
   });
-  const relPath = path.join("uploads", `${asset.id}${ext}`);
-  await writeFile(uploadAssetPath(relPath), bytes);
-  await db.fileAsset.update({ where: { id: asset.id }, data: { path: relPath } });
+  const storedPath = await storeAssetBytes({
+    assetId: asset.id,
+    mime: asset.mime,
+    bytes,
+    ext,
+  });
+  await db.fileAsset.update({ where: { id: asset.id }, data: { path: storedPath } });
 
   // extract the text via the shared AI ingestion pipeline (pdf/docx/text/vision)
   const parsed = await parseFile(safeName, asset.mime, bytes);

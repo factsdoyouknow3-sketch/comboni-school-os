@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Smartphone } from "lucide-react";
 import { CrestMark } from "@/components/school/atoms";
 
 /* ============================================================
@@ -83,7 +82,6 @@ function NudgeDialog({ onOk }: { onOk: () => void }) {
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="phone-nudge-title"
-      aria-describedby="phone-nudge-body"
     >
       {/* veil — clicks never dismiss (must press OK); theme-tuned scrim
           keeps the blurred app visible for depth instead of a void */}
@@ -115,27 +113,13 @@ function NudgeDialog({ onOk }: { onOk: () => void }) {
         >
           Please open it on your phone
         </h2>
-        <p
-          id="phone-nudge-body"
-          className="pn-body mx-auto mt-3 max-w-[292px] text-[13.5px] leading-relaxed text-foreground/85"
-        >
-          The School OS lives in your pocket — marks, messages and
-          timetables are best on the small screen. You can continue
-          here for now.
-        </p>
-
-        {/* phone silhouette hint */}
-        <div className="mt-4 flex items-center justify-center gap-2 text-foreground/70" aria-hidden="true">
-          <Smartphone className="h-4 w-4" strokeWidth={2.2} />
-          <span className="pn-hint font-data text-[10px] font-semibold tracking-[0.14em] uppercase">Designed for the small screen</span>
-        </div>
 
         {/* OK — the only way out */}
         <button
           ref={okRef}
           type="button"
           onClick={onOk}
-          className="pn-ok relative mt-6 flex h-12 w-[86%] mx-auto items-center justify-center rounded-full text-[15px] font-bold tracking-[0.08em] text-white active:scale-[0.97] transition-transform"
+          className="pn-ok relative mt-7 flex h-12 w-[86%] mx-auto items-center justify-center rounded-full text-[15px] font-bold tracking-[0.08em] text-white active:scale-[0.97] transition-transform"
         >
           OK
         </button>

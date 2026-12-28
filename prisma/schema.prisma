@@ -535,13 +535,21 @@ model FileAsset {
   name         String   // original filename
   mime         String
   size         Int      // bytes
-  path         String   // absolute-ish path on disk (uploads/<id><ext>)
+  path         String   // disk path | Cloudinary URL | "db:" marker
   uploadedById String
   uploadedBy   User     @relation(fields: [uploadedById], references: [id])
   createdAt    DateTime @default(now())
 
   messages     Message[]
   teacherUpload  TeacherUpload?
+}
+
+// Durable byte store for uploads on serverless (see src/lib/media-store.ts).
+// Kept OUT of FileAsset so hot message/attachment queries never drag
+// megabyte blobs around — only GET /api/files/[id] ever reads one.
+model FileBlob {
+  assetId String @id
+  bytes   Bytes
 }
 
 model Notification {

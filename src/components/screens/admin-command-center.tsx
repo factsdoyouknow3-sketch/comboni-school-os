@@ -9,6 +9,7 @@ import {
   Newspaper, Plus, RefreshCw, Search, Settings2, Sparkles, Users, WandSparkles,
 } from "lucide-react";
 import { api, useNav } from "@/lib/store";
+import { shrinkImageForUpload } from "@/lib/client-upload";
 import { ErrorState, InitialsAvatar, Ring } from "@/components/school/atoms";
 import { useToast } from "@/hooks/use-toast";
 
@@ -96,8 +97,9 @@ export function AdminCommandCenter() {
   const importMutation = useMutation({
     mutationFn: async () => {
       if (!importFile) throw new Error("Choose a file first");
+      const file = await shrinkImageForUpload(importFile); // photos ≤1600px — fits the serverless body cap
       const form = new FormData();
-      form.append("file", importFile);
+      form.append("file", file);
       const token = typeof window !== "undefined" ? sessionStorage.getItem("comboni_session_token") : null;
       const upload = await fetch("/api/uploads", { method: "POST", headers: token ? { "x-session-token": token } : undefined, body: form });
       const up = await upload.json();

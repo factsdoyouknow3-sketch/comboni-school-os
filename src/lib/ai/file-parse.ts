@@ -1,7 +1,6 @@
-import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { db } from "@/lib/db";
-import { uploadDir, uploadAssetPath } from "@/lib/upload-dir";
+import { storeAssetBytes } from "@/lib/media-store";
 import { visionComplete } from "@/lib/ai/llm";
 
 /* ============================================================
@@ -82,19 +81,17 @@ export function safeFileName(raw: string): string {
   return (raw || "file").replace(/[/\\]/g, "_").replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 180) || "file";
 }
 
-/** persist bytes to uploads/<assetId><ext>, wire the FileAsset.path, return parsed text */
+/** persist bytes durably (tier chain in media-store.ts), wire FileAsset.path, return parsed text */
 export async function saveUploadFile(file: File, uploadedById: string) {
   const safeName = safeFileName(file.name);
   const bytes = Buffer.from(await file.arrayBuffer());
   const ext = path.extname(safeName).slice(0, 12);
 
-  await mkdir(uploadDir(), { recursive: true });
   const asset = await db.fileAsset.create({
     data: { name: safeName, mime: file.type || "application/octet-stream", size: bytes.length, path: "", uploadedById },
   });
-  const relPath = path.join("uploads", `${asset.id}${ext}`);
-  await writeFile(uploadAssetPath(relPath), bytes);
-  await db.fileAsset.update({ where: { id: asset.id }, data: { path: relPath } });
+  const storedPath = await storeAssetBytes({ assetId: asset.id, mime: asset.mime, bytes, ext });
+  await db.fileAsset.update({ where: { id: asset.id }, data: { path: storedPath } });
 
   const parsed = await parseFile(safeName, asset.mime, bytes);
   const text = parsed.text.slice(0, MAX_TEXT_CHARS);

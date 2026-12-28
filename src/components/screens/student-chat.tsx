@@ -10,6 +10,7 @@ import {
   Plus, Reply, Search, Send, Trash2, Users, X, type LucideIcon,
 } from "lucide-react";
 import { api, getClientSessionToken, useNav } from "@/lib/store";
+import { shrinkImageForUpload } from "@/lib/client-upload";
 import { InitialsAvatar, SubjectIcon, titleCaseName } from "@/components/school/atoms";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -509,6 +510,7 @@ export function StudentChat({ embedded = false }: { embedded?: boolean }) {
     if (!selectedId) return;
     setUploadState({ name: file.name, kind: file.type.startsWith("image/") ? "photo" : "file" });
     try {
+      file = await shrinkImageForUpload(file); // photos ≤1600px — fits the serverless body cap
       const fd = new FormData();
       fd.append("file", file);
       const token = getClientSessionToken();

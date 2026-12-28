@@ -11,6 +11,7 @@ import {
   Search, Send, Trash2, Trophy, Users, X,
 } from "lucide-react";
 import { api, getClientSessionToken, useNav } from "@/lib/store";
+import { shrinkImageForUpload } from "@/lib/client-upload";
 import {
   EmptyState, ErrorState, InitialsAvatar, SkeletonBlock, SubjectIcon, titleCaseName,
 } from "@/components/school/atoms";
@@ -499,6 +500,7 @@ export function ChatScreen({ embedded = false }: { embedded?: boolean }) {
     if (!selectedId) return;
     setUploadState({ name: file.name, kind: file.type.startsWith("image/") ? "photo" : "file" });
     try {
+      file = await shrinkImageForUpload(file); // photos ≤1600px — fits the serverless body cap
       const fd = new FormData();
       fd.append("file", file);
       const token = getClientSessionToken();
