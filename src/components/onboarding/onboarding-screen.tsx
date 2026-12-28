@@ -5,6 +5,9 @@
    DARK OBSIDIAN EDITION.
 
    Layout (100dvh flex column, never scrolls):
+     install — DOWNLOAD APP capsule pinned to the top-right
+               corner (luminous violet, shimmer sweep; morphs to
+               a calm emerald DOWNLOADED badge once installed).
      header — bold WHITE "Comboni OS" wordmark (strictly NO
                logo icon), then "Welcome to Comboni OS" in
                crisp white and "Explore our digital ecosystem"
@@ -54,6 +57,7 @@ import {
 } from "framer-motion";
 import { ONBOARDING_CARDS, type OnboardingCard } from "./onboarding-cards";
 import { OnboardingLightbox } from "./onboarding-lightbox";
+import { InstallAppButton } from "./install-app-button";
 
 /* ---------- mandated geometry & physics ---------- */
 
@@ -228,8 +232,13 @@ export function OnboardingScreen({ onFinish }: { onFinish: () => void }) {
 
       {/* ---------- content column ---------- */}
       <div className="relative z-10 mx-auto flex h-full w-full max-w-md flex-col px-6">
+        {/* corner — DOWNLOAD APP capsule (top-right, safe-area aware) */}
+        <div className="flex shrink-0 justify-end pt-[calc(env(safe-area-inset-top,0px)+10px)] [@media(max-height:720px)]:pt-[calc(env(safe-area-inset-top,0px)+6px)]">
+          <InstallAppButton />
+        </div>
+
         {/* header — only the welcome title, no wordmark, no logo */}
-        <header className="shrink-0 pt-[calc(env(safe-area-inset-top,0px)+max(20px,3dvh))] text-center [@media(max-height:720px)]:pt-[calc(env(safe-area-inset-top,0px)+14px)]">
+        <header className="shrink-0 pt-[max(20px,3dvh)] text-center [@media(max-height:720px)]:pt-[14px]">
           <h1
             className="rise-in font-bricolage font-extrabold tracking-tight"
             style={{
