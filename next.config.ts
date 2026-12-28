@@ -5,6 +5,11 @@ import type { NextConfig } from "next";
  * gallery originals, helper skills/scripts and the retired SQLite
  * snapshot (the production database is Neon Postgres now). */
 const TRACING_EXCLUDES = [
+  /* repo bulk — never needed inside a serverless function at runtime
+     (functions run compiled .next code with node_modules + public only).
+     Whole-project tracing had been pulling ALL of this into every
+     function's payload: source, screenshots, verify shots, test files,
+     docs, seeds, lockfiles — megabytes of dead weight per lambda. */
   ".deploy-prep/**",
   ".reset-backup/**",
   ".zcode-site/**",
@@ -14,11 +19,37 @@ const TRACING_EXCLUDES = [
   "skills/**",
   "examples/**",
   "scripts/**",
+  "shots/**",
+  "verify/**",
+  "upload/**",
+  "uploads/**",
+  "tool-results/**",
+  "tests/**",
+  "mini-services/**",
+  "docs/**",
+  "prisma/**",
+  "src/**",
   "public/downloads/**",
   "public/school/**",
   "db/**",
-  "uploads/**",
+  "download/**",
+  "*.md",
+  "*.sh",
+  ".env",
+  ".env.*",
   "*.log",
+  "bun.lock",
+  "bun.lock.hidden",
+  "package-lock.json",
+  "Caddyfile",
+  "components.json",
+  "eslint.config.mjs",
+  "postcss.config.mjs",
+  "tailwind.config.ts",
+  "tsconfig.json",
+  "tsconfig.tsbuildinfo",
+  "next.config.ts",
+  "worklog.md",
 ];
 
 const nextConfig: NextConfig = {

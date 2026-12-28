@@ -49,11 +49,16 @@ def main() -> int:
         ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True
     ).stdout.strip()
     short = sha[:7]
-    print(f"Deploying {PROJECT_NAME} @ {short} (production, gitSource)")
+    # FORCE_NEW=1 → `forceNew=1` on the create call: the build runs WITHOUT
+    # restoring the previous deployment's build cache (fresh modules, fresh
+    # route manifest). Use when the cached build produces stale output.
+    force_new = bool(os.environ.get("FORCE_NEW"))
+    suffix = " (fresh build — build cache bypassed)" if force_new else ""
+    print(f"Deploying {PROJECT_NAME} @ {short} (production, gitSource){suffix}")
 
     status, dep = call(
         "POST",
-        "/v13/deployments",
+        "/v13/deployments" + ("?forceNew=1" if force_new else ""),
         {
             "name": PROJECT_NAME,
             "target": "production",

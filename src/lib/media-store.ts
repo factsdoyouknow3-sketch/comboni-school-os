@@ -1,7 +1,7 @@
 import path from "path";
-import { mkdir, writeFile } from "fs/promises";
+import { mkdir, readFile, writeFile } from "fs/promises";
 import { db } from "@/lib/db";
-import { uploadDir } from "@/lib/upload-dir";
+import { uploadAssetPath, uploadDir } from "@/lib/upload-dir";
 
 /* ============================================================
    DURABLE MEDIA STORAGE — the fix for "images fail to upload".
@@ -134,6 +134,30 @@ export async function storeAssetBytes(opts: {
 export async function readAssetBlob(assetId: string): Promise<Buffer | null> {
   const blob = await db.fileBlob.findUnique({ where: { assetId } });
   return blob ? Buffer.from(blob.bytes) : null;
+}
+
+/**
+ * Bytes of a stored asset from ANY tier — used by the AI ingestion
+ * flows that need the file contents again (inspect-file, OCR). Static
+ * fs access only, so the Turbopack tracer never falls back to
+ * whole-project tracing (which bloats every function payload).
+ */
+export async function loadAssetBytes(asset: { id: string; path: string }): Promise<Buffer | null> {
+  if (isHttpPath(asset.path)) {
+    try {
+      const res = await fetch(asset.path);
+      if (!res.ok) return null;
+      return Buffer.from(await res.arrayBuffer());
+    } catch {
+      return null;
+    }
+  }
+  if (asset.path === DB_PATH) return readAssetBlob(asset.id);
+  try {
+    return await readFile(uploadAssetPath(asset.path));
+  } catch {
+    return null;
+  }
 }
 
 /**
