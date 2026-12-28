@@ -517,6 +517,17 @@
 .dark .op-acc-fuchsia { --acc-deep: #e5a5f5; --acc: #b62cc9; }
 .dark .op-acc-rose    { --acc-deep: #fda4af; --acc: #e11d48; }
 
+/* gold dossier masthead — deep bronze in BOTH themes so white ink
+   stays readable (dark-mode --acc-deep is a light gold meant for
+   text, far too pale as a white-text background). */
+.op-mast-bronze {
+  background: linear-gradient(148deg, #b45309 0%, #92400e 54%, #7c3a0d 100%);
+}
+.dark .op-mast-bronze {
+  background: linear-gradient(148deg, #4a3309 0%, #35240a 56%, #241805 100%);
+  box-shadow: inset 0 1px 0 rgba(236, 198, 120, 0.22);
+}
+
 /* the canvas is plain — no aurora wash */
 .op-aurora { display: none; }
 

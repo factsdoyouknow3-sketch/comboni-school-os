@@ -68,8 +68,11 @@ const AUDIT_COLOR: Record<string, string> = {
   ATTENDANCE_EDIT: "var(--warning)", REQUEST_UPDATE: "var(--warning)", ANNOUNCEMENT_PUBLISH: "var(--gold-600)",
 };
 
-const TAN_GRAD = "var(--acc-deep, #b45309)";
 const TAN_INK = "var(--acc-deep, #b45309)";
+/* masthead ink on the white medallion — fixed dark amber because the
+   medallion panel is always white in both themes */
+const MEDALLION_VALUE = "#92400e";
+const MEDALLION_LABEL = "rgba(124, 98, 56, 0.9)";
 
 function timeAgo(iso: string | null): string {
   if (!iso) return "—";
@@ -124,8 +127,15 @@ export function AdminTeacherWorkspace({ teacherId }: { teacherId: string }) {
   return (
     <div className="op-acc-gold pb-10">
       {/* ================= masthead — gold accent ================= */}
-      <header className="relative overflow-hidden" style={{ background: TAN_GRAD }}>
-        <div className="relative mx-auto max-w-[1180px] px-4 sm:px-6 pt-5 pb-0">
+      <header className="op-mast-bronze relative overflow-hidden">
+        {/* depth: crest watermark + warm light bloom — pure decoration */}
+        <div className="pointer-events-none absolute inset-0 crest-watermark opacity-[0.07] [background-size:320px] [background-position:88%_18%]" aria-hidden />
+        <div
+          className="pointer-events-none absolute -top-28 -right-16 h-80 w-80 rounded-full"
+          style={{ background: "radial-gradient(circle, rgba(255,255,255,0.22), transparent 68%)" }}
+          aria-hidden
+        />
+        <div className="relative mx-auto w-full max-w-[1180px] px-4 sm:px-6 pt-5 pb-0">
           {/* file header row */}
           <div className="flex items-center justify-between gap-3 pb-4">
             <button
@@ -169,9 +179,13 @@ export function AdminTeacherWorkspace({ teacherId }: { teacherId: string }) {
                 )}
               </div>
             </div>
-            {/* contact card */}
-            <div className="flex flex-col gap-1.5 op-glass px-4 py-3 sm:min-w-[240px]">
-              <a href={`mailto:${teacher.email}`} className="flex items-center gap-2.5 text-[13px] animate-micro hover:opacity-75" style={{ color: "var(--foreground)" }}>
+            {/* contact card — centred on phones, left-aligned from sm up */}
+            <div className="op-glass flex w-full flex-col items-center gap-1.5 px-4 py-3 sm:w-auto sm:min-w-[240px] sm:items-start">
+              <a
+                href={`mailto:${teacher.email}`}
+                className="flex max-w-full items-center justify-center gap-2.5 text-[13px] animate-micro hover:opacity-75 sm:justify-start"
+                style={{ color: "var(--foreground)" }}
+              >
                 <Mail className="h-3.5 w-3.5 shrink-0" style={{ color: TAN_INK }} strokeWidth={1.9} />
                 <span className="truncate">{teacher.email}</span>
               </a>
@@ -182,8 +196,8 @@ export function AdminTeacherWorkspace({ teacherId }: { teacherId: string }) {
             </div>
           </div>
 
-          {/* stat strip — white medallion row */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 bg-white/15 rounded-t-3xl">
+          {/* stat strip — true white medallion row, dark ink for both themes */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 rounded-t-3xl bg-white/[0.97] backdrop-blur-[2px] shadow-[0_-10px_28px_rgba(69,38,8,0.16)]">
             <MastStat value={totals.studentsReached} label="students reached" icon={Users} />
             <MastStat value={totals.weeklyLessons} label="lessons / week" icon={CalendarClock} />
             <MastStat value={totals.published} label={`of ${totals.assessments} published`} icon={PenSquare} />
@@ -194,7 +208,10 @@ export function AdminTeacherWorkspace({ teacherId }: { teacherId: string }) {
       </header>
 
       {/* ================= body — asymmetric ledger ================= */}
-      <div className="mx-auto max-w-[1180px] px-4 sm:px-6 mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] items-start">
+      {/* grid-cols-1 (minmax(0,1fr)) is load-bearing: without it the implicit
+          auto track sizes to max-content (~352px) and every card overflows
+          the right edge on narrow phones (<=360px) — the cut-off bug. */}
+      <div className="mx-auto w-full max-w-[1180px] px-4 sm:px-6 mt-5 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] items-start">
         {/* ---------- left: homeroom + teaching portfolio ---------- */}
         <div className="space-y-6 min-w-0">
           {homeroom.map((h) => (
@@ -219,7 +236,7 @@ export function AdminTeacherWorkspace({ teacherId }: { teacherId: string }) {
         </div>
 
         {/* ---------- right rail ---------- */}
-        <aside className="space-y-5 lg:sticky lg:top-4">
+        <aside className="min-w-0 space-y-5 lg:sticky lg:top-4">
           {canManage && (
             <AccessCard
               teacher={listQ.data?.teachers.find((t) => t.id === teacherId) ?? { id: teacher.id }}
@@ -239,10 +256,10 @@ export function AdminTeacherWorkspace({ teacherId }: { teacherId: string }) {
 function MastStat({ value, label, icon: Icon }: { value: number; label: string; icon: LucideIcon }) {
   return (
     <div className="flex items-center gap-3 px-2 py-4 sm:py-5 sm:px-4 text-center sm:text-left justify-center">
-      <Icon className="hidden sm:block h-[18px] w-[18px] shrink-0" strokeWidth={1.75} style={{ color: "#fff" }} />
-      <div className="min-w-0">
-        <p className="font-data font-bold tabular-nums text-xl sm:text-2xl text-white leading-none type-num">{value}</p>
-        <p className="type-caption text-white/80 mt-1 truncate">{label}</p>
+      <Icon className="hidden sm:block h-[18px] w-[18px] shrink-0" strokeWidth={1.75} style={{ color: "#b45309" }} />
+      <div className="min-w-0 max-w-full">
+        <p className="font-data font-bold tabular-nums text-xl sm:text-2xl leading-none type-num" style={{ color: MEDALLION_VALUE }}>{value}</p>
+        <p className="type-caption mt-1 truncate" style={{ color: MEDALLION_LABEL }}>{label}</p>
       </div>
     </div>
   );
@@ -351,13 +368,14 @@ function PortfolioBand({ band }: { band: Dossier["portfolio"][number] }) {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-4 shrink-0">
-            <div className="text-right">
+          {/* stats block — wraps to its own centred row on phones */}
+          <div className="mt-1 flex w-full shrink-0 items-center justify-center gap-4 border-t border-border/70 pt-3 sm:mt-0 sm:w-auto sm:justify-end sm:border-0 sm:pt-0">
+            <div className="text-center sm:text-right">
               <p className="font-data font-bold tabular-nums text-lg leading-none type-num">{band.section.roster}</p>
               <p className="type-caption mt-0.5">students</p>
             </div>
             <div className="w-px h-8" style={{ background: "var(--border)" }} />
-            <div className="text-right">
+            <div className="text-center sm:text-right">
               <p className="font-data font-bold tabular-nums text-lg leading-none type-num">{band.lessonsPerWeek}</p>
               <p className="type-caption mt-0.5">lessons/wk</p>
             </div>
@@ -470,11 +488,11 @@ function DisciplineCard({ attendance, requestTally }: { attendance: Dossier["att
 
 function DisciplineRow({ icon: Icon, value, label }: { icon: LucideIcon; value: string; label: string }) {
   return (
-    <div className="flex items-center gap-2.5 min-w-0">
+    <div className="flex items-center gap-2.5 min-w-0 flex-1">
       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg" style={{ background: "color-mix(in srgb, var(--acc) 10%, transparent)", color: "var(--acc-deep)" }}>
         <Icon className="h-3.5 w-3.5" strokeWidth={1.9} />
       </span>
-      <p className="type-body-sm truncate"><span className="font-data font-semibold type-num">{value}</span> <span style={{ color: "var(--muted-foreground)" }}>{label}</span></p>
+      <p className="type-body-sm min-w-0 flex-1 leading-snug"><span className="font-data font-semibold type-num">{value}</span> <span style={{ color: "var(--muted-foreground)" }}>{label}</span></p>
     </div>
   );
 }
@@ -524,8 +542,8 @@ function ActivityLedger({ data }: { data: Dossier }) {
                 <e.icon className="h-3.5 w-3.5" strokeWidth={1.9} />
               </span>
               <div className="min-w-0 flex-1 pt-0.5">
-                <p className="type-body-sm font-medium truncate" style={{ color: "var(--foreground)" }}>{e.title}</p>
-                <p className="type-caption truncate">{e.sub}</p>
+                <p className="type-body-sm font-medium line-clamp-2 leading-snug" style={{ color: "var(--foreground)" }}>{e.title}</p>
+                <p className="type-caption line-clamp-2 leading-snug">{e.sub}</p>
               </div>
               <span className="type-caption font-data shrink-0 pt-1 type-num">{timeAgo(e.at)}</span>
             </li>
@@ -539,7 +557,7 @@ function ActivityLedger({ data }: { data: Dossier }) {
             {data.audit.map((a) => (
               <li key={a.id} className="flex items-center gap-2 type-caption">
                 <span className="h-1.5 w-1.5 rounded-full shrink-0" style={{ background: AUDIT_COLOR[a.action] ?? "var(--muted-foreground)" }} />
-                <span className="truncate" title={a.detail}>{a.detail}</span>
+                <span className="min-w-0 flex-1 line-clamp-2 leading-snug" title={a.detail}>{a.detail}</span>
                 <span className="ml-auto shrink-0 opacity-70 font-data type-num">{timeAgo(a.createdAt)}</span>
               </li>
             ))}
@@ -554,7 +572,7 @@ function ActivityLedger({ data }: { data: Dossier }) {
 function DossierSkeleton() {
   return (
     <div className="op-acc-gold pb-10" aria-busy>
-      <div className="h-56 rounded-b-[40px]" style={{ background: TAN_GRAD }}>
+      <div className="op-mast-bronze h-56 rounded-b-[40px]">
         <div className="mx-auto max-w-[1180px] px-4 sm:px-6 pt-16 pb-8 flex gap-5 items-end">
           <SkeletonBlock className="h-[100px] w-[80px] rounded-[1.5rem]" />
           <div className="flex-1 space-y-3">
@@ -563,7 +581,7 @@ function DossierSkeleton() {
           </div>
         </div>
       </div>
-      <div className="mx-auto max-w-[1180px] px-4 sm:px-6 mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mx-auto w-full max-w-[1180px] px-4 sm:px-6 mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-4">
           <SkeletonBlock className="h-64 rounded-3xl" />
           <SkeletonBlock className="h-40 rounded-3xl" />
