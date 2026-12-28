@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { ok, route } from "@/lib/api";
 import { currentYearId } from "@/lib/compute";
+import { openCode } from "@/lib/code-crypto";
 
 /**
  * Public: live details for the three demo accounts on the login screen.
@@ -58,12 +59,14 @@ export const GET = route(async () => {
       : "Guardian";
   }
 
-  const accounts: { role: string; name: string; detail: string; email?: string }[] = [
+  const accounts: { role: string; name: string; detail: string; email?: string; code?: string }[] = [
     /* No `email` on these entries: the login screen's quick-login capsules
      * prefill only the NAME (Student/Teacher sign in by name + school code),
-     * so student/teacher/guardian addresses are a pure info leak here. */
-    { role: "Student", name: "Dagim Dawit Darimo", detail: studentDetail },
-    { role: "Teacher", name: "Mr. Yonas Girma", detail: teacherDetail },
+     * so student/teacher/guardian addresses are a pure info leak here.
+     * The two DEMO accounts do carry their live sign-in code — the capsules
+     * prefill it so quick access keeps working through rotations. */
+    { role: "Student", name: "Dagim Dawit Darimo", detail: studentDetail, code: openCode(studentUser?.accessCode) ?? undefined },
+    { role: "Teacher", name: "Mr. Yonas Girma", detail: teacherDetail, code: openCode(teacherUser?.accessCode) ?? undefined },
     { role: "Super Admin", name: "Sr. Lucia Disconsi", detail: "Principal · Full access" },
   ];
   if (guardianUser) {

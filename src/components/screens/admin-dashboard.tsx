@@ -231,7 +231,7 @@ export function AdminDashboard() {
                   onChange={(e) => setFindQuery(e.target.value)}
                   placeholder="Find a student"
                   aria-label="Find a student"
-                  className="op-input h-12 pl-11 rounded-full! text-[14px]"
+                  className="op-input h-12 pl-11! rounded-full! text-[14px]"
                 />
               </div>
             </form>

@@ -431,14 +431,16 @@ export function AdminSections() {
                   <input
                     value={q}
                     onChange={(e) => setQ(e.target.value)}
-                    placeholder="Search section, room, subject…"
+                    placeholder="Search class, room, subject…"
                     aria-label="Search sections"
-                    className="op-input h-12 pl-11 rounded-full text-[14px]"
+                    className="op-input h-12 pl-12! rounded-full text-[14px]"
                   />
                 </div>
               </div>
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <div className="flex items-center gap-1.5" role="group" aria-label="Filter by grade">
+              {/* chips wrap on phones — a non-wrapping single row used to push
+                  the last grade chip past the right edge */}
+              <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by grade">
                   {GRADE_CHIPS.map((g) => {
                     const active = grade === g;
                     return (
@@ -493,12 +495,12 @@ export function AdminSections() {
                       <button
                         key={s.id}
                         onClick={() => openSection(s.id)}
-                        className="op-chip op-press flex-col gap-0! py-2.5 px-3.5 text-center"
+                        className="op-chip op-press flex-col py-2.5 px-3 text-center min-w-[68px]"
                         title={`${s.label} · ${s.students} students · Room ${s.room}`}
                         aria-label={`Open ${s.label} — ${s.students} students`}
                       >
                         <span className="op-num text-[15px] font-bold leading-none">{s.students}</span>
-                        <span className="font-bricolage text-[9.5px] font-bold tracking-wide mt-1">{s.label}</span>
+                        <span className="font-bricolage text-[9.5px] font-bold tracking-wide mt-1.5">{s.label}</span>
                       </button>
                     ))}
                   </div>
@@ -1062,7 +1064,7 @@ function TeacherSheet({
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search teachers…"
               aria-label="Search teachers"
-              className="op-input h-12 pl-11 rounded-full text-[14px]"
+              className="op-input h-12 pl-11! rounded-full text-[14px]"
             />
           </div>
         </>

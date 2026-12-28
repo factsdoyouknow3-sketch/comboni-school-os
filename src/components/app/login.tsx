@@ -12,7 +12,7 @@ import { api, setClientSessionToken } from "@/lib/store";
 import type { SessionUser } from "@/lib/auth";
 import "./login-entry.css";
 
-type DemoAccount = { role: string; name: string; detail: string; email: string };
+type DemoAccount = { role: string; name: string; detail: string; email?: string; code?: string };
 
 const FALLBACK_ACCOUNTS: DemoAccount[] = [
   { role: "Student", name: "Dagim Dawit Darimo", detail: "Grade 11A · Roll No. 07 · ST-2026-0007", email: "dagim.darimo@student.csss.edu.et" },
@@ -126,14 +126,15 @@ function LoginScreenInner({ onAuthenticated }: { onAuthenticated?: (user: Sessio
   const director = accounts.find((a) => a.role === "Director") ?? FALLBACK_ACCOUNTS[2];
 
   /* Switching the tier inside the sign-in sheet also swaps the demo
-     pre-fill to that tier's account — Student → Dagim, Teacher → Mr. Yonas —
-     so the fields always match the selected role. */
+     pre-fill to that tier's account — the code is the LIVE sealed one
+     served by /api/auth/demo-accounts (falls back to a static when the
+     endpoint is unreachable). */
   function switchRole(role: "STUDENT" | "TEACHER") {
     if (schoolRole === role) return;
     setSchoolRole(role);
     const account = role === "STUDENT" ? student : teacher;
     setSchoolName(account.name);
-    setSchoolCode(role === "STUDENT" ? "STUDENT2026" : "TEACHER2026");
+    setSchoolCode(account.code ?? (role === "STUDENT" ? "STUDENT2026" : "TEACHER2026"));
     setError(null);
   }
 
@@ -232,7 +233,7 @@ function LoginScreenInner({ onAuthenticated }: { onAuthenticated?: (user: Sessio
             {/* ===== STUDENT — amber-gold beveled pill ===== */}
             <div className="ce-rise ce-rise-4">
               <button
-                onClick={() => { setSchoolRole("STUDENT"); setSchoolName(student.name); setSchoolCode("STUDENT2026"); setCodeOpen(true); setError(null); }}
+                onClick={() => { setSchoolRole("STUDENT"); setSchoolName(student.name); setSchoolCode(student.code ?? "STUDENT2026"); setCodeOpen(true); setError(null); }}
                 disabled={quickLoading || loading}
                 className="ce-btn ce-student"
                 aria-label="Student access"
@@ -250,7 +251,7 @@ function LoginScreenInner({ onAuthenticated }: { onAuthenticated?: (user: Sessio
             {/* ===== TEACHER · DIRECTOR — teal & bronze beveled cards ===== */}
             <div className="ce-roles ce-rise ce-rise-5">
               <button
-                onClick={() => { setSchoolRole("TEACHER"); setSchoolName(teacher.name); setSchoolCode("TEACHER2026"); setCodeOpen(true); setError(null); }}
+                onClick={() => { setSchoolRole("TEACHER"); setSchoolName(teacher.name); setSchoolCode(teacher.code ?? "TEACHER2026"); setCodeOpen(true); setError(null); }}
                 disabled={quickLoading || loading}
                 className="ce-btn ce-card ce-card--teacher"
                 aria-label={`Teacher access — ${teacher.name}`}

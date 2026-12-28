@@ -8,6 +8,7 @@ import { api } from "@/lib/store";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { ZoneScreen, Pod, Pill, Gem, EmptyState, ErrorState, SkeletonBlock, fmtNum } from "./director-kit";
+import "./director-os.css";
 
 /* ============================================================
    DIRECTOR OS · TIMETABLE & ROOMS (zone coral)

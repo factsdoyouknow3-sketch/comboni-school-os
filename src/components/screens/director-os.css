@@ -284,6 +284,7 @@
   gap: 4px;
   padding: 4px;
   border-radius: 15px;
+  max-width: 100%;
   background: linear-gradient(168deg, var(--dx-hi), var(--dx-lo));
   border: 1px solid color-mix(in srgb, var(--zx) 18%, transparent);
   box-shadow: inset 0 1.5px 0 var(--dx-spec), inset 0 -3px 6px var(--dx-deboss);
@@ -298,6 +299,8 @@
   background: transparent;
   cursor: pointer;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 .dx-seg button.dx-on {
@@ -364,6 +367,40 @@
 @keyframes dx-live-ping {
   0% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.55); }
   80%, 100% { box-shadow: 0 0 0 9px rgba(13, 148, 136, 0); }
+}
+
+/* ---------- vault row — soft claymorphic tile ---------- */
+.dx-vrow {
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: linear-gradient(168deg,
+    color-mix(in srgb, var(--dx-canvas, #f7f5ef) 86%, #ffffff),
+    color-mix(in srgb, var(--zx, #2563eb) 6%, var(--dx-canvas, #f7f5ef)) 58%,
+    color-mix(in srgb, var(--zx, #2563eb) 4%, var(--dx-canvas, #f7f5ef)));
+  border: 1px solid color-mix(in srgb, var(--zx, #2563eb) 15%, transparent);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -2px 5px color-mix(in srgb, rgba(15, 23, 42, 0.1) 70%, transparent),
+    0 6px 14px -10px color-mix(in srgb, var(--zx-deep, #1d4ed8) 32%, transparent);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.dx-vrow:hover {
+  border-color: color-mix(in srgb, var(--zx, #2563eb) 30%, transparent);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -2px 5px color-mix(in srgb, rgba(15, 23, 42, 0.1) 70%, transparent),
+    0 9px 18px -10px color-mix(in srgb, var(--zx-deep, #1d4ed8) 42%, transparent);
+}
+.dark .dx-vrow {
+  background: linear-gradient(168deg,
+    color-mix(in srgb, #211f2e 78%, transparent),
+    color-mix(in srgb, var(--zx, #2563eb) 9%, #1b1a26) 60%,
+    color-mix(in srgb, var(--zx, #2563eb) 6%, #191824));
+  border-color: color-mix(in srgb, var(--zx, #2563eb) 20%, transparent);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.07),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.38),
+    0 6px 14px -10px rgba(0, 0, 0, 0.45);
 }
 
 /* ---------- long-list scroll containment ---------- */

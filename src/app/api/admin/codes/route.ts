@@ -140,8 +140,9 @@ export const POST = route(async (req: Request) => {
     return ok({ issued }, 201);
   }
 
+  /* class teachers are teachers too — the whole faculty is in scope */
   const teachers = await db.teacher.findMany({
-    where: { user: { role: "TEACHER" }, ...(body.ids?.length ? { id: { in: body.ids } } : {}) },
+    where: { user: { role: { in: ["TEACHER", "CLASS_TEACHER"] } }, ...(body.ids?.length ? { id: { in: body.ids } } : {}) },
     include: { user: true, classTeacherOf: { include: { grade: true } } },
     orderBy: { fullName: "asc" },
   });

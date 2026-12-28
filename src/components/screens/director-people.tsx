@@ -1064,7 +1064,7 @@ function StudentProfile({ student, onClose }: { student: StudentRow; onClose: ()
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <input
                     type="date"
-                    className="dx-input dx-num h-11 w-[150px] shrink-0"
+                    className="dx-input dx-num h-11 w-[150px]! shrink-0"
                     value={tickDate}
                     max={todayISO()}
                     aria-label="Tick date"
@@ -1139,7 +1139,7 @@ function StudentProfile({ student, onClose }: { student: StudentRow; onClose: ()
                     </div>
                     <div className="mt-2 space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <input type="date" className="dx-input dx-num h-11 w-[150px] shrink-0" value={editDate} max={todayISO()} aria-label="Edit date" onChange={(e) => setEditDate(e.target.value)} />
+                        <input type="date" className="dx-input dx-num h-11 w-[150px]! shrink-0" value={editDate} max={todayISO()} aria-label="Edit date" onChange={(e) => setEditDate(e.target.value)} />
                         <div className="dx-seg min-w-0 max-w-full overflow-x-auto" role="group" aria-label="Edit severity">
                           {tiers.map((t) => (
                             <button key={t.key} type="button" aria-pressed={editSeverity === t.key} className={cn("h-11 shrink-0", editSeverity === t.key && "dx-on")} onClick={() => setEditSeverity(t.key)}>
@@ -1951,7 +1951,7 @@ export function DirectorPeople({ focus, initialTab }: { focus?: string; initialT
       {/* year bar */}
       <div className="dx-chiprail items-center">
         <select
-          className="dx-input h-11 min-w-[160px] shrink-0"
+          className="dx-input h-11 min-w-[160px]! shrink-0"
           value={yearId}
           aria-label="Academic year"
           onChange={(e) => setYearSel(e.target.value)}

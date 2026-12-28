@@ -4,6 +4,7 @@ import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Check, AlertTriangle, Loader2, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import "./director-os.css";
 
 /* ============================================================
    DIRECTOR OS KIT — the shared atoms every workspace uses.

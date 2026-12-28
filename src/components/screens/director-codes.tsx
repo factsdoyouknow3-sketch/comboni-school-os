@@ -9,6 +9,7 @@ import {
 import { api } from "@/lib/store";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import "./director-os.css";
 import {
   EmptyState, ErrorState, Pill, Pod, SkeletonBlock, ZoneScreen, fmtNum,
 } from "./director-kit";
@@ -46,7 +47,7 @@ type CodesData = {
 type IssuedItem = { id: string; name: string; code: string; section?: string; homerooms?: string[] };
 
 const ROW_CAP = 120;
-const LEADERSHIP_ROLES = new Set(["DIRECTOR", "ACADEMIC_ADMIN", "SUPER_ADMIN", "CLASS_TEACHER"]);
+const LEADERSHIP_ROLES = new Set(["DIRECTOR", "ACADEMIC_ADMIN", "SUPER_ADMIN"]);
 const ROLE_LABEL: Record<string, string> = {
   STUDENT: "Student", TEACHER: "Teacher", GUARDIAN: "Guardian", CLASS_TEACHER: "Class teacher",
   DIRECTOR: "Director", ACADEMIC_ADMIN: "Academic admin", SUPER_ADMIN: "Super admin",
@@ -145,7 +146,7 @@ function VaultRow({ row, actions }: { row: CodeRow; actions: RowActions }) {
   const revoked = row.status === "NO CODE" || row.status === "REVOKED";
   const spinning = (a: "rotate" | "revoke" | "restore") => actions.busy === row.userId && actions.busyAction === a;
   return (
-    <div className="py-2.5">
+    <div className="dx-vrow">
       <RowInfo row={row} />
       <div className="mt-1.5 flex justify-end gap-1.5">
         <IconPod icon={Copy} title={`Copy ${row.name}'s code`} onClick={() => actions.copy(row)} disabled={!row.code} soft />
@@ -164,7 +165,7 @@ function VaultRow({ row, actions }: { row: CodeRow; actions: RowActions }) {
 /* ---------- select row: whole row toggles selection ---------- */
 function SelectRow({ row, checked, onToggle }: { row: CodeRow; checked: boolean; onToggle: () => void }) {
   return (
-    <button type="button" onClick={onToggle} aria-pressed={checked} className="dx-press flex w-full items-center gap-2.5 py-2 text-left">
+    <button type="button" onClick={onToggle} aria-pressed={checked} className="dx-vrow dx-press flex w-full items-center gap-2.5 text-left">
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 transition-colors"
         style={checked
           ? { borderColor: "transparent", background: "var(--zx)", color: "#fff", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.4), 0 4px 10px -4px color-mix(in srgb, var(--zx-deep) 55%, transparent)" }
@@ -270,12 +271,14 @@ export function DirectorCodes({ focus }: { focus?: string }) {
     return () => window.clearTimeout(t);
   }, [pulse]);
 
-  /* ---------- derived list ---------- */
+  /* ---------- derived list ----------
+     class teachers ARE teachers — they live on the Teachers tab (they used
+     to hide under Leadership, where the Director could never find them) */
   const tabRows = React.useMemo(
     () =>
       (data?.rows ?? []).filter((r) =>
         tab === "students" ? r.role === "STUDENT"
-          : tab === "teachers" ? r.role === "TEACHER"
+          : tab === "teachers" ? r.role === "TEACHER" || r.role === "CLASS_TEACHER"
           : tab === "guardians" ? r.role === "GUARDIAN"
           : LEADERSHIP_ROLES.has(r.role),
       ),
@@ -468,7 +471,7 @@ export function DirectorCodes({ focus }: { focus?: string }) {
 
         <div className="mt-3 space-y-2.5">
           <div className="flex items-center gap-2.5">
-            <input className="dx-input w-[104px] shrink-0" placeholder="e.g. 9A" maxLength={3} value={prefix}
+            <input className="dx-input w-[104px]! shrink-0" placeholder="e.g. 9A" maxLength={3} value={prefix}
               onChange={(e) => setPrefix(e.target.value)} aria-label="Code prefix, 3 characters max" />
             <Seg fill className="min-w-0 flex-1" ariaLabel="Expiry" value={expiry}
               options={[{ value: "year", label: "This year" }, { value: "permanent", label: "Permanent" }]} onChange={setExpiry} />
@@ -532,7 +535,7 @@ export function DirectorCodes({ focus }: { focus?: string }) {
         ) : isError ? (
           <ErrorState onRetry={() => { void refetch(); }} />
         ) : (
-          <div className="dx-scroll">
+          <div className="dx-scroll space-y-2">
             {shown.length === 0 ? (
               tabRows.length === 0 && !q.trim() ? (
                 <EmptyState icon={KeyRound} title="No codes in this tab" hint="Generate a batch with the bar above." />
@@ -541,16 +544,13 @@ export function DirectorCodes({ focus }: { focus?: string }) {
               )
             ) : (
               <>
-                {shown.map((row, i) => (
-                  <React.Fragment key={row.userId}>
-                    {i > 0 && <hr className="dx-hairline" />}
-                    {selectMode ? (
-                      <SelectRow row={row} checked={selected.has(row.userId)} onToggle={() => toggleRow(row.userId)} />
-                    ) : (
-                      <VaultRow row={row} actions={rowActions} />
-                    )}
-                  </React.Fragment>
-                ))}
+                {shown.map((row) =>
+                  selectMode ? (
+                    <SelectRow key={row.userId} row={row} checked={selected.has(row.userId)} onToggle={() => toggleRow(row.userId)} />
+                  ) : (
+                    <VaultRow key={row.userId} row={row} actions={rowActions} />
+                  ),
+                )}
                 {capped && (
                   <p className="dx-num py-2 text-center text-[10px] font-bold uppercase tracking-[0.12em] text-[color:var(--dx-ink-2)]">
                     showing {fmtNum(ROW_CAP)} of {fmtNum(visibleRows.length)}
