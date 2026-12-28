@@ -4,8 +4,8 @@
    INSTALL HELP SHEET — the fallback for platforms without the
    native install prompt (iOS Safari, browsers without
    beforeinstallprompt). Reached from the DOWNLOAD APP button
-   on the Art Deco download gate — styled in the same midnight
-   navy + champagne gold language.
+   on the jet-black download gate — styled in the same black
+   + ivory monochrome language.
    ============================================================ */
 
 import { useEffect } from "react";
@@ -94,7 +94,7 @@ export function InstallHelpSheet({
       exit={{ opacity: 0 }}
       transition={{ duration: 0.22 }}
       className="fixed inset-0 z-[120] flex items-center justify-center p-6"
-      style={{ background: "rgba(2, 5, 11, 0.68)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)" }}
+      style={{ background: "rgba(0, 0, 0, 0.72)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)" }}
       onClick={onClose}
     >
       <motion.div
@@ -105,34 +105,34 @@ export function InstallHelpSheet({
         transition={SPRING}
         className="relative w-full max-w-[330px] overflow-hidden rounded-2xl p-5"
         style={{
-          border: "1px solid rgba(203, 166, 80, 0.55)",
+          border: "1px solid rgba(255, 255, 255, 0.18)",
           background:
-            "radial-gradient(140% 120% at 50% 0%, #101E36 0%, #0A1526 58%, #070F1D 100%)",
+            "radial-gradient(140% 120% at 50% 0%, #1A1B1E 0%, #0E0F12 58%, #08090B 100%)",
           boxShadow:
-            "0 36px 72px rgba(0, 0, 0, 0.78), 0 0 36px rgba(212, 175, 94, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.06)",
+            "0 36px 72px rgba(0, 0, 0, 0.8), 0 0 36px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.08)",
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* warm gold light bleed at the top of the card */}
+        {/* soft white light bleed at the top of the card */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-x-0 top-0 h-20"
           style={{
             background:
-              "radial-gradient(120% 100% at 50% -40%, rgba(212, 175, 94, 0.22), transparent 70%)",
+              "radial-gradient(120% 100% at 50% -40%, rgba(255, 255, 255, 0.1), transparent 70%)",
           }}
         />
-        {/* fine gold inner line */}
+        {/* fine white inner line */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-[5px] rounded-xl"
-          style={{ border: "0.75px solid rgba(203, 166, 80, 0.28)" }}
+          style={{ border: "0.75px solid rgba(255, 255, 255, 0.1)" }}
         />
         <div className="relative">
-          <p className="text-center text-[16px] font-bold" style={{ color: "#F2DFA6" }}>
+          <p className="text-center text-[16px] font-bold" style={{ color: "#FFFFFF" }}>
             {help.title}
           </p>
-          <p className="mt-1 text-center text-[12px] font-medium" style={{ color: "#8DA0BC" }}>
+          <p className="mt-1 text-center text-[12px] font-medium" style={{ color: "#9AA0A8" }}>
             {help.caption}
           </p>
           <ol className="mt-4 flex flex-col gap-3">
@@ -143,14 +143,14 @@ export function InstallHelpSheet({
                   <span
                     className="grid h-9 w-9 shrink-0 place-items-center rounded-full"
                     style={{
-                      background: "rgba(212, 175, 94, 0.12)",
-                      border: "1px solid rgba(203, 166, 80, 0.45)",
-                      color: "#E4C87F",
+                      background: "rgba(255, 255, 255, 0.08)",
+                      border: "1px solid rgba(255, 255, 255, 0.28)",
+                      color: "#F4F4F4",
                     }}
                   >
                     <Icon className="h-4 w-4" strokeWidth={2.4} />
                   </span>
-                  <span className="text-[13px] leading-snug font-medium" style={{ color: "#C4D0E2" }}>
+                  <span className="text-[13px] leading-snug font-medium" style={{ color: "#C9CDD2" }}>
                     {step.text}
                   </span>
                 </li>
@@ -162,10 +162,10 @@ export function InstallHelpSheet({
             onClick={onClose}
             className="mt-5 flex h-11 w-full items-center justify-center rounded-full text-[14px] font-bold tracking-[0.06em] transition-transform active:scale-[0.97]"
             style={{
-              color: "#101B2F",
-              background: "linear-gradient(180deg, #EED9A0 0%, #D5B065 55%, #C09A47 100%)",
+              color: "#0D0D10",
+              background: "linear-gradient(180deg, #FFFFFF 0%, #F5F4F1 55%, #E8E6E1 100%)",
               boxShadow:
-                "0 0 26px rgba(212, 175, 94, 0.35), 0 14px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.45)",
+                "0 0 26px rgba(255, 255, 255, 0.22), 0 14px 28px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.9)",
             }}
           >
             Got it

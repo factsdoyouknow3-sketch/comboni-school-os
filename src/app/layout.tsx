@@ -65,7 +65,7 @@ export default function RootLayout({
       <body
         className={`${outfit.variable} ${fraunces.variable} ${bricolage.variable} ${sora.variable} ${caveat.variable} ${jakarta.variable} antialiased bg-background text-foreground font-sans`}
       >
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
           {children}
           <Toaster />
           <PWARegister />

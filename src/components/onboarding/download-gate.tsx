@@ -2,11 +2,11 @@
 
 /* ============================================================
    DOWNLOAD GATE — the very first screen of Comboni OS.
-   LUXURY ART DECO EDITION · midnight navy + champagne gold.
+   LUXURY ART DECO EDITION · jet black + ivory white + gold dust.
 
    A full-bleed dark canvas, mobile-first, nothing clipped:
-     base     — deep midnight-navy radial (#0E1B33 heart →
-                #050914 edges)
+     base     — deep jet-black radial (#121212 heart →
+                #020202 edges)
      texture  — dark marble veining (turbulence-displaced
                 threads) + fine film-grain noise (kills banding)
      sparkle  — gold dust motes twinkling across the whole
@@ -24,20 +24,20 @@
                 the wordmark — modest in size, breathing
                 champagne halo behind it, gentle perpetual
                 float
-     title    — "Comboni OS" in Fraunces serif with a metallic
-                champagne gradient (cream → gold → bronze) and
-                a crisp dark drop shadow
-     CTA      — DOWNLOAD APP: compact glossy dark-navy pill,
-                top specular sheen, double champagne-gold border,
-                warm gold outer glow, bare gold tray icon on
-                the left (no badge circle), off-white sans
+     title    — "Comboni OS" in Fraunces serif, moonlit ivory
+                white with a soft silver aura and a crisp dark
+                drop shadow
+     CTA      — DOWNLOAD APP: compact glossy ivory-white pill,
+                top specular sheen, double jet-black border,
+                soft white outer glow, bare black tray icon on
+                the left (no badge circle), jet-black sans
                 label — placed directly beneath the wordmark
 
    Behaviour is unchanged from the previous gate:
      • Chrome/Edge (native prompt armed) → the browser install
        dialog starts the download
      • iOS Safari / no prompt → the instruction sheet opens
-     • a real install → gold DOWNLOADED morph, then it hands
+     • a real install → ivory DOWNLOADED morph, then it hands
        over to the onboarding automatically
      • installed visitors never see this screen at all
    ============================================================ */
@@ -50,18 +50,18 @@ import { InstallHelpSheet } from "./install-help-sheet";
 
 const SPRING = { type: "spring" as const, mass: 1, stiffness: 300, damping: 24 };
 
-/* ---------- champagne & navy design language ---------- */
+/* ---------- jet black & ivory design language ---------- */
 
-const NAVY_CANVAS =
-  "radial-gradient(125% 92% at 50% 42%, #0E1B33 0%, #0A1426 46%, #050914 100%)";
+const BLACK_CANVAS =
+  "radial-gradient(125% 92% at 50% 42%, #131313 0%, #090909 46%, #020202 100%)";
 
-/* metallic champagne text ramp: cream highlight → warm gold → bronze */
-const CHAMPAGNE_TEXT =
-  "linear-gradient(180deg, #FDF6DF 0%, #F0DCA4 30%, #D9B96A 55%, #A8842F 78%, #7C5F1F 100%)";
+/* moonlit ivory text ramp: pure white → soft silver falloff */
+const IVORY_TEXT =
+  "linear-gradient(180deg, #FFFFFF 0%, #FBFBFB 32%, #ECECEE 58%, #C2C2C8 100%)";
 
-/* glossy dark-navy pill for the CTA */
-const NAVY_BUTTON_BG =
-  "linear-gradient(180deg, #1A2C49 0%, #0F1E38 48%, #0A1526 100%)";
+/* glossy ivory-white pill for the CTA */
+const IVORY_BUTTON_BG =
+  "linear-gradient(180deg, #FFFFFF 0%, #F6F5F2 48%, #E9E7E2 100%)";
 
 /* film grain — tiled feTurbulence noise, blended over the canvas */
 const GRAIN_URL =
@@ -104,6 +104,14 @@ const SPARKS: { x: string; y: string; s: number; d: number; p: number }[] = [
   { x: "80%", y: "97%", s: 2.5, d: 1.4, p: 2.8 },
   { x: "93%", y: "86%", s: 2, d: 0.3, p: 3.3 },
   { x: "34%", y: "96%", s: 2, d: 3.0, p: 2.6 },
+  /* lower-half density fillers */
+  { x: "8%", y: "70%", s: 2.5, d: 1.9, p: 3.0 },
+  { x: "24%", y: "74%", s: 2, d: 0.5, p: 2.7 },
+  { x: "47%", y: "70%", s: 2, d: 2.8, p: 3.1 },
+  { x: "63%", y: "76%", s: 2.5, d: 1.2, p: 2.9 },
+  { x: "77%", y: "70%", s: 2, d: 3.3, p: 2.5 },
+  { x: "30%", y: "65%", s: 2, d: 0.9, p: 3.2 },
+  { x: "60%", y: "66%", s: 2, d: 2.2, p: 2.8 },
 ];
 
 /* ---------- four-point star flares — a select few, placed away from the copy ---------- */
@@ -116,6 +124,8 @@ const STARS: { x: string; y: string; s: number; d: number; p: number }[] = [
   { x: "82%", y: "62%", s: 8, d: 1.2, p: 3.2 },
   { x: "11%", y: "71%", s: 8, d: 2.7, p: 3.6 },
   { x: "69%", y: "90%", s: 9, d: 0.8, p: 3.3 },
+  { x: "7%", y: "82%", s: 9, d: 1.5, p: 3.4 },
+  { x: "92%", y: "78%", s: 10, d: 2.9, p: 3.6 },
 ];
 
 /* ============================================================
@@ -139,15 +149,15 @@ function MarbleVeins() {
         </filter>
       </defs>
       <g filter="url(#mv-warp)" fill="none">
-        {/* lighter navy threads */}
-        <g stroke="#2A4568" opacity="0.5">
+        {/* lighter silver threads */}
+        <g stroke="#3D3D42" opacity="0.55">
           <path d="M-40 300 C 120 250, 250 350, 430 270" strokeWidth="1.15" />
           <path d="M-30 560 C 140 610, 260 520, 430 600" strokeWidth="1" />
           <path d="M60 -40 C 40 140, 120 260, 90 420" strokeWidth="0.9" />
           <path d="M330 -40 C 360 150, 280 320, 330 480" strokeWidth="1" />
         </g>
-        {/* darker navy threads */}
-        <g stroke="#07101F" opacity="0.6">
+        {/* darker black threads */}
+        <g stroke="#000000" opacity="0.7">
           <path d="M-40 140 C 130 190, 240 110, 430 180" strokeWidth="1.3" />
           <path d="M-40 720 C 120 660, 270 760, 430 690" strokeWidth="1.1" />
           <path d="M160 -40 C 200 180, 130 420, 190 880" strokeWidth="0.9" />
@@ -164,7 +174,7 @@ function StarSpark({ x, y, s, d, p }: { x: string; y: string; s: number; d: numb
       aria-hidden
       className="absolute"
       style={{ left: x, top: y, width: s, height: s }}
-      animate={{ opacity: [0.1, 0.95, 0.1], scale: [0.6, 1.05, 0.6] }}
+      animate={{ opacity: [0.14, 1, 0.14], scale: [0.65, 1.1, 0.65] }}
       transition={{ duration: p, repeat: Infinity, ease: "easeInOut", delay: d }}
     >
       {/* vertical needle */}
@@ -221,11 +231,11 @@ export function DownloadGate({ onContinue }: { onContinue: () => void }) {
   return (
     <div
       className="relative h-dvh w-full touch-none overflow-hidden select-none"
-      style={{ background: "#050914", WebkitTapHighlightColor: "transparent" }}
+      style={{ background: "#020202", WebkitTapHighlightColor: "transparent" }}
       aria-label="Download Comboni OS"
     >
       {/* ---------- L0 · midnight-navy canvas ---------- */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 z-0" style={{ background: NAVY_CANVAS }} />
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-0" style={{ background: BLACK_CANVAS }} />
 
       {/* ---------- L1 · marble veining ---------- */}
       <div aria-hidden className="pointer-events-none absolute inset-0 z-[1]">
@@ -238,8 +248,8 @@ export function DownloadGate({ onContinue }: { onContinue: () => void }) {
         className="pointer-events-none absolute inset-0 z-[2]"
         style={{
           background:
-            "radial-gradient(120% 100% at 50% 45%, transparent 52%, rgba(2, 6, 12, 0.5) 100%)",
-          boxShadow: "inset 0 0 110px rgba(1, 4, 9, 0.5)",
+            "radial-gradient(120% 100% at 50% 45%, transparent 52%, rgba(0, 0, 0, 0.58) 100%)",
+          boxShadow: "inset 0 0 110px rgba(0, 0, 0, 0.55)",
         }}
       />
 
@@ -257,10 +267,10 @@ export function DownloadGate({ onContinue }: { onContinue: () => void }) {
               top: s.y,
               width: s.s,
               height: s.s,
-              background: "#F2DFA6",
-              boxShadow: `0 0 ${s.s * 2.5}px rgba(240, 220, 160, 0.9), 0 0 ${s.s * 6}px rgba(212, 175, 94, 0.45)`,
+              background: "#F7E7B5",
+              boxShadow: `0 0 ${s.s * 3}px rgba(244, 224, 170, 0.95), 0 0 ${s.s * 7}px rgba(214, 178, 98, 0.55)`,
             }}
-            animate={{ opacity: [0.12, 0.95, 0.12], scale: [0.7, 1.2, 0.7] }}
+            animate={{ opacity: [0.18, 1, 0.18], scale: [0.75, 1.25, 0.75] }}
             transition={{ duration: s.p, repeat: Infinity, ease: "easeInOut", delay: s.d }}
           />
         ))}
@@ -296,7 +306,7 @@ export function DownloadGate({ onContinue }: { onContinue: () => void }) {
               height: "135%",
               transform: "translate(-50%, -50%)",
               background:
-                "radial-gradient(closest-side, rgba(212, 175, 94, 0.26), rgba(212, 175, 94, 0.06) 55%, transparent 100%)",
+                "radial-gradient(closest-side, rgba(224, 186, 110, 0.32), rgba(212, 175, 94, 0.08) 55%, transparent 100%)",
               filter: "blur(2px)",
             }}
             animate={{ opacity: [0.5, 0.95, 0.5] }}
@@ -334,11 +344,12 @@ export function DownloadGate({ onContinue }: { onContinue: () => void }) {
             fontSize: "clamp(2.6rem, 11vw, 3.4rem)",
             lineHeight: 1.05,
             letterSpacing: "0.015em",
-            backgroundImage: CHAMPAGNE_TEXT,
+            backgroundImage: IVORY_TEXT,
             WebkitBackgroundClip: "text",
             backgroundClip: "text",
             WebkitTextFillColor: "transparent",
-            filter: "drop-shadow(0 3px 5px rgba(2, 5, 10, 0.75))",
+            filter:
+                "drop-shadow(0 0 26px rgba(255, 255, 255, 0.10)) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.9))",
           }}
         >
           Comboni OS
@@ -346,7 +357,7 @@ export function DownloadGate({ onContinue }: { onContinue: () => void }) {
 
         {/* ---------- THE DOWNLOAD APP BUTTON — compact, right under the wordmark ---------- */}
         <div className="relative mt-9">
-          {/* breathing warm gold halo behind the capsule */}
+          {/* breathing soft white halo behind the capsule */}
           <AnimatePresence>
             {!isInstalled && (
               <motion.span
@@ -358,7 +369,7 @@ export function DownloadGate({ onContinue }: { onContinue: () => void }) {
                 transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
                 style={{
                   background:
-                    "radial-gradient(closest-side, rgba(212, 175, 94, 0.30), rgba(212, 175, 94, 0.08) 64%, transparent 100%)",
+                    "radial-gradient(closest-side, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.05) 64%, transparent 100%)",
                 }}
               />
             )}
@@ -366,7 +377,7 @@ export function DownloadGate({ onContinue }: { onContinue: () => void }) {
 
           <AnimatePresence initial={false} mode="popLayout">
             {isInstalled && !hadApp ? (
-              /* ===== DOWNLOADED — champagne success morph ===== */
+              /* ===== DOWNLOADED — ivory success morph ===== */
               <motion.div
                 key="installed"
                 role="status"
@@ -378,24 +389,24 @@ export function DownloadGate({ onContinue }: { onContinue: () => void }) {
                 className="relative flex h-[54px] items-center justify-center gap-2.5 overflow-hidden rounded-full"
                 style={{
                   width: "min(64vw, 240px)",
-                  border: "1.5px solid rgba(203, 166, 80, 0.8)",
-                  background: NAVY_BUTTON_BG,
+                  border: "1.5px solid rgba(12, 12, 14, 0.85)",
+                  background: IVORY_BUTTON_BG,
                   boxShadow:
-                    "0 0 40px rgba(212, 175, 94, 0.32), 0 22px 44px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.14)",
+                    "0 0 40px rgba(255, 255, 255, 0.22), 0 22px 44px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.85)",
                 }}
               >
                 <span
                   aria-hidden
                   className="pointer-events-none absolute inset-[4px] rounded-full"
-                  style={{ border: "1px solid rgba(203, 166, 80, 0.45)" }}
+                  style={{ border: "1px solid rgba(12, 12, 14, 0.32)" }}
                 />
-                <Check className="h-5 w-5" strokeWidth={2.4} style={{ color: "#E4C87F" }} aria-hidden />
-                <span className="text-[15px] font-bold tracking-[0.08em]" style={{ color: "#F2DFA6" }}>
+                <Check className="h-5 w-5" strokeWidth={2.4} style={{ color: "#101014" }} aria-hidden />
+                <span className="text-[15px] font-bold tracking-[0.08em]" style={{ color: "#0D0D10" }}>
                   Downloaded
                 </span>
               </motion.div>
             ) : (
-              /* ===== DOWNLOAD APP — glossy navy, double gold border ===== */
+              /* ===== DOWNLOAD APP — glossy ivory, double black border ===== */
               <motion.button
                 key="action"
                 type="button"
@@ -409,17 +420,17 @@ export function DownloadGate({ onContinue }: { onContinue: () => void }) {
                 className="relative flex h-[54px] touch-manipulation items-center justify-center gap-2.5 overflow-hidden rounded-full"
                 style={{
                   width: "min(64vw, 240px)",
-                  border: "1.5px solid rgba(203, 166, 80, 0.85)",
-                  background: NAVY_BUTTON_BG,
+                  border: "1.5px solid rgba(8, 8, 10, 0.95)",
+                  background: IVORY_BUTTON_BG,
                   boxShadow:
-                    "0 0 44px rgba(212, 175, 94, 0.30), 0 0 96px rgba(212, 175, 94, 0.14), 0 22px 44px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -10px 18px rgba(2, 6, 14, 0.5)",
+                    "0 0 44px rgba(255, 255, 255, 0.18), 0 0 96px rgba(255, 255, 255, 0.07), 0 22px 44px rgba(0, 0, 0, 0.66), inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -10px 18px rgba(24, 24, 28, 0.1)",
                 }}
               >
-                {/* inner champagne line — the double border */}
+                {/* inner black line — the double border */}
                 <span
                   aria-hidden
                   className="pointer-events-none absolute inset-[4px] rounded-full"
-                  style={{ border: "1px solid rgba(203, 166, 80, 0.5)" }}
+                  style={{ border: "1px solid rgba(8, 8, 10, 0.4)" }}
                 />
                 {/* top specular sheen */}
                 <span
@@ -431,13 +442,13 @@ export function DownloadGate({ onContinue }: { onContinue: () => void }) {
                     filter: "blur(0.4px)",
                   }}
                 />
-                {/* champagne gold tray icon — bare, no badge circle */}
+                {/* jet-black tray icon — bare, no badge circle */}
                 {busy ? (
-                  <Loader2 className="relative h-5 w-5 animate-spin" strokeWidth={2.2} style={{ color: "#E4C87F" }} aria-hidden />
+                  <Loader2 className="relative h-5 w-5 animate-spin" strokeWidth={2.2} style={{ color: "#101014" }} aria-hidden />
                 ) : (
-                  <Download className="relative h-5 w-5" strokeWidth={2.2} style={{ color: "#E4C87F" }} aria-hidden />
+                  <Download className="relative h-5 w-5" strokeWidth={2.2} style={{ color: "#101014" }} aria-hidden />
                 )}
-                <span className="relative text-[15px] font-bold tracking-[0.08em]" style={{ color: "#F5F2E9" }}>
+                <span className="relative text-[15px] font-bold tracking-[0.08em]" style={{ color: "#0D0D10" }}>
                   {busy ? "Downloading…" : "Download App"}
                 </span>
               </motion.button>
