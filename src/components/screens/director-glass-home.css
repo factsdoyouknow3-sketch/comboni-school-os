@@ -1,17 +1,24 @@
 /* ============================================================
-   COMBONI OS — DIRECTOR SCULPTED-GLASS DECK (v10)
+   COMBONI OS — DIRECTOR LUMEN-GLASS DECK (v12)
    ============================================================
-   Sculpted 3D textured glassmorphism between the header and
-   the dock. Every card stacks FOUR depth layers:
-     1. outer ambient shadow + hue-matched underglow
-     2. outer 1px specular rim (gradient, radius-safe)
-     3. inner recessed bevel ring (inset lip light + shade)
-     4. directional light-sweep veil (0.08-0.16, never
-        obscures text)
-   plus ONE unique micro-texture per card cut from pure CSS
-   repeating gradients. Zero backdrop-filter, zero runtime
-   paint cost, reduced-motion safe. Chrome (topbar + dock)
-   lives in the shell and is never touched here.
+   The v12 glow-up over the sculpted-glass deck. Every card
+   now carries:
+     · a slowly orbiting CONIC HALO ring — colorful animated
+       light wrapped around every button, unique hues per
+       card (dj-halo + registered --dj-ang angle)
+     · DUAL-HUE colored glow shadows — every card casts two
+       complementary colored shadows into the background
+       (--dj-glowc + --dj-glowc2)
+     · TRUE FROSTED GLASS — translucent jewel faces over a
+       blurred, saturated backdrop so the five-blob aurora
+       bleeds colored light through every surface (cards,
+       hero, wells, pills). Guarded by @supports; browsers
+       without backdrop-filter keep the solid v11 faces.
+   All depth layers from v10 remain: ambient shadow, 1px
+   specular rim, recessed bevel ring, directional light-sweep
+   and one unique CSS micro-texture per card. Real data
+   everywhere. Latest News is clean — no trophy. Chrome
+   (topbar + dock) lives in the shell, never touched here.
 
    Namespace: dj-*  (Director Jewel)
    ============================================================ */
@@ -20,6 +27,9 @@
 @property --t-hi   { syntax: "<color>"; inherits: true; initial-value: #2E73C8; }
 @property --t-base { syntax: "<color>"; inherits: true; initial-value: #2461B3; }
 @property --t-lo   { syntax: "<color>"; inherits: true; initial-value: #1B4F9C; }
+
+/* the orbiting halo angle — registered so it interpolates smoothly */
+@property --dj-ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 
 /* ============================================================
    1 · DESIGN TOKENS — LIGHT
@@ -62,10 +72,8 @@
               inset 0 -2px 6px rgba(0, 0, 0, 0.20),
               inset -1px 0 3px rgba(0, 0, 0, 0.08);
 
-  /* ambient elevation */
-  --dj-elev: 0 2px 5px rgba(24, 20, 12, 0.16),
-             0 10px 26px rgba(24, 20, 12, 0.18),
-             0 18px 44px -10px var(--dj-glowc, rgba(30, 40, 80, 0.25));
+  /* animated conic halo — softer on the bright ivory paper */
+  --dj-halo-op: 0.75;
 
   /* verified pill — emerald/mint glass */
   --dj-ok-1: #33D6AE;
@@ -147,9 +155,8 @@
               inset 0 -2px 6px rgba(0, 0, 0, 0.34),
               inset -1px 0 3px rgba(0, 0, 0, 0.16);
 
-  --dj-elev: 0 2px 5px rgba(0, 0, 0, 0.5),
-             0 12px 30px rgba(0, 0, 0, 0.5),
-             0 24px 56px -12px var(--dj-glowc, rgba(40, 60, 120, 0.42));
+  /* animated conic halo — luminous on obsidian */
+  --dj-halo-op: 0.95;
 
   --dj-ok-1: #24CFA6;
   --dj-ok-2: #0B8268;
@@ -238,6 +245,15 @@
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.16s ease, box-shadow 0.24s ease, filter 0.16s ease;
 
+  /* LAYER 1 — dual-hue colored ambient elevation. Declared ON
+     the card (not :root) so var(--dj-glowc/--dj-glowc2) resolve
+     against the card's own tone class — each button casts its
+     two jewel-colored shadows into the background. */
+  --dj-elev: 0 2px 5px rgba(24, 20, 12, 0.16),
+             0 10px 26px rgba(24, 20, 12, 0.16),
+             0 16px 38px -12px var(--dj-glowc, rgba(30, 40, 80, 0.28)),
+             0 26px 58px -18px var(--dj-glowc2, rgba(30, 40, 80, 0.22));
+
   /* LAYER 2 — outer 1px specular rim (gradient, radius-safe) */
   border: 1px solid transparent;
   /* LAYER 1+3 — ambient drop + hue underglow, bevel ring */
@@ -256,6 +272,12 @@
 }
 .dark .dj-card,
 [data-theme="dark"] .dj-card {
+  /* dual-hue colored elevation — resolved against the tone class */
+  --dj-elev: 0 2px 5px rgba(0, 0, 0, 0.5),
+             0 12px 30px rgba(0, 0, 0, 0.5),
+             0 22px 50px -12px var(--dj-glowc, rgba(40, 60, 120, 0.42)),
+             0 32px 68px -18px var(--dj-glowc2, rgba(40, 60, 120, 0.34));
+
   /* sweep + internal jewel glow (padding-box) + face (border-box) */
   background-image:
     linear-gradient(168deg,
@@ -303,6 +325,40 @@
   z-index: 1;
 }
 
+/* ============================================================
+   3b · THE ORBITING HALO — colorful animated light ring
+   ============================================================
+   A conic gradient in the card's own three halo hues spins
+   slowly around the outer edge of every button (registered
+   --dj-ang angle interpolation). Painted as a thin ring via
+   the content-box XOR mask, it sits under the content and
+   above the rim, so the specular rim still glints through
+   the orbiting color. Hover brightens it to full. */
+.dj-card > .dj-halo {
+  --dj-ang: 0deg;
+  position: absolute;
+  inset: -1px;
+  border-radius: calc(var(--dj-r, 24px) + 1px);
+  padding: 2px;
+  pointer-events: none;
+  z-index: 0;
+  background: conic-gradient(from var(--dj-ang),
+    var(--dj-halo-a, rgba(255, 255, 255, 0.85)),
+    var(--dj-halo-b, rgba(255, 255, 255, 0.45)) 33%,
+    var(--dj-halo-c, rgba(255, 255, 255, 0.65)) 66%,
+    var(--dj-halo-a, rgba(255, 255, 255, 0.85)));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask-composite: exclude;
+  opacity: var(--dj-halo-op, 0.7);
+  animation: dj-halo-spin 9s linear infinite;
+  transition: opacity 0.3s ease;
+}
+@keyframes dj-halo-spin {
+  to { --dj-ang: 360deg; }
+}
+
 /* tactile press + desktop hover */
 .dj-card:active {
   transform: scale(0.982);
@@ -318,8 +374,13 @@
     box-shadow:
       0 4px 8px rgba(10, 12, 30, 0.20),
       0 14px 34px rgba(10, 12, 30, 0.24),
-      0 22px 54px -10px var(--dj-glowc, rgba(30, 40, 80, 0.30)),
+      0 22px 48px -10px var(--dj-glowc, rgba(30, 40, 80, 0.30)),
+      0 30px 64px -16px var(--dj-glowc2, rgba(30, 40, 80, 0.26)),
       var(--dj-bevel);
+  }
+  /* the orbiting light burns at full strength under the pointer */
+  .dj-card:hover > .dj-halo {
+    opacity: 1;
   }
 }
 
@@ -331,6 +392,8 @@
 .dj-t--students {
   --dj-face: linear-gradient(163deg, #2E73C8 0%, #2461B3 52%, #1B4F9C 100%);
   --dj-glowc: rgba(46, 115, 200, 0.42);
+  --dj-glowc2: rgba(94, 176, 255, 0.40);
+  --dj-halo-a: #5EB0FF; --dj-halo-b: #8FD8FF; --dj-halo-c: #9D8CFF;
   --t-hi: #2E73C8; --t-base: #2461B3; --t-lo: #1B4F9C;
   --dj-tex-img:
     radial-gradient(circle at 1.2px 1.2px, rgba(255, 255, 255, 0.20) 1px, transparent 1.7px),
@@ -343,6 +406,8 @@
 .dj-t--teachers {
   --dj-face: linear-gradient(163deg, #7E4EC9 0%, #6A3DB4 52%, #562D9B 100%);
   --dj-glowc: rgba(126, 78, 201, 0.42);
+  --dj-glowc2: rgba(233, 140, 255, 0.36);
+  --dj-halo-a: #C79BFF; --dj-halo-b: #FF9BD2; --dj-halo-c: #8FB4FF;
   --t-hi: #7E4EC9; --t-base: #6A3DB4; --t-lo: #562D9B;
   --dj-tex-img:
     repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.10) 0 1px, transparent 1px 4.5px),
@@ -355,6 +420,8 @@
 .dj-t--add {
   --dj-face: linear-gradient(163deg, #D99B26 0%, #C2831A 52%, #A86F12 100%);
   --dj-glowc: rgba(217, 155, 38, 0.45);
+  --dj-glowc2: rgba(255, 183, 92, 0.42);
+  --dj-halo-a: #FFD37A; --dj-halo-b: #FFB35C; --dj-halo-c: #FFE9A8;
   --t-hi: #D99B26; --t-base: #C2831A; --t-lo: #A86F12;
   --dj-tex-img:
     repeating-radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.11) 0 1px, transparent 1px 7px);
@@ -366,6 +433,8 @@
 .dj-t--results {
   --dj-face: linear-gradient(163deg, #D64B5A 0%, #BE3746 52%, #9E2A38 100%);
   --dj-glowc: rgba(214, 75, 90, 0.42);
+  --dj-glowc2: rgba(255, 111, 160, 0.38);
+  --dj-halo-a: #FF8FA0; --dj-halo-b: #FF6FA0; --dj-halo-c: #FFB8A8;
   --t-hi: #D64B5A; --t-base: #BE3746; --t-lo: #9E2A38;
   --dj-tex-img:
     repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.11) 0 1px, transparent 1px 5px),
@@ -378,6 +447,8 @@
 .dj-t--activity {
   --dj-face: linear-gradient(163deg, #299E8A 0%, #208375 52%, #176E60 100%);
   --dj-glowc: rgba(41, 158, 138, 0.42);
+  --dj-glowc2: rgba(110, 232, 200, 0.36);
+  --dj-halo-a: #6FE8C8; --dj-halo-b: #7CE0FF; --dj-halo-c: #A8F0B8;
   --t-hi: #299E8A; --t-base: #208375; --t-lo: #176E60;
   --dj-tex-img:
     repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.085) 0 2px, transparent 2px 8px);
@@ -389,6 +460,8 @@
 .dj-t--news {
   --dj-face: linear-gradient(163deg, #2D357A 0%, #242B69 52%, #1D2356 100%);
   --dj-glowc: rgba(45, 53, 122, 0.48);
+  --dj-glowc2: rgba(157, 172, 255, 0.38);
+  --dj-halo-a: #9DACFF; --dj-halo-b: #C89BFF; --dj-halo-c: #7FC8FF;
   --t-hi: #2D357A; --t-base: #242B69; --t-lo: #1D2356;
   --dj-tex-img:
     repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.065) 0 1px, transparent 1px 13px),
@@ -402,6 +475,8 @@
 .dj-t--gallery {
   --dj-face: linear-gradient(163deg, #9E622B 0%, #85501F 52%, #6E4118 100%);
   --dj-glowc: rgba(158, 98, 43, 0.45);
+  --dj-glowc2: rgba(255, 196, 138, 0.38);
+  --dj-halo-a: #FFC48A; --dj-halo-b: #FFAD6B; --dj-halo-c: #FFDFB0;
   --t-hi: #9E622B; --t-base: #85501F; --t-lo: #6E4118;
   --dj-tex-img:
     repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.085) 0 1px, transparent 1px 4px),
@@ -414,6 +489,8 @@
 .dj-t--audit {
   --dj-face: linear-gradient(163deg, #257A6E 0%, #1D655B 52%, #165249 100%);
   --dj-glowc: rgba(37, 122, 110, 0.42);
+  --dj-glowc2: rgba(111, 223, 192, 0.34);
+  --dj-halo-a: #6FDFC0; --dj-halo-b: #7FD0FF; --dj-halo-c: #B8F0D8;
   --t-hi: #257A6E; --t-base: #1D655B; --t-lo: #165249;
   --dj-tex-img:
     repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 5.5px);
@@ -425,6 +502,8 @@
 .dj-t--yearend {
   --dj-face: linear-gradient(163deg, #6D48A8 0%, #59398F 52%, #4A2E7A 100%);
   --dj-glowc: rgba(109, 72, 168, 0.45);
+  --dj-glowc2: rgba(201, 160, 255, 0.38);
+  --dj-halo-a: #C9A0FF; --dj-halo-b: #FF9BC8; --dj-halo-c: #9BAFFF;
   --t-hi: #6D48A8; --t-base: #59398F; --t-lo: #4A2E7A;
   --dj-tex-img:
     repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.075) 0 1px, transparent 1px 4px);
@@ -443,6 +522,7 @@
   --dj-face: linear-gradient(163deg, #1D3A66 0%, #162B4D 55%, #10213C 100%);
   --dj-internal: rgba(90, 160, 255, 0.22);
   --dj-glowc: rgba(64, 130, 235, 0.34);
+  --dj-glowc2: rgba(94, 176, 255, 0.30);
   --dj-rimc: rgba(110, 165, 255, 0.24);
   --dj-rimc-hi: rgba(158, 200, 255, 0.50);
   --t-hi: #1D3A66; --t-base: #162B4D; --t-lo: #10213C;
@@ -455,6 +535,7 @@
   --dj-face: linear-gradient(163deg, #382258 0%, #2A1947 55%, #1F1236 100%);
   --dj-internal: rgba(178, 128, 255, 0.20);
   --dj-glowc: rgba(148, 92, 236, 0.34);
+  --dj-glowc2: rgba(233, 140, 255, 0.26);
   --dj-rimc: rgba(186, 140, 255, 0.30);
   --dj-rimc-hi: rgba(215, 180, 255, 0.64);
   --t-hi: #382258; --t-base: #2A1947; --t-lo: #1F1236;
@@ -467,6 +548,7 @@
   --dj-face: linear-gradient(163deg, #57400F 0%, #473210 55%, #332308 100%);
   --dj-internal: rgba(240, 185, 80, 0.20);
   --dj-glowc: rgba(222, 168, 60, 0.30);
+  --dj-glowc2: rgba(255, 200, 120, 0.26);
   --dj-rimc: rgba(235, 186, 95, 0.30);
   --dj-rimc-hi: rgba(250, 215, 140, 0.60);
   --t-hi: #57400F; --t-base: #473210; --t-lo: #332308;
@@ -478,6 +560,7 @@
   --dj-face: linear-gradient(163deg, #5C2130 0%, #4A1620 55%, #361018 100%);
   --dj-internal: rgba(255, 110, 130, 0.18);
   --dj-glowc: rgba(224, 84, 104, 0.32);
+  --dj-glowc2: rgba(255, 130, 170, 0.26);
   --dj-rimc: rgba(255, 140, 158, 0.28);
   --dj-rimc-hi: rgba(255, 185, 195, 0.58);
   --t-hi: #5C2130; --t-base: #4A1620; --t-lo: #361018;
@@ -490,6 +573,7 @@
   --dj-face: linear-gradient(163deg, #154B43 0%, #113B35 55%, #0C2B26 100%);
   --dj-internal: rgba(80, 225, 190, 0.18);
   --dj-glowc: rgba(48, 190, 160, 0.30);
+  --dj-glowc2: rgba(110, 232, 200, 0.24);
   --dj-rimc: rgba(95, 220, 190, 0.28);
   --dj-rimc-hi: rgba(150, 240, 215, 0.58);
   --t-hi: #154B43; --t-base: #113B35; --t-lo: #0C2B26;
@@ -501,6 +585,7 @@
   --dj-face: linear-gradient(163deg, #171C47 0%, #121633 55%, #0D1026 100%);
   --dj-internal: rgba(120, 135, 255, 0.18);
   --dj-glowc: rgba(92, 108, 230, 0.34);
+  --dj-glowc2: rgba(157, 172, 255, 0.28);
   --dj-rimc: rgba(140, 155, 255, 0.28);
   --dj-rimc-hi: rgba(185, 198, 255, 0.60);
   --t-hi: #171C47; --t-base: #121633; --t-lo: #0D1026;
@@ -514,6 +599,7 @@
   --dj-face: linear-gradient(163deg, #482B12 0%, #3B230E 55%, #2B1808 100%);
   --dj-internal: rgba(235, 170, 100, 0.16);
   --dj-glowc: rgba(200, 130, 60, 0.30);
+  --dj-glowc2: rgba(255, 190, 130, 0.24);
   --dj-rimc: rgba(235, 175, 110, 0.28);
   --dj-rimc-hi: rgba(250, 210, 160, 0.58);
   --t-hi: #482B12; --t-base: #3B230E; --t-lo: #2B1808;
@@ -526,6 +612,7 @@
   --dj-face: linear-gradient(163deg, #14403A 0%, #10332E 55%, #0A2521 100%);
   --dj-internal: rgba(85, 215, 190, 0.15);
   --dj-glowc: rgba(50, 180, 160, 0.28);
+  --dj-glowc2: rgba(111, 223, 192, 0.22);
   --dj-rimc: rgba(95, 220, 200, 0.28);
   --dj-rimc-hi: rgba(160, 240, 220, 0.60);
   --t-hi: #14403A; --t-base: #10332E; --t-lo: #0A2521;
@@ -537,6 +624,7 @@
   --dj-face: linear-gradient(163deg, #33215A 0%, #291A45 55%, #1E1233 100%);
   --dj-internal: rgba(178, 140, 255, 0.17);
   --dj-glowc: rgba(140, 100, 230, 0.30);
+  --dj-glowc2: rgba(201, 160, 255, 0.26);
   --dj-rimc: rgba(180, 150, 255, 0.28);
   --dj-rimc-hi: rgba(215, 190, 255, 0.58);
   --t-hi: #33215A; --t-base: #291A45; --t-lo: #1E1233;
@@ -660,6 +748,9 @@
   color: var(--dj-w-ink);
   line-height: 1.15;
   white-space: nowrap;
+  /* safety for ultra-long director names — graceful ellipsis, never bleed */
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .dj-hero-meta {
@@ -1111,10 +1202,26 @@
   .dj-hero-name { font-size: 15.5px; }
   .dj-hero-meta { font-size: 10.5px; gap: 4px; }
   .dj-ok { padding: 0 8px 0 7px; font-size: 10px; height: 23px; }
-  .dj-label--sm { font-size: 11px; }
+  /* two-word labels (School Activity) may wrap to two centered lines
+     instead of clipping on the narrowest trio cards */
+  .dj-label--sm { font-size: 10.5px; white-space: normal; line-height: 1.1; }
   .dj-subp { font-size: 9.5px; padding: 0 7px; }
   .dj-seeall { font-size: 10px; padding: 0 8px; }
   .dj-info { padding: 10px 10px 9px; }
+}
+
+/* the narrowest phones (320-344px) — progressive disclosure keeps
+   every hero element fully visible with zero clipping: the greeting
+   word hides (the director's NAME always stays whole), and the
+   redundant school-year segment folds away leaving date + term */
+@media (max-width: 344px) {
+  .dj-hero { gap: 8px; padding: 11px 10px; }
+  .dj-greet { display: none; }
+  .dj-hero-name { font-size: 15px; }
+  .dj-hero-meta { font-size: 10px; gap: 3px; }
+  /* hide the year span + its leading separator dot */
+  .dj-hero-meta span:nth-of-type(2),
+  .dj-hero-meta span:nth-of-type(3) { display: none; }
 }
 
 /* ============================================================
@@ -1184,20 +1291,29 @@
   background: radial-gradient(closest-side, var(--dj-au-4), transparent 72%);
   animation: dj-au-drift-4 26s ease-in-out infinite alternate;
 }
+/* emerald — right lower, wanders up through the deck */
+.dj-aurora i:nth-child(5) {
+  width: 42vw; height: 42vw; max-width: 250px; max-height: 250px;
+  right: -10vw; bottom: -8vw;
+  background: radial-gradient(closest-side, var(--dj-au-5), transparent 72%);
+  animation: dj-au-drift-5 24s ease-in-out infinite alternate;
+}
 
-/* light theme — pastel aurora washes on ivory paper */
+/* light theme — vivid pastel aurora washes on ivory paper */
 :root, [data-theme="light"] {
-  --dj-au-1: rgba(139, 92, 246, 0.45);
-  --dj-au-2: rgba(45, 170, 200, 0.34);
-  --dj-au-3: rgba(226, 106, 145, 0.30);
-  --dj-au-4: rgba(212, 160, 60, 0.32);
+  --dj-au-1: rgba(139, 92, 246, 0.52);
+  --dj-au-2: rgba(45, 170, 200, 0.42);
+  --dj-au-3: rgba(226, 106, 145, 0.40);
+  --dj-au-4: rgba(212, 160, 60, 0.42);
+  --dj-au-5: rgba(52, 199, 152, 0.38);
 }
 /* dark theme — luminous jewels on obsidian */
 .dark, [data-theme="dark"] {
-  --dj-au-1: rgba(124, 92, 255, 0.36);
-  --dj-au-2: rgba(56, 190, 220, 0.24);
-  --dj-au-3: rgba(240, 100, 160, 0.20);
-  --dj-au-4: rgba(235, 180, 80, 0.18);
+  --dj-au-1: rgba(124, 92, 255, 0.44);
+  --dj-au-2: rgba(56, 190, 220, 0.32);
+  --dj-au-3: rgba(240, 100, 160, 0.30);
+  --dj-au-4: rgba(235, 180, 80, 0.26);
+  --dj-au-5: rgba(64, 224, 180, 0.24);
 }
 
 @keyframes dj-au-drift-1 {
@@ -1215,6 +1331,10 @@
 @keyframes dj-au-drift-4 {
   from { transform: translate3d(0, 0, 0) scale(0.92); opacity: 0.8; }
   to   { transform: translate3d(-6vw, -5vw, 0) scale(1.16); opacity: 1; }
+}
+@keyframes dj-au-drift-5 {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(-10vw, -9vw, 0) scale(1.15); }
 }
 
 /* ---------- hover specular sweep across the glass face ---------- */
@@ -1289,4 +1409,120 @@
   .dj-subp i,
   .dj-dot--on { animation: none; }
   .dj-card::after { transition: none; opacity: 0; }
+  /* the halo holds a static colorful ring instead of orbiting */
+  .dj-card > .dj-halo { animation: none; }
+}
+
+/* ============================================================
+   12 · TRUE FROSTED GLASS — @supports backdrop-filter
+   ============================================================
+   Jewel faces turn translucent over a blurred, saturated
+   backdrop, so the drifting aurora bleeds colored light
+   through every card — real glassmorphism, both themes.
+   Browsers without backdrop-filter keep the solid v11
+   faces above, fully readable either way. */
+@supports ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
+  .dj-card {
+    -webkit-backdrop-filter: blur(14px) saturate(1.5);
+    backdrop-filter: blur(14px) saturate(1.5);
+  }
+
+  /* — translucent jewel faces · light — */
+  .dj-t--students {
+    --dj-face: linear-gradient(163deg, rgba(46, 115, 200, 0.88) 0%, rgba(36, 97, 179, 0.90) 52%, rgba(27, 79, 156, 0.92) 100%);
+  }
+  .dj-t--teachers {
+    --dj-face: linear-gradient(163deg, rgba(126, 78, 201, 0.88) 0%, rgba(106, 61, 180, 0.90) 52%, rgba(86, 45, 155, 0.92) 100%);
+  }
+  .dj-t--add {
+    --dj-face: linear-gradient(163deg, rgba(217, 155, 38, 0.88) 0%, rgba(194, 131, 26, 0.90) 52%, rgba(168, 111, 18, 0.92) 100%);
+  }
+  .dj-t--results {
+    --dj-face: linear-gradient(163deg, rgba(214, 75, 90, 0.88) 0%, rgba(190, 55, 70, 0.90) 52%, rgba(158, 42, 56, 0.92) 100%);
+  }
+  .dj-t--activity {
+    --dj-face: linear-gradient(163deg, rgba(41, 158, 138, 0.88) 0%, rgba(32, 131, 117, 0.90) 52%, rgba(23, 110, 96, 0.92) 100%);
+  }
+  .dj-t--news {
+    --dj-face: linear-gradient(163deg, rgba(45, 53, 122, 0.88) 0%, rgba(36, 43, 105, 0.90) 52%, rgba(29, 35, 86, 0.92) 100%);
+  }
+  .dj-t--gallery {
+    --dj-face: linear-gradient(163deg, rgba(158, 98, 43, 0.88) 0%, rgba(133, 80, 31, 0.90) 52%, rgba(110, 65, 24, 0.92) 100%);
+  }
+  .dj-t--audit {
+    --dj-face: linear-gradient(163deg, rgba(37, 122, 110, 0.88) 0%, rgba(29, 101, 91, 0.90) 52%, rgba(22, 82, 73, 0.92) 100%);
+  }
+  .dj-t--yearend {
+    --dj-face: linear-gradient(163deg, rgba(109, 72, 168, 0.88) 0%, rgba(89, 57, 143, 0.90) 52%, rgba(74, 46, 122, 0.92) 100%);
+  }
+
+  /* — translucent jewel faces · dark — richer light bleed */
+  .dark .dj-t--students,
+  [data-theme="dark"] .dj-t--students {
+    --dj-face: linear-gradient(163deg, rgba(29, 58, 102, 0.74) 0%, rgba(22, 43, 77, 0.80) 55%, rgba(16, 33, 60, 0.86) 100%);
+  }
+  .dark .dj-t--teachers,
+  [data-theme="dark"] .dj-t--teachers {
+    --dj-face: linear-gradient(163deg, rgba(56, 34, 88, 0.74) 0%, rgba(42, 25, 71, 0.80) 55%, rgba(31, 18, 54, 0.86) 100%);
+  }
+  .dark .dj-t--add,
+  [data-theme="dark"] .dj-t--add {
+    --dj-face: linear-gradient(163deg, rgba(87, 64, 15, 0.76) 0%, rgba(71, 50, 16, 0.81) 55%, rgba(51, 35, 8, 0.86) 100%);
+  }
+  .dark .dj-t--results,
+  [data-theme="dark"] .dj-t--results {
+    --dj-face: linear-gradient(163deg, rgba(92, 33, 48, 0.74) 0%, rgba(74, 22, 32, 0.80) 55%, rgba(54, 16, 24, 0.86) 100%);
+  }
+  .dark .dj-t--activity,
+  [data-theme="dark"] .dj-t--activity {
+    --dj-face: linear-gradient(163deg, rgba(21, 75, 67, 0.74) 0%, rgba(17, 59, 53, 0.80) 55%, rgba(12, 43, 38, 0.86) 100%);
+  }
+  .dark .dj-t--news,
+  [data-theme="dark"] .dj-t--news {
+    --dj-face: linear-gradient(163deg, rgba(23, 28, 71, 0.74) 0%, rgba(18, 22, 51, 0.80) 55%, rgba(13, 16, 38, 0.86) 100%);
+  }
+  .dark .dj-t--gallery,
+  [data-theme="dark"] .dj-t--gallery {
+    --dj-face: linear-gradient(163deg, rgba(72, 43, 18, 0.74) 0%, rgba(59, 35, 14, 0.80) 55%, rgba(43, 24, 8, 0.86) 100%);
+  }
+  .dark .dj-t--audit,
+  [data-theme="dark"] .dj-t--audit {
+    --dj-face: linear-gradient(163deg, rgba(20, 64, 58, 0.74) 0%, rgba(16, 51, 46, 0.80) 55%, rgba(10, 37, 33, 0.86) 100%);
+  }
+  .dark .dj-t--yearend,
+  [data-theme="dark"] .dj-t--yearend {
+    --dj-face: linear-gradient(163deg, rgba(51, 33, 90, 0.74) 0%, rgba(41, 26, 69, 0.80) 55%, rgba(30, 18, 51, 0.86) 100%);
+  }
+
+  /* — the welcome card becomes smooth glass too — */
+  .dj-hero {
+    -webkit-backdrop-filter: blur(12px) saturate(1.4);
+    backdrop-filter: blur(12px) saturate(1.4);
+  }
+  :root .dj-hero,
+  [data-theme="light"] .dj-hero {
+    --dj-w-face-1: rgba(251, 248, 241, 0.80);
+    --dj-w-face-2: rgba(247, 243, 236, 0.84);
+    --dj-w-face-3: rgba(241, 235, 225, 0.88);
+  }
+  .dark .dj-hero,
+  [data-theme="dark"] .dj-hero {
+    --dj-w-face-1: rgba(24, 33, 50, 0.74);
+    --dj-w-face-2: rgba(20, 28, 40, 0.80);
+    --dj-w-face-3: rgba(16, 24, 39, 0.86);
+  }
+
+  /* — frosted sub-elements — the smooth glass finish — */
+  .dj-well {
+    -webkit-backdrop-filter: blur(7px) saturate(1.4);
+    backdrop-filter: blur(7px) saturate(1.4);
+  }
+  .dj-seeall {
+    -webkit-backdrop-filter: blur(7px) saturate(1.3);
+    backdrop-filter: blur(7px) saturate(1.3);
+  }
+  .dj-subp {
+    -webkit-backdrop-filter: blur(5px) saturate(1.3);
+    backdrop-filter: blur(5px) saturate(1.3);
+  }
 }

@@ -11,20 +11,24 @@ import type { SessionUser } from "@/lib/auth";
 import "./director-glass-home.css";
 
 /* ============================================================
-   COMBONI OS — DIRECTOR SCULPTED-GLASS DECK v10
+   COMBONI OS — DIRECTOR LUMEN-GLASS DECK v12
    ============================================================
-   Sculpted 3D textured glassmorphism between the header and
-   the dock. Every card stacks four depth layers — ambient
-   shadow + hue underglow, 1px specular rim, recessed bevel
-   ring, directional light-sweep — over one unique CSS
-   micro-texture per card (mesh weave, brushed ribbing,
-   concentric sheen, fluted grooves, frosted scan, circuit
-   traces, cognac framing, fine ribs, micro-ribs). Real data
-   everywhere: live active-student count, latest news
-   headline, real gallery photographs, current date + school
-   year. Latest News is clean and editorial — no trophy.
-   Chrome (topbar + bottom dock) is the standard shell chrome
-   and is never touched here.
+   The v12 glow-up over the sculpted-glass deck:
+     · every card wears an ORBITING CONIC HALO — colorful
+       animated light spinning around each button, unique
+       three-hue orbit per card
+     · every card casts DUAL-HUE colored glow shadows into
+       the background (two complementary hues per tone)
+     · TRUE FROSTED GLASS — translucent jewel faces over a
+       blurred, saturated backdrop; the five-blob aurora
+       bleeds colored light through every surface
+     · all v10 depth layers stay: specular rim, bevel ring,
+       light-sweep, one unique micro-texture per card
+   Real data everywhere: live active-student count, latest
+   news headline, real gallery photographs, current date +
+   school year. Latest News is clean and editorial — no
+   trophy. Chrome (topbar + bottom dock) is the standard
+   shell chrome and is never touched here.
    ============================================================ */
 
 type NewsData = {
@@ -200,7 +204,8 @@ function HomePhoto({ src, alt }: { src: string; alt: string }) {
   );
 }
 
-/* a sculpted card — texture layer + children fill the layout */
+/* a sculpted card — texture layer + orbiting halo + children
+   fill the layout */
 function Card({
   tone, radius, delay, go, aria, children,
 }: {
@@ -217,6 +222,7 @@ function Card({
       onKeyDown={(e) => cardActivate(e, go)}
     >
       <span className="dj-tex" aria-hidden />
+      <span className="dj-halo" aria-hidden />
       {children}
     </div>
   );
@@ -274,7 +280,7 @@ export function DirectorHome({ user }: { user: SessionUser }) {
     <div className="dj-canvas" role="region" aria-label="Director dashboard">
       {/* ============ THE AURORA — living colored light field ============ */}
       <div className="dj-aurora" aria-hidden>
-        <i /><i /><i /><i />
+        <i /><i /><i /><i /><i />
       </div>
 
       {/* ============ THE WELCOME — ivory champagne / smoked slate ============ */}
@@ -284,7 +290,8 @@ export function DirectorHome({ user }: { user: SessionUser }) {
         </span>
         <div className="dj-hero-text">
           <h1 className="dj-hero-name">
-            Welcome, {directorName}
+            <span className="dj-greet">Welcome, </span>
+            {directorName}
           </h1>
           <span className="dj-hero-meta" suppressHydrationWarning>
             <CalendarDays strokeWidth={2.2} aria-hidden />
