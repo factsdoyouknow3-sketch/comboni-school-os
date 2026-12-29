@@ -1244,17 +1244,122 @@
   background: linear-gradient(to top, var(--card), transparent);
   pointer-events: none;
 }
+/* ============ the deck v2 — boutique editorial slabs ============
+   A wash that follows each story's accent, a cream gradient in
+   light / deep ink in dark, a hairline border and a two-storey
+   warm shadow. The 3px accent bar stays inline per story.
+   Selectors carry .deck-slab so the later clay system never
+   flattens them back to plain card colour. */
 .deck-slab { border-radius: 1.25rem; }
-.deck-face {
+.deck-slab .deck-face {
   border-radius: 1.25rem;
-  background: var(--card);
-  border: 1px solid var(--op-edge);
+  background:
+    radial-gradient(130% 95% at 84% 108%, var(--deck-wash, transparent) 0%, transparent 58%),
+    linear-gradient(165deg, #ffffff 0%, #fdfaf3 52%, #f8f2e6 100%);
+  border: 1px solid #e7dfcc;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+    0 22px 44px -20px rgba(96, 72, 32, 0.30),
+    0 6px 18px -10px rgba(96, 72, 32, 0.22);
 }
-.deck-emerald, .deck-paper, .deck-midnight, .deck-sunset {
+.dark .deck-slab .deck-face {
+  background:
+    radial-gradient(130% 95% at 84% 108%, var(--deck-wash, transparent) 0%, transparent 58%),
+    linear-gradient(165deg, #23262d 0%, #1a1d22 55%, #14171b 100%);
+  border-color: #2c3037;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 26px 52px -22px rgba(0, 0, 0, 0.75),
+    0 8px 22px -12px rgba(0, 0, 0, 0.55);
+}
+/* each story's accent wash, theme-tuned per mode */
+.deck-emerald  { --deck-wash: rgba(13, 148, 136, 0.10); }
+.deck-paper    { --deck-wash: rgba(161, 98, 7, 0.10); }
+.deck-midnight { --deck-wash: rgba(37, 99, 235, 0.10); }
+.deck-aurora   { --deck-wash: rgba(124, 58, 237, 0.10); }
+.deck-sunset   { --deck-wash: rgba(225, 29, 72, 0.09); }
+.dark .deck-emerald  { --deck-wash: rgba(45, 212, 191, 0.10); }
+.dark .deck-paper    { --deck-wash: rgba(217, 119, 6, 0.11); }
+.dark .deck-midnight { --deck-wash: rgba(96, 165, 250, 0.10); }
+.dark .deck-aurora   { --deck-wash: rgba(167, 139, 250, 0.11); }
+.dark .deck-sunset   { --deck-wash: rgba(251, 113, 133, 0.10); }
+
+/* the peeking neighbours (next lower-right / prev upper-left) — a soft
+   veil over their faces so their content reads as a card resting
+   behind: never sharp mid-word fragments, never a broken glitch */
+.deck-peek .deck-face { position: relative; }
+.deck-peek .deck-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--card) 46%, transparent);
+  pointer-events: none;
+}
+/* dark mode — the same veil would swallow the peeking neighbours
+   whole, so it thins out until their edges and accents stay legible */
+.dark .deck-peek .deck-face::after {
+  background: color-mix(in srgb, var(--card) 26%, transparent);
+}
+.deck-emerald, .deck-paper, .deck-midnight, .deck-aurora, .deck-sunset {
   background: var(--card);
   border-top: 3px solid var(--op-edge);
 }
 .deck-no-touch { touch-action: pan-y; }
+
+/* masthead brand dot — the tiny lit bead beside NEWS */
+.deck-brand-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--primary) 55%, transparent);
+}
+
+/* the category pill — a hairline capsule with its own accent dot */
+.deck-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 3.5px 10px 3.5px 8px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--foreground) 62%, transparent);
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+.deck-cat-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+}
+
+/* the author's tools on the current card — quiet glass buttons */
+.deck-tools { display: flex; gap: 8px; }
+.deck-tool {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  border: 1px solid var(--op-edge-strong);
+  color: var(--foreground);
+  box-shadow: 0 6px 16px -8px rgba(28, 25, 20, 0.35);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.deck-tool:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 9px 20px -8px rgba(28, 25, 20, 0.42);
+}
+.deck-tool:active { transform: scale(0.92); }
+.dark .deck-tool { background: color-mix(in srgb, var(--card) 80%, transparent); }
 
 /* ---------- coverflow: flat editorial ---------- */
 .cf-stage {
@@ -1288,15 +1393,25 @@
   border-radius: 1.25rem;
   background: var(--card);
   border: 1px solid var(--op-edge);
-  box-shadow: var(--op-e2);
 }
 .cf-card::before, .cf-card::after { content: none; }
 .cf-face {
   position: relative;
   border-radius: inherit;
-  background: var(--card);
+  background:
+    radial-gradient(140% 110% at 88% -8%, var(--mat-wash, transparent), transparent 56%),
+    var(--card);
+  border: 1px solid var(--op-edge);
   overflow: hidden;
   padding: 1.1rem 1.25rem 1.25rem;
+  box-shadow:
+    0 18px 40px -18px rgba(90, 70, 40, 0.28),
+    0 6px 16px -10px rgba(90, 70, 40, 0.20);
+}
+.dark .cf-face {
+  box-shadow:
+    0 22px 44px -18px rgba(0, 0, 0, 0.62),
+    0 8px 20px -12px rgba(0, 0, 0, 0.50);
 }
 .cf-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cf-pill {
@@ -1316,11 +1431,12 @@
 .cf-title {
   font-family: var(--font-serif);
   font-weight: 600;
-  font-size: clamp(1.25rem, 4.6vw, 1.8rem);
+  font-size: clamp(1.3rem, 4.9vw, 1.9rem);
   line-height: 1.14;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.012em;
   color: var(--foreground);
   margin-top: 10px;
+  text-wrap: balance;
 }
 .cf-t-holo, .cf-t-kraft, .cf-t-leather, .cf-t-festival, .cf-t-ticket, .cf-t-retro, .cf-t-chrome, .cf-t-press, .cf-t-foil {
   color: var(--foreground);
@@ -1337,16 +1453,64 @@
 .cf-meter-track { margin-top: 5px; height: 5px; border-radius: 999px; background: var(--surface-flat); overflow: hidden; }
 .cf-meter-fill { height: 100%; border-radius: 999px; background: var(--acc, var(--primary)); }
 
-/* materials → one flat family, accent tab per material */
+/* materials — one flat family, an accent bar and a wash per material */
 .cf-m-leather, .cf-m-kraft, .cf-m-holo, .cf-m-festival, .cf-m-ticket {
-  background: var(--card);
   border-top: 3px solid var(--op-edge);
 }
-.cf-m-leather  { border-top-color: #8a5a2b; }
-.cf-m-kraft    { border-top-color: #b45309; }
-.cf-m-holo     { border-top-color: #6d28d9; }
-.cf-m-festival { border-top-color: #be185d; }
-.cf-m-ticket   { border-top-color: #0f766e; }
+.cf-m-leather  { border-top-color: #b0763c; --mat-wash: rgba(138, 90, 43, 0.10); }
+.cf-m-kraft    { border-top-color: #d97706; --mat-wash: rgba(180, 83, 9, 0.09); }
+.cf-m-holo     { border-top-color: #7c3aed; --mat-wash: rgba(109, 40, 217, 0.10); }
+.cf-m-festival { border-top-color: #db2777; --mat-wash: rgba(190, 24, 93, 0.08); }
+.cf-m-ticket   { border-top-color: #0d9488; --mat-wash: rgba(15, 118, 110, 0.09); }
+.dark .cf-m-leather  { --mat-wash: rgba(202, 138, 86, 0.12); }
+.dark .cf-m-kraft    { --mat-wash: rgba(245, 158, 11, 0.10); }
+.dark .cf-m-holo     { --mat-wash: rgba(167, 139, 250, 0.11); }
+.dark .cf-m-festival { --mat-wash: rgba(244, 114, 182, 0.10); }
+.dark .cf-m-ticket   { --mat-wash: rgba(45, 212, 191, 0.10); }
+
+/* the lead photograph — framed with its own quiet presence */
+.cf-hero {
+  display: block;
+  margin-top: 12px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--op-edge);
+  box-shadow:
+    0 10px 24px -14px rgba(90, 70, 40, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+.dark .cf-hero {
+  box-shadow:
+    0 12px 26px -14px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* the strip thumbnails — small lifted tiles */
+.cf-thumb-btn {
+  height: 60px;
+  width: 60px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--op-edge);
+  box-shadow: 0 6px 14px -10px rgba(90, 70, 40, 0.40);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.cf-thumb-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 18px -10px rgba(90, 70, 40, 0.48);
+}
+.dark .cf-thumb-btn { box-shadow: 0 8px 16px -10px rgba(0, 0, 0, 0.6); }
+.cf-thumb-more {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-sora);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--muted-foreground);
+  background: color-mix(in srgb, var(--muted-foreground) 7%, transparent);
+}
 
 /* dock: clean control bar */
 .cf-dock-wrap { }
@@ -1357,8 +1521,15 @@
   border-radius: 1rem;
   background: var(--card);
   border: 1px solid var(--op-edge);
-  box-shadow: var(--op-e2);
   padding: 8px 10px;
+  box-shadow:
+    0 14px 34px -16px rgba(90, 70, 40, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.dark .cf-dock {
+  box-shadow:
+    0 18px 38px -16px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 .cf-dock-btn {
   display: grid;

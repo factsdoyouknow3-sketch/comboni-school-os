@@ -176,6 +176,8 @@ export function RealtimeProvider({ children, userId }: { children: ReactNode; us
       if (payload?.kind === "news") {
         void qc.invalidateQueries({ queryKey: ["news"] });
         void qc.invalidateQueries({ queryKey: ["feed-news"] });
+      } else if (payload?.kind === "gallery") {
+        void qc.invalidateQueries({ queryKey: ["gallery"] });
       } else if (payload?.kind === "announcement") {
         void qc.invalidateQueries({ queryKey: ["announcements"] });
       }

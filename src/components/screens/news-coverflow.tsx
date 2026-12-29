@@ -79,8 +79,9 @@ const CAT_ICON: Record<string, LucideIcon> = {
 const CARD_MAX_W = 560;
 const SNAP = { type: "spring" as const, stiffness: 210, damping: 22, mass: 1.02 };
 const MAX_CARDS = 12;
-/** px of track travel per index — a card's width plus a gutter */
-const spacingFor = (w: number) => Math.max(260, Math.min(w * 0.74, CARD_MAX_W + 48));
+/** px of track travel per index — a card's width plus a gutter wide enough
+    that the neighbours stay visibly in session, peeking on the diagonal */
+const spacingFor = (w: number) => Math.max(270, Math.min(w * 0.78, CARD_MAX_W + 72));
 /* NOTE: the carousel never advances by itself — the student walks it
    with a drag, the dock buttons, the arrow keys or the wheel, and a
    story's photographs stay put until they are tapped.  */
@@ -458,10 +459,13 @@ export function StudentNewsCoverflow() {
 }
 
 /* ================================================================
-   THE CARD — one editorial story on the track. Its whole pose
-   is a single translateX driven straight from the carousel
-   position; neighbours sit square beside it, dimmed by their
-   own opacity, never by a filter or a plate.
+   THE CARD — one editorial story on the track. The whole pose is
+   a transform driven straight from the carousel position, now
+   along a soft diagonal: stories ahead of the reader rest a touch
+   LOWER (the next card peeks in at the lower-right), the stories
+   behind sit a touch HIGHER (the previous card at the upper-left),
+   each a whisker tilted, each dimmed by its own opacity — never
+   by a filter or a plate. Only transform + opacity ever animate.
    ================================================================ */
 function CfCard({
   card, index, n, pos, stageWMV, front, guardRef, onSnap, onOpenViewer, onHeight,
@@ -479,11 +483,24 @@ function CfCard({
   const rootRef = useRef<HTMLDivElement>(null);
   const faceRef = useRef<HTMLDivElement>(null);
 
-  /* the whole pose, in one string — only this ever animates */
-  const transform = useTransform([pos, stageWMV], (latest: number[]) => {
+  /* the horizontal step — one card width of travel per index */
+  const x = useTransform([pos, stageWMV], (latest: number[]) => {
     const [p, w] = latest as [number, number];
+    return wrap(i - p, n) * spacingFor(w);
+  });
+  /* the diagonal — ahead of the reader the cards rest lower (peeking
+     in at the lower-right), behind the reader they sit higher */
+  const y = useTransform(pos, (p) => {
     const o = wrap(i - p, n);
-    return `translateX(${(o * spacingFor(w)).toFixed(1)}px)`;
+    return Math.sign(o) * Math.min(Math.abs(o), 2) * 15;
+  });
+  const cardScale = useTransform(pos, (p) => {
+    const o = wrap(i - p, n);
+    return 1 - Math.min(Math.abs(o), 1.6) * 0.05;
+  });
+  const cardRotate = useTransform(pos, (p) => {
+    const o = wrap(i - p, n);
+    return Math.max(-2.4, Math.min(2.4, o * 1.4));
   });
 
   /* the front card is fully inked; neighbours rest at half; beyond
@@ -530,12 +547,19 @@ function CfCard({
       ref={rootRef}
       className="cf-card"
       style={{
-        transform,
+        x,
+        y,
+        scale: cardScale,
+        rotate: cardRotate,
         opacity,
         position: "absolute",
         inset: 0,
         margin: "auto",
         width: `min(100% - 24px, ${CARD_MAX_W}px)`,
+        /* fit-content stops the inset:0 stretch — a photo-less story
+           shrinks to its own writing instead of a tall blank slab,
+           and margin:auto still centres it in the stage */
+        height: "fit-content",
         maxHeight: "100%",
         willChange: front ? "transform" : "auto",
         zIndex: front ? 30 : 20,
@@ -561,18 +585,17 @@ function CfCard({
         </div>
         <h3 className="cf-title">{title}</h3>
 
-        {/* the lead photograph, flat and square to the card */}
+        {/* the lead photograph — framed, with its own quiet presence */}
         {hero && (
           <button
             type="button"
-            className="mt-3 block w-full overflow-hidden rounded-xl border"
-            style={{ borderColor: "var(--op-edge)" }}
+            className="cf-hero"
             onClick={(e) => tapPhoto(e, 0)}
             tabIndex={front ? 0 : -1}
             aria-hidden={!front}
             aria-label={`Open the lead photograph of ${title}`}
           >
-            <CardImg src={hero} alt="" className="h-40 w-full select-none object-cover sm:h-52" />
+            <CardImg src={hero} alt="" className="h-44 w-full select-none object-cover sm:h-56" />
           </button>
         )}
 
@@ -587,7 +610,7 @@ function CfCard({
           </div>
         )}
 
-        {/* the story's other photographs — a flat strip of thumbnails */}
+        {/* the story's other photographs — a strip of thumbnails */}
         {strip.length > 0 && (
           <div
             className="mt-3.5 flex items-center gap-2 overflow-x-auto pb-0.5"
@@ -597,8 +620,7 @@ function CfCard({
               <button
                 key={`${src}-${k}`}
                 type="button"
-                className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border"
-                style={{ borderColor: "var(--op-edge)" }}
+                className="cf-thumb-btn"
                 onClick={(e) => tapPhoto(e, k + 1)}
                 tabIndex={front ? 0 : -1}
                 aria-hidden={!front}
@@ -610,8 +632,7 @@ function CfCard({
             {more > 0 && (
               <button
                 type="button"
-                className="op-num grid h-14 w-14 shrink-0 place-items-center rounded-lg border text-[12px] font-extrabold"
-                style={{ borderColor: "var(--op-edge)", color: "var(--muted-foreground)" }}
+                className="cf-thumb-btn cf-thumb-more"
                 onClick={(e) => tapPhoto(e, 5)}
                 tabIndex={front ? 0 : -1}
                 aria-hidden={!front}

@@ -1,12 +1,12 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { Transition, Variants } from "framer-motion";
 import {
-  Check, ChevronLeft, ChevronRight, Images, Loader2, Plus, RotateCcw, Sparkles, X,
+  Check, ChevronLeft, ChevronRight, Images, Loader2, Pencil, Plus, RotateCcw, Sparkles, Trash2, X,
 } from "lucide-react";
 import { api, getClientSessionToken } from "@/lib/store";
 import { shrinkImageForUpload } from "@/lib/client-upload";
@@ -39,17 +39,18 @@ type Album = {
   photos: string[];
   featured: boolean;
   eventDate: string | null;
+  authorId: string | null;
 };
 
 type GalleryPayload = { albums: Album[]; categories: string[] };
 
-type BootUser = { role: string; teacher?: { canPostGallery?: boolean } | null };
+type BootUser = { id: string; role: string; teacher?: { canPostGallery?: boolean } | null };
 
 type LightboxState = { album: Album; index: number; origin: string; dir: 1 | -1 };
 
 type Draft = {
   key: string;
-  file: File;
+  file: File | null;   /* null for photographs already on the server (edit mode) */
   preview: string;
   status: "uploading" | "done" | "error";
   url: string | null;
@@ -74,6 +75,10 @@ export function GalleryScreen() {
   const [selected, setSelected] = useState<Album | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
+  const [editingAlbum, setEditingAlbum] = useState<Album | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<Album | null>(null);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const navLightbox = (dir: 1 | -1) =>
     setLightbox((l) =>
@@ -84,16 +89,43 @@ export function GalleryScreen() {
     queryFn: () => api("/api/gallery"),
   });
 
-  /* who may publish — the admin trio always, plus teachers granted the flag */
+  /* who may publish — the admin trio always, plus teachers granted the flag.
+     Who may EDIT — the admin trio, plus the album's own author. */
   const { data: boot } = useQuery<{ user: BootUser }>({
     queryKey: ["bootstrap"],
     queryFn: () => api<{ user: BootUser }>("/api/bootstrap"),
     staleTime: 30_000,
   });
   const user = boot?.user;
-  const canCompose =
+  const isAdmin =
     !!user &&
-    (user.role === "ACADEMIC_ADMIN" || user.role === "SUPER_ADMIN" || user.role === "DIRECTOR" || !!user.teacher?.canPostGallery);
+    (user.role === "ACADEMIC_ADMIN" || user.role === "SUPER_ADMIN" || user.role === "DIRECTOR");
+  const canCompose = isAdmin || !!user?.teacher?.canPostGallery;
+  const canManage = useCallback(
+    (a: Album) => !!user && (isAdmin || (!!a.authorId && a.authorId === user.id)),
+    [user, isAdmin],
+  );
+
+  const openComposerFor = (album: Album | null) => {
+    setEditingAlbum(album);
+    setComposerOpen(true);
+  };
+  const closeComposer = () => {
+    setComposerOpen(false);
+    setEditingAlbum(null);
+  };
+
+  async function removeAlbum(album: Album) {
+    try {
+      await api(`/api/dm/gallery?id=${encodeURIComponent(album.id)}`, { method: "DELETE" });
+      toast({ title: "Album deleted", description: `“${album.title}” has left the wall.` });
+      void queryClient.invalidateQueries({ queryKey: ["gallery"] });
+      setConfirmDelete(null);
+      setSelected((s) => (s?.id === album.id ? null : s));
+    } catch (e) {
+      toast({ title: "The album stayed", description: e instanceof Error ? e.message : "It could not be deleted just now." });
+    }
+  }
 
   /* lightbox keys: ← → navigate, Esc closes; lock body scroll while popped */
   useEffect(() => {
@@ -142,12 +174,12 @@ export function GalleryScreen() {
               </h1>
             </div>
           </div>
-          {canCompose ? <ComposerGem onClick={() => setComposerOpen(true)} /> : null}
+          {canCompose ? <ComposerGem onClick={() => openComposerFor(null)} /> : null}
         </header>
         <div className="op-rise op-rise-2 mt-8">
           <EmptyState icon={Images} title="No albums yet" hint="School life photographs land here." />
         </div>
-        <AlbumComposer open={composerOpen} onOpenChange={setComposerOpen} />
+        <AlbumComposer open={composerOpen} onOpenChange={closeComposer} editAlbum={null} />
       </div>
     );
   }
@@ -158,7 +190,7 @@ export function GalleryScreen() {
         <GalleryHeader
           albumCount={albums.length}
           totalPhotos={totalPhotos}
-          action={canCompose ? <ComposerGem onClick={() => setComposerOpen(true)} /> : null}
+          action={canCompose ? <ComposerGem onClick={() => openComposerFor(null)} /> : null}
         />
 
         {/* the wall rail — one hairline, the count as data */}
@@ -177,8 +209,11 @@ export function GalleryScreen() {
               key={a.id}
               album={a}
               index={i}
+              manage={canManage(a)}
               onOpenAlbum={() => setSelected(a)}
               onPopPhoto={(idx) => openPhoto(a, idx)}
+              onEdit={() => openComposerFor(a)}
+              onDelete={() => setConfirmDelete(a)}
             />
           ))}
         </div>
@@ -195,12 +230,78 @@ export function GalleryScreen() {
           onPointerDownOutside={(e) => { if (lightbox) e.preventDefault(); }}
           onFocusOutside={(e) => { if (lightbox) e.preventDefault(); }}
         >
-          {selected && <AlbumViewer album={selected} onClose={() => setSelected(null)} onOpenPhoto={(index) => openPhoto(selected, index)} />}
+          {selected && (
+            <AlbumViewer
+              album={selected}
+              onClose={() => setSelected(null)}
+              onOpenPhoto={(index) => openPhoto(selected, index)}
+              manage={canManage(selected)}
+              onEdit={() => { setSelected(null); openComposerFor(selected); }}
+              onDelete={() => setConfirmDelete(selected)}
+            />
+          )}
         </DialogContent>
       </Dialog>
 
-      {/* the album composer — photos first, details after */}
-      <AlbumComposer open={composerOpen} onOpenChange={setComposerOpen} />
+      {/* the album composer — photos first, details after; edit mode arrives
+          with the album preloaded (title, caption and photographs removable) */}
+      <AlbumComposer open={composerOpen} onOpenChange={(o) => { if (!o) closeComposer(); }} editAlbum={editingAlbum} />
+
+      {/* delete confirmation — a quiet glass door, never an accident */}
+      {typeof document !== "undefined" && createPortal(
+        <AnimatePresence>
+          {confirmDelete && (
+            <motion.div
+              key="gallery-delete"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              className="fixed inset-0 z-[90] flex items-center justify-center px-6"
+              style={{ background: "rgba(10,11,14,.55)", backdropFilter: "blur(6px)" }}
+              onClick={() => setConfirmDelete(null)}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Delete this album?"
+            >
+              <motion.div
+                initial={{ opacity: 0, y: 14, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 10, scale: 0.97 }}
+                transition={{ type: "spring", stiffness: 380, damping: 28 }}
+                onClick={(e) => e.stopPropagation()}
+                className="op-card op-wash w-full max-w-sm p-5"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="op-gem" style={{ background: "color-mix(in srgb, #e11d48 16%, var(--card))", borderColor: "color-mix(in srgb, #e11d48 40%, transparent)" }}>
+                    <Trash2 className="h-[16px] w-[16px]" strokeWidth={2.1} style={{ color: "#e11d48" }} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[14px] font-bold">Delete this album?</p>
+                    <p className="mt-0.5 truncate text-[11.5px] font-semibold text-muted-foreground">
+                      {confirmDelete.title} — {photoCount(confirmDelete.photos.length)} leave with it. No undo.
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-4 flex gap-2.5">
+                  <button type="button" onClick={() => setConfirmDelete(null)} className="op-btn h-11 flex-1 text-[13px]" style={{ background: "var(--card)", border: "1px solid var(--op-edge-strong)", boxShadow: "none" }}>
+                    Keep it
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void removeAlbum(confirmDelete)}
+                    className="op-btn h-11 flex-1 text-[13px]"
+                    style={{ background: "#e11d48", color: "#fff" }}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
 
       {/* the in-place lightbox — the photograph itself grows from its card.
           Portaled to body: the screen <main> keeps a stacking context (screen-enter
@@ -274,8 +375,9 @@ function ComposerGem({ onClick }: { onClick: () => void }) {
    full-screen; tapping the caption opens the collection.
    ================================================================ */
 
-function AlbumCard({ album, index, onOpenAlbum, onPopPhoto }: {
-  album: Album; index: number; onOpenAlbum: () => void; onPopPhoto: (idx: number) => void;
+function AlbumCard({ album, index, manage, onOpenAlbum, onPopPhoto, onEdit, onDelete }: {
+  album: Album; index: number; manage: boolean; onOpenAlbum: () => void; onPopPhoto: (idx: number) => void;
+  onEdit: () => void; onDelete: () => void;
 }) {
   const reduce = !!useReducedMotion();
   const count = album.photos.length;
@@ -288,7 +390,7 @@ function AlbumCard({ album, index, onOpenAlbum, onPopPhoto }: {
       initial={reduce ? false : { opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: tileDelay, duration: 0.28, ease: "easeOut" }}
-      className="op-card overflow-hidden"
+      className="op-card group relative overflow-hidden"
       aria-label={`${album.title} — ${photoCount(count)}`}
     >
       {/* the cover photograph — pops full-screen from this exact card */}
@@ -319,6 +421,43 @@ function AlbumCard({ album, index, onOpenAlbum, onPopPhoto }: {
           >
             +{count - 1}
           </span>
+        )}
+
+        {/* the author's tools — edit + delete, only on the albums this
+            account may touch (its own, or every one for directors) */}
+        {manage && (
+          <div className="absolute bottom-2 left-2 z-[3] flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); onEdit(); }}
+              className="op-press grid h-8 w-8 place-items-center rounded-full border backdrop-blur-md transition-transform active:scale-90"
+              style={{
+                background: "rgba(255,255,255,.82)",
+                borderColor: "rgba(255,255,255,.6)",
+                color: "#0f766e",
+                boxShadow: "0 4px 14px rgba(0,0,0,.25)",
+              }}
+              aria-label={`Edit collection ${album.title}`}
+              title="Edit this collection"
+            >
+              <Pencil className="h-[14px] w-[14px]" strokeWidth={2.3} />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); onDelete(); }}
+              className="op-press grid h-8 w-8 place-items-center rounded-full border backdrop-blur-md transition-transform active:scale-90"
+              style={{
+                background: "rgba(255,255,255,.82)",
+                borderColor: "rgba(255,255,255,.6)",
+                color: "#e11d48",
+                boxShadow: "0 4px 14px rgba(0,0,0,.25)",
+              }}
+              aria-label={`Delete collection ${album.title}`}
+              title="Delete this collection"
+            >
+              <Trash2 className="h-[14px] w-[14px]" strokeWidth={2.3} />
+            </button>
+          </div>
         )}
       </div>
 
@@ -354,8 +493,9 @@ function AlbumCard({ album, index, onOpenAlbum, onPopPhoto }: {
    full-screen.
    ================================================================ */
 
-function AlbumViewer({ album, onClose, onOpenPhoto }: {
+function AlbumViewer({ album, onClose, onOpenPhoto, manage, onEdit, onDelete }: {
   album: Album; onClose: () => void; onOpenPhoto: (index: number) => void;
+  manage: boolean; onEdit: () => void; onDelete: () => void;
 }) {
   const reduce = !!useReducedMotion();
   const count = album.photos.length;
@@ -376,6 +516,32 @@ function AlbumViewer({ album, onClose, onOpenPhoto }: {
         >
           <X className="h-[18px] w-[18px]" strokeWidth={2} />
         </motion.button>
+
+        {/* the author's tools — the same rule as the wall: own albums, or all of them for directors */}
+        {manage && (
+          <div className="absolute right-[68px] top-[max(1.1rem,env(safe-area-inset-top))] z-10 flex items-center gap-2">
+            <motion.button
+              onClick={onEdit}
+              whileTap={reduce ? undefined : { scale: 0.9 }}
+              className="op-press flex h-11 items-center gap-2 rounded-full border px-4 text-[12.5px] font-bold"
+              style={{ borderColor: "color-mix(in srgb, #0f766e 32%, var(--op-edge-strong))", color: "#0f766e", background: "var(--card)" }}
+              aria-label={`Edit collection ${album.title}`}
+            >
+              <Pencil className="h-[15px] w-[15px]" strokeWidth={2.3} />
+              Edit
+            </motion.button>
+            <motion.button
+              onClick={onDelete}
+              whileTap={reduce ? undefined : { scale: 0.9 }}
+              className="op-press flex h-11 items-center gap-2 rounded-full border px-4 text-[12.5px] font-bold"
+              style={{ borderColor: "color-mix(in srgb, #e11d48 32%, var(--op-edge-strong))", color: "#e11d48", background: "var(--card)" }}
+              aria-label={`Delete collection ${album.title}`}
+            >
+              <Trash2 className="h-[15px] w-[15px]" strokeWidth={2.3} />
+              Delete
+            </motion.button>
+          </div>
+        )}
 
         <p className="op-rail-sub">From the gallery</p>
         <DialogTitle asChild className="mt-1.5">
@@ -597,7 +763,7 @@ async function uploadPhoto(file: File, signal: AbortSignal): Promise<string> {
   return `/api/files/${asset.id}`;
 }
 
-function AlbumComposer({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+function AlbumComposer({ open, onOpenChange, editAlbum }: { open: boolean; onOpenChange: (v: boolean) => void; editAlbum: Album | null }) {
   const reduce = !!useReducedMotion();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -613,6 +779,34 @@ function AlbumComposer({ open, onOpenChange }: { open: boolean; onOpenChange: (v
   const queueRef = useRef<{ key: string; file: File }[]>([]);
   const runningRef = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
+
+  /* edit mode — the album arrives with its photographs already on the
+     server (drafts of the kept kind: url known, file null) and its
+     title/caption loaded. One load per open, so reopening never duplicates. */
+  const loadedAlbumId = useRef<string | null>(null);
+  useEffect(() => {
+    if (!open || !editAlbum) return;
+    if (loadedAlbumId.current === editAlbum.id) return;
+    loadedAlbumId.current = editAlbum.id;
+    setTitle(editAlbum.title);
+    setCaption(editAlbum.description ?? "");
+    setError(null);
+    setDrafts(
+      editAlbum.photos.map((src, i) => ({
+        key: `kept-${i}-${src.slice(-10)}`,
+        file: null,
+        preview: src,
+        status: "done" as const,
+        url: src,
+        message: null,
+      })),
+    );
+  }, [open, editAlbum]);
+  useEffect(() => {
+    if (open) return;
+    /* the sheet closed — the next open (new or edit) starts clean */
+    loadedAlbumId.current = null;
+  }, [open]);
 
   const done = drafts.filter((d) => d.status === "done" && d.url);
   const uploadingCount = drafts.filter((d) => d.status === "uploading").length;
@@ -662,7 +856,7 @@ function AlbumComposer({ open, onOpenChange }: { open: boolean; onOpenChange: (v
 
   function retry(key: string) {
     const draft = drafts.find((d) => d.key === key);
-    if (!draft) return;
+    if (!draft || !draft.file) return; // kept server photographs never need a retry
     setDrafts((ds) => ds.map((d) => (d.key === key ? { ...d, status: "uploading", message: null } : d)));
     queueRef.current.push({ key, file: draft.file });
     void runQueue();
@@ -698,27 +892,42 @@ function AlbumComposer({ open, onOpenChange }: { open: boolean; onOpenChange: (v
 
   async function publish() {
     if (submitting) return;
-    if (done.length === 0) { setError("Add at least one photo first."); return; }
+    if (done.length === 0) { setError("An album keeps at least one photograph — remove the whole album instead."); return; }
     if (!title.trim()) { setError("Give the album a title."); return; }
     if (uploadingCount > 0) { setError("Still uploading — one moment."); return; }
     setError(null);
     setSubmitting(true);
     try {
-      await api("/api/admin/gallery", {
-        method: "POST",
-        body: JSON.stringify({
-          title: title.trim(),
-          description: caption.trim(),
-          coverPhoto: done[0].url,
-          photos: done.map((d) => d.url),
-        }),
-      });
-      toast({ title: "Album published", description: `${photoCount(done.length)} added to The Gallery for the whole school.` });
+      const urls = done.map((d) => d.url as string);
+      if (editAlbum) {
+        await api("/api/dm/gallery", {
+          method: "PATCH",
+          body: JSON.stringify({
+            id: editAlbum.id,
+            title: title.trim(),
+            description: caption.trim(),
+            coverPhoto: urls[0],
+            photos: urls,
+          }),
+        });
+        toast({ title: "Album updated", description: `“${title.trim()}” carries ${photoCount(urls.length)} now.` });
+      } else {
+        await api("/api/admin/gallery", {
+          method: "POST",
+          body: JSON.stringify({
+            title: title.trim(),
+            description: caption.trim(),
+            coverPhoto: urls[0],
+            photos: urls,
+          }),
+        });
+        toast({ title: "Album published", description: `${photoCount(urls.length)} added to The Gallery for the whole school.` });
+      }
       resetComposer();
       onOpenChange(false);
       void queryClient.invalidateQueries({ queryKey: ["gallery"] });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "The album could not be published");
+      setError(e instanceof Error ? e.message : editAlbum ? "The album could not be saved" : "The album could not be published");
     } finally {
       setSubmitting(false);
     }
@@ -729,10 +938,12 @@ function AlbumComposer({ open, onOpenChange }: { open: boolean; onOpenChange: (v
     : uploadingCount > 0
       ? `${uploadingCount} ${uploadingCount === 1 ? "photo" : "photos"} still uploading`
       : done.length === 0
-        ? "Add photos to publish"
+        ? editAlbum
+          ? "Every photograph was removed — keep one, or delete the album"
+          : "Add photos to publish"
         : !title.trim()
           ? "Add a title next"
-          : `${photoCount(done.length)} ready`;
+          : `${photoCount(done.length)} ${editAlbum ? "kept in the album" : "ready"}`;
 
   return (
     <Dialog open={open} onOpenChange={requestClose}>
@@ -742,10 +953,14 @@ function AlbumComposer({ open, onOpenChange }: { open: boolean; onOpenChange: (v
         <div className="op-wash relative shrink-0 border-b p-5 pr-14" style={{ borderColor: "var(--op-edge)" }}>
           <p className="op-rail-sub" style={{ color: "var(--acc-deep)" }}>Gallery</p>
           <DialogTitle asChild className="mt-1.5">
-            <h2 className="font-bricolage text-[clamp(1.3rem,4.8vw,1.6rem)] font-bold leading-tight text-foreground">New album</h2>
+            <h2 className="font-bricolage text-[clamp(1.3rem,4.8vw,1.6rem)] font-bold leading-tight text-foreground">
+              {editAlbum ? "Edit album" : "New album"}
+            </h2>
           </DialogTitle>
           <DialogDescription className="mt-1 text-[12.5px] text-muted-foreground">
-            Photos first — the details take seconds.
+            {editAlbum
+              ? "Touch up the title and caption — add photographs, remove the ones that go."
+              : "Photos first — the details take seconds."}
           </DialogDescription>
         </div>
 
@@ -794,7 +1009,7 @@ function AlbumComposer({ open, onOpenChange }: { open: boolean; onOpenChange: (v
                   className="bg-surface-flat relative aspect-square overflow-hidden rounded-xl border"
                   style={{ borderColor: "var(--op-edge)", boxShadow: "var(--op-e1)" }}
                 >
-                  <img src={d.preview} alt={d.file.name} className="h-full w-full object-cover" draggable={false} />
+                  <img src={d.preview} alt={d.file?.name ?? "Photograph"} className="h-full w-full object-cover" draggable={false} />
                   {d.status === "uploading" && (
                     <div className="absolute inset-0 grid place-items-center bg-black/50">
                       <Loader2 className="h-5 w-5 animate-spin text-white" aria-label="Uploading" />
@@ -811,7 +1026,7 @@ function AlbumComposer({ open, onOpenChange }: { open: boolean; onOpenChange: (v
                       onClick={() => retry(d.key)}
                       className="absolute inset-0 grid place-items-center"
                       style={{ background: "rgba(190,18,60,0.62)" }}
-                      aria-label={`Retry uploading ${d.file.name}${d.message ? ` — ${d.message}` : ""}`}
+                      aria-label={`Retry uploading ${d.file?.name ?? "the photograph"}${d.message ? ` — ${d.message}` : ""}`}
                       title={d.message ?? "Retry"}
                     >
                       <RotateCcw className="h-4 w-4 text-white" strokeWidth={2} />
@@ -822,7 +1037,7 @@ function AlbumComposer({ open, onOpenChange }: { open: boolean; onOpenChange: (v
                       type="button"
                       onClick={() => removeDraft(d.key)}
                       className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/55 text-white"
-                      aria-label={`Remove ${d.file.name}`}
+                      aria-label={`Remove ${d.file?.name ?? "the photograph"}`}
                     >
                       <X className="h-3 w-3" strokeWidth={2.5} />
                     </button>
@@ -890,7 +1105,7 @@ function AlbumComposer({ open, onOpenChange }: { open: boolean; onOpenChange: (v
             style={submitting || done.length === 0 || !title.trim() || uploadingCount > 0 ? { filter: "saturate(0.4) opacity(0.62)" } : undefined}
           >
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" strokeWidth={1.9} />}
-            {submitting ? "Publishing…" : "Publish album"}
+            {submitting ? (editAlbum ? "Saving…" : "Publishing…") : editAlbum ? "Save changes" : "Publish album"}
           </button>
           {hint && (
             <p className="mt-2 text-center text-[11px]" style={{ color: "var(--muted-foreground)" }}>

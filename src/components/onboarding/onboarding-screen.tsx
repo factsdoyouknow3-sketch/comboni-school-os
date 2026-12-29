@@ -2,28 +2,26 @@
 
 /* ============================================================
    ONBOARDING SCREEN — the absolute entry point of Comboni OS.
-   DARK OBSIDIAN EDITION.
+   LIGHT CREAM EDITION.
 
    Layout (100dvh flex column, never scrolls):
-     header — bold WHITE "Comboni OS" wordmark (strictly NO
-               logo icon), then "Welcome to Comboni OS" in
-               crisp white and "Explore our digital ecosystem"
-               in muted silver/lavender-gray.
+     header — “Welcome to Comboni OS” in warm espresso ink with a
+               soft gold breath, “Explore our digital ecosystem”
+               in muted bronze.
      deck   — 9:16 3D layered card fan (flex-1, measured, so
                the card ALWAYS fits — no vertical overflow even
                on iPhone SE class devices). Strictly NO text
                under the cards.
      dots   — pagination pills (8px circles / 24px active
-               pill in bright Comboni violet).
-     skip   — dark-glass SKIP → capsule, safe-area aware.
+               pill in Comboni violet).
+     skip   — ivory-glass SKIP → capsule, safe-area aware.
 
    CARD FRAMES (bold luminous borders):
-     active  — radius 24px, border 3px solid #8B5CF6, deep
-               shadow 0 24px 48px rgba(0,0,0,0.85) + soft
-               luminous glow 0 0 32px rgba(139,92,246,0.4)
-     side    — radius 22px, border 2px solid rgba(139,92,246,
-               0.65), scale 0.84, rotated outward, deep dark
-               drop shadows
+     active  — radius 24px, border 3px solid #7C5CF0, warm
+               shadow 0 24px 48px rgba(122,86,40,.32) + soft
+               luminous glow 0 0 34px rgba(124,92,240,.35)
+     side    — radius 22px, border 2px solid rgba(124,92,240,
+               0.55), scale 0.84, rotated outward, warm shadows
      outer   — smoothly fade to opacity 0
 
    3D FAN MATH (per card, d = index − animated progress):
@@ -69,13 +67,13 @@ const SIDE_ROT = 8;
 const OUTER_ROT = 15;
 const SIDE_OPACITY = 0.75;
 
-/* ---------- dark obsidian palette ---------- */
+/* ---------- light cream palette ---------- */
 
-const PURPLE = "#8B5CF6"; // bright Comboni OS violet
-const SUBTITLE_INK = "#A9A1C0"; // muted silver / lavender-gray
-const DOT_INACTIVE = "rgba(167, 139, 250, 0.3)";
-const OBSIDIAN =
-  "linear-gradient(180deg, #060609 0%, #0A0712 46%, #050508 100%)";
+const PURPLE = "#7C5CF0"; // Comboni violet, deepened for cream
+const SUBTITLE_INK = "#7A6B52"; // muted bronze / warm gray
+const DOT_INACTIVE = "rgba(124, 92, 240, 0.34)";
+const CREAM =
+  "linear-gradient(180deg, #FCF8EF 0%, #F7F0E0 46%, #F1E9D6 100%)";
 
 /* ---------- continuous fan math ---------- */
 
@@ -185,43 +183,43 @@ export function OnboardingScreen({ onFinish }: { onFinish: () => void }) {
     <div
       className="relative h-dvh w-full touch-none overflow-hidden select-none"
       style={{
-        background: OBSIDIAN,
+        background: CREAM,
         WebkitTapHighlightColor: "transparent",
       }}
       aria-label="Welcome to Comboni OS"
     >
-      {/* ---------- ambient background: obsidian + purple light blooms ---------- */}
+      {/* ---------- ambient background: cream + violet & gold light blooms ---------- */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        {/* soft radial purple bloom glowing behind the center card */}
+        {/* soft violet bloom glowing behind the center card */}
         <div
           className="absolute left-1/2 h-[640px] w-[640px] -translate-x-1/2 -translate-y-1/2"
           style={{
             top: "42%",
             background:
-              "radial-gradient(closest-side, rgba(139, 92, 246, 0.22), rgba(139, 92, 246, 0.07) 52%, transparent 78%)",
+              "radial-gradient(closest-side, rgba(124, 92, 240, 0.16), rgba(124, 92, 240, 0.05) 52%, transparent 78%)",
           }}
         />
-        {/* violet light bleeding in from the upper edge */}
+        {/* a warm gold breath drifting in from the upper edge */}
         <div
           className="absolute inset-x-0 top-0 h-80"
           style={{
             background:
-              "radial-gradient(130% 100% at 50% -25%, rgba(139, 92, 246, 0.16), transparent 62%)",
+              "radial-gradient(130% 100% at 50% -25%, rgba(214, 178, 110, 0.22), transparent 62%)",
           }}
         />
-        {/* subtle side-edge bleeds */}
+        {/* violet light bleeding in from the upper corners */}
         <div
           className="absolute top-[20%] left-[-130px] h-[400px] w-[320px]"
           style={{
             background:
-              "radial-gradient(closest-side, rgba(139, 92, 246, 0.13), transparent 72%)",
+              "radial-gradient(closest-side, rgba(124, 92, 240, 0.12), transparent 72%)",
           }}
         />
         <div
           className="absolute top-[20%] right-[-130px] h-[400px] w-[320px]"
           style={{
             background:
-              "radial-gradient(closest-side, rgba(139, 92, 246, 0.13), transparent 72%)",
+              "radial-gradient(closest-side, rgba(124, 92, 240, 0.12), transparent 72%)",
           }}
         />
       </div>
@@ -238,12 +236,12 @@ export function OnboardingScreen({ onFinish }: { onFinish: () => void }) {
             style={{
               fontSize: "clamp(1.55rem, 7vw, 2.15rem)",
               lineHeight: 1.1,
-              backgroundImage: "linear-gradient(180deg, #FFFFFF 20%, #D8C8FF 62%, #A78BFA 100%)",
+              backgroundImage: "linear-gradient(180deg, #3B2F1E 18%, #5C4526 58%, #8B6F3A 100%)",
               WebkitBackgroundClip: "text",
               backgroundClip: "text",
               WebkitTextFillColor: "transparent",
               filter:
-                "drop-shadow(0 0 18px rgba(139, 92, 246, 0.45)) drop-shadow(0 2px 10px rgba(0, 0, 0, 0.4))",
+                "drop-shadow(0 1px 14px rgba(178, 132, 62, 0.35)) drop-shadow(0 2px 6px rgba(122, 86, 40, 0.22))",
             }}
           >
             Welcome to Comboni OS
@@ -326,21 +324,22 @@ export function OnboardingScreen({ onFinish }: { onFinish: () => void }) {
           </div>
         </nav>
 
-        {/* skip — dark-glass capsule, safe-area aware */}
+        {/* skip — ivory-glass capsule, safe-area aware */}
         <div className="shrink-0 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] pt-1 [@media(max-height:720px)]:pb-[calc(env(safe-area-inset-bottom,0px)+12px)]">
           <motion.button
             type="button"
             whileTap={{ scale: 0.96 }}
             transition={{ type: "spring", mass: 1, stiffness: 400, damping: 17 }}
             onClick={onFinish}
-            className="mx-auto flex h-[54px] w-[85%] max-w-[360px] items-center justify-center rounded-full border-[1.5px] text-[15px] font-bold tracking-[0.08em] text-white"
+            className="mx-auto flex h-[54px] w-[85%] max-w-[360px] items-center justify-center rounded-full border-[1.5px] text-[15px] font-bold tracking-[0.08em]"
             style={{
               borderColor: PURPLE,
-              background: "rgba(18, 14, 28, 0.85)",
+              color: "#33291B",
+              background: "rgba(255, 252, 246, 0.92)",
               backdropFilter: "blur(14px)",
               WebkitBackdropFilter: "blur(14px)",
               boxShadow:
-                "0 0 26px rgba(139, 92, 246, 0.32), 0 12px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06)",
+                "0 0 26px rgba(124, 92, 240, 0.25), 0 14px 32px rgba(122, 86, 40, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.9)",
             }}
           >
             SKIP →
@@ -363,12 +362,12 @@ export function OnboardingScreen({ onFinish }: { onFinish: () => void }) {
 
    Frame layers (inner → outer), all inside one transformed
    wrapper so everything moves together on the GPU:
-     1. luminous glow layer  — box-shadow 0 0 32px violet,
+     1. luminous glow layer  — box-shadow 0 0 34px violet,
         opacity fades 1 → 0 as the card leaves the center
-     2. frame                — deep dark drop shadow + the
+     2. frame                — warm cream drop shadow + the
         9:16 artwork (object-cover, overflow hidden)
-     3. border overlay       — 3px #8B5CF6 at the center,
-        2px rgba(139,92,246,0.65) on the sides, radius 24→22
+     3. border overlay       — 3px #7C5CF0 at the center,
+        2px rgba(124,92,240,0.55) on the sides, radius 24→22
    ============================================================ */
 
 function DeckCard({
@@ -415,15 +414,15 @@ function DeckCard({
     Math.abs(d) < 0.5 ? 10 : Math.abs(d) < 1.5 ? 5 : 1,
   );
 
-  /* bold luminous border — 3px #8B5CF6 centered, 2px α0.65 on the sides */
+  /* bold luminous border — 3px #7C5CF0 centered, 2px α0.55 on the sides */
   const edge = useTransform(dist, (d) => Math.min(Math.abs(d), 1));
   const borderWidth = useTransform(edge, (a) => `${(3 - a).toFixed(2)}px`);
   const borderColor = useTransform(
     edge,
-    (a) => `rgba(139, 92, 246, ${(1 - 0.35 * a).toFixed(3)})`,
+    (a) => `rgba(124, 92, 240, ${(1 - 0.45 * a).toFixed(3)})`,
   );
   const radius = useTransform(edge, (a) => `${(24 - 2 * a).toFixed(2)}px`);
-  /* the center card's soft purple glow (fades out toward the sides) */
+  /* the center card's soft violet glow (fades out toward the sides) */
   const glow = useTransform(edge, (a) => Math.max(0, 1 - a * 1.2));
 
   const onPointerDown = (e: React.PointerEvent) => {
@@ -511,14 +510,14 @@ function DeckCard({
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerCancel}
     >
-      {/* 1 — soft luminous purple glow behind the card (center only) */}
+      {/* 1 — soft luminous violet glow behind the card (center only) */}
       <motion.div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
           opacity: glow,
           borderRadius: radius,
-          boxShadow: "0 0 32px rgba(139, 92, 246, 0.4)",
+          boxShadow: "0 0 34px rgba(124, 92, 240, 0.38)",
         }}
       />
       {/* 2 — the 9:16 frame with the artwork */}
@@ -527,7 +526,7 @@ function DeckCard({
         style={{
           borderRadius: radius,
           boxShadow:
-            "0 24px 48px rgba(0, 0, 0, 0.85), 0 8px 20px rgba(0, 0, 0, 0.55)",
+            "0 24px 48px rgba(122, 86, 40, 0.32), 0 8px 20px rgba(122, 86, 40, 0.24)",
         }}
       >
         <img
@@ -539,14 +538,14 @@ function DeckCard({
           loading={index === 0 ? "eager" : "lazy"}
           decoding="async"
           className="pointer-events-none h-full w-full select-none object-cover"
-          style={{ WebkitUserDrag: "none" }}
+          style={{ WebkitUserDrag: "none" } as React.CSSProperties}
         />
         {/* subtle top-edge highlight above the artwork */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0"
           style={{
-            boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.14)",
+            boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.5)",
           }}
         />
       </motion.div>

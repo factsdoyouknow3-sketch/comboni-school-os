@@ -1,8 +1,8 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Check, ChevronDown, Feather, ImagePlus, Loader2, Lock, Send, Star, X } from "lucide-react";
+import { Check, ChevronDown, Feather, ImagePlus, Loader2, Lock, Send, Star, Trash2, X } from "lucide-react";
 import { api, getClientSessionToken, useNav } from "@/lib/store";
 import { shrinkImageForUpload } from "@/lib/client-upload";
 import { useToast } from "@/hooks/use-toast";
@@ -14,6 +14,12 @@ import { cn } from "@/lib/utils";
    counters, plus up to five photographs chosen together — they
    ride POST /api/uploads and travel with the story. The first
    photograph is the cover. Category hides behind "More options".
+
+   EDIT MODE — arriving with ?articleId (the deck's edit button):
+   the story loads into the same surface; photographs can be
+   removed, reordered, re-covered or joined by new uploads, and
+   the send becomes a PATCH (author-or-director, enforced by the
+   route). A quiet delete sits in the masthead.
    ================================================================== */
 
 const NEWS_CATEGORIES = ["ACHIEVEMENT", "FAITH", "SPORT", "ACADEMIC", "COMMUNITY", "ADMISSIONS"];
@@ -22,7 +28,11 @@ const MAX_TITLE = 60;
 const MAX_BODY = 140;
 const catLabel = (c: string) => c.charAt(0) + c.slice(1).toLowerCase();
 
-type Boot = { user: { role: string; teacher?: { canPostNews: boolean } | null } };
+type Boot = { user: { id?: string; role: string; teacher?: { canPostNews: boolean } | null } };
+type Article = {
+  id: string; title: string; excerpt: string; body: string; category: string;
+  coverPhoto: string; photos?: string | null; featured: boolean; authorId: string;
+};
 type Photo = { id: string; preview: string; url: string | null; uploading: boolean; error: string | null };
 
 /** single-photo upload — FileAsset id → servable URL (same contract as the gallery composer) */
@@ -56,6 +66,9 @@ export function NewsCompose() {
   const queryClient = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
 
+  /* edit mode — the deck's edit button navigated here with the story id */
+  const editingId = nav.params?.articleId ? String(nav.params.articleId) : undefined;
+
   /* permission — admin trio always, teachers only when the director
      has granted canPostNews (the drawer gates the entry point, this
      is the belt-and-braces guard) */
@@ -64,12 +77,18 @@ export function NewsCompose() {
     queryFn: () => api<Boot>("/api/bootstrap"),
   });
   const user = bootQ.data?.user;
-  const canPost =
-    !user ||
-    user.role === "ACADEMIC_ADMIN" ||
-    user.role === "SUPER_ADMIN" ||
-    user.role === "DIRECTOR" ||
-    user.teacher?.canPostNews === true;
+  const isAdmin = !!user && (user.role === "ACADEMIC_ADMIN" || user.role === "SUPER_ADMIN" || user.role === "DIRECTOR");
+  const canPost = !user || isAdmin || user.teacher?.canPostNews === true;
+
+  /* the story being edited — the deck's own cache makes this instant */
+  const newsQ = useQuery<{ articles: Article[] }>({
+    queryKey: ["feed-news"],
+    queryFn: () => api("/api/news"),
+    enabled: !!editingId,
+  });
+  const article = editingId ? newsQ.data?.articles.find((a) => a.id === editingId) : undefined;
+  /* may this account open the editor at all — admin, or the author */
+  const canEditArticle = !editingId || !user || !article || isAdmin || article.authorId === user.id;
 
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
@@ -80,6 +99,30 @@ export function NewsCompose() {
   const [note, setNote] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  /* load the story into the surface, once, when it arrives */
+  const prefilled = useRef(false);
+  useEffect(() => {
+    if (!article || prefilled.current) return;
+    prefilled.current = true;
+    setTitle(article.title);
+    setBody(article.body);
+    setCategory(NEWS_CATEGORIES.includes(article.category) ? article.category : "COMMUNITY");
+    setFeatured(article.featured);
+    const kept: string[] = [];
+    if (article.coverPhoto && article.coverPhoto.startsWith("/")) kept.push(article.coverPhoto);
+    try {
+      const extra = JSON.parse(article.photos ?? "[]");
+      if (Array.isArray(extra)) {
+        for (const p of extra) if (typeof p === "string" && p.startsWith("/") && !kept.includes(p)) kept.push(p);
+      }
+    } catch {}
+    setPhotos(kept.slice(0, MAX_PHOTOS).map((url, i) => ({
+      id: `kept-${i}-${url.slice(-10)}`, preview: url, url, uploading: false, error: null,
+    })));
+  }, [article]);
 
   const anyUploading = photos.some((p) => p.uploading);
   const canSend = title.trim().length > 0 && body.trim().length > 0 && !sending && !anyUploading;
@@ -134,7 +177,7 @@ export function NewsCompose() {
   function removePhoto(id: string) {
     setPhotos((prev) => {
       const p = prev.find((x) => x.id === id);
-      if (p?.preview) URL.revokeObjectURL(p.preview);
+      if (p?.preview && p.preview.startsWith("blob:")) URL.revokeObjectURL(p.preview);
       return prev.filter((x) => x.id !== id);
     });
   }
@@ -178,25 +221,45 @@ export function NewsCompose() {
     setSending(true);
     try {
       const urls = photos.map((p) => p.url as string);
-      await api("/api/admin/news", {
-        method: "POST",
-        body: JSON.stringify({
-          title: title.trim().slice(0, MAX_TITLE),
-          body: body.trim().slice(0, MAX_BODY),
-          category,
-          featured,
-          coverPhoto: urls[0] ?? "",
-          photos: urls.slice(1),
-        }),
-      });
-      toast({ title: "Dispatch sent", description: "The story is on the news deck." });
+      const payload = {
+        title: title.trim().slice(0, MAX_TITLE),
+        excerpt: body.trim().slice(0, MAX_BODY),
+        body: body.trim().slice(0, MAX_BODY),
+        category,
+        featured,
+        coverPhoto: urls[0] ?? "",
+        photos: urls.slice(1),
+      };
+      if (editingId) {
+        await api("/api/dm/news", { method: "PATCH", body: JSON.stringify({ id: editingId, ...payload }) });
+        toast({ title: "Story updated", description: "The deck has your changes." });
+      } else {
+        await api("/api/admin/news", { method: "POST", body: JSON.stringify(payload) });
+        toast({ title: "Dispatch sent", description: "The story is on the news deck." });
+      }
       void queryClient.invalidateQueries({ queryKey: ["news"] });
       void queryClient.invalidateQueries({ queryKey: ["feed-news"] });
       nav.navigate("news");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "The story could not be published");
+      setError(e instanceof Error ? e.message : editingId ? "The story could not be saved" : "The story could not be published");
     } finally {
       setSending(false);
+    }
+  }
+
+  async function removeStory() {
+    if (!editingId || deleting) return;
+    setDeleting(true);
+    try {
+      await api(`/api/dm/news?id=${encodeURIComponent(editingId)}`, { method: "DELETE" });
+      toast({ title: "Story deleted", description: "It has left the deck." });
+      void queryClient.invalidateQueries({ queryKey: ["news"] });
+      void queryClient.invalidateQueries({ queryKey: ["feed-news"] });
+      nav.navigate("news");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "The story could not be deleted");
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -224,6 +287,30 @@ export function NewsCompose() {
     );
   }
 
+  /* ---------- a story someone else wrote — only the author or a director ---------- */
+  if (editingId && article && !canEditArticle) {
+    return (
+      <div className="op-acc-gold mx-auto w-full max-w-xl px-4 pb-6 pt-7">
+        <motion.section
+          initial={reduce ? false : { opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: "spring", stiffness: 340, damping: 26 }}
+          className="op-card op-wash flex flex-col items-center gap-3.5 px-6 py-16 text-center"
+        >
+          <span className="op-gem op-pop">
+            <Lock className="h-[18px] w-[18px]" strokeWidth={2.1} />
+          </span>
+          <div>
+            <p className="text-[14px] font-bold">Only the author or a director may edit this story</p>
+            <p className="mt-1 text-[11.5px] font-semibold text-muted-foreground">
+              You wrote this one, or you didn't — the deck keeps the difference honest.
+            </p>
+          </div>
+        </motion.section>
+      </div>
+    );
+  }
+
   const tLen = title.trim().length;
   const bLen = body.trim().length;
 
@@ -241,9 +328,22 @@ export function NewsCompose() {
             <Feather className="h-[18px] w-[18px]" strokeWidth={2.1} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="op-rail-sub">Newsroom</p>
-            <h1 className="font-bricolage text-[20px] font-extrabold leading-tight">Compose</h1>
+            <p className="op-rail-sub">Newsroom{editingId ? " · editing" : ""}</p>
+            <h1 className="font-bricolage text-[20px] font-extrabold leading-tight">
+              {editingId ? "Edit story" : "Compose"}
+            </h1>
           </div>
+          {editingId && (
+            <button
+              type="button"
+              onClick={() => setConfirmDelete(true)}
+              className="op-press grid h-9 w-9 place-items-center rounded-full"
+              style={{ background: "color-mix(in srgb, #e11d48 10%, var(--card))", border: "1px solid color-mix(in srgb, #e11d48 32%, transparent)", color: "#e11d48" }}
+              aria-label="Delete this story"
+            >
+              <Trash2 className="h-[16px] w-[16px]" strokeWidth={2.1} />
+            </button>
+          )}
         </div>
       </motion.header>
 
@@ -254,6 +354,12 @@ export function NewsCompose() {
         transition={{ delay: 0.07, type: "spring", stiffness: 340, damping: 28 }}
         className="op-card mt-4 p-4"
       >
+        {editingId && !article && !newsQ.isLoading && (
+          <p className="mb-3 text-[12px] font-semibold" style={{ color: "var(--muted-foreground)" }}>
+            That story could not be found — it may have been deleted.
+          </p>
+        )}
+
         {/* headline — short, with a live counter */}
         <div>
           <div className="mb-1.5 flex items-end justify-between gap-3">
@@ -321,7 +427,7 @@ export function NewsCompose() {
                   className="op-press relative aspect-square overflow-hidden rounded-xl border"
                   style={{ borderColor: p.error ? "color-mix(in srgb, #f43f5e 45%, transparent)" : "var(--op-edge-strong)" }}
                 >
-                  {/* plain <img> is intentional: blob previews, no optimizer needed */}
+                  {/* plain <img> is intentional: blob previews + uploaded urls, no optimizer needed */}
                   <img src={p.preview} alt={i === 0 ? "Cover photograph" : `Photograph ${i + 1}`} className="h-full w-full object-cover" draggable={false} />
                   {i === 0 && (
                     <span className="op-num absolute left-1.5 top-1.5 rounded-full px-1.5 py-0.5 text-[8px] font-extrabold uppercase tracking-[0.1em] text-white" style={{ background: "rgba(20,22,28,.72)" }}>
@@ -471,10 +577,64 @@ export function NewsCompose() {
           className="op-btn mt-4 h-12 w-full text-[15px]"
           style={{ opacity: canSend ? 1 : 0.55, cursor: canSend ? "pointer" : "not-allowed" }}
         >
-          {sending ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <Send className="h-[18px] w-[18px]" strokeWidth={2.4} />}
-          {sending ? "Sending…" : "Send"}
+          {sending || deleting ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <Send className="h-[18px] w-[18px]" strokeWidth={2.4} />}
+          {sending ? (editingId ? "Saving…" : "Sending…") : editingId ? "Save changes" : "Send"}
         </motion.button>
       </motion.section>
+
+      {/* ---------- delete confirmation — a quiet glass door, not an accident ---------- */}
+      <AnimatePresence>
+        {confirmDelete && editingId && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduce ? 0 : 0.18 }}
+            className="fixed inset-0 z-[90] flex items-center justify-center px-6"
+            style={{ background: "rgba(10,11,14,.55)", backdropFilter: "blur(6px)" }}
+            onClick={() => setConfirmDelete(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Delete this story?"
+          >
+            <motion.div
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.97 }}
+              transition={{ type: "spring", stiffness: 380, damping: 28 }}
+              onClick={(e) => e.stopPropagation()}
+              className="op-card op-wash w-full max-w-sm p-5"
+            >
+              <div className="flex items-center gap-3">
+                <span className="op-gem" style={{ background: "color-mix(in srgb, #e11d48 16%, var(--card))", borderColor: "color-mix(in srgb, #e11d48 40%, transparent)" }}>
+                  <Trash2 className="h-[16px] w-[16px]" strokeWidth={2.1} style={{ color: "#e11d48" }} />
+                </span>
+                <div>
+                  <p className="text-[14px] font-bold">Delete this story?</p>
+                  <p className="mt-0.5 text-[11.5px] font-semibold text-muted-foreground">
+                    It leaves the deck for everyone. There is no undo.
+                  </p>
+                </div>
+              </div>
+              <div className="mt-4 flex gap-2.5">
+                <button type="button" onClick={() => setConfirmDelete(false)} className="op-btn h-11 flex-1 text-[13px]" style={{ background: "var(--card)", border: "1px solid var(--op-edge-strong)", boxShadow: "none" }}>
+                  Keep it
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void removeStory()}
+                  disabled={deleting}
+                  className="op-btn h-11 flex-1 text-[13px]"
+                  style={{ background: "#e11d48", color: "#fff" }}
+                >
+                  {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" strokeWidth={2.2} />}
+                  {deleting ? "Deleting…" : "Delete"}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
