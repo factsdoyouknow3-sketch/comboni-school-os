@@ -15,7 +15,11 @@ skills
 examples
 scripts
 db
-uploads
+# NOTE: do NOT list `uploads` here — .vercelignore patterns are gitignore-style
+# (match at ANY depth), so an `uploads` entry deletes src/app/api/uploads/
+# from the build input and the /api/uploads route silently 404s in
+# production. The runtime uploads/ dir is already gitignored and never
+# reaches this list anyway.
 shots
 tool-results
 verify
