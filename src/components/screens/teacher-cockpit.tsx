@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Atom, BookOpen, CalendarClock, CalendarDays, Check, CheckCircle2, ChevronDown, ClipboardCheck, Newspaper, PenSquare, Users } from "lucide-react";
+import { ArrowRight, Atom, BookOpen, CalendarClock, CalendarDays, Check, CheckCircle2, ChevronDown, ClipboardCheck, Images, Newspaper, PenSquare, Users } from "lucide-react";
 import { DimMotes, SparkleStar } from "@/components/spatial/dimension";
 import { api, useNav } from "@/lib/store";
 import { ErrorState, SubjectIcon } from "@/components/school/atoms";
@@ -92,9 +92,10 @@ export function TeacherCockpit() {
             ? <Tile icon={ClipboardCheck} label="Attendance" sub="Track attendance" done={attendanceSaved} onClick={() => nav.navigate("teacher-attendance")} variant="mint" shape="pill" />
             : <Tile icon={Users} label="My classes" sub="All sections" onClick={() => nav.navigate("class-hub")} variant="mint" shape="pill" />}
           <Tile icon={Newspaper} label="Post news" sub="Share updates" onClick={() => nav.navigate("news-compose")} variant="gold" shape="circle" />
-          {/* the reading room — the same 3D story deck every mode reads */}
-          <div className="col-span-2">
-            <Tile icon={BookOpen} label="Read news" sub="The school story deck" onClick={() => nav.navigate("news")} variant="gold" shape="pill" />
+          {/* the shared reading rooms — the same story deck and photo wall every mode reads */}
+          <div className="col-span-2 grid grid-cols-2 gap-2.5">
+            <Tile icon={BookOpen} label="Read news" sub="Story deck" onClick={() => nav.navigate("news")} variant="gold" shape="pill" />
+            <Tile icon={Images} label="Gallery" sub="Photo albums" onClick={() => nav.navigate("gallery")} variant="jade" shape="pill" />
           </div>
         </div>
       </motion.section>
