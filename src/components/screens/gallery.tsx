@@ -120,6 +120,9 @@ export function GalleryScreen() {
       await api(`/api/dm/gallery?id=${encodeURIComponent(album.id)}`, { method: "DELETE" });
       toast({ title: "Album deleted", description: `“${album.title}” has left the wall.` });
       void queryClient.invalidateQueries({ queryKey: ["gallery"] });
+      /* the companion news story left with it — refresh the deck */
+      void queryClient.invalidateQueries({ queryKey: ["feed-news"] });
+      void queryClient.invalidateQueries({ queryKey: ["news"] });
       setConfirmDelete(null);
       setSelected((s) => (s?.id === album.id ? null : s));
     } catch (e) {
@@ -926,6 +929,10 @@ function AlbumComposer({ open, onOpenChange, editAlbum }: { open: boolean; onOpe
       resetComposer();
       onOpenChange(false);
       void queryClient.invalidateQueries({ queryKey: ["gallery"] });
+      /* publishing (or editing) an album writes a companion news story —
+         the deck must refresh with it, everywhere this client is */
+      void queryClient.invalidateQueries({ queryKey: ["feed-news"] });
+      void queryClient.invalidateQueries({ queryKey: ["news"] });
     } catch (e) {
       setError(e instanceof Error ? e.message : editAlbum ? "The album could not be saved" : "The album could not be published");
     } finally {

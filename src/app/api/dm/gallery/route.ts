@@ -17,11 +17,27 @@ import { broadcast, roomSchool } from "@/lib/realtime";
  * AuditLog row its creation wrote (GALLERY_ALBUM_CREATE, entityType
  * GalleryAlbum). Seeded/legacy albums with no audit row are
  * director/admin-only — which is exactly the fallback they want.
+ *
+ * COMPANION STORY — every album created through /api/admin/gallery
+ * carries a news story (linked via relatedEventId = "gallery:<id>").
+ * Editing an album rewrites that story to match; deleting the album
+ * removes it, so the news deck and the gallery wall never drift.
  */
 
 const ADMIN_ROLES = ["DIRECTOR", "ACADEMIC_ADMIN", "SUPER_ADMIN"] as const;
 
 const isAdminUser = (role: string) => ADMIN_ROLES.includes(role as (typeof ADMIN_ROLES)[number]);
+
+/** parse an album's stored photo list (cover first) */
+function albumPhotos(raw: string): string[] {
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return (parsed as unknown[]).filter((p): p is string => typeof p === "string" && p.startsWith("/"));
+  } catch {
+    return [];
+  }
+}
 
 /** the album's author, from the creation audit row (null = unknown → admin-only) */
 async function albumAuthor(albumId: string): Promise<string | null> {
@@ -91,8 +107,30 @@ export const PATCH = route(async (req: Request) => {
   if (!Object.keys(data).length) throw new ApiError(400, "No fields to update");
 
   await db.galleryAlbum.update({ where: { id: body.id }, data });
+
+  /* keep the companion news story marching with the album — title,
+     description, cover and photographs all follow the album's truth */
+  const fresh = await db.galleryAlbum.findUnique({ where: { id: body.id } });
+  if (fresh) {
+    const freshPhotos = albumPhotos(fresh.photos);
+    const cover = fresh.coverPhoto?.startsWith("/") ? fresh.coverPhoto : freshPhotos[0] ?? "";
+    const storyPhotos = freshPhotos.filter((p) => p !== cover).slice(0, 4);
+    const storyBody = (fresh.description?.trim() || `A new photo album — ${freshPhotos.length} photographs from school life, now on the Gallery wall.`).slice(0, 140);
+    await db.newsArticle.updateMany({
+      where: { relatedEventId: `gallery:${body.id}` },
+      data: {
+        title: fresh.title.slice(0, 60),
+        excerpt: storyBody,
+        body: storyBody,
+        coverPhoto: cover,
+        photos: storyPhotos.length > 0 ? JSON.stringify(storyPhotos) : null,
+      },
+    });
+  }
+
   await audit(user.id, "GALLERY_ALBUM_EDIT", "GalleryAlbum", body.id, `Edited album '${data.title ?? album.title}'`);
   broadcast([roomSchool()], "notif", { kind: "gallery" });
+  broadcast([roomSchool()], "notif", { kind: "news" });
   return ok({ done: true });
 });
 
@@ -101,8 +139,11 @@ export const DELETE = route(async (req: Request) => {
   const id = url.searchParams.get("id");
   if (!id) throw new ApiError(400, "id is required");
   const { user, album } = await requireAlbumEditor(id);
+  /* the companion news story leaves the deck with its album */
+  await db.newsArticle.deleteMany({ where: { relatedEventId: `gallery:${id}` } });
   await db.galleryAlbum.delete({ where: { id } });
   await audit(user.id, "GALLERY_ALBUM_DELETE", "GalleryAlbum", id, `Deleted album '${album.title}'`);
   broadcast([roomSchool()], "notif", { kind: "gallery" });
+  broadcast([roomSchool()], "notif", { kind: "news" });
   return ok({ done: true });
 });

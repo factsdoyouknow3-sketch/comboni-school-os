@@ -6,7 +6,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, ChevronLeft, ChevronRight, Feather, MoveDiagonal, Newspaper, Pencil, Trash2, X } from "lucide-react";
 import { api, useNav } from "@/lib/store";
 import { ErrorState, EmptyState } from "@/components/school/atoms";
-import { StudentNewsCoverflow } from "@/components/screens/news-coverflow";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
@@ -32,8 +31,9 @@ import { cn } from "@/lib/utils";
    surface, Delete is a confirming door, and Read More lays
    the whole story out on a sheet of the same wood.
 
-   Students keep their own reading room (StudentNewsCoverflow)
-   — this deck serves teachers, directors and admins.
+   ONE ROOM — every mode reads this same deck: students,
+   teachers, directors and admins all walk the same wooden
+   stack; only the management tools vary by right.
    ============================================================ */
 
 type Article = {
@@ -129,18 +129,13 @@ function storyParagraphs(raw: string): string[] {
 const HINT_KEY = "comboni-deck-hint-v1";
 
 export function NewsScreen() {
-  /* students see the reading-room coverflow; every other mode keeps the deck */
-  const bootQ = useQuery<{ user: BootUser }>({
-    queryKey: ["bootstrap"],
-    queryFn: () => api<{ user: BootUser }>("/api/bootstrap"),
-    staleTime: 30_000,
-  });
-  const user = bootQ.data?.user;
-  if (user?.role === "STUDENT") return <StudentNewsCoverflow />;
+  /* one room, every mode — students, teachers and directors
+     all walk the same 3D story deck; only the manage tools
+     (edit / delete / compose) vary with the viewer's rights. */
   return <NewsDeck />;
 }
 
-function NewsDeck() {
+export function NewsDeck() {
   const nav = useNav();
   const reduce = !!useReducedMotion();
   const { toast } = useToast();
