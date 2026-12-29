@@ -323,3 +323,21 @@ Production never blinked: the previous deployment served until the new one was R
 **Verified locally** (agent-browser E2E): student mobile 390px sees the 3D deck (9 stories, no horizontal overflow, arrows, body scroll locked, no tools, Read More present); light mode renders the bleached-oak texture; walk 1→2; teacher "Read news" tile → deck; director regression intact. Broadcast E2E via the API as director: album POST → 200 with storyId, news count 9→10, story fields + link key correct, **453 notifications** fanned out, audit rows for both the album and the story; student's `/api/news` + deck both show the album story; album PATCH → story title/body/cover/photos follow; album DELETE → story gone, zero orphans; test rows cleaned afterwards. `tsc` clean on src (only pre-existing scripts/ noise).
 
 **Live-verified on production** (comboni-school-os.vercel.app, deployment READY + aliases confirmed): student login → News tab → 3D deck (10 stories, old coverflow absent); teacher login → cockpit shows both "Post news" and "Read news" → tile opens the same deck; director on 390px mobile → deck with Edit/Delete tools + Read More, no horizontal overflow; `/api/news` shape correct (10 articles, relatedEventId passthrough). Zero console/page errors in all three modes.
+
+## 2026-12-30 — Onboarding dual-theme + Gallery tile in the teacher cockpit (deployed)
+
+**User asks**: add Gallery to the teachers cockpit; make the onboarding screen support both dark and light mode with the login screen's theme-toggle button. Fast.
+
+**The changes** (6be586c → dpl_AWSm8ohKMp5yeV3RxaG2RVxTZNEy, READY, prod alias switched atomically):
+
+1. **Onboarding goes dual-theme** — `onboarding-screen.tsx` now reads the app-wide theme (next-themes html class, dark default) through a mounted-gate and paints from one of two full palettes: light keeps the exact cream edition (espresso headline, bronze subtitle, ivory-glass SKIP, warm card shadows); dark is its own room — deep violet-charcoal canvas (#161221→#0D0A15), champagne-gold headline, night-glass SKIP capsule, lighter violet accent (#A78BFA) on dots/borders/glow, near-black card float shadows. The canvas itself is CSS-driven (`.onb-root` in login-entry.css), so the dominant surface never flashes at load.
+
+2. **The login screen's own chip** — the onboarding wears the exact `.ce-theme` jeweled glass chip: same classes, same shared stylesheet, same both-icons-no-hydration-mismatch pattern, same aria labels; login-entry.css now serves both scopes (`.comboni-entry` / `.onb-root`) from one rule set — additive selectors only, the login button itself untouched (verified: login chip still at its 52px frame position, login renders normally after SKIP). Chip placement on onboarding measured against the headline's real text ink (Range rect): zero overlap with title and subtitle at 390px; a first attempt at 52px clipped the title tail by ~72px² and was moved to +64px.
+
+3. **Teacher cockpit Gallery tile** — the quick-actions block ends with the two shared reading rooms side by side (Read news · gold pill / Gallery · jade pill), so a teacher reaches the photo wall in one tap without the console drawer.
+
+**Verified locally** (agent-browser E2E, 390×844): dark onboarding renders violet-charcoal + gold chip + moon; toggle click → light cream + sun + espresso title; zero title/subtitle/chip ink overlap; SKIP → login chip intact; teacher login → both tiles present, side-by-side 174px each; Gallery tile opens The Gallery (12 collections); zero console/page errors; tsc clean on the three changed files.
+
+**Live-verified on production** (comboni-school-os.vercel.app): onboarding chip present and styled in dark (gold on glass) and toggles to light (ivory chip, sun visible, html class flips); login chip unaffected; teacher login on production shows both Read news + Gallery tiles and the Gallery tile opens the wall; zero console/page errors.
+
+**Process note**: a stray sandbox auto-snapshot commit (db/custom.db binary only) appeared on local HEAD between the worklog and this feature — dropped with `git reset` before the push (the standing rule), so only the 3-file feature commit reached GitHub.
