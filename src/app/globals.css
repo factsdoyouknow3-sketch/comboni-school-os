@@ -1237,101 +1237,210 @@
 }
 .deck-stage::before { content: none; }
 .deck-glow, .deck-glow-hot, .deck-sheen, .deck-aurora { display: none; }
-.deck-body-fade {
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 34%;
-  background: linear-gradient(to top, var(--card), transparent);
-  pointer-events: none;
-}
-/* ============ the deck v2 — boutique editorial slabs ============
-   A wash that follows each story's accent, a cream gradient in
-   light / deep ink in dark, a hairline border and a two-storey
-   warm shadow. The 3px accent bar stays inline per story.
-   Selectors carry .deck-slab so the later clay system never
-   flattens them back to plain card colour. */
-.deck-slab { border-radius: 1.25rem; }
-.deck-slab .deck-face {
-  border-radius: 1.25rem;
-  background:
-    radial-gradient(130% 95% at 84% 108%, var(--deck-wash, transparent) 0%, transparent 58%),
-    linear-gradient(165deg, #ffffff 0%, #fdfaf3 52%, #f8f2e6 100%);
-  border: 1px solid #e7dfcc;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.72),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
-    0 22px 44px -20px rgba(96, 72, 32, 0.30),
-    0 6px 18px -10px rgba(96, 72, 32, 0.22);
-}
-.dark .deck-slab .deck-face {
-  background:
-    radial-gradient(130% 95% at 84% 108%, var(--deck-wash, transparent) 0%, transparent 58%),
-    linear-gradient(165deg, #23262d 0%, #1a1d22 55%, #14171b 100%);
-  border-color: #2c3037;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 26px 52px -22px rgba(0, 0, 0, 0.75),
-    0 8px 22px -12px rgba(0, 0, 0, 0.55);
-}
-/* each story's accent wash, theme-tuned per mode */
-.deck-emerald  { --deck-wash: rgba(13, 148, 136, 0.10); }
-.deck-paper    { --deck-wash: rgba(161, 98, 7, 0.10); }
-.deck-midnight { --deck-wash: rgba(37, 99, 235, 0.10); }
-.deck-aurora   { --deck-wash: rgba(124, 58, 237, 0.10); }
-.deck-sunset   { --deck-wash: rgba(225, 29, 72, 0.09); }
-.dark .deck-emerald  { --deck-wash: rgba(45, 212, 191, 0.10); }
-.dark .deck-paper    { --deck-wash: rgba(217, 119, 6, 0.11); }
-.dark .deck-midnight { --deck-wash: rgba(96, 165, 250, 0.10); }
-.dark .deck-aurora   { --deck-wash: rgba(167, 139, 250, 0.11); }
-.dark .deck-sunset   { --deck-wash: rgba(251, 113, 133, 0.10); }
+/* ============ the deck v3 — the 3D wood stack ============
+   A physical 3D deck floating above the canvas inside a
+   1200px perspective theatre. The current story stands
+   front and centre; the NEXT rests behind at the lower-
+   right, the PREVIOUS at the upper-left — tilted, dimmed
+   and veiled so they read as wooden cards resting behind,
+   never broken fragments. Each card is a slab of bleached
+   oak (light) or smoked walnut (dark) under a luminous
+   purple rim; each mode is styled independently like a
+   real object, never a colour-inverted photocopy.
 
-/* the peeking neighbours (next lower-right / prev upper-left) — a soft
-   veil over their faces so their content reads as a card resting
-   behind: never sharp mid-word fragments, never a broken glitch */
-.deck-peek .deck-face { position: relative; }
-.deck-peek .deck-face::after {
+   Only transform / opacity / filter animate — GPU
+   compositor properties — with a spring-like cubic-bezier
+   snap. The deck walks circularly (modulo) so swiping
+   past either end wraps seamlessly and never breaks. */
+
+/* the perspective theatre that holds the stack */
+.wdeck-space {
+  perspective: 1200px;
+  transform-style: preserve-3d;
+  overflow: hidden;
+  padding: 14px 8px 18px;
+}
+
+/* the wooden card — surfaces shared with the Read More sheet */
+.wdeck-card, .wdeck-sheet {
+  border-radius: 22px;
+  /* bleached oak — warm ivory base, organic fibres */
+  background-color: #f6f1ea;
+  background-image:
+    url("/textures/wood-light.svg"),
+    repeating-linear-gradient(92deg, rgba(120, 90, 55, 0.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(88deg, rgba(255, 255, 255, 0.45) 0 1px, transparent 1px 6px),
+    linear-gradient(163deg, #f6f1ea 0%, #f2ebe1 55%, #ede4d8 100%);
+}
+.dark .wdeck-card, .dark .wdeck-sheet {
+  /* smoked walnut — deep charcoal-walnut tones */
+  background-color: #241d19;
+  background-image:
+    url("/textures/wood-dark.svg"),
+    repeating-linear-gradient(92deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(88deg, rgba(255, 255, 255, 0.028) 0 1px, transparent 1px 6px),
+    linear-gradient(163deg, #2a221e 0%, #241d19 48%, #1c1816 100%);
+}
+
+/* the luminous beveled rim — a 1.5px gradient ring */
+.wdeck-card::before, .wdeck-sheet::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: color-mix(in srgb, var(--card) 46%, transparent);
+  padding: 1.5px;
+  background: linear-gradient(128deg,
+    rgba(255, 246, 224, 0.85) 0%,
+    rgba(217, 194, 150, 0.55) 18%,
+    rgba(167, 139, 250, 0.5) 46%,
+    rgba(139, 92, 246, 0.42) 68%,
+    rgba(217, 194, 150, 0.5) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 7;
+}
+.dark .wdeck-card::before, .dark .wdeck-sheet::before {
+  background: linear-gradient(128deg,
+    rgba(255, 255, 255, 0.30) 0%,
+    rgba(192, 132, 252, 0.42) 16%,
+    rgba(168, 85, 247, 0.72) 40%,
+    rgba(139, 92, 246, 0.55) 64%,
+    rgba(192, 132, 252, 0.34) 100%);
+}
+
+/* the card as a stacked object */
+.wdeck-card {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(86%, 480px);
+  height: fit-content;
+  min-height: 296px;
+  max-height: calc(100% - 6px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  pointer-events: none;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, filter 0.4s ease;
+}
+
+/* the three poses + the parked ones */
+.wdeck-card.is-active {
+  z-index: 30;
+  transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  opacity: 1;
+  filter: none;
+  pointer-events: auto;
+  cursor: grab;
+  box-shadow:
+    0 0 22px rgba(139, 92, 246, 0.16),
+    0 20px 40px -12px rgba(45, 35, 60, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 0 0 1px rgba(167, 139, 250, 0.16);
+}
+.dark .wdeck-card.is-active {
+  box-shadow:
+    0 0 24px rgba(139, 92, 246, 0.28),
+    0 0 6px rgba(192, 132, 252, 0.35),
+    0 24px 48px -12px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 0 26px rgba(139, 92, 246, 0.05);
+}
+.wdeck-card.is-prev {
+  z-index: 10;
+  transform: translate3d(-18%, -6%, -120px) scale(0.86) rotate(-5deg);
+  opacity: 0.72;
+  filter: brightness(0.88);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.wdeck-card.is-next {
+  z-index: 20;
+  transform: translate3d(18%, 6%, -120px) scale(0.86) rotate(5deg);
+  opacity: 0.72;
+  filter: brightness(0.88);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.wdeck-card.is-far-next {
+  z-index: 0;
+  transform: translate3d(42%, 13%, -240px) scale(0.72) rotate(8deg);
+  opacity: 0;
   pointer-events: none;
 }
-/* dark mode — the same veil would swallow the peeking neighbours
-   whole, so it thins out until their edges and accents stay legible */
-.dark .deck-peek .deck-face::after {
-  background: color-mix(in srgb, var(--card) 26%, transparent);
+.wdeck-card.is-far-prev {
+  z-index: 0;
+  transform: translate3d(-42%, -13%, -240px) scale(0.72) rotate(-8deg);
+  opacity: 0;
+  pointer-events: none;
 }
-.deck-emerald, .deck-paper, .deck-midnight, .deck-aurora, .deck-sunset {
-  background: var(--card);
-  border-top: 3px solid var(--op-edge);
-}
-.deck-no-touch { touch-action: pan-y; }
+.wdeck-card.is-dragging { cursor: grabbing; }
 
-/* masthead brand dot — the tiny lit bead beside NEWS */
-.deck-brand-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: var(--primary);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--primary) 55%, transparent);
+/* the peek veil — neighbours rest behind glass, never sharp fragments */
+.wdeck-card.is-prev::after, .wdeck-card.is-next::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--card) 36%, transparent);
+  pointer-events: none;
+  z-index: 6;
+}
+.dark .wdeck-card.is-prev::after, .dark .wdeck-card.is-next::after {
+  background: color-mix(in srgb, var(--card) 22%, transparent);
 }
 
-/* the category pill — a hairline capsule with its own accent dot */
+/* ---------- the writing ---------- */
+.wdeck-title {
+  font-family: var(--font-bricolage), var(--font-outfit), sans-serif;
+  font-weight: 850;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  color: #1e1b24;
+  font-size: clamp(19px, 5.2vw, 23px);
+}
+.dark .wdeck-title { color: #f5f2ec; }
+.wdeck-text {
+  font-weight: 500;
+  line-height: 1.5;
+  color: #4a4452;
+  font-size: 12.5px;
+}
+.dark .wdeck-text { color: rgba(233, 228, 240, 0.78); }
+.wdeck-date { color: #6e6779; }
+.dark .wdeck-date { color: rgba(196, 190, 210, 0.66); }
+
+/* the category pill — frosted (dark) / lavender-tinted (light) */
 .deck-cat {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   border-radius: 999px;
-  padding: 3.5px 10px 3.5px 8px;
+  padding: 4px 11px 4px 8px;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--foreground) 62%, transparent);
-  background: color-mix(in srgb, var(--foreground) 4%, transparent);
-  border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+  color: #554b70;
+  background: color-mix(in srgb, #a78bfa 14%, transparent);
+  border: 1px solid color-mix(in srgb, #a78bfa 38%, transparent);
+  backdrop-filter: blur(4px);
+}
+.dark .deck-cat {
+  color: #d9d2f7;
+  background: color-mix(in srgb, #8b5cf6 18%, #141117 55%);
+  border-color: color-mix(in srgb, #a78bfa 34%, transparent);
 }
 .deck-cat-dot {
   display: inline-block;
@@ -1340,26 +1449,197 @@
   border-radius: 999px;
 }
 
-/* the author's tools on the current card — quiet glass buttons */
-.deck-tools { display: flex; gap: 8px; }
-.deck-tool {
+/* ---------- the adaptive photograph galleries ---------- */
+.wdeck-media { position: relative; z-index: 2; }
+.wdeck-ph {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid rgba(60, 48, 36, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), inset 0 2px 6px rgba(0, 0, 0, 0.14);
+  background: color-mix(in srgb, var(--muted-foreground) 14%, transparent);
+}
+.dark .wdeck-ph {
+  border-color: rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 2px 8px rgba(0, 0, 0, 0.32);
+}
+.wdeck-ph img { pointer-events: none; }
+.wdeck-card.is-prev .wdeck-ph, .wdeck-card.is-next .wdeck-ph, .wdeck-card.is-far-prev .wdeck-ph, .wdeck-card.is-far-next .wdeck-ph { pointer-events: none; }
+.wdeck-ph-one { width: 100%; aspect-ratio: 16 / 10; border-radius: 16px; }
+.wdeck-media-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wdeck-media-2 .wdeck-ph { aspect-ratio: 4 / 5; max-height: 230px; border-radius: 14px; }
+.wdeck-ph-hero { width: 100%; aspect-ratio: 16 / 9; max-height: 200px; border-radius: 16px; }
+.wdeck-media-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.wdeck-media-row .wdeck-ph { aspect-ratio: 1 / 1; max-height: 124px; border-radius: 12px; }
+/* the +N overlay on the last thumb */
+.wdeck-more {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  font-family: var(--font-sora), ui-monospace, monospace;
+  font-weight: 800;
+  font-size: 15px;
+  color: #fff;
+  background: rgba(16, 14, 18, 0.6);
+  pointer-events: none;
+}
+
+/* ---------- the footer row — tools left, Read More right ---------- */
+.wdeck-foot {
+  margin-top: auto;
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
+.wdeck-tools { display: flex; gap: 8px; }
+.wdeck-tool {
+  width: 40px;
+  height: 40px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--card) 88%, transparent);
-  border: 1px solid var(--op-edge-strong);
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(226, 218, 205, 0.78));
+  border: 1px solid rgba(167, 139, 250, 0.4);
+  color: #4c4360;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -6px 10px -6px rgba(139, 92, 246, 0.25), 0 6px 14px -8px rgba(45, 35, 60, 0.4);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+.dark .wdeck-tool {
+  background: linear-gradient(180deg, rgba(46, 40, 52, 0.92), rgba(28, 24, 32, 0.92));
+  border-color: rgba(167, 139, 250, 0.32);
+  color: #cfbdf6;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -6px 10px -6px rgba(139, 92, 246, 0.3), 0 6px 16px -8px rgba(0, 0, 0, 0.6);
+}
+.wdeck-tool:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.wdeck-tool:active { transform: scale(0.92); }
+.wdeck-tool-danger { color: #e11d48; border-color: rgba(225, 29, 72, 0.38); }
+.wdeck-read {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #5b21b6;
+  background: linear-gradient(180deg, rgba(167, 139, 250, 0.16), rgba(139, 92, 246, 0.1));
+  border: 1px solid rgba(139, 92, 246, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 6px 14px -10px rgba(139, 92, 246, 0.5);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.dark .wdeck-read {
+  color: #ddd3f9;
+  background: linear-gradient(180deg, rgba(139, 92, 246, 0.28), rgba(139, 92, 246, 0.16));
+  border-color: rgba(167, 139, 250, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 16px -10px rgba(139, 92, 246, 0.55);
+}
+.wdeck-read:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 9px 20px -10px rgba(139, 92, 246, 0.6); }
+.wdeck-read:active { transform: scale(0.97); }
+
+/* ---------- the side arrows — translucent, vertically centred ---------- */
+.wdeck-walk {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  backdrop-filter: blur(6px);
+  border: 1px solid color-mix(in srgb, #8b5cf6 30%, var(--op-edge));
   color: var(--foreground);
-  box-shadow: 0 6px 16px -8px rgba(28, 25, 20, 0.35);
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  box-shadow: 0 8px 20px -10px rgba(20, 15, 35, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: opacity 0.2s ease, transform 0.15s ease, background 0.2s ease;
 }
-.deck-tool:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 9px 20px -8px rgba(28, 25, 20, 0.42);
+.dark .wdeck-walk {
+  background: color-mix(in srgb, var(--card) 62%, transparent);
+  box-shadow: 0 8px 22px -10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
-.deck-tool:active { transform: scale(0.92); }
-.dark .deck-tool { background: color-mix(in srgb, var(--card) 80%, transparent); }
+.wdeck-walk:hover { background: color-mix(in srgb, #8b5cf6 14%, var(--card)); }
+.wdeck-walk:active { transform: translateY(-50%) scale(0.92); }
+.wdeck-walk:disabled { opacity: 0.3; pointer-events: none; }
+.wdeck-walk-left { left: max(4px, env(safe-area-inset-left)); }
+.wdeck-walk-right { right: max(4px, env(safe-area-inset-right)); }
+
+/* ---------- the pagination dots — the active one expands into a pill ---------- */
+.wdeck-dots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 3%, transparent);
+  border: 1px solid color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+.wdeck-dots span {
+  height: 5px;
+  width: 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 26%, transparent);
+  transition: width 0.35s ease, background-color 0.35s ease;
+}
+.wdeck-dots span.past { background: color-mix(in srgb, var(--foreground) 44%, transparent); }
+.wdeck-dots span.on {
+  width: 18px;
+  background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+  box-shadow: 0 0 8px rgba(139, 92, 246, 0.5);
+}
+
+/* ---------- the Read More sheet — the full story on wood paper ---------- */
+.wdeck-sheet {
+  position: relative;
+  width: min(92vw, 560px);
+  max-height: min(82dvh, 720px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px;
+  box-shadow:
+    0 0 24px rgba(139, 92, 246, 0.14),
+    0 26px 52px -16px rgba(35, 28, 24, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.dark .wdeck-sheet {
+  box-shadow:
+    0 0 28px rgba(139, 92, 246, 0.22),
+    0 28px 56px -16px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.wdeck-sheet-title {
+  font-family: var(--font-bricolage), var(--font-outfit), sans-serif;
+  font-weight: 850;
+  font-size: clamp(20px, 5vw, 25px);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: #1e1b24;
+}
+.dark .wdeck-sheet-title { color: #f5f2ec; }
+.wdeck-sheet-body p {
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: #4a4452;
+  margin: 0 0 0.9em;
+}
+.dark .wdeck-sheet-body p { color: rgba(233, 228, 240, 0.85); }
+.wdeck-sheet-media { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wdeck-sheet-media .wdeck-ph-one { grid-column: 1 / -1; }
+
+/* ---------- motion discipline ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .wdeck-card, .wdeck-dots span, .wdeck-tool, .wdeck-read, .wdeck-walk { transition: none !important; }
+}
+.deck-no-touch { touch-action: pan-y; }
 
 /* ---------- coverflow: flat editorial ---------- */
 .cf-stage {

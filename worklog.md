@@ -281,3 +281,23 @@ All four write sites route through the one helper: `/api/uploads`, `/api/teacher
 - Public API: `/api/auth/demo-accounts` 200; `/api/news`, `/api/gallery` 401 without a token (correct — authenticated flows verified in-browser above).
 
 Production never blinked: the previous deployment served until the new one was READY (Vercel atomic alias switch); old deployment stays as instant rollback.
+
+## 2026-12-30 — The Story Deck v3: 3D wood-stack carousel (deployed)
+
+**User asks**: upgrade the news carousel into a premium, bug-free 3D interactive card stack — signature wood-grain textures, luminous purple rim lighting, adaptive image galleries, full light/dark parity; preserve every existing behaviour (data, backend, permissions, badges, dates, edit/delete, Read More); touch nothing else.
+
+**The build** — `feed.tsx` (deck engine) + `globals.css` (deck v3 system) + two new SVG textures:
+
+1. **3D geometry** — `.wdeck-space` is a 1200px perspective theatre; the active card stands centre (z-30, scale 1), NEXT peeks lower-right (translate3d(18%, 6%, -120px) scale .86 rotate 5°, z-20), PREVIOUS upper-left (mirror, z-10), both veiled + brightness .88 at .72 opacity; beyond them two parked cards (opacity 0, pointer-events none) that animate in/out so no unmount flash ever appears. Card width 86% of viewport (min(86%, 480px)); `height: fit-content` with min/max bounds — a bug where `inset:0;margin:auto;height:auto` stretched cards to the full stage height was found and fixed via pixel measurement (622px → 418px on a 2-photo story).
+
+2. **Motion engine, rewritten for correctness** — only transform/opacity/filter animate through ONE declarative role-class source of truth; CSS `transition: transform .55s cubic-bezier(.22,1,.36,1), opacity .4s ease`. The walk is circular (modulo index) — swiping past either end wraps seamlessly (verified live: 2 → 1 → 9 of 9 → 1). Drags run on raw pointer events: horizontal intent captures (touch-action pan-y keeps vertical scroll native), live inline transform with soft resistance past 140px, commit at 55px or 0.5px/ms flick (verified: 172px drag wrapped 9→1; slow 22px drag sprang home; 533px/s micro-drag committed as a flick), and on release the inline styles clear so the class pose animates from wherever the finger left it. Arrows/keys/wheel share one `go()` debounced by a 350ms lock (4 rapid clicks = exactly 1 step). Photos never hijack the swipe: the pointer-down bail-out only covers footer/tools/read-more controls — a drag that starts on a photograph stays the deck's gesture while a clean tap still opens the viewer.
+
+3. **The wood** — two new seamless SVGs (`public/textures/wood-{dark,light}.svg`, feTurbulence fibre streaks + sheen layer, stitchTiles) layered with fine repeating fibre gradients over warm bases: dark smoked walnut #1c1816→#2a221e, light bleached oak #f6f1ea→#ede4d8. A 1.5px gradient rim ring (::before, mask-composite) — purple/champagne in light, neon #a855f7→#8b5cf6→white-highlight in dark. Glows exactly per spec (24px purple ambient + deep float shadow dark; 22px lavender halo + realistic elevation light). Both modes styled independently — never inverted copies (pixel-verified: card surface 79,71,67 dark / 211,205,201 light; purple presence 4.1%/3.1%).
+
+4. **Adaptive galleries** — 0 photos: text card, no reserved media; 1: full-width 16/10 r16; 2: pair grid 4/5 r14; 3+: hero 16/9 + 3-col thumb row with +N chip when 5. Frames beveled into the wood (inset ring + hairline). All four shapes verified in the live deck.
+
+5. **Chrome** — footer row on the active card: circular 40px glass Edit/Delete (bevel, hover/press) left; purple-tinted pill "Read More →" right opening a full-story wood sheet (real complete body text in paragraphs, all photographs, Esc/backdrop close — 92vw/560px, fits mobile). Arrows: translucent circles z-40, never dead-end (wrap). Pagination: animated pill-dot bar (active 18px pill vs 5px dot, width/bg transitions .35s). `prefers-reduced-motion` honoured. Read More, hint chip, photo viewer, delete confirmation, compose button, featured star, event cards — all preserved.
+
+**Verified locally** (agent-browser E2E, 1280×800 + 390×844, both themes): geometry per spec, wrapping, drag/flick/snap-back, debounce, peek-tap, dots pill, Read More open/close, zero console/page errors, tsc clean on both changed files.
+
+**Note**: the student reading room (StudentNewsCoverflow) is untouched by design — the 3D stack serves teacher/director/admin; students keep their flat reader.

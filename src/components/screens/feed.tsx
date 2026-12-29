@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, animate as fmAnimate, motion, useMotionValue, useReducedMotion } from "framer-motion";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Feather, MoveDiagonal, Newspaper, Pencil, Trash2, X } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Feather, MoveDiagonal, Newspaper, Pencil, Trash2, X } from "lucide-react";
 import { api, useNav } from "@/lib/store";
 import { ErrorState, EmptyState } from "@/components/school/atoms";
 import { StudentNewsCoverflow } from "@/components/screens/news-coverflow";
@@ -11,21 +11,29 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
 /* ============================================================
-   NEWS — THE STORY DECK v2 (boutique editorial).
-   One story at a time as a composed card on the plain canvas:
-   the current story centred; the NEXT (older) resting behind
-   at the lower-right; the PREVIOUS (newer) at the upper-left.
-   Newest story first — moving forward walks back through time.
-   Each story carries its own accent (a 3px top bar, an edge
-   glow and a tinted shadow), a category pill, and a card that
-   grows with its writing and its photographs. The deck is
-   walked by drag, keys, wheel or the side buttons.
+   NEWS — THE STORY DECK v3 (the 3D wood stack).
+   A physical deck floating in a 1200px perspective theatre:
+   the current story stands front and centre, the NEXT rests
+   behind at the lower-right, the PREVIOUS at the upper-left —
+   tilted, dimmed and veiled, never broken fragments. Every
+   card is a slab of bleached oak (light) or smoked walnut
+   (dark) under a luminous purple rim; each mode is styled
+   independently like a real object.
 
-   MANAGE — the current card carries two quiet glass tools for
-   the story's author (and for directors, on every story):
-   Edit (opens the story in the compose surface) and Delete
-   (a confirming door, never an accident). Events carry no
-   author, so they stay read-only.
+   MOTION — only transform / opacity / filter ever animate,
+   with a spring-like cubic-bezier snap; the walk is circular
+   (modulo), so swiping past either end wraps seamlessly and
+   the stack can never break or desync. Drag commits past a
+   clear threshold or a fast flick; everything else springs
+   home. Rapid clicks are debounced inside one 350ms lock.
+
+   MANAGE — the current card carries the author's (and the
+   director's) tools in its footer: Edit opens the compose
+   surface, Delete is a confirming door, and Read More lays
+   the whole story out on a sheet of the same wood.
+
+   Students keep their own reading room (StudentNewsCoverflow)
+   — this deck serves teachers, directors and admins.
    ============================================================ */
 
 type Article = {
@@ -44,6 +52,7 @@ type DeckItem = {
   kind: "article" | "event";
   title: string;
   body: string;
+  fullBody: string;
   dateISO: string;
   photos: string[];
   category: string;
@@ -58,23 +67,20 @@ const NEWS_CAT: Record<string, string> = {
 };
 const catColor = (c: string) => NEWS_CAT[c] ?? "#f59e0b";
 
-/* ---------- the five accents — one solid colour per story ---------- */
-const THEMES = ["emerald", "paper", "midnight", "aurora", "sunset"] as const;
-type ThemeName = (typeof THEMES)[number];
-const themeFor = (i: number): ThemeName => THEMES[((i % THEMES.length) + THEMES.length) % THEMES.length];
-
-const THEME_ACCENT: Record<ThemeName, string> = {
-  emerald: "#0d9488",
-  paper: "#a16207",
-  midnight: "#2563eb",
-  aurora: "#7c3aed",
-  sunset: "#e11d48",
-};
-
 const fmtDay = (v: string | Date) =>
   new Date(v).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 const fmtDayWeek = (v: string | Date) =>
   new Date(v).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+
+/** circular index — the deck wraps, so neither end can ever break it */
+const mod = (i: number, len: number) => ((i % len) + len) % len;
+
+/** drag commits past this displacement (px)… */
+const DRAG_THRESHOLD = 55;
+/** …or at this flick velocity (px/ms) */
+const FLICK_VELOCITY = 0.5;
+/** one walk per lock window — rapid clicks never desync the stack */
+const WALK_LOCK_MS = 350;
 
 /** a story's photographs — its own cover plus its attached photos, at most five */
 function parseExtraPhotos(raw: string | null | undefined): string[] {
@@ -103,25 +109,21 @@ function photosOfEvent(e: SchoolEvent): string[] {
 /** the shared-element id — one per physical photograph frame */
 const frameId = (itemKey: string, i: number) => `nd-${itemKey}-${i}`;
 
-const SPRING = { type: "spring" as const, stiffness: 240, damping: 24, mass: 1.02 };
-/** displacement (px, velocity-weighted) at which a drag commits */
-const COMMIT_PX = 72;
-
-/** the card grows with its content — a two-line quip sits slimmer,
-    a five-photo feature fills more of the room (height follows too) */
-function deckCardWidth(item: DeckItem): string {
-  const words = item.title.length + item.body.length;
-  const rich = item.photos.length;
-  const w = 400 + Math.min(116, Math.round(words / 4.5)) + Math.min(44, rich * 12);
-  return `min(100% - 28px, ${w}px)`;
-}
-/** the card's height follows its writing and its photographs too —
-    a short quip never stretches into a tall empty slab */
-function deckCardHeight(item: DeckItem): string {
-  const words = item.title.length + item.body.length;
-  const rich = item.photos.length;
-  const h = 344 + Math.min(96, Math.round(words / 8)) + Math.min(64, rich * 20);
-  return `min(calc(100% - 26px), ${h}px)`;
+/** the full story, set in comfortable reading paragraphs */
+function storyParagraphs(raw: string): string[] {
+  const paras = raw.split(/\n+/).map((p) => p.trim()).filter(Boolean);
+  const out: string[] = [];
+  for (const p of paras) {
+    if (p.length <= 340) { out.push(p); continue; }
+    const sentences = p.match(/[^.!?]+[.!?]+["'”’)]?\s*/g) ?? [p];
+    let buf = "";
+    for (const s of sentences) {
+      if (buf && (buf + s).length > 340) { out.push(buf.trim()); buf = s; }
+      else buf += s;
+    }
+    if (buf.trim()) out.push(buf.trim());
+  }
+  return out;
 }
 
 const HINT_KEY = "comboni-deck-hint-v1";
@@ -145,6 +147,7 @@ function NewsDeck() {
   const queryClient = useQueryClient();
   const [indexRaw, setIndex] = useState(0);
   const [viewer, setViewer] = useState<{ itemKey: string; photos: string[]; originIndex: number } | null>(null);
+  const [readMore, setReadMore] = useState<DeckItem | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<DeckItem | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -177,12 +180,13 @@ function NewsDeck() {
       (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
     );
     const events = [...(eventsQ.data?.events ?? [])].sort(
-      (a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime(),
+      (a, b) => new Date(a.startDate).getTime() - new Date(a.startDate).getTime(),
     );
     const items: DeckItem[] = [];
     const eventCard = (e: SchoolEvent): DeckItem => ({
       key: e.id, kind: "event", title: e.title,
       body: `${fmtDayWeek(e.startDate)} · ${e.location}`.slice(0, 150),
+      fullBody: `${fmtDayWeek(e.startDate)} · ${e.location}`,
       dateISO: e.startDate, photos: photosOfEvent(e), category: e.category, featured: false,
       authorId: null,
     });
@@ -192,6 +196,7 @@ function NewsDeck() {
       items.push({
         key: a.id, kind: "article", title: a.title,
         body: text.length > 150 ? `${text.slice(0, 149)}…` : text,
+        fullBody: (a.body || a.excerpt || "").replace(/\s+/g, " ").trim(),
         dateISO: a.publishedAt, photos: photosOf(a), category: a.category, featured: a.featured,
         authorId: a.authorId ?? null,
       });
@@ -201,10 +206,31 @@ function NewsDeck() {
     return items;
   }, [newsQ.data, eventsQ.data]);
 
-  /* keep the position valid as the deck grows or shrinks — clamped
-     while rendering instead of patched in an effect, so a shrinking
-     deck can never flash an out-of-range card */
-  const index = Math.min(indexRaw, Math.max(0, deck.length - 1));
+  /* the single source of truth — always valid, whatever the deck does */
+  const index = deck.length ? mod(indexRaw, deck.length) : 0;
+
+  /* the mounted window: current, both peeks and both parked edges.
+     The same DOM nodes walk between the roles, so every step is one
+     smooth transition with no unmount flashes; duplicates (tiny
+     decks) collapse by item key, near roles first. */
+  const windowCards = useMemo(() => {
+    if (!deck.length) return [] as { item: DeckItem; i: number; role: DeckRole }[];
+    const len = deck.length;
+    const wanted: [number, DeckRole][] = [
+      [0, "active"], [1, "next"], [-1, "prev"], [2, "far-next"], [-2, "far-prev"],
+    ];
+    const seen = new Set<string>();
+    const out: { item: DeckItem; i: number; role: DeckRole }[] = [];
+    for (const [off, role] of wanted) {
+      if (len < 2 && off !== 0) continue;
+      const i = mod(index + off, len);
+      const item = deck[i];
+      if (!item || seen.has(item.key)) continue;
+      seen.add(item.key);
+      out.push({ item, i, role });
+    }
+    return out;
+  }, [deck, index]);
 
   /* the one-time pull hint — seen once, dismissed by any walk, by its
      own timer, or by the first drag. "Seen" is read once from storage
@@ -223,10 +249,17 @@ function NewsDeck() {
     return () => window.clearTimeout(t);
   }, [showHint, dismissHint]);
 
-  const go = (dir: 1 | -1) => {
+  /* the one walking path — debounced through a 350ms lock so rapid
+     arrows, keys, wheels or clicks can never desync the stack. A
+     committed drag (force) may pass straight through. */
+  const walkLock = useRef(0);
+  const go = useCallback((dir: 1 | -1, force = false) => {
     if (showHint) dismissHint();
-    setIndex((i) => Math.min(Math.max(i + dir, 0), Math.max(deck.length - 1, 0)));
-  };
+    const now = performance.now();
+    if (!force && now < walkLock.current) return;
+    walkLock.current = now + WALK_LOCK_MS;
+    setIndex((i) => i + dir);
+  }, [showHint, dismissHint]);
 
   /* the room never scrolls while the deck is up */
   useEffect(() => {
@@ -238,20 +271,20 @@ function NewsDeck() {
   /* keyboard — arrows walk the deck */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (viewer || confirmDelete) return;
+      if (viewer || confirmDelete || readMore) return;
       if (e.key === "ArrowLeft" || e.key === "ArrowUp") go(-1);
       else if (e.key === "ArrowRight" || e.key === "ArrowDown") go(1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [viewer, confirmDelete, deck.length, showHint]);
+  }, [viewer, confirmDelete, readMore, go]);
 
   /* the wheel / trackpad walks too — a nudge accumulates until it
      overflows into a step, then the deck rests a moment */
   const wheel = useRef({ acc: 0, until: 0 });
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
-      if (viewer) return;
+      if (viewer || readMore) return;
       const now = performance.now();
       if (now < wheel.current.until) { e.preventDefault(); return; }
       const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
@@ -266,18 +299,15 @@ function NewsDeck() {
     };
     window.addEventListener("wheel", onWheel, { passive: false });
     return () => window.removeEventListener("wheel", onWheel);
-  }, [viewer, deck.length, showHint]);
+  }, [viewer, readMore, go]);
 
-  /* preload the photographs of the neighbours — and of the card
-     that will appear behind at the lower-right when moving on */
+  /* preload the photographs of every card in the mounted window */
   useEffect(() => {
     if (typeof window === "undefined") return;
-    [index - 1, index, index + 1, index + 2].forEach((i) => {
-      const item = deck[i];
-      if (!item) return;
+    windowCards.forEach(({ item }) => {
       item.photos.forEach((src) => { const img = new window.Image(); img.src = src; });
     });
-  }, [index, deck]);
+  }, [windowCards]);
 
   const current = deck[index] ?? null;
 
@@ -326,8 +356,8 @@ function NewsDeck() {
         </div>
       </header>
 
-      {/* ============ THE DECK ============ */}
-      <div className="relative z-10 flex-1">
+      {/* ============ THE DECK — the 3D wood stack ============ */}
+      <div className="wdeck-space relative z-10 flex-1">
         {error ? (
           <div className="flex h-full items-center justify-center px-6">
             <ErrorState message="Could not load the news." onRetry={() => { void newsQ.refetch(); void eventsQ.refetch(); }} />
@@ -340,39 +370,35 @@ function NewsDeck() {
           </div>
         ) : (
           <>
-            {/* only three cards are ever mounted — fast by design */}
-            {[-1, 1, 0].map((offset) => {
-              const i = index + offset;
-              const item = deck[i];
-              if (!item) return null;
-              const role = offset === 0 ? "current" : offset === 1 ? "next" : "prev";
-              return (
-                <DeckCard
-                  key={item.key}
-                  item={item}
-                  deckIndex={i}
-                  role={role}
-                  reduce={reduce}
-                  isViewerOpen={!!viewer}
-                  manageable={role === "current" && canManage(item)}
-                  onCommit={go}
-                  onPhotoTap={(photoIndex) => setViewer({ itemKey: item.key, photos: item.photos, originIndex: photoIndex })}
-                  onEdit={() => nav.navigate("news-compose", { articleId: item.key })}
-                  onDelete={() => setConfirmDelete(item)}
-                />
-              );
-            })}
+            {/* five cards are ever mounted — the window that walks */}
+            {windowCards.map(({ item, i, role }) => (
+              <DeckCard
+                key={item.key}
+                item={item}
+                deckIndex={i}
+                role={role}
+                reduce={reduce}
+                isViewerOpen={!!viewer || !!readMore}
+                manageable={role === "active" && canManage(item)}
+                onCommit={go}
+                onDragStart={() => { if (showHint) dismissHint(); }}
+                onPhotoTap={(photoIndex) => setViewer({ itemKey: item.key, photos: item.photos, originIndex: photoIndex })}
+                onEdit={() => nav.navigate("news-compose", { articleId: item.key })}
+                onDelete={() => setConfirmDelete(item)}
+                onReadMore={() => setReadMore(item)}
+              />
+            ))}
 
             {/* the one-time pull hint — teaches the deck's gesture */}
             <AnimatePresence>
               {showHint && <PullHint reduce={reduce} />}
             </AnimatePresence>
 
-            {/* tiny, subtle walking buttons — the accessibility fallback */}
+            {/* the side arrows — vertically centred, always walking (the deck wraps) */}
             {deck.length > 1 && (
               <>
-                <WalkButton side="left" disabled={index === 0} onClick={() => go(-1)} />
-                <WalkButton side="right" disabled={index === deck.length - 1} onClick={() => go(1)} />
+                <WalkButton side="left" onClick={() => go(-1)} />
+                <WalkButton side="right" onClick={() => go(1)} />
               </>
             )}
           </>
@@ -389,6 +415,22 @@ function NewsDeck() {
               originIndex={viewer.originIndex}
               itemKey={viewer.itemKey}
               onClose={() => setViewer(null)}
+            />
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
+
+      {/* Read More — the whole story laid out on a sheet of the same wood */}
+      {typeof document !== "undefined" && createPortal(
+        <AnimatePresence>
+          {readMore && (
+            <ReadMoreOverlay
+              key="deck-read-more"
+              item={readMore}
+              reduce={reduce}
+              onClose={() => setReadMore(null)}
+              onPhotoTap={(photoIndex) => setViewer({ itemKey: readMore.key, photos: readMore.photos, originIndex: photoIndex })}
             />
           )}
         </AnimatePresence>,
@@ -456,265 +498,273 @@ function NewsDeck() {
 }
 
 /* ================================================================
-   THE CARD — a composed editorial slab, absolutely centred in the
-   deck area. The current card can be dragged in both axes; a
-   velocity-weighted score decides whether it commits (left/up =
-   next, right/down = previous) or springs home. Pose changes
-   animate with one weighty spring — only transform + opacity
-   ever animate. Peeking cards sit along the diagonal: the NEXT
-   rests at the lower-right, the PREVIOUS at the upper-left.
-   The current card carries the author's (or the director's)
-   tools — Edit opens the compose surface with the story loaded.
+   THE CARD — one wooden slab in the 3D stack. Its role class owns
+   its pose (CSS transitions do all the movement); the active card
+   is draggable through pointer events that write an inline
+   transform while the drag lives, then hand control back to the
+   class pose — one source of truth, zero desync.
+
+   Drag rules: horizontal intent captures the gesture (touch-action
+   pan-y keeps vertical page scrolls native); a commit needs 55px
+   of travel or a fast flick; anything else springs home.
    ================================================================ */
+type DeckRole = "active" | "next" | "prev" | "far-next" | "far-prev";
+const ROLE_CLASS: Record<DeckRole, string> = {
+  "active": "is-active", "next": "is-next", "prev": "is-prev",
+  "far-next": "is-far-next", "far-prev": "is-far-prev",
+};
+
 function DeckCard({
-  item, deckIndex, role, reduce, isViewerOpen, manageable, onCommit, onPhotoTap, onEdit, onDelete,
+  item, deckIndex, role, reduce, isViewerOpen, manageable, onCommit, onDragStart, onPhotoTap, onEdit, onDelete, onReadMore,
 }: {
-  item: DeckItem; deckIndex: number; role: "current" | "next" | "prev";
+  item: DeckItem; deckIndex: number; role: DeckRole;
   reduce: boolean; isViewerOpen: boolean; manageable: boolean;
-  onCommit: (dir: 1 | -1) => void; onPhotoTap: (photoIndex: number) => void;
-  onEdit: () => void; onDelete: () => void;
+  onCommit: (dir: 1 | -1, force?: boolean) => void;
+  onDragStart: () => void;
+  onPhotoTap: (photoIndex: number) => void;
+  onEdit: () => void; onDelete: () => void; onReadMore: () => void;
 }) {
-  const isCurrent = role === "current";
-  const theme = themeFor(deckIndex);
-  const accent = THEME_ACCENT[theme];
-
+  const isCurrent = role === "active";
+  const isPeek = role === "next" || role === "prev";
+  const isFar = role === "far-next" || role === "far-prev";
   const cardRef = useRef<HTMLDivElement>(null);
-  const [dims, setDims] = useState({ w: 0, h: 0 });
 
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const scale = useMotionValue(0.9);
-  const opacity = useMotionValue(0);
-  const rotate = useMotionValue(0);
-  const mounted = useRef(false);
+  /* the live drag — pointer state only; the DOM carries the offsets */
+  const drag = useRef({ id: -1, startX: 0, startY: 0, t0: 0, active: false });
+  const wasDrag = useRef(false);
 
-  /* measure the card so poses resolve in real pixels */
-  useEffect(() => {
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isCurrent || isViewerOpen || reduce) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    /* taps meant for the card's own controls stay with them; photo
+       frames do NOT bail — a drag over a photograph must remain the
+       deck's gesture, and a clean tap still opens the viewer */
+    const t = e.target as HTMLElement;
+    if (t.closest(".wdeck-foot, .wdeck-walk, .wdeck-tool, .wdeck-read, a")) return;
+    const d = drag.current;
+    d.id = e.pointerId; d.startX = e.clientX; d.startY = e.clientY;
+    d.t0 = performance.now(); d.active = false;
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!isCurrent || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+    if (!d.active) {
+      /* horizontal intent only — vertical stays with the page */
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        d.active = true;
+        wasDrag.current = true;
+        onDragStart();
+        const el = cardRef.current;
+        if (el) {
+          el.style.transition = "none";
+          el.classList.add("is-dragging");
+          try { el.setPointerCapture(e.pointerId); } catch {}
+        }
+      } else if (Math.abs(dy) > 12) {
+        d.id = -1; /* let it scroll — not ours */
+        return;
+      } else return;
+    }
     const el = cardRef.current;
     if (!el) return;
-    const measure = () => setDims({ w: el.offsetWidth, h: el.offsetHeight });
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+    /* proportional travel with soft resistance at the extremes */
+    const resist = (v: number) => {
+      const a = Math.abs(v);
+      return a <= 140 ? v : Math.sign(v) * (140 + (a - 140) * 0.4);
+    };
+    const rx = resist(dx);
+    const ry = resist(dy) * 0.32;
+    const rot = Math.max(-4, Math.min(4, dx * 0.022));
+    el.style.transform = `translate3d(${Math.round(rx)}px, ${Math.round(ry)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+  };
 
-  /* the three poses, in pixels, from the measured card —
-     next: lower-right, gently tilted forward;
-     prev: upper-left, tilted back, dimmer. */
-  const pose = useMemo(() => {
-    if (!dims.w) return null;
-    if (isCurrent) return { x: 0, y: 0, scale: 1, opacity: 1, rotate: 0 };
-    /* the peeks sit on the diagonal — a whisker wider and a veil on
-       their faces (deck-peek) so they read as cards resting behind,
-       never as broken text fragments */
-    if (role === "next") return { x: dims.w * 0.17, y: dims.h * 0.06, scale: 0.93, opacity: 0.68, rotate: 2 };
-    return { x: -dims.w * 0.17, y: -dims.h * 0.06, scale: 0.93, opacity: 0.52, rotate: -2 };
-  }, [dims, isCurrent, role]);
-
-  useEffect(() => {
-    if (!pose) return;
-    if (!mounted.current) {
-      /* the entrance: a fresh card slides in from beyond its corner */
-      mounted.current = true;
-      const ex = isCurrent ? 0 : pose.x * 1.9;
-      const ey = isCurrent ? 30 : pose.y * 1.9;
-      x.set(ex); y.set(ey); scale.set(pose.scale * 0.94); rotate.set(pose.rotate * 2.2);
+  const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (d.id !== e.pointerId) return;
+    d.id = -1;
+    if (!d.active) return;
+    d.active = false;
+    /* hand the pose back to the class system — the CSS transition
+       then animates smoothly from wherever the finger left it */
+    const el = cardRef.current;
+    if (el) {
+      el.classList.remove("is-dragging");
+      el.style.transition = "";
+      el.style.transform = "";
     }
-    if (reduce) {
-      x.set(pose.x); y.set(pose.y); scale.set(pose.scale); rotate.set(pose.rotate);
-      const c = fmAnimate(opacity, pose.opacity, { duration: 0.18 });
-      return () => c.stop();
-    }
-    const controls = [
-      fmAnimate(x, pose.x, SPRING),
-      fmAnimate(y, pose.y, SPRING),
-      fmAnimate(scale, pose.scale, SPRING),
-      fmAnimate(rotate, pose.rotate, SPRING),
-      fmAnimate(opacity, pose.opacity, { type: "spring", stiffness: 300, damping: 30 }),
-    ];
-    return () => controls.forEach((c) => c.stop());
-  }, [pose, reduce]);
+    const dx = e.clientX - d.startX;
+    const dt = Math.max(1, performance.now() - d.t0);
+    const vx = dx / dt;
+    if (dx < -DRAG_THRESHOLD || vx < -FLICK_VELOCITY) onCommit(1, true);
+    else if (dx > DRAG_THRESHOLD || vx > FLICK_VELOCITY) onCommit(-1, true);
+    /* otherwise it springs home on its own */
+  };
 
-  /* the commit decision — displacement and velocity both vote,
-     velocity weighted; left or up = next, right or down = previous */
-  function decideAndCommit(info: { offset: { x: number; y: number }; velocity: { x: number; y: number } }) {
-    const { offset, velocity } = info;
-    const score = offset.x + offset.y + (velocity.x + velocity.y) * 0.14;
-    if (score < -COMMIT_PX) {
-      onCommit(1);
-    } else if (score > COMMIT_PX) {
-      onCommit(-1);
-    } else {
-      void fmAnimate(x, 0, SPRING);
-      void fmAnimate(y, 0, SPRING);
-      void fmAnimate(scale, 1, SPRING);
-      void fmAnimate(rotate, 0, SPRING);
-    }
-  }
+  /* a tap on a peeked card brings it forward */
+  const onPeekClick = () => {
+    if (wasDrag.current) { wasDrag.current = false; return; }
+    if (role === "next") onCommit(1);
+    else if (role === "prev") onCommit(-1);
+  };
+  const onActiveClick = () => {
+    if (wasDrag.current) wasDrag.current = false;
+  };
 
-  const dragged = useRef(false);
-  const faceClass = cn(
-    "deck-slab",
-    theme === "emerald" && "deck-emerald",
-    theme === "paper" && "deck-paper",
-    theme === "midnight" && "deck-midnight",
-    theme === "aurora" && "deck-aurora",
-    theme === "sunset" && "deck-sunset",
-    !isCurrent && "deck-peek",
-  );
-
-  return (
-    <motion.div
-      ref={cardRef}
-      className="pointer-events-auto absolute"
-      style={{
-        x, y, scale, opacity, rotate,
-        zIndex: isCurrent ? 30 : role === "next" ? 20 : 10,
-        inset: 0,
-        margin: "auto",
-        width: deckCardWidth(item),
-        height: deckCardHeight(item),
-        cursor: isCurrent ? "grab" : "pointer",
-      }}
-      drag={isCurrent && !reduce && !isViewerOpen}
-      dragMomentum={false}
-      dragElastic={0.24}
-      onDrag={(_, info) => {
-        if (Math.abs(info.offset.x) + Math.abs(info.offset.y) > 6) dragged.current = true;
-        /* the card leans into the pull, a whisker, then springs home */
-        if (isCurrent) rotate.set(Math.max(-3, Math.min(3, info.offset.x * 0.018)));
-      }}
-      onDragEnd={(_, info) => decideAndCommit(info)}
-      onClick={() => {
-        if (dragged.current) { dragged.current = false; return; }
-        if (!isCurrent) onCommit(role === "next" ? 1 : -1);
-      }}
-      role={isCurrent ? "group" : "button"}
-      tabIndex={isCurrent ? -1 : 0}
-      aria-label={isCurrent
-        ? `${item.kind === "event" ? "Event" : "Story"}: ${item.title}`
-        : `${item.kind === "event" ? "Event" : "Story"}: ${item.title} — bring forward`}
-      onKeyDown={(e) => {
-        if (!isCurrent && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onCommit(role === "next" ? 1 : -1); }
-      }}
-    >
-      <div className={faceClass} style={{ height: "100%", width: "100%", borderTop: `3px solid ${accent}` }}>
-        <div className="deck-face">
-          <CardWriting item={item} />
-          {item.photos.length > 0 ? (
-            <PhotoCluster item={item} onPhotoTap={onPhotoTap} />
-          ) : (
-            <Ornament item={item} />
-          )}
-        </div>
-      </div>
-
-      {/* the author's tools — edit + delete, on the current card only.
-          pointerdown is stopped so the drag never steals the tap. */}
-      {manageable && (
-        <motion.div
-          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.9 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ delay: reduce ? 0 : 0.32, type: "spring", stiffness: 340, damping: 26 }}
-          className="deck-tools absolute bottom-5 left-5 z-[6] sm:bottom-6 sm:left-6"
-        >
-          <button
-            type="button"
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={(e) => { e.stopPropagation(); onEdit(); }}
-            className="deck-tool"
-            style={{ borderColor: `color-mix(in srgb, ${accent} 42%, transparent)` }}
-            aria-label={`Edit this story: ${item.title}`}
-          >
-            <Pencil className="h-[14px] w-[14px]" strokeWidth={2.3} />
-          </button>
-          <button
-            type="button"
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={(e) => { e.stopPropagation(); onDelete(); }}
-            className="deck-tool"
-            style={{ borderColor: "color-mix(in srgb, #e11d48 36%, transparent)", color: "#e11d48" }}
-            aria-label={`Delete this story: ${item.title}`}
-          >
-            <Trash2 className="h-[14px] w-[14px]" strokeWidth={2.3} />
-          </button>
-        </motion.div>
-      )}
-    </motion.div>
-  );
-}
-
-/* ================================================================
-   THE WRITING — headline + a few short lines, top-left. Auto-fit
-   (length-bucketed) and clamped; when a body must yield to the
-   zone it fades out softly at its last line, never chopped
-   mid-word. The category rides as a tiny pill with its own dot;
-   the date sits tiny in the upper-right corner, with a star only
-   if the story is featured.
-   ================================================================ */
-function CardWriting({ item }: { item: DeckItem }) {
   const title = item.title.replace(/\s+/g, " ").trim();
   const body = item.body.replace(/\s+/g, " ").trim();
-  const hSize =
-    title.length > 54 ? "clamp(15px, 4vw, 17px)"
-    : title.length > 36 ? "clamp(16px, 4.6vw, 19px)"
-    : "clamp(18px, 5.4vw, 23px)";
-  /* body auto-fit — most bodies then fit their three lines outright */
-  const bSize =
-    body.length > 112 ? "clamp(10.5px, 2.7vw, 12px)"
-    : body.length > 88 ? "clamp(11px, 2.8vw, 12.5px)"
-    : "clamp(11.5px, 3vw, 13px)";
-  /* and only the genuinely long ones fade */
-  const bFades = body.length > 88;
+
   return (
-    <div className="absolute inset-0 z-[4] p-5 sm:p-6">
-      <div className="flex items-start justify-between gap-3">
-        {/* the category — a tiny pill with its accent dot */}
+    <div
+      ref={cardRef}
+      className={cn("wdeck-card", ROLE_CLASS[role])}
+      role={isCurrent ? "group" : isPeek ? "button" : undefined}
+      tabIndex={isPeek ? 0 : -1}
+      aria-hidden={isFar ? true : undefined}
+      aria-label={
+        isFar ? undefined
+        : isCurrent ? `${item.kind === "event" ? "Event" : "Story"}: ${title}`
+        : `${item.kind === "event" ? "Event" : "Story"}: ${title} — bring forward`
+      }
+      onKeyDown={isPeek ? (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onCommit(role === "next" ? 1 : -1); }
+      } : undefined}
+      onPointerDown={isCurrent ? onPointerDown : undefined}
+      onPointerMove={isCurrent ? onPointerMove : undefined}
+      onPointerUp={isCurrent ? endDrag : undefined}
+      onPointerCancel={isCurrent ? endDrag : undefined}
+      onClick={isCurrent ? onActiveClick : isPeek ? onPeekClick : undefined}
+    >
+      {/* the meta row — category pill left, date right */}
+      <div className="relative z-[2] flex items-start justify-between gap-3">
         <span className="deck-cat" aria-label={`Category: ${item.category.toLowerCase()}`}>
           <span className="deck-cat-dot" style={{ background: catColor(item.category) }} aria-hidden />
           {item.kind === "event" ? "Event" : item.category.toLowerCase()}
         </span>
-        {/* the date — small and quiet, upper-right */}
-        <span className="op-num flex items-center gap-1.5 text-[10px] font-bold tracking-[0.08em]" style={{ color: "var(--muted-foreground)" }}>
+        <span className={cn("op-num wdeck-date flex items-center gap-1.5 text-[10px] font-bold tracking-[0.08em]")}>
           {item.featured && <span aria-label="Featured story" style={{ color: "var(--gold-600, #d97706)", fontSize: 8 }}>★</span>}
           {fmtDay(item.dateISO)}
         </span>
       </div>
 
-      <h2
-        className="font-bricolage mt-4 line-clamp-2 font-extrabold leading-[1.07] tracking-[-0.018em]"
-        style={{ fontSize: hSize, color: "var(--foreground)", maxWidth: "82%" }}
-      >
+      {/* the writing — headline, then a few short lines */}
+      <h2 className={cn("wdeck-title line-clamp-2 relative z-[2]", !item.photos.length && "text-[clamp(20px,6vw,26px)]")}>
         {title}
       </h2>
-      <p
-        className={cn("mt-2.5 font-semibold leading-[1.42]", bFades && "deck-body-fade")}
-        style={{
-          fontSize: bSize, color: "var(--muted-foreground)", maxWidth: "66%",
-          maxHeight: bFades ? "4.35em" : undefined,
-          overflow: bFades ? "hidden" : undefined,
-        }}
-      >
+      <p className={cn("wdeck-text relative z-[2]", item.photos.length ? "line-clamp-3" : "line-clamp-5")}>
         {body}
       </p>
+
+      {/* the photographs — none reserved when there are none */}
+      {item.photos.length > 0 && (
+        <PhotoGrid
+          photos={item.photos}
+          itemKey={item.key}
+          title={title}
+          onPhotoTap={isCurrent ? onPhotoTap : undefined}
+        />
+      )}
+
+      {/* the footer row — the author's tools left, Read More right */}
+      {(isCurrent || manageable) && (
+        <footer className="wdeck-foot">
+          {manageable && (
+            <div className="wdeck-tools">
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); onEdit(); }}
+                className="wdeck-tool"
+                aria-label={`Edit this story: ${title}`}
+              >
+                <Pencil className="h-[15px] w-[15px]" strokeWidth={2.3} />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); onDelete(); }}
+                className="wdeck-tool wdeck-tool-danger"
+                aria-label={`Delete this story: ${title}`}
+              >
+                <Trash2 className="h-[15px] w-[15px]" strokeWidth={2.3} />
+              </button>
+            </div>
+          )}
+          {isCurrent && (
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); onReadMore(); }}
+              className="wdeck-read"
+              aria-label={`Read the whole story: ${title}`}
+            >
+              Read More
+              <ArrowRight className="h-[14px] w-[14px]" strokeWidth={2.4} />
+            </button>
+          )}
+        </footer>
+      )}
     </div>
   );
 }
 
 /* ================================================================
-   THE PHOTO CLUSTER — one composed group of flat frames
-   anchored in the bottom-right corner (~45% of the card). The
-   writing lives above and to the left; the zones never meet.
-   1 photo = one confident frame · 2 = a tidy pair · 3+ = the
-   trio plus a small "+N" chip. Every frame is square to the
-   card — hairline border, no tilt, no shadow theatre.
+   THE PHOTO GRID — the photographs arrange themselves by their
+   number, full-width for a confident single, a balanced pair
+   side by side, a hero with a tidy row of thumbs for the rest
+   (a +N tile when more sit behind). Frames carry a bevel so
+   they sit IN the wood, never pasted on it.
    ================================================================ */
-function ClusterFrame({
-  i, photos, itemKey, title, onPhotoTap, className, style,
+function PhotoGrid({
+  photos, itemKey, title, onPhotoTap,
+}: {
+  photos: string[]; itemKey: string; title: string;
+  onPhotoTap?: (i: number) => void;
+}) {
+  const n = photos.length;
+  const tap = onPhotoTap ?? (() => {});
+  return (
+    <div className="wdeck-media" aria-label={`${n} photograph${n === 1 ? "" : "s"}`}>
+      {n === 1 && (
+        <Frame i={0} photos={photos} itemKey={itemKey} title={title} onPhotoTap={tap} className="wdeck-ph wdeck-ph-one" />
+      )}
+      {n === 2 && (
+        <div className="wdeck-media-2">
+          <Frame i={0} photos={photos} itemKey={itemKey} title={title} onPhotoTap={tap} className="wdeck-ph" />
+          <Frame i={1} photos={photos} itemKey={itemKey} title={title} onPhotoTap={tap} className="wdeck-ph" />
+        </div>
+      )}
+      {n >= 3 && (
+        <>
+          <Frame i={0} photos={photos} itemKey={itemKey} title={title} onPhotoTap={tap} className="wdeck-ph wdeck-ph-hero" />
+          <div className="wdeck-media-row">
+            {photos.slice(1, 4).map((_, k) => {
+              const gi = k + 1;
+              const isLastShown = gi === Math.min(n, 4) - 1;
+              return (
+                <Frame
+                  key={gi}
+                  i={gi}
+                  photos={photos}
+                  itemKey={itemKey}
+                  title={title}
+                  onPhotoTap={tap}
+                  className="wdeck-ph"
+                  chip={n > 4 && isLastShown ? n - 4 : 0}
+                />
+              );
+            })}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function Frame({
+  i, photos, itemKey, title, onPhotoTap, className, chip,
 }: {
   i: number; photos: string[]; itemKey: string; title: string;
-  onPhotoTap: (i: number) => void; className?: string; style?: React.CSSProperties;
+  onPhotoTap: (i: number) => void; className: string; chip?: number;
 }) {
   return (
     <motion.button
@@ -722,60 +772,12 @@ function ClusterFrame({
       layoutId={frameId(itemKey, i)}
       onClick={(e) => { e.stopPropagation(); onPhotoTap(i); }}
       aria-label={`Open photograph ${i + 1} of ${photos.length}`}
-      whileHover={{ y: -2 }}
-      whileTap={{ scale: 0.96 }}
-      className={cn("frame-glass absolute overflow-hidden bg-black/25 p-0", className)}
-      style={{ borderRadius: 7, ...style }}
+      whileTap={{ scale: 0.97 }}
+      className={className}
     >
       <BlurUpImg src={photos[i]} alt={title} />
+      {chip ? <span className="wdeck-more" aria-hidden>+{chip}</span> : null}
     </motion.button>
-  );
-}
-function PhotoCluster({
-  item, onPhotoTap,
-}: {
-  item: DeckItem; onPhotoTap: (i: number) => void;
-}) {
-  const photos = item.photos;
-  const count = photos.length;
-
-  return (
-    <div
-      className="absolute bottom-3.5 right-3.5 z-[5] h-[44%] w-[52%] sm:bottom-4 sm:right-4"
-      style={count === 1 ? { height: "48%", width: "56%" } : undefined}
-      aria-label={`${count} photograph${count === 1 ? "" : "s"}`}
-    >
-      <div className="absolute inset-0">
-        {count === 1 && (
-          <ClusterFrame i={0} photos={photos} itemKey={item.key} title={item.title} onPhotoTap={onPhotoTap} className="h-[96%] w-[92%]" style={{ left: "3%", bottom: "1%" }} />
-        )}
-        {count === 2 && (
-          <>
-            <ClusterFrame i={0} photos={photos} itemKey={item.key} title={item.title} onPhotoTap={onPhotoTap} className="h-[80%] w-[48%]" style={{ left: 0, top: "4%", zIndex: 1 }} />
-            <ClusterFrame i={1} photos={photos} itemKey={item.key} title={item.title} onPhotoTap={onPhotoTap} className="h-[80%] w-[48%]" style={{ right: 0, top: "14%", zIndex: 2 }} />
-          </>
-        )}
-        {count >= 3 && (
-          <>
-            <ClusterFrame i={0} photos={photos} itemKey={item.key} title={item.title} onPhotoTap={onPhotoTap} className="h-[74%] w-[50%]" style={{ left: 0, top: "8%", zIndex: 1 }} />
-            <ClusterFrame i={1} photos={photos} itemKey={item.key} title={item.title} onPhotoTap={onPhotoTap} className="h-[76%] w-[52%]" style={{ right: 0, top: "4%", zIndex: 1 }} />
-            <ClusterFrame i={2} photos={photos} itemKey={item.key} title={item.title} onPhotoTap={onPhotoTap} className="h-[70%] w-[46%]" style={{ left: "27%", bottom: 0, zIndex: 3 }} />
-            {count > 3 && (
-              <span
-                className="op-num absolute grid min-w-[30px] place-items-center rounded-full px-2 py-[3px] text-[10px] font-extrabold text-white"
-                style={{
-                  right: "-2%", bottom: "-3%", zIndex: 6,
-                  background: "rgba(16,18,24,.85)",
-                  border: "1px solid var(--op-edge)",
-                }}
-              >
-                +{count - 3}
-              </span>
-            )}
-          </>
-        )}
-      </div>
-    </div>
   );
 }
 
@@ -804,27 +806,95 @@ function BlurUpImg({ src, alt }: { src: string; alt: string }) {
 }
 
 /* ================================================================
-   THE ORNAMENT — a card without photographs is finished with a
-   bold oversized letterform, never left empty.
+   READ MORE — the whole story laid out on a sheet of the same
+   wood: pill and date, the full headline, every photograph, and
+   the complete text in comfortable reading paragraphs. A tap on
+   any photograph opens it in the shared viewer.
    ================================================================ */
-function Ornament({ item }: { item: DeckItem }) {
-  const letter = item.category.charAt(0).toUpperCase() || "N";
+function ReadMoreOverlay({
+  item, reduce, onClose, onPhotoTap,
+}: {
+  item: DeckItem; reduce: boolean; onClose: () => void;
+  onPhotoTap: (i: number) => void;
+}) {
+  const paragraphs = useMemo(() => storyParagraphs(item.fullBody), [item.fullBody]);
+  const title = item.title.replace(/\s+/g, " ").trim();
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   return (
-    <div className="pointer-events-none absolute bottom-0 right-0 z-[3] h-[48%] w-[54%]" aria-hidden>
-      <span
-        className="font-bricolage absolute select-none font-extrabold leading-[0.72]"
-        style={{ right: "4%", bottom: 0, fontSize: "min(150px, 34vw)", color: "color-mix(in srgb, var(--muted-foreground) 24%, transparent)", letterSpacing: "-0.04em" }}
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: reduce ? 0 : 0.2 }}
+      className="fixed inset-0 z-[92] flex items-center justify-center px-5"
+      style={{ background: "rgba(12, 10, 14, 0.58)", backdropFilter: "blur(7px)" }}
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Full story: ${title}`}
+    >
+      <motion.div
+        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={reduce ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.98 }}
+        transition={{ type: "spring", stiffness: 320, damping: 30 }}
+        onClick={(e) => e.stopPropagation()}
+        className="wdeck-sheet"
       >
-        {letter}
-      </span>
-    </div>
+        <div className="relative z-[2] flex items-start justify-between gap-3">
+          <span className="deck-cat" aria-label={`Category: ${item.category.toLowerCase()}`}>
+            <span className="deck-cat-dot" style={{ background: catColor(item.category) }} aria-hidden />
+            {item.kind === "event" ? "Event" : item.category.toLowerCase()}
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            autoFocus
+            className="wdeck-tool shrink-0"
+            style={{ width: 34, height: 34 }}
+            aria-label="Close the full story"
+          >
+            <X className="h-[15px] w-[15px]" strokeWidth={2.3} />
+          </button>
+        </div>
+
+        <h2 className="wdeck-sheet-title relative z-[2] mt-4">
+          {title}
+        </h2>
+        <p className="op-num wdeck-date relative z-[2] mt-2 text-[10px] font-bold tracking-[0.08em]">
+          {item.featured && <span aria-label="Featured story" style={{ color: "var(--gold-600, #d97706)" }}>★ </span>}
+          {fmtDay(item.dateISO)}
+        </p>
+
+        {item.photos.length > 0 && (
+          <div className="wdeck-sheet-media relative z-[2] mt-4">
+            <Frame i={0} photos={item.photos} itemKey={item.key} title={title} onPhotoTap={onPhotoTap} className="wdeck-ph wdeck-ph-one" />
+            {item.photos.slice(1).map((_, k) => (
+              <Frame key={k + 1} i={k + 1} photos={item.photos} itemKey={item.key} title={title} onPhotoTap={onPhotoTap} className="wdeck-ph" />
+            ))}
+          </div>
+        )}
+
+        <div className="wdeck-sheet-body relative z-[2] mt-4">
+          {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+        </div>
+      </motion.div>
+    </motion.div>
   );
 }
 
 /* ================================================================
-   THE PROGRESS STRIP — a quiet segmented line in the header; the
-   active segment carries the light and stretches a little. The
-   fraction itself stays, screen-reader only.
+   THE PROGRESS DOTS — a quiet pill bar in the masthead; the
+   active dot stretches into a lit pill. The fraction itself
+   stays, screen-reader only.
    ================================================================ */
 function DeckProgress({ index, total }: { index: number; total: number }) {
   const shown = Math.min(total, 14);
@@ -832,15 +902,11 @@ function DeckProgress({ index, total }: { index: number; total: number }) {
   return (
     <div className="flex items-center" aria-hidden>
       <span className="sr-only" aria-live="polite">{`Story ${index + 1} of ${total}`}</span>
-      <div className="flex items-center gap-[3px]">
+      <div className="wdeck-dots">
         {Array.from({ length: shown }, (_, s) => (
           <span
             key={s}
-            className="h-[3.5px] rounded-full transition-all duration-300"
-            style={{
-              width: s === activeSeg ? 16 : 5,
-              background: s === activeSeg ? "var(--foreground)" : s < activeSeg ? "color-mix(in srgb, var(--foreground) 42%, transparent)" : "color-mix(in srgb, var(--foreground) 26%, transparent)",
-            }}
+            className={s === activeSeg ? "on" : s < activeSeg ? "past" : undefined}
           />
         ))}
       </div>
@@ -876,25 +942,17 @@ function PullHint({ reduce }: { reduce: boolean }) {
 }
 
 /* ================================================================
-   THE WALK BUTTONS — tiny, subtle, outside the card. A fallback
-   for anyone who cannot (or prefers not to) swipe.
+   THE WALK BUTTONS — translucent circular arrows, vertically
+   centred on the stack's edges. The deck wraps, so they never
+   dead-end; the shared walk lock debounces rapid clicks.
    ================================================================ */
-function WalkButton({ side, disabled, onClick }: { side: "left" | "right"; disabled: boolean; onClick: () => void }) {
+function WalkButton({ side, onClick }: { side: "left" | "right"; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      disabled={disabled}
       aria-label={side === "left" ? "Previous story" : "Next story"}
-      className="op-press absolute top-1/2 z-40 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full transition-opacity"
-      style={{
-        ...(side === "left" ? { left: "max(6px, env(safe-area-inset-left))" } : { right: "max(6px, env(safe-area-inset-right))" }),
-        background: "var(--card)",
-        border: "1px solid var(--op-edge-strong)",
-        color: "var(--foreground)",
-        opacity: disabled ? 0.35 : 1,
-        pointerEvents: disabled ? "none" : "auto",
-      }}
+      className={cn("wdeck-walk", side === "left" ? "wdeck-walk-left" : "wdeck-walk-right")}
     >
       {side === "left" ? <ChevronLeft className="h-5 w-5" strokeWidth={2.4} /> : <ChevronRight className="h-5 w-5" strokeWidth={2.4} />}
     </button>
@@ -903,11 +961,11 @@ function WalkButton({ side, disabled, onClick }: { side: "left" | "right"; disab
 
 /* ================================================================
    THE PHOTO VIEWER — one photograph alone, full-screen, grown
-   from exactly where it sits in the cluster. No caption, no
-   chrome beyond a small close control. Swipe to move between
-   that story's photographs; tap outside to seat it back. A
-   double-tap zooms into the photograph right where you touched
-   it, and a zoomed photograph pans under the finger.
+   from exactly where it sits in the grid. No caption, no chrome
+   beyond a small close control. Swipe to move between that
+   story's photographs; tap outside to seat it back. A double-tap
+   zooms into the photograph right where you touched it, and a
+   zoomed photograph pans under the finger.
    ================================================================ */
 function PhotoViewer({
   photos, originIndex, itemKey, onClose,
@@ -1060,35 +1118,32 @@ function PhotoViewer({
   );
 }
 
-/* ---------- skeleton — three quiet slabs settling into their poses ---------- */
+/* ---------- skeleton — quiet wooden slabs settling into their poses ---------- */
 function DeckSkeleton() {
   return (
     <div className="relative h-full w-full" aria-busy>
       {[
-        { x: "-14%", y: "-3%", scale: 0.93, opacity: 0.32 },
-        { x: "14%", y: "3%", scale: 0.93, opacity: 0.5 },
-        { x: 0, y: 0, scale: 1, opacity: 0.9 },
+        { cls: "is-prev", opacity: 0.4 },
+        { cls: "is-next", opacity: 0.5 },
+        { cls: "is-active", opacity: 0.85 },
       ].map((p, i) => (
-        <motion.div
+        <div
           key={i}
-          className="absolute left-[15px] right-[15px]"
+          className={cn("wdeck-card", p.cls)}
           style={{
-            top: "13px", bottom: "13px",
-            x: p.x, y: p.y, scale: p.scale,
             background: "var(--surface-flat)",
-            border: "1px solid var(--op-edge)",
-            borderRadius: 22,
-            zIndex: i === 2 ? 30 : 20 - i * 10,
+            boxShadow: "inset 0 0 0 1px var(--op-edge)",
+            opacity: p.opacity,
+            transition: "none",
           }}
-          animate={{ opacity: [p.opacity * 0.65, p.opacity, p.opacity * 0.65] }}
-          transition={{ duration: 1.6, repeat: Infinity, delay: i * 0.18 }}
         >
-          <div className="absolute left-5 top-6 h-5 w-52 rounded-md" style={{ background: "color-mix(in srgb, var(--muted-foreground) 12%, transparent)" }} />
-          <div className="absolute left-5 top-12 h-3 w-36 rounded-md" style={{ background: "color-mix(in srgb, var(--muted-foreground) 10%, transparent)" }} />
+          <div className="absolute left-5 top-6 h-4 w-24 rounded-full" style={{ background: "color-mix(in srgb, var(--muted-foreground) 14%, transparent)" }} />
+          <div className="absolute left-5 top-12 h-5 w-56 rounded-md" style={{ background: "color-mix(in srgb, var(--muted-foreground) 12%, transparent)" }} />
+          <div className="absolute left-5 top-20 h-3 w-40 rounded-md" style={{ background: "color-mix(in srgb, var(--muted-foreground) 10%, transparent)" }} />
           {i === 2 && (
-            <div className="absolute bottom-4 right-4 h-[36%] w-[47%] rounded-lg" style={{ background: "color-mix(in srgb, var(--muted-foreground) 10%, transparent)" }} />
+            <div className="absolute bottom-4 left-4 right-4 h-[30%] rounded-xl" style={{ background: "color-mix(in srgb, var(--muted-foreground) 9%, transparent)" }} />
           )}
-        </motion.div>
+        </div>
       ))}
     </div>
   );

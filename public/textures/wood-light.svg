@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480">
+  <defs>
+    <!-- bleached oak — warm ivory base with soft darker fibres -->
+    <filter id="wg" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.15" numOctaves="4" seed="9" stitchTiles="stitch" result="n"/>
+      <feColorMatrix in="n" type="matrix"
+        values="0 0 0 0 0.34
+                0 0 0 0 0.26
+                0 0 0 0 0.17
+                0 0 0 0.15 0"/>
+    </filter>
+    <!-- gentle champagne sheen streaks along the grain -->
+    <filter id="wl" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02 0.09" numOctaves="3" seed="27" stitchTiles="stitch" result="n"/>
+      <feColorMatrix in="n" type="matrix"
+        values="0 0 0 0 1
+                0 0 0 0 0.96
+                0 0 0 0 0.87
+                0 0 0 0.12 0"/>
+    </filter>
+  </defs>
+  <rect width="480" height="480" filter="url(#wg)"/>
+  <rect width="480" height="480" filter="url(#wl)"/>
+</svg>
