@@ -234,3 +234,25 @@ All four write sites route through the one helper: `/api/uploads`, `/api/teacher
 - tsc clean on every changed file.
 
 **Cloudinary activation note**: when the owner adds the three env vars (Vercel dashboard → project → Settings → Environment Variables, or `CLOUDINARY_URL=cloudinary://key:secret@cloud`), tier 1 takes over automatically on the next deployment — zero code changes. Documented in `.env.example`.
+
+## 2026-12-30 — Story-deck overhaul + author-or-director edit/delete + cream onboarding (pushed, NOT yet deployed)
+
+**User asks**: (a) news+gallery edit/delete — author edits/deletes own posts, director manages all, teacher only own; (b) news-area visual overhaul — adaptive card sizes, centred, texture/borders, smooth carousel, next card peeking lower-right + previous upper-left, both themes; (c) onboarding cream light mode; (d) finish Vercel Blob switch. **Discipline: everything local → screenshot-verified → only then ONE deploy; production must not blink.**
+
+**Code state at session start** — the sandbox had rolled git back to `8ee4f83` while remote had advanced to `6b50d9f` (Vercel Blob tier-1 + the /api/uploads 404 .vercelignore fix, already pushed). Working tree carried the un-pushed edit/delete + visual work. Aligned with `git stash -u` → `reset --hard 6b50d9f` → `stash pop` (zero conflicts — local blob scripts were byte-identical to remote).
+
+**1) Edit/delete (news + gallery)** — `/api/dm/news` PATCH+DELETE and `/api/dm/gallery` PATCH+DELETE behind an author-or-admin guard (gallery authorship resolved from the creation AuditLog row; seeded/legacy albums stay director-only). `/api/gallery` now returns `authorId`. Compose surface edits a story (`?articleId`): retitle/re-body/remove/reorder/re-cover photos/attach new ones/quiet delete. Deck carries pencil+trash tools on the current card; gallery wall per album; students see none. Realtime: `kind:"gallery"` invalidates the wall. **Verified** — `scripts/qa/test-edit-permissions.sh` full matrix (teacher-own ✓, teacher-director's ✗403, student ✗403, director-any ✓, gallery same), plus live UI flows: edit with photo upload → save → deck refresh; gallery edit → save.
+
+**2) The story deck v2** — centred editorial slab, next peeking lower-right / previous upper-left, per-story accent bar + wash, walk by drag/keys/wheel/buttons. This session's polish after VLM reviews (light 8/10, dark 8.5/10): `.deck-peek` veil (46% light / 26% dark card-mix) so neighbours read as cards resting behind, never mid-word fragments; peek opacity 0.52/0.68; card height now follows content (`deckCardHeight`) — a two-line quip is no longer a tall blank slab; writing zone widened (headline 82%, body 66%); photo cluster 44–48% tall; tidy equal-height pair; progress dots legible; tools re-spaced. Student reading room: `height: fit-content` fixes the photo-less tall-blank-slab bug (front card 336→159 px).
+
+**3) Onboarding cream light mode** — VLM 8/10: "friendly, polished, attractive", no defects.
+
+**4) Vercel Blob** — code already on remote (`@vercel/blob` put/get with `access:"private"`, bytes proxied through the auth-gated `/api/files/[id]`); fixed the `PutBody` typing (Buffer, not Uint8Array) this session. Store NOT yet provisioned — see below.
+
+**5) Phone nudge re-verified live** — first popup at 20 s, OK → second exactly 2 min later, `count=2`, none ever after; crest + "Please open it on your phone" + gold OK only.
+
+**Blocker — the Vercel token is DEAD**: `vcp_0ptsY…` returns `{"invalidToken":true}` on `/v2/user` (expired or revoked; sandbox recycle also wiped it from the env). No local copy exists anywhere on disk. Consequence: blob store cannot be provisioned, project env cannot be set, and the deploy cannot be triggered — **production was therefore never touched and stayed 200-healthy throughout** (still running the previous deployment, uploads on the Postgres FileBlob tier).
+
+**Go-live when a fresh token exists**: `VERCEL_TOKEN=… python3 scripts/provision-blob-and-deploy.py` (new) — creates/reuses private store `comboni-school-media` connected to the project (env vars attach on the NEXT deploy only — zero downtime), saves the read-write token to `.env.local` (`scripts/test-blob.mjs` smoke test), then deploys pushed main and health-checks.
+
+**Pushed**: `e7979ad` (11 files, +1101/−220) — dm routes, gallery route, globals.css, realtime-provider, onboarding, feed/gallery/news-compose/news-coverflow, qa script. NOT staged (dev-only, never committed): `.env` (local sqlite URL), `prisma/schema.prisma` (local sqlite provider), `db/custom.db`.
