@@ -256,3 +256,28 @@ All four write sites route through the one helper: `/api/uploads`, `/api/teacher
 **Go-live when a fresh token exists**: `VERCEL_TOKEN=… python3 scripts/provision-blob-and-deploy.py` (new) — creates/reuses private store `comboni-school-media` connected to the project (env vars attach on the NEXT deploy only — zero downtime), saves the read-write token to `.env.local` (`scripts/test-blob.mjs` smoke test), then deploys pushed main and health-checks.
 
 **Pushed**: `e7979ad` (11 files, +1101/−220) — dm routes, gallery route, globals.css, realtime-provider, onboarding, feed/gallery/news-compose/news-coverflow, qa script. NOT staged (dev-only, never committed): `.env` (local sqlite URL), `prisma/schema.prisma` (local sqlite provider), `db/custom.db`.
+
+## 2026-12-30 — GO-LIVE: story deck + edit/delete + cream onboarding deployed to production (verified live)
+
+**User supplied a fresh Vercel token** (`vcp_4y1…`) and confirmed uploads ("the blob") are perfectly working in production — no media-store change wanted, just deploy the update.
+
+**Pre-deploy hygiene**
+
+- Token verified against the project (`GET /v9/projects/comboni-school-os` → 200, `prj_DNnSi1oi1afSKawWmZOODirG51I8`; note `/v2/user` 404s for this token but project/deploy APIs work — /v2/user is not a valid liveness test for scoped tokens).
+- Remote confirmed already at `c83a641` (deck + edit/delete + onboarding + go-live tooling all pushed last session).
+- Dropped the accidental local-only commit `623fa3d` (UUID message — `.env` sqlite URL, `prisma/schema.prisma` provider `postgresql→sqlite`, `db/custom.db`): would have broken the production build. `git reset c83a641` (mixed, working tree untouched — the dev-only files stay uncommitted forever).
+
+**Deployed** — `VERCEL_TOKEN=… python3 scripts/vercel-deploy.py` → gitSource `c83a641` → `dpl_5bB81fgqkQWea7yt2XoReSar8vYG` READY in one poll cycle; production aliases confirmed on the deployment (`comboni-school-os.vercel.app`, git alias `comboni-school-os-git-c83-69d752-…`). Blob store deliberately NOT provisioned (uploads already durable in production — user instruction).
+
+**Verified live on production (real browser, desktop UA)**
+
+- Login director → "Welcome, Aba Teshale"; dashboard + all sections render.
+- Story deck v2 live: `.deck-stage` / `.deck-slab` ×2 / `.deck-peek` present, peek card seated lower-right (x=694, y=294 @1400×900), Edit + Delete tools on the current card, Write/Prev/Next controls.
+- Edit flow: "Edit story" surface opens with pre-filled HEADLINE, "Attach photographs — 5 more possible", Save changes + Delete.
+- Uploads/images: story photo (`/api/files/cmy8hqzsn…`) loads `naturalWidth>0` — the durable media tier kept working through the switch.
+- Phone nudge: fresh visitor → popup at ~20 s with ONLY "Please open it on your phone" + OK; OK → veil removed, `comboni-phone-nudge-count=1`.
+- Theme toggle dark→light renders cleanly; zero console/page errors across all flows.
+- Onboarding chain for unseen visitors: Download gate (crest, "Downloading…" while install prompt pending) → onboarding carousel with 4 slides (Empowering Communities / Seamless Collaboration / Digital Learning & Innovation / Global Reach, Local Impact) + SKIP → login.
+- Public API: `/api/auth/demo-accounts` 200; `/api/news`, `/api/gallery` 401 without a token (correct — authenticated flows verified in-browser above).
+
+Production never blinked: the previous deployment served until the new one was READY (Vercel atomic alias switch); old deployment stays as instant rollback.
