@@ -3,6 +3,7 @@ import { createHash } from "crypto";
 import { mkdir, readFile, writeFile } from "fs/promises";
 import { db } from "@/lib/db";
 import { uploadAssetPath, uploadDir } from "@/lib/upload-dir";
+import { blobConfigured, getUploadBlobStream, isBlobPath, putUploadBlob } from "@/lib/blob-store";
 
 /* ============================================================
    DURABLE MEDIA STORAGE — the fix for "images fail to upload".
@@ -11,17 +12,21 @@ import { uploadAssetPath, uploadDir } from "@/lib/upload-dir";
    disk. On Vercel that is an instance-local /tmp — the POST that
    stores the bytes and the GET that serves them usually land on
    DIFFERENT lambda instances, so images vanished ("File bytes are
-   missing"). Storage is now a three-tier chain, chosen per upload:
+   missing"). Storage is now a four-tier chain, chosen per upload:
 
-     1. CLOUDINARY (preferred) — set CLOUDINARY_URL or
-        CLOUDINARY_CLOUD_NAME + API_KEY + API_SECRET and uploads
-        live in the CDN; the FileAsset row keeps the delivery URL.
-     2. POSTGRES FILEBLOB — with no Cloudinary credentials the
-        bytes ride in the FileBlob table (bytea, one row per
-        asset, far from the hot FileAsset queries). Durable on
-        every serverless platform, zero new accounts needed.
-        Used when process.env.VERCEL is set (production).
-     3. LOCAL DISK — plain development behaviour, unchanged.
+     1. VERCEL BLOB (preferred) — with BLOB_READ_WRITE_TOKEN set the
+        bytes live in the school's private blob store; the
+        FileAsset row keeps the blob URL. Private access keeps
+        them readable only through the auth-gated /api/files/[id].
+     2. CLOUDINARY — set CLOUDINARY_URL or CLOUDINARY_CLOUD_NAME +
+        API_KEY + API_SECRET and uploads live in the CDN instead;
+        the FileAsset row keeps the delivery URL.
+     3. POSTGRES FILEBLOB — with neither credential set the bytes
+        ride in the FileBlob table (bytea, one row per asset, far
+        from the hot FileAsset queries). Durable on every
+        serverless platform, zero new accounts needed. Used when
+        process.env.VERCEL is set (production).
+     4. LOCAL DISK — plain development behaviour, unchanged.
 
    All tiers flow through the same helpers, so every upload site
    in the app (gallery, news, chat, MENTOR, imports) stays in
@@ -111,7 +116,16 @@ export async function storeAssetBytes(opts: {
 }): Promise<string> {
   const { assetId, mime, bytes, ext } = opts;
 
-  /* 1 — Cloudinary */
+  /* 1 — Vercel Blob (private store; bytes survive every cold start) */
+  if (blobConfigured()) {
+    try {
+      return await putUploadBlob(`uploads/${assetId}${ext}`, bytes, mime);
+    } catch (e) {
+      console.error("[media] Vercel Blob upload failed, falling back:", e);
+    }
+  }
+
+  /* 2 — Cloudinary */
   const creds = readCloudinaryCreds();
   if (creds) {
     try {
@@ -123,7 +137,7 @@ export async function storeAssetBytes(opts: {
     }
   }
 
-  /* 2 — Postgres FileBlob on serverless (durable, no account needed) */
+  /* 3 — Postgres FileBlob on serverless (durable, no account needed) */
   if (process.env.VERCEL) {
     // Buffer IS a Uint8Array at runtime; the cast satisfies Prisma's
     // Bytes field typing without copying megabytes around.
@@ -136,7 +150,7 @@ export async function storeAssetBytes(opts: {
     return DB_PATH;
   }
 
-  /* 3 — local disk (development) */
+  /* 4 — local disk (development) */
   await mkdir(uploadDir(), { recursive: true });
   const relPath = path.join("uploads", `${assetId}${ext}`);
   await writeFile(path.join(uploadDir(), path.basename(relPath)), bytes);
@@ -158,6 +172,17 @@ export async function readAssetBlob(assetId: string): Promise<Buffer | null> {
  * whole-project tracing (which bloats every function payload).
  */
 export async function loadAssetBytes(asset: { id: string; path: string }): Promise<Buffer | null> {
+  /* blob-stored asset: the store is private, so the plain fetch below
+     would 403 — the authenticated SDK stream is the only way in */
+  if (isBlobPath(asset.path)) {
+    try {
+      const blob = await getUploadBlobStream(asset.path);
+      if (!blob) return null;
+      return Buffer.from(await new Response(blob.stream).arrayBuffer());
+    } catch {
+      return null;
+    }
+  }
   if (isHttpPath(asset.path)) {
     try {
       const res = await fetch(asset.path);

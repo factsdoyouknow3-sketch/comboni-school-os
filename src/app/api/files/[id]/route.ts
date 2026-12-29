@@ -5,12 +5,16 @@ import { db } from "@/lib/db";
 import { requireUser, ApiError, route } from "@/lib/api";
 import { uploadAssetPath } from "@/lib/upload-dir";
 import { DB_PATH, isHttpPath, optimisedHttpUrl, readAssetBlob } from "@/lib/media-store";
+import { getUploadBlobStream, isBlobPath } from "@/lib/blob-store";
 
 /**
  * GET /api/files/[id] — auth-required bytes of an uploaded FileAsset.
  * Images render inline, everything else downloads as an attachment.
  *
- * Three storage tiers are served (see src/lib/media-store.ts):
+ * Four storage tiers are served (see src/lib/media-store.ts):
+ *   • path is a blob URL    → bytes streamed from the private Vercel
+ *     Blob store through this route (a redirect would 403 — the
+ *     store is token-gated, and the session gate stays ours)
  *   • path is an http(s) URL → 302 to the Cloudinary delivery URL
  *     (with f_auto,q_auto for images)
  *   • path is "db:"         → bytes from the durable FileBlob row
@@ -57,20 +61,34 @@ export const GET = route<{ params: Promise<{ id: string }> }>(async (_req, ctx) 
   });
   if (!asset || !asset.path) throw new ApiError(404, "File not found");
 
-  /* tier 1 — durable CDN copy: redirect the browser to Cloudinary */
+  /* tier 1 — Vercel Blob: stream the bytes through our auth gate
+     (the store is private, so the browser could never fetch it itself) */
+  if (isBlobPath(asset.path)) {
+    let blob: Awaited<ReturnType<typeof getUploadBlobStream>>;
+    try {
+      blob = await getUploadBlobStream(asset.path);
+    } catch {
+      throw new ApiError(502, "File storage is unreachable");
+    }
+    if (!blob) throw new ApiError(404, "File bytes are missing");
+    const buffer = Buffer.from(await new Response(blob.stream).arrayBuffer());
+    return respond(buffer, asset.mime, asset.name);
+  }
+
+  /* tier 2 — durable CDN copy: redirect the browser to Cloudinary */
   if (isHttpPath(asset.path)) {
     const url = optimisedHttpUrl(asset.path, asset.mime);
     return NextResponse.redirect(url, 302);
   }
 
-  /* tier 2 — durable Postgres copy (serverless deployments) */
+  /* tier 3 — durable Postgres copy (serverless deployments) */
   if (asset.path === DB_PATH) {
     const blob = await readAssetBlob(asset.id);
     if (!blob) throw new ApiError(404, "File bytes are missing");
     return respond(blob, asset.mime, asset.name);
   }
 
-  /* tier 3 — local disk (development + legacy rows) */
+  /* tier 4 — local disk (development + legacy rows) */
   const absPath = uploadAssetPath(asset.path);
   try {
     const info = await stat(absPath);

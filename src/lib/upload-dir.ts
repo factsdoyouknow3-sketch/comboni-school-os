@@ -1,13 +1,11 @@
 import path from "path";
 
 /**
- * Writable storage for uploaded files.
- *
- * Locally that is <project>/uploads/; on Vercel the project root is
- * read-only, so uploads live in the writable, instance-local /tmp
- * directory (same pattern as the SQLite database in src/lib/db.ts).
- * Files uploaded on serverless reset on cold start — for this school
- * demo that is the expected, documented behaviour.
+ * Disk tier of the media storage chain (see src/lib/media-store.ts) —
+ * plain development behaviour and the last-resort fallback. Locally
+ * that is <project>/uploads/; on Vercel the project root is read-only,
+ * so it degrades to the instance-local /tmp directory (bytes there
+ * reset on cold start, which is why the durable tiers exist).
  */
 export function uploadDir(): string {
   if (!process.env.VERCEL) {

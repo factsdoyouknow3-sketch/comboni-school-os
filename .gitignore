@@ -54,3 +54,4 @@ agent-ctx/
 scripts/.deploy-secrets
 scripts/.role-repair-backup.json
 .vercel/
+scripts/.vercel-token
