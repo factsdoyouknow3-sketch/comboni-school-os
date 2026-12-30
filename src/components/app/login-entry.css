@@ -289,8 +289,11 @@
 
 /* the onboarding chip sits in the top-right corner, dropped just below
    the headline band so the two never touch on phone widths (the login
-   one hangs inside its framed card) — otherwise identical */
-.onb-root .ce-theme { top: calc(env(safe-area-inset-top, 0px) + 64px); right: 16px; }
+   one hangs inside its framed card) — otherwise identical.
+   z-index 30 lifts it above the full-width content column (z-10) so
+   the column's transparent box can never swallow the chip's clicks
+   on phone widths; it stays far below the lightbox (z-[120]). */
+.onb-root .ce-theme { top: calc(env(safe-area-inset-top, 0px) + 64px); right: 16px; z-index: 30; }
 
 /* ---------- 5 · content column & typography ---------- */
 .comboni-entry .ce-content {
