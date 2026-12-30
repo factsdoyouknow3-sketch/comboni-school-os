@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useTheme } from "next-themes";
 import {
   motion, AnimatePresence, useReducedMotion,
 } from "framer-motion";
@@ -216,10 +217,22 @@ export function SchoolHub() {
   );
 }
 
+/** theme gate — the hubs are dual-theme. Pre-mount (SSR/hydration)
+     paints the app-default dark; after mount it follows the html class.
+    (Same pattern the onboarding screen uses.) */
+function useIsDark() {
+  const { resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  return !mounted || resolvedTheme !== "light";
+}
+
 /* ============================================================
-   CLASS HUB — My Classes: the teaching deck, rebuilt as smoked
-   glass over a charcoal canvas with 3D clay tiles. All routing,
-   gating and strings identical to the old bento.
+   CLASS HUB — My Classes: the teaching deck. DUAL-THEME —
+   charcoal smoked glass (dark) · porcelain-and-champagne (light):
+   a warm cream canvas, porcelain cards with 1px champagne-glass
+   borders, soft layered warm shadows, bronze-gradient headline.
+   All routing, gating and strings identical.
    ============================================================ */
 
 /* clay tones — light → base → dark stops for the 135° gradient */
@@ -231,21 +244,30 @@ const CLAY = {
 } as const;
 
 /** 3D clay icon tile — shiny top-left highlight, deeper shaded
-    bottom-right inner bevel, soft shadow underneath, crisp icon. */
+    bottom-right inner bevel, soft shadow underneath, crisp icon.
+    Dual-theme: on the light canvas the drop shadows go warm bronze
+    instead of black, so the clay reads soft, not muddy. */
 function ClayTile({ tone, size = 56, radius = 18, children, className }: {
   tone: keyof typeof CLAY; size?: number; radius?: number; children: React.ReactNode; className?: string;
 }) {
+  const dark = useIsDark();
   const c = CLAY[tone];
   return (
     <span className={cn("relative grid shrink-0 place-items-center", className)} style={{
       width: size, height: size, borderRadius: radius,
       background: `linear-gradient(135deg, ${c.light} 0%, ${c.base} 52%, ${c.dark} 100%)`,
-      boxShadow: [
+      boxShadow: (dark ? [
         "inset 0 1.5px 1px rgba(255,255,255,0.5)",
         "inset 3px 4px 8px rgba(255,255,255,0.16)",
         "inset -4px -5px 10px rgba(0,0,0,0.42)",
         "0 9px 18px -6px rgba(0,0,0,0.55)",
-      ].join(", "),
+      ] : [
+        "inset 0 1.5px 1px rgba(255,255,255,0.6)",
+        "inset 3px 4px 8px rgba(255,255,255,0.24)",
+        "inset -4px -5px 10px rgba(0,0,0,0.26)",
+        "0 10px 20px -8px rgba(122,86,40,0.42)",
+        "0 4px 9px -5px rgba(122,86,40,0.20)",
+      ]).join(", "),
       color: tone === "pearl" ? "#6d28d9" : "#fff",
     }}>
       <span aria-hidden className="pointer-events-none absolute inset-0" style={{ borderRadius: radius, background: "radial-gradient(130% 100% at 24% 14%, rgba(255,255,255,0.32), rgba(255,255,255,0) 48%)" }} />
@@ -254,13 +276,15 @@ function ClayTile({ tone, size = 56, radius = 18, children, className }: {
   );
 }
 
-/** smoked-glass card — translucent charcoal, blur, crisp 1px top-left
-    edge highlight fading into dark bottom edges, soft drop shadow. */
+/** the card body — smoked charcoal glass (dark) · porcelain (light):
+    warm white plate, 1px champagne-glass border, crisp top highlight
+    and layered warm drop shadows that float it off the cream canvas. */
 function SmokeCard({ className, children, glow }: {
   className?: string; children: React.ReactNode; glow?: React.CSSProperties;
 }) {
+  const dark = useIsDark();
   return (
-    <div className={cn("relative overflow-hidden rounded-[28px]", className)} style={{
+    <div className={cn("relative overflow-hidden rounded-[28px]", className)} style={dark ? {
       border: "1px solid transparent",
       background: [
         "linear-gradient(rgba(20,22,28,0.78), rgba(20,22,28,0.78)) padding-box",
@@ -269,6 +293,20 @@ function SmokeCard({ className, children, glow }: {
       backdropFilter: "blur(16px)",
       WebkitBackdropFilter: "blur(16px)",
       boxShadow: "0 18px 40px -18px rgba(0,0,0,0.68), 0 3px 10px rgba(0,0,0,0.35)",
+    } : {
+      border: "1.5px solid transparent",
+      background: [
+        "linear-gradient(rgba(255,255,255,0.93), rgba(255,252,244,0.88)) padding-box",
+        "linear-gradient(135deg, rgba(255,255,255,0.95), rgba(246,238,220,0.75) 42%, rgba(217,194,150,0.6)) border-box",
+      ].join(", "),
+      backdropFilter: "blur(16px)",
+      WebkitBackdropFilter: "blur(16px)",
+      boxShadow: [
+        "0 18px 40px -18px rgba(122,86,40,0.30)",
+        "0 8px 18px -8px rgba(122,86,40,0.16)",
+        "inset 0 1px 0 rgba(255,255,255,0.95)",
+        "inset 0 -10px 24px rgba(240,230,206,0.45)",
+      ].join(", "),
     }}>
       {glow && <span aria-hidden className="pointer-events-none absolute inset-0" style={glow} />}
       {children}
@@ -276,23 +314,106 @@ function SmokeCard({ className, children, glow }: {
   );
 }
 
-/** glossy glass pill — translucent accent chip with a top sheen. */
+/** glossy glass pill — translucent accent chip with a top sheen.
+    Light mode swaps the glow-ink for deep, readable jewel tones. */
 function GlassPill({ tone, children }: { tone: "emerald" | "purple"; children: React.ReactNode }) {
+  const dark = useIsDark();
   const t = tone === "emerald"
-    ? { bg: "rgba(16,185,129,0.20)", border: "rgba(110,231,183,0.42)", ink: "#a7f3d0" }
-    : { bg: "rgba(124,58,237,0.24)", border: "rgba(167,139,250,0.45)", ink: "#ddd6fe" };
+    ? (dark
+      ? { bg: "rgba(16,185,129,0.20)", border: "rgba(110,231,183,0.42)", ink: "#a7f3d0" }
+      : { bg: "rgba(16,185,129,0.13)", border: "rgba(6,148,103,0.35)", ink: "#047857" })
+    : (dark
+      ? { bg: "rgba(124,58,237,0.24)", border: "rgba(167,139,250,0.45)", ink: "#ddd6fe" }
+      : { bg: "rgba(124,58,237,0.11)", border: "rgba(109,40,217,0.32)", ink: "#5b21b6" });
   return (
     <span className="relative inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold" style={{
       background: t.bg, border: `1px solid ${t.border}`, color: t.ink,
-      boxShadow: "inset 0 1px 0 rgba(255,255,255,0.22), 0 4px 10px -4px rgba(0,0,0,0.5)",
+      boxShadow: dark
+        ? "inset 0 1px 0 rgba(255,255,255,0.22), 0 4px 10px -4px rgba(0,0,0,0.5)"
+        : "inset 0 1px 0 rgba(255,255,255,0.85), 0 3px 8px -4px rgba(122,86,40,0.28)",
     }}>
       {children}
     </span>
   );
 }
 
+/* ---- ClassHub dual palette ----
+   Dark keeps the smoked-charcoal room exactly as before; Light is
+   the “porcelain & champagne” edition — warm cream canvas, bronze-
+   gradient headline, porcelain cards, warm layered shadows. */
+type ClassHubPalette = {
+  canvas: string;
+  topBreath: string;
+  ribbonA: string;
+  ribbonB: string;
+  eyebrow: string;
+  titleGrad: string;
+  titleFilter: string;
+  shimmer: string;
+  ink: string;
+  sub: string;
+  chevronSoft: string;
+  ghostColor: string;
+  goldBarBg: string;
+  goldBarShadow: string;
+  badgeShadow: string;
+  glowAttendance: string;
+  glowSection: string;
+  glowFamilies: string;
+  glowTimetables: string;
+};
+
+const HUB_DARK: ClassHubPalette = {
+  canvas: "#090a0f",
+  topBreath: "radial-gradient(130% 100% at 50% -30%, rgba(214,178,106,0.06), transparent 60%)",
+  ribbonA: "linear-gradient(90deg, transparent, rgba(150,112,225,0.22) 35%, rgba(150,112,225,0.05) 70%, transparent)",
+  ribbonB: "linear-gradient(90deg, transparent, rgba(214,178,106,0.2) 40%, transparent 85%)",
+  eyebrow: "rgba(255,255,255,0.40)",
+  titleGrad: "linear-gradient(92deg, #ffffff 30%, #f5e6bb 58%, #e9bd52 80%, #d99a26 96%)",
+  titleFilter: "none",
+  shimmer: "linear-gradient(90deg, rgba(227,176,75,0.85), rgba(245,212,137,0.32) 45%, transparent 88%)",
+  ink: "#ffffff",
+  sub: "rgba(255,255,255,0.55)",
+  chevronSoft: "rgba(255,255,255,0.45)",
+  ghostColor: "#ffffff",
+  goldBarBg: "linear-gradient(158deg, #f6d98d 0%, #e7b750 26%, #c9931f 58%, #96690e 100%)",
+  goldBarShadow: "inset 0 1.5px 0 rgba(255,255,255,0.55), inset 0 -4px 8px rgba(107,66,4,0.5), 0 16px 30px -10px rgba(212,160,23,0.48), 0 3px 8px rgba(0,0,0,0.4)",
+  badgeShadow: "inset 0 1px 0 rgba(255,255,255,0.4), 0 4px 8px -2px rgba(0,0,0,0.6)",
+  glowAttendance: "radial-gradient(85% 70% at 16% 92%, rgba(16,185,129,0.26), transparent 62%), linear-gradient(270deg, rgba(139,92,246,0.13), transparent 42%)",
+  glowSection: "radial-gradient(70% 90% at 88% 100%, rgba(124,58,237,0.22), transparent 58%)",
+  glowFamilies: "radial-gradient(90% 80% at 12% 96%, rgba(16,185,129,0.2), transparent 60%)",
+  glowTimetables: "radial-gradient(80% 75% at 14% 96%, rgba(214,178,106,0.18), transparent 58%), linear-gradient(270deg, rgba(139,92,246,0.12), transparent 45%)",
+};
+
+const HUB_LIGHT: ClassHubPalette = {
+  /* the canvas — warm cream, deepening slightly toward the floor */
+  canvas: "linear-gradient(180deg, #FBF7EE 0%, #F6F0E2 46%, #EFE6D2 100%)",
+  topBreath: "radial-gradient(130% 100% at 50% -30%, rgba(214,178,106,0.20), transparent 60%)",
+  ribbonA: "linear-gradient(90deg, transparent, rgba(124,92,240,0.16) 35%, rgba(124,92,240,0.04) 70%, transparent)",
+  ribbonB: "linear-gradient(90deg, transparent, rgba(214,178,106,0.30) 40%, transparent 85%)",
+  eyebrow: "#A38D68",
+  /* espresso → bronze lettering with a candle-soft glow */
+  titleGrad: "linear-gradient(92deg, #3A2D1C 26%, #6B5326 56%, #9C7A34 82%, #C09A3E 96%)",
+  titleFilter: "drop-shadow(0 1px 12px rgba(178,132,62,0.22))",
+  shimmer: "linear-gradient(90deg, rgba(184,138,62,0.72), rgba(124,92,240,0.28) 45%, transparent 88%)",
+  ink: "#2C231A",
+  sub: "#8C7A5E",
+  chevronSoft: "#C09B62",
+  ghostColor: "#8B6F3A",
+  /* brighter champagne, warm shadows instead of black ones */
+  goldBarBg: "linear-gradient(158deg, #fdeaa9 0%, #eeca6d 28%, #cf9d22 60%, #9c6e0f 100%)",
+  goldBarShadow: "inset 0 1.5px 0 rgba(255,255,255,0.65), inset 0 -4px 8px rgba(107,66,4,0.38), 0 16px 30px -10px rgba(212,160,23,0.45), 0 6px 14px -6px rgba(122,86,40,0.28)",
+  badgeShadow: "inset 0 1px 0 rgba(255,255,255,0.45), 0 4px 10px -2px rgba(109,40,217,0.38), 0 2px 5px rgba(122,86,40,0.22)",
+  glowAttendance: "radial-gradient(85% 70% at 16% 92%, rgba(16,185,129,0.20), transparent 62%), linear-gradient(270deg, rgba(139,92,246,0.10), transparent 42%)",
+  glowSection: "radial-gradient(70% 90% at 88% 100%, rgba(124,58,237,0.15), transparent 58%)",
+  glowFamilies: "radial-gradient(90% 80% at 12% 96%, rgba(16,185,129,0.15), transparent 60%)",
+  glowTimetables: "radial-gradient(80% 75% at 14% 96%, rgba(214,178,106,0.18), transparent 58%), linear-gradient(270deg, rgba(139,92,246,0.08), transparent 45%)",
+};
+
 export function ClassHub() {
   const nav = useNav();
+  const dark = useIsDark();
+  const pal = dark ? HUB_DARK : HUB_LIGHT;
   /* shared bootstrap cache — homeroom gate for the Section Results room */
   const { data: boot } = useQuery<{ user: SessionUser }>({
     queryKey: ["bootstrap"],
@@ -303,31 +424,35 @@ export function ClassHub() {
   return (
     <div
       className="relative mx-auto w-full max-w-xl px-4 pt-7 pb-10 min-h-[calc(100dvh-176px)] lg:min-h-[calc(100dvh-110px)]"
-      style={{ background: "#090a0f" }}
+      style={{ background: pal.canvas }}
     >
-      {/* twin light ribbons — muted purple + champagne gold, behind the deck title */}
-      <span aria-hidden className="pointer-events-none absolute left-[-90px] top-2 h-[86px] w-[340px]" style={{ background: "linear-gradient(90deg, transparent, rgba(150,112,225,0.22) 35%, rgba(150,112,225,0.05) 70%, transparent)", borderRadius: 999, filter: "blur(26px)", transform: "rotate(-7deg)" }} />
-      <span aria-hidden className="pointer-events-none absolute right-[-70px] top-[74px] h-[64px] w-[300px]" style={{ background: "linear-gradient(90deg, transparent, rgba(214,178,106,0.2) 40%, transparent 85%)", borderRadius: 999, filter: "blur(22px)", transform: "rotate(5deg)" }} />
+      {/* ambient light — a warm gold breath from the top edge plus twin
+          blurred ribbons (muted purple + champagne) behind the title */}
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-72" style={{ background: pal.topBreath }} />
+      <span aria-hidden className="pointer-events-none absolute left-[-90px] top-2 h-[86px] w-[340px]" style={{ background: pal.ribbonA, borderRadius: 999, filter: "blur(26px)", transform: "rotate(-7deg)" }} />
+      <span aria-hidden className="pointer-events-none absolute right-[-70px] top-[74px] h-[64px] w-[300px]" style={{ background: pal.ribbonB, borderRadius: 999, filter: "blur(22px)", transform: "rotate(5deg)" }} />
 
       {/* ---- deck title block ---- */}
       <header className="relative z-10 px-2 pb-6 op-rise">
-        <p className="text-[10.5px] font-semibold uppercase tracking-[0.34em] text-white/40">Teaching deck</p>
+        <p className="text-[10.5px] font-semibold uppercase tracking-[0.34em]" style={{ color: pal.eyebrow }}>Teaching deck</p>
         <h1
           className="mt-1.5 font-bricolage text-[clamp(1.9rem,7.4vw,2.5rem)] font-extrabold leading-[1.02]"
           style={{
-            background: "linear-gradient(92deg, #ffffff 30%, #f5e6bb 58%, #e9bd52 80%, #d99a26 96%)",
+            background: pal.titleGrad,
             WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", WebkitTextFillColor: "transparent",
+            filter: pal.titleFilter,
           }}
         >
           My Classes
         </h1>
-        {/* thin tapered gold shimmer line tucked under the title */}
-        <span aria-hidden className="pointer-events-none mt-2.5 block h-[2px] w-[68%] rounded-full" style={{ background: "linear-gradient(90deg, rgba(227,176,75,0.85), rgba(245,212,137,0.32) 45%, transparent 88%)" }} />
+        {/* thin tapered shimmer line tucked under the title —
+            champagne flowing into violet on the light canvas */}
+        <span aria-hidden className="pointer-events-none mt-2.5 block h-[2px] w-[68%] rounded-full" style={{ background: pal.shimmer }} />
       </header>
 
       <div className="relative z-10 space-y-4">
         {/* HERO — Attendance (the daily register, homeroom teachers only):
-            tall smoked glass with an emerald glow bottom-left and a faint
+            tall card with an emerald glow bottom-left and a faint
             purple sheen on the right. Hidden — never disabled — for teachers
             without a homeroom. */}
         {homeroom && (
@@ -341,13 +466,13 @@ export function ClassHub() {
           className="block w-full text-left"
         >
           <SmokeCard
-            glow={{ background: "radial-gradient(85% 70% at 16% 92%, rgba(16,185,129,0.26), transparent 62%), linear-gradient(270deg, rgba(139,92,246,0.13), transparent 42%)" }}
+            glow={{ background: pal.glowAttendance }}
             className="flex min-h-[204px] flex-col p-5"
           >
-            <ClipboardCheck aria-hidden className="pointer-events-none absolute -bottom-9 -right-7 h-44 w-44 opacity-[0.10]" strokeWidth={1.1} color="#ffffff" />
+            <ClipboardCheck aria-hidden className="pointer-events-none absolute -bottom-9 -right-7 h-44 w-44" strokeWidth={1.1} color={pal.ghostColor} style={{ opacity: dark ? 0.10 : 0.12 }} />
             <ClayTile tone="emerald"><ClipboardCheck className="h-7 w-7" strokeWidth={1.9} /></ClayTile>
             <div className="mt-auto flex items-end justify-between gap-3 pt-6">
-              <span className="font-bricolage text-[26px] font-extrabold leading-none text-white">Attendance</span>
+              <span className="font-bricolage text-[26px] font-extrabold leading-none" style={{ color: pal.ink }}>Attendance</span>
               <GlassPill tone="emerald"><Timer className="h-3.5 w-3.5" strokeWidth={2.2} />Takes 30s</GlassPill>
             </div>
           </SmokeCard>
@@ -365,8 +490,8 @@ export function ClassHub() {
           className="relative block w-full overflow-hidden text-left"
           style={{
             borderRadius: 28,
-            background: "linear-gradient(158deg, #f6d98d 0%, #e7b750 26%, #c9931f 58%, #96690e 100%)",
-            boxShadow: "inset 0 1.5px 0 rgba(255,255,255,0.55), inset 0 -4px 8px rgba(107,66,4,0.5), 0 16px 30px -10px rgba(212,160,23,0.48), 0 3px 8px rgba(0,0,0,0.4)",
+            background: pal.goldBarBg,
+            boxShadow: pal.goldBarShadow,
           }}
         >
           {/* glossy curved shine across the top */}
@@ -374,7 +499,7 @@ export function ClassHub() {
           <div className="relative flex min-h-[92px] items-center gap-4 p-4">
             <ClayTile tone="gold"><PenSquare className="h-7 w-7" strokeWidth={1.9} /></ClayTile>
             <span className="flex-1 font-bricolage text-[19px] font-extrabold leading-tight text-white">Add Marks</span>
-            <ChevronRight className="h-5 w-5 shrink-0 text-white/85" strokeWidth={2.25} />
+            <ChevronRight className="h-5 w-5 shrink-0" strokeWidth={2.25} style={{ color: "rgba(255,255,255,0.9)" }} />
           </div>
         </motion.button>
 
@@ -390,13 +515,13 @@ export function ClassHub() {
             className="block w-full text-left"
           >
             <SmokeCard
-              glow={{ background: "radial-gradient(70% 90% at 88% 100%, rgba(124,58,237,0.22), transparent 58%)" }}
+              glow={{ background: pal.glowSection }}
               className="flex min-h-[84px] items-center gap-4 p-4"
             >
               <ClayTile tone="purple" size={52}><Grid3x3 className="h-6 w-6" strokeWidth={2} /></ClayTile>
               <span className="min-w-0 flex-1">
-                <span className="block font-bricolage text-[16px] font-bold leading-tight text-white">Section Results</span>
-                <span className="mt-0.5 block text-[10.5px] font-semibold text-white/55">Homeroom · every subject, one matrix</span>
+                <span className="block font-bricolage text-[16px] font-bold leading-tight" style={{ color: pal.ink }}>Section Results</span>
+                <span className="mt-0.5 block text-[10.5px] font-semibold" style={{ color: pal.sub }}>Homeroom · every subject, one matrix</span>
               </span>
               <GlassPill tone="purple">{homeroom}</GlassPill>
             </SmokeCard>
@@ -416,13 +541,13 @@ export function ClassHub() {
             className="block text-left"
           >
             <SmokeCard
-              glow={{ background: "radial-gradient(90% 80% at 12% 96%, rgba(16,185,129,0.2), transparent 60%)" }}
+              glow={{ background: pal.glowFamilies }}
               className="flex h-full min-h-[128px] flex-col p-4"
             >
               <ClayTile tone="emerald" size={46} radius={14}><Users className="h-[22px] w-[22px]" strokeWidth={2} /></ClayTile>
               <span className="mt-auto flex items-center justify-between pt-4">
-                <span className="font-bricolage text-[15px] font-bold leading-tight text-white">Families</span>
-                <ChevronRight className="h-4 w-4 shrink-0 text-white/45" strokeWidth={2.2} />
+                <span className="font-bricolage text-[15px] font-bold leading-tight" style={{ color: pal.ink }}>Families</span>
+                <ChevronRight className="h-4 w-4 shrink-0" strokeWidth={2.2} style={{ color: pal.chevronSoft }} />
               </span>
             </SmokeCard>
           </motion.button>
@@ -438,10 +563,10 @@ export function ClassHub() {
             className="block text-left"
           >
             <SmokeCard
-              glow={{ background: "radial-gradient(80% 75% at 14% 96%, rgba(214,178,106,0.18), transparent 58%), linear-gradient(270deg, rgba(139,92,246,0.12), transparent 45%)" }}
+              glow={{ background: pal.glowTimetables }}
               className="flex h-full min-h-[128px] flex-col p-4"
             >
-              <span className="font-bricolage text-[15px] font-bold leading-none text-white">Timetables</span>
+              <span className="font-bricolage text-[15px] font-bold leading-none" style={{ color: pal.ink }}>Timetables</span>
               <span className="relative mx-auto my-auto block">
                 <ClayTile tone="pearl" size={52}><CalendarDays className="h-6 w-6" strokeWidth={2} /></ClayTile>
                 <span
@@ -449,7 +574,7 @@ export function ClassHub() {
                   className="absolute -bottom-1.5 -right-1.5 grid h-[22px] w-[22px] place-items-center rounded-full"
                   style={{
                     background: "linear-gradient(135deg, #a78bfa, #6d28d9)",
-                    boxShadow: "inset 0 1px 0 rgba(255,255,255,0.4), 0 4px 8px -2px rgba(0,0,0,0.6)",
+                    boxShadow: pal.badgeShadow,
                   }}
                 >
                   <Clock className="h-3 w-3 text-white" strokeWidth={2.4} />
