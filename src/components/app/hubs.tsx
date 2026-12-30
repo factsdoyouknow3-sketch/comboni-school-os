@@ -438,7 +438,11 @@ export function ClassHub() {
         <h1
           className="mt-1.5 font-bricolage text-[clamp(1.9rem,7.4vw,2.5rem)] font-extrabold leading-[1.02]"
           style={{
-            background: pal.titleGrad,
+            /* backgroundImage (longhand), NOT the `background` shorthand —
+               a shorthand in the same React style object makes the runtime
+               drop the background-clip longhands, which paints this gradient
+               as a solid box instead of clipping it to the letters. */
+            backgroundImage: pal.titleGrad,
             WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", WebkitTextFillColor: "transparent",
             filter: pal.titleFilter,
           }}
