@@ -341,3 +341,17 @@ Production never blinked: the previous deployment served until the new one was R
 **Live-verified on production** (comboni-school-os.vercel.app): onboarding chip present and styled in dark (gold on glass) and toggles to light (ivory chip, sun visible, html class flips); login chip unaffected; teacher login on production shows both Read news + Gallery tiles and the Gallery tile opens the wall; zero console/page errors.
 
 **Process note**: a stray sandbox auto-snapshot commit (db/custom.db binary only) appeared on local HEAD between the worklog and this feature — dropped with `git reset` before the push (the standing rule), so only the 3-file feature commit reached GitHub.
+
+## 2026-12-30 — Onboarding theme chip clickability fix (deployed)
+
+**User asks**: the light/dark mode button on the onboarding screen must actually change the mode when clicked. Fast.
+
+**Root cause** — not the toggle wiring: `next-themes` provider, `setTheme` call and the `.onb-root` dual-theme CSS were all correct (desktop clicks already worked). On **phone widths** the full-width content column (`relative z-10` in `onboarding-screen.tsx`, transparent but a real pointer-events box spanning `h-full w-full`) stacked **above the chip** (`position:absolute; z-index:5` in login-entry.css), so the visible button never received the click — `elementFromPoint(chip center)` returned the carousel deck div. A deliberately-modal pop-up (PhoneNudge veil, z-100) confirmed mid-test as a red herring: by design it blocks everything until OK.
+
+**Fix** (ef86ed9, 1 file, 5+/2−): `.onb-root .ce-theme { …; z-index: 30 }` in login-entry.css — lifts the chip above the z-10 column so its 44px hit box always owns the corner; stays far below the fullscreen preview lightbox (z-[120]), which still covers the chip when open. Login screen untouched (its chip hangs inside the framed card where nothing overlays it).
+
+**Verified locally** (agent-browser E2E, 390×844 mobile viewport): before fix `elementFromPoint` → deck div (click lost); after fix → the chip's own icon path. Real pointer press/release toggles html class dark→light→dark, localStorage theme persists, `.onb-root` gradient swaps violet-charcoal ↔ cream; pixel check of screenshots: page avg (84,77,98) dark vs (216,207,212) light. Lightbox still swallows the corner while open (top element inside z-[120] layer). Login chip re-tested after SKIP: still toggles light→dark. Desktop 1280px regression: chip already clickable, still is.
+
+**Live-verified on production** (comboni-school-os.vercel.app, dpl_7JuPde11CNXFvDbhhmbpn5xjPEB2, READY): onboarding chip at 390px receives clicks; tap → html class dark→light, stored light, canvas flips to cream gradient; tap again → dark restored. Login screen unaffected on production.
+
+**Process note**: local HEAD carried a leftover sandbox auto-snapshot commit (80dcd58: `.env`, db binaries) — never pushed; reset to origin/main (mixed, working tree preserved) before committing only the 1-file fix. Pushed 5b9d401→ef86ed9, then files-deploy.
