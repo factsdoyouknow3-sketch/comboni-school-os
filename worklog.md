@@ -355,3 +355,23 @@ Production never blinked: the previous deployment served until the new one was R
 **Live-verified on production** (comboni-school-os.vercel.app, dpl_7JuPde11CNXFvDbhhmbpn5xjPEB2, READY): onboarding chip at 390px receives clicks; tap → html class dark→light, stored light, canvas flips to cream gradient; tap again → dark restored. Login screen unaffected on production.
 
 **Process note**: local HEAD carried a leftover sandbox auto-snapshot commit (80dcd58: `.env`, db binaries) — never pushed; reset to origin/main (mixed, working tree preserved) before committing only the 1-file fix. Pushed 5b9d401→ef86ed9, then files-deploy.
+
+## 2026-12-30 — Classes hub (teacher) dual-theme: porcelain-and-champagne light mode (deployed)
+
+**User asks**: the Classes section of teacher mode has effectively no light mode — upgrade it to a very attractive light mode with shadows and colors, check with screenshots, fast.
+
+**Root state** — `ClassHub` (hubs.tsx) was hardcoded dark: `#090a0f` canvas, white inks, charcoal SmokeCards, white ghost watermark — it ignored the html theme class entirely.
+
+**The changes** (d190408, 1 file, 162+/37−):
+
+1. **Dual palette architecture** — a `ClassHubPalette` type with two full palettes. Dark = the exact previous smoked-charcoal room (byte-identical values). Light = the porcelain-and-champagne edition: warm cream canvas (`#FBF7EE→#EFE6D2`), gold top-breath + violet/champagne blurred ribbons, espresso→bronze gradient headline with candle-soft glow, shimmer line that fades champagne→violet, espresso inks (`#2C231A`) and bronze secondary text (`#8C7A5E`), bronze ghost watermark.
+
+2. **Theme-aware primitives** — `SmokeCard` becomes porcelain in light: warm-white plate, 1px champagne-glass gradient border, inset top highlight + inner cream glow, layered warm shadows (`rgba(122,86,40,…)`) that float it off the cream canvas. `ClayTile` keeps its 3D clay gradients (they pop on cream) with warm-bronze drop shadows instead of black. `GlassPill` swaps glow-ink for deep jewel inks (emerald `#047857`, violet `#5b21b6`). The champagne Add-Marks bar brightens (`#fdeaa9→#9c6e0f`) with warm shadows; the clock badge gets a violet-tinted shadow. A `useIsDark()` gate (mounted-gate, same pattern as the onboarding screen) drives them all; pre-mount paints dark (app default), no hydration mismatch.
+
+3. **Routing/gating/strings untouched** — same five cards, same homeroom gating, same nav targets.
+
+**Verified locally** (agent-browser E2E as Mr. Yonas Girma, 390×844): dark hub unchanged (charcoal `rgb(9,10,15)`, white title); light hub flips to cream gradient canvas, bronze title (58,45,28 pixel-verified), all five clay tiles render true colors on porcelain (emerald/gold/purple/pearl pixel-sampled), porcelain card + champagne border + warm layered shadow in computed styles, deep-emerald/violet pill inks; in-app header "Toggle theme" flips the hub live in both directions without reload; desktop 1280 light renders the cream column + espresso title; no horizontal overflow; no console/page errors. Also: mid-task the local dev server's Prisma client needed regeneration (postgres→sqlite schema, local-only) — server restarted cleanly.
+
+**Live-verified on production** (comboni-school-os.vercel.app, dpl_izTMmePLSKVeuSE8MA8bHBSbGmv2, READY): teacher login → Classes in light: cream canvas gradient, espresso-bronze title, all tiles/inks/shadows computed-style-verified; header toggle → dark → back to light, hub re-renders instantly; screenshots pixel-checked in both modes; zero console/page errors.
+
+**Process note**: two stray sandbox auto-snapshot commits (95e05cd with db binaries/zips; an earlier one) were dropped via reset before the push — only the 1-file feature commit reached GitHub. origin/main ref was stale (pushes via PAT URL don't update it); re-fetched to the true head before rebasing the commit. Local `prisma/schema.prisma` (sqlite) + `.env` kept uncommitted per the standing rule.
